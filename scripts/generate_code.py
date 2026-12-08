@@ -681,6 +681,13 @@ flatc(
     schema="rust_serde_array_test.fbs",
 )
 
+# The object API of map and set fields. Raw floats are left off on purpose, so
+# that float map values are OrderedFloat.
+flatc(
+    BASE_OPTS + ["--rust", "--gen-name-strings", "--rust-serialize"],
+    schema="rust_map_set_test.fbs",
+)
+
 # Generate the schema evolution tests
 flatc(
     CPP_OPTS + ["--scoped-enums"],

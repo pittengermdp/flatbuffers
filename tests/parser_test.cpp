@@ -1059,6 +1059,27 @@ void MapSetSyntaxTest() {
     TEST_EQ(f1->value.type.struct_def, f2->value.type.struct_def);
   }
 
+  // A map value that is not a scalar can be absent, like a table field
+  {
+    Parser parser;
+    TEST_EQ(parser.Parse("table P { v:int; } "
+                         "table T { a:map<string, string>; b:map<int, P>; "
+                         "c:map<int, int>; } root_type T;"),
+            true);
+    auto* t = parser.structs_.Lookup("T");
+    TEST_NOTNULL(t);
+    const auto value_is_optional = [t](const char* name) {
+      auto* map = t->fields.Lookup(name);
+      TEST_NOTNULL(map);
+      auto* value = map->value.type.struct_def->fields.Lookup("value");
+      TEST_NOTNULL(value);
+      return value->IsOptional();
+    };
+    TEST_EQ(value_is_optional("a"), true);
+    TEST_EQ(value_is_optional("b"), true);
+    TEST_EQ(value_is_optional("c"), false);
+  }
+
   // Wrong parameter count for map<> (one param) must be rejected
   {
     Parser parser;

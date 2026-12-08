@@ -968,7 +968,11 @@ CheckedError Parser::ParseMapType(Type &type, bool is_set) {
     if (!is_set) {
       FieldDef *value_field;
       ECHECK(AddField(*entry_struct, "value", value_type, &value_field));
-      (void)value_field;
+      // As ParseField does for a table field without a default: a scalar reads
+      // as its default when absent, anything else can be absent.
+      value_field->presence = IsScalar(value_type.base_type)
+                                  ? FieldDef::kDefault
+                                  : FieldDef::kOptional;
     }
   }
 

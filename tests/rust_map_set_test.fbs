@@ -1,0 +1,47 @@
+// map and set fields with every kind of key and value the Rust object API holds.
+namespace MapSet;
+
+enum Color : byte { Red = 0, Green, Blue }
+
+struct Point {
+  x:int;
+  y:int;
+}
+
+table Stats {
+  hp:int;
+  strength:float;
+}
+
+table Config {
+  by_name:map<string, int>;
+  names:map<uint32, string>;
+  points:map<string, Point>;
+  profiles:map<string, Stats>;
+  colors:map<Color, float>;
+  kinds:map<uint32, Color>;
+  tags:set<string>;
+  ids:set<int>;
+  labels:map<string, string> (required);
+}
+
+enum Side : byte { Left = 0, Right }
+
+enum SideDoor : byte { Front = 0, Rear }
+
+table Panel {
+  width:int;
+}
+
+table DoorPanel {
+  height:int;
+}
+
+// The parser calls these entries __Map_Side_DoorPanel_Entry and
+// __Map_SideDoor_Panel_Entry, which camel case alone would name alike.
+table Doors {
+  by_side:map<Side, DoorPanel>;
+  by_door:map<SideDoor, Panel>;
+}
+
+root_type Config;
