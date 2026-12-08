@@ -1,0 +1,15 @@
+// Generated with --gen-all into one file, which therefore has to reach the
+// included definitions by their path in that file.
+include "rust_gen_all_shared.fbs";
+
+namespace GenAll.App;
+
+table Root {
+  leaf:GenAll.Shared.Leaf;
+  leaves:[GenAll.Shared.Leaf];
+  mode:GenAll.Shared.Mode = On;
+  at:GenAll.Shared.Point;
+  choice:GenAll.Shared.Choice;
+}
+
+root_type Root;

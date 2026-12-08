@@ -17,6 +17,8 @@ necessarily listed.
   `--rust-module-root-file` output are gone; paths are written out where used.
 * [Rust] **Breaking:** deserializing a `bit_flags` value that does not fit its
   underlying type is now an error.
+* [Rust] Single-file output with `--gen-all` compiles: included definitions are
+  named by their path in the same file, not by `crate::<include>_generated`.
 
 ## [0.5.10] (November 12 2026)
 

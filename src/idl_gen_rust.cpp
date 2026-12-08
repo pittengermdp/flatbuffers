@@ -723,6 +723,11 @@ class RustGenerator : public BaseGenerator {
   // True when a reference to `def` has to be spelled as the absolute
   // CrossFileNamespacePath above rather than a relative one.
   //
+  // Only a definition that another output file emits has to be named that way,
+  // and `def.generated` marks those: the parser sets it on included
+  // definitions unless --gen-all is on. With --gen-all they are emitted into
+  // this file, so they are reached by a relative path.
+  //
   // That absolute path is only correct for the flat layout this generator
   // emits by default, where each schema becomes a `<file>_generated` module at
   // the crate root. `--rust-module-root-file` produces the other layout: a
@@ -732,7 +737,7 @@ class RustGenerator : public BaseGenerator {
   // yields E0433 (cannot find
   // `<file>_generated` in `crate`), which is what the Rust test crate hit.
   bool NeedsCrossFilePath(const Definition& def) const {
-    return def.declaration_file && !IsFromCurrentFile(def) &&
+    return def.generated && def.declaration_file && !IsFromCurrentFile(def) &&
            !parser_.opts.rust_module_root_file;
   }
 
@@ -4175,8 +4180,9 @@ class RustGenerator : public BaseGenerator {
 
   // The extern crates a module of generated code needs. Everything else is
   // named by path, so there is no import that a given schema might leave
-  // unused. References to included schemas are absolute `crate::` paths (see
-  // CrossFileNamespacePath), so they need no import either.
+  // unused. References to definitions that another generated file emits are
+  // absolute `crate::` paths (see CrossFileNamespacePath), so they need no
+  // import either.
   void GenExternCrates() {
     // DO not use global attributes (i.e. #![...]) since it interferes
     // with users who include! generated files.

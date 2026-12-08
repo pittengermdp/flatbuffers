@@ -666,6 +666,15 @@ flatc(RUST_OPTS, prefix="more_defaults", schema="more_defaults.fbs")
 # Generate exact float default code for Rust tests
 flatc(RUST_STANDALONE_OPTS, schema="rust_float_defaults_test.fbs")
 
+# Single-file output of a schema with an include. The schema path needs a
+# directory part, otherwise flatc records no declaration file and references to
+# included definitions are never written as cross-file paths.
+flatc(
+    RUST_STANDALONE_OPTS + ["--rust-serialize"],
+    include="rust_gen_all_test",
+    schema="rust_gen_all_test/rust_gen_all_test.fbs",
+)
+
 # Generate the schema evolution tests
 flatc(
     CPP_OPTS + ["--scoped-enums"],

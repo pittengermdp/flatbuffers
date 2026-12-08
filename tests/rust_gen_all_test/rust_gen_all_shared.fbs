@@ -1,0 +1,18 @@
+// Included by rust_gen_all_test.fbs: every kind of definition another schema can
+// refer to.
+namespace GenAll.Shared;
+
+enum Mode : byte { Off = 0, On }
+
+struct Point {
+  x:int;
+  y:int;
+}
+
+table Leaf {
+  name:string;
+  mode:Mode;
+  at:Point;
+}
+
+union Choice { Leaf }
