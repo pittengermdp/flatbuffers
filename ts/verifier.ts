@@ -256,8 +256,7 @@ export interface VerifierOptions {
  * ```
  */
 export type VerifyResult<T> =
-  | { ok: true; value: T }
-  | { ok: false; error: VerificationError };
+  { ok: true; value: T } | { ok: false; error: VerificationError };
 
 const DEFAULT_MAX_DEPTH = 64;
 const DEFAULT_MAX_TABLES = 1_000_000;
