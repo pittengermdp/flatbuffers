@@ -1246,7 +1246,7 @@ class Int8ListReader extends Reader<List<int>> {
   /// If true, the returned unmodifiable list lazily reads bytes on access.
   /// Therefore, the underlying buffer must not change while accessing the list.
   ///
-  /// If false, reads the whole list immediately as an Uint8List.
+  /// If false, reads the whole list immediately as an Int8List.
   final bool lazy;
 
   const Int8ListReader({this.lazy = true});
@@ -1259,7 +1259,7 @@ class Int8ListReader extends Reader<List<int>> {
   @pragma('vm:prefer-inline')
   List<int> read(BufferContext bc, int offset) {
     final listOffset = bc.derefObject(offset);
-    if (lazy) return _FbUint8List(bc, listOffset);
+    if (lazy) return _FbInt8List(bc, listOffset);
 
     final length = bc._getUint32(listOffset);
     final result = Int8List(length);
