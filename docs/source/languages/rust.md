@@ -89,18 +89,23 @@ For example, here is how you would read a FlatBuffer binary file in Rust:
 First, include the library and generated code. Then read the file into
 a `u8` vector, which you pass, as a byte slice, to `root_as_monster()`.
 
+Include the generated file as a `pub mod` of a library crate, so that what it
+declares is part of your public API. Mounted in a binary, or as a private module,
+every accessor you do not call is reported as `dead_code`.
+
 This full example program is available in the Rust test suite:
 [monster_example.rs](https://github.com/google/flatbuffers/blob/master/tests/rust_usage_test/bin/monster_example.rs)
 
 It can be run by `cd`ing to the `rust_usage_test` directory and executing: `cargo run monster_example`.
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~{.rs}
-    extern crate flatbuffers;
-
-    #[allow(dead_code, unused_imports)]
+    // lib.rs
     #[path = "../../monster_test_generated.rs"]
-    mod monster_test_generated;
+    pub mod monster_test_generated;
     pub use monster_test_generated::my_game;
+
+    // main.rs, with `my_crate` standing for the name of your package
+    use my_crate::my_game;
 
     use std::io::Read;
 

@@ -2,7 +2,6 @@
 // @generated
 extern crate alloc;
 
-#[allow(unused_imports, dead_code)]
 pub mod reflection {
     extern crate alloc;
 
@@ -22,7 +21,6 @@ pub mod reflection {
         since = "2.0.0",
         note = "Use associated constants instead. This will no longer be generated in 2021."
     )]
-    #[allow(non_camel_case_types)]
     pub const ENUM_VALUES_BASE_TYPE: [BaseType; 20] = [
         BaseType::None,
         BaseType::UType,
@@ -165,7 +163,6 @@ pub mod reflection {
         }
 
         #[inline]
-        #[allow(clippy::wrong_self_convention)]
         fn from_little_endian(v: i8) -> Self {
             let b = i8::from_le(v);
             Self(b)
@@ -184,7 +181,6 @@ pub mod reflection {
 
     impl ::flatbuffers::SimpleToVerifyInSlice for BaseType {}
 
-    #[allow(non_upper_case_globals)]
     mod bitflags_advanced_features {
         ::flatbuffers::bitflags::bitflags! {
             /// New schema language features that are not supported by old code generators.
@@ -228,7 +224,6 @@ pub mod reflection {
         }
 
         #[inline]
-        #[allow(clippy::wrong_self_convention)]
         fn from_little_endian(v: u64) -> Self {
             let b = u64::from_le(v);
             Self::from_bits_retain(b)
@@ -246,8 +241,6 @@ pub mod reflection {
     }
 
     impl ::flatbuffers::SimpleToVerifyInSlice for AdvancedFeatures {}
-
-    pub enum TypeOffset {}
 
     #[derive(Copy, Clone, PartialEq, Eq)]
     pub struct Type<'a> {
@@ -281,7 +274,6 @@ pub mod reflection {
             Self { tab: table }
         }
 
-        #[allow(unused_mut)]
         #[must_use]
         pub fn create<
             'bldr: 'args,
@@ -497,8 +489,6 @@ pub mod reflection {
         }
     }
 
-    pub enum KeyValueOffset {}
-
     #[derive(Copy, Clone, PartialEq, Eq)]
     pub struct KeyValue<'a> {
         pub tab: ::flatbuffers::Table<'a>,
@@ -527,7 +517,6 @@ pub mod reflection {
             Self { tab: table }
         }
 
-        #[allow(unused_mut)]
         #[must_use]
         pub fn create<
             'bldr: 'args,
@@ -669,8 +658,6 @@ pub mod reflection {
         }
     }
 
-    pub enum EnumValOffset {}
-
     #[derive(Copy, Clone, PartialEq, Eq)]
     pub struct EnumVal<'a> {
         pub tab: ::flatbuffers::Table<'a>,
@@ -702,7 +689,6 @@ pub mod reflection {
             Self { tab: table }
         }
 
-        #[allow(unused_mut)]
         #[must_use]
         pub fn create<
             'bldr: 'args,
@@ -952,8 +938,6 @@ pub mod reflection {
         }
     }
 
-    pub enum EnumOffset {}
-
     #[derive(Copy, Clone, PartialEq, Eq)]
     pub struct Enum<'a> {
         pub tab: ::flatbuffers::Table<'a>,
@@ -987,7 +971,6 @@ pub mod reflection {
             Self { tab: table }
         }
 
-        #[allow(unused_mut)]
         #[must_use]
         pub fn create<
             'bldr: 'args,
@@ -1326,8 +1309,6 @@ pub mod reflection {
         }
     }
 
-    pub enum FieldOffset {}
-
     #[derive(Copy, Clone, PartialEq, Eq)]
     pub struct Field<'a> {
         pub tab: ::flatbuffers::Table<'a>,
@@ -1368,7 +1349,6 @@ pub mod reflection {
             Self { tab: table }
         }
 
-        #[allow(unused_mut)]
         #[must_use]
         pub fn create<
             'bldr: 'args,
@@ -1844,8 +1824,6 @@ pub mod reflection {
         }
     }
 
-    pub enum ObjectOffset {}
-
     #[derive(Copy, Clone, PartialEq, Eq)]
     pub struct Object<'a> {
         pub tab: ::flatbuffers::Table<'a>,
@@ -1880,7 +1858,6 @@ pub mod reflection {
             Self { tab: table }
         }
 
-        #[allow(unused_mut)]
         #[must_use]
         pub fn create<
             'bldr: 'args,
@@ -2225,8 +2202,6 @@ pub mod reflection {
         }
     }
 
-    pub enum RPCCallOffset {}
-
     #[derive(Copy, Clone, PartialEq, Eq)]
     pub struct RPCCall<'a> {
         pub tab: ::flatbuffers::Table<'a>,
@@ -2258,7 +2233,6 @@ pub mod reflection {
             Self { tab: table }
         }
 
-        #[allow(unused_mut)]
         #[must_use]
         pub fn create<
             'bldr: 'args,
@@ -2525,8 +2499,6 @@ pub mod reflection {
         }
     }
 
-    pub enum ServiceOffset {}
-
     #[derive(Copy, Clone, PartialEq, Eq)]
     pub struct Service<'a> {
         pub tab: ::flatbuffers::Table<'a>,
@@ -2558,7 +2530,6 @@ pub mod reflection {
             Self { tab: table }
         }
 
-        #[allow(unused_mut)]
         #[must_use]
         pub fn create<
             'bldr: 'args,
@@ -2829,8 +2800,6 @@ pub mod reflection {
         }
     }
 
-    pub enum SchemaFileOffset {}
-
     /// File specific information.
     /// Symbols declared within a file may be recovered by iterating over all
     /// symbols and examining the `declaration_file` field.
@@ -2862,7 +2831,6 @@ pub mod reflection {
             Self { tab: table }
         }
 
-        #[allow(unused_mut)]
         #[must_use]
         pub fn create<
             'bldr: 'args,
@@ -3022,8 +2990,6 @@ pub mod reflection {
         }
     }
 
-    pub enum SchemaOffset {}
-
     #[derive(Copy, Clone, PartialEq, Eq)]
     pub struct Schema<'a> {
         pub tab: ::flatbuffers::Table<'a>,
@@ -3058,7 +3024,6 @@ pub mod reflection {
             Self { tab: table }
         }
 
-        #[allow(unused_mut)]
         #[must_use]
         pub fn create<
             'bldr: 'args,
@@ -3196,7 +3161,10 @@ pub mod reflection {
             // which contains a valid value in this slot
             unsafe {
                 self.tab
-                    .get::<AdvancedFeatures>(Schema::VT_ADVANCED_FEATURES, Some(Default::default()))
+                    .get::<AdvancedFeatures>(
+                        Schema::VT_ADVANCED_FEATURES,
+                        Some(AdvancedFeatures::default()),
+                    )
                     .unwrap()
             }
         }
@@ -3301,7 +3269,7 @@ pub mod reflection {
                 file_ext: None,
                 root_table: None,
                 services: None,
-                advanced_features: Default::default(),
+                advanced_features: AdvancedFeatures::default(),
                 fbs_files: None,
             }
         }
@@ -3372,7 +3340,7 @@ pub mod reflection {
             self.fbb_.push_slot::<AdvancedFeatures>(
                 Schema::VT_ADVANCED_FEATURES,
                 advanced_features,
-                Default::default(),
+                AdvancedFeatures::default(),
             );
         }
 
