@@ -1,4 +1,6 @@
 import groovy.xml.XmlParser
+import javax.inject.Inject
+import org.gradle.process.ExecOperations
 
 plugins {
   kotlin("multiplatform")
@@ -50,24 +52,22 @@ benchmark {
 kotlin {
   jvm {
     compilations {
-      val main by getting {}
+      val main = getByName("main")
       // custom benchmark compilation
-      val benchmarks by
-        compilations.creating {
-          defaultSourceSet {
-            dependencies {
-              // Compile against the main compilation's compile classpath and outputs:
-              implementation(main.compileDependencyFiles + main.output.classesDirs)
-            }
+      create("benchmarks") {
+        defaultSourceSet {
+          dependencies {
+            // Compile against the main compilation's compile classpath and outputs:
+            implementation(main.compileDependencyFiles + main.output.classesDirs)
           }
         }
+      }
     }
   }
 
   sourceSets {
-    val jvmMain by getting {
+    getByName("jvmMain") {
       dependencies {
-        implementation(kotlin("stdlib-common"))
         implementation(project(":flatbuffers-kotlin"))
         implementation(libs.kotlinx.benchmark.runtime)
         // json serializers
@@ -76,10 +76,12 @@ kotlin {
       }
       kotlin.srcDir("src/jvmMain/generated/kotlin/")
       kotlin.srcDir("src/jvmMain/generated/java/")
-      kotlin.srcDir("../../java/src/main/java")
     }
   }
 }
+
+// The Java runtime, benchmarked against the Kotlin one, is compiled by javac.
+the<SourceSetContainer>().named("jvmMain") { java.srcDir("../../java/src/main/java") }
 
 // This task download all JSON files used for benchmarking
 tasks.register<de.undercouch.gradle.tasks.download.Download>("downloadMultipleFiles") {
@@ -100,10 +102,7 @@ abstract class GenerateFBTestClasses : DefaultTask() {
 
   @get:Input abstract val variants: ListProperty<String>
 
-  @Inject
-  protected open fun getExecActionFactory(): org.gradle.process.internal.ExecActionFactory? {
-    throw UnsupportedOperationException()
-  }
+  @get:Inject abstract val execOperations: ExecOperations
 
   init {
     includeFolder.set("")
@@ -111,7 +110,6 @@ abstract class GenerateFBTestClasses : DefaultTask() {
 
   @TaskAction
   fun compile() {
-    val execAction = getExecActionFactory()!!.newExecAction()
     val sources = inputFiles.asPath.split(":")
     val langs = variants.get().map { "--$it" }
     val args = mutableListOf("flatc", "-o", outputFolder.get(), *langs.toTypedArray())
@@ -121,8 +119,7 @@ abstract class GenerateFBTestClasses : DefaultTask() {
     }
     args.addAll(sources)
     println(args)
-    execAction.commandLine = args
-    print(execAction.execute())
+    print(execOperations.exec { commandLine(args) })
   }
 }
 
@@ -141,9 +138,6 @@ tasks.register<GenerateFBTestClasses>("generateFBTestClassesJava") {
   variants.addAll("kotlin")
 }
 
-project.tasks.forEach {
-  if (it.name.contains("compileKotlin")) {
-    it.dependsOn("generateFBTestClassesKt")
-    it.dependsOn("generateFBTestClassesJava")
-  }
-}
+tasks
+  .matching { it.name.contains("compileKotlin") }
+  .configureEach { dependsOn("generateFBTestClassesKt", "generateFBTestClassesJava") }

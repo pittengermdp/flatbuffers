@@ -37,7 +37,7 @@ if (secretPropsFile.exists()) {
   ext["ossrhPassword"] = System.getenv("OSSRH_PASSWORD")
 }
 
-val javadocJar by tasks.registering(Jar::class) { archiveClassifier.set("javadoc") }
+val javadocJar = tasks.register<Jar>("javadocJar") { archiveClassifier.set("javadoc") }
 
 fun getExtraString(name: String) = ext[name]?.toString()
 

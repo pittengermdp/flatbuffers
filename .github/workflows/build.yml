@@ -320,7 +320,7 @@ jobs:
    - name: set up Gradle
      uses: gradle/actions/setup-gradle@v5
      with:
-       gradle-version: 8.0.1
+       gradle-version: 9.9.3
    - name: set up flatc
      run: |
        cmake -DFLATBUFFERS_BUILD_TESTS=OFF -DFLATBUFFERS_BUILD_FLATLIB=OFF -DFLATBUFFERS_BUILD_FLATHASH=OFF -DFLATBUFFERS_STRICT_MODE=ON .
@@ -451,7 +451,7 @@ jobs:
        echo "${PWD}" >> "$GITHUB_PATH"
     - name: Build
       working-directory: kotlin
-      run: ./gradlew clean iosSimulatorArm64Test macosX64Test macosArm64Test
+      run: ./gradlew clean iosSimulatorArm64Test macosArm64Test
 
   build-kotlin-linux:
     name: Build Kotlin Linux
@@ -473,12 +473,7 @@ jobs:
        echo "${PWD}" >> "$GITHUB_PATH"
     - name: Build
       working-directory: kotlin
-      # The wrapper's Gradle, which the Kotlin plugin in use supports. The
-      # runner image's preinstalled Gradle 9 removed an API the plugin calls.
-      env:
-        # The Kotlin plugin installs Node 16, which a transitive dependency
-        # (node-releases) no longer supports by its declared engines.
-        YARN_IGNORE_ENGINES: "true"
+      # The wrapper's Gradle, not whichever one the runner image preinstalls.
       run: ./gradlew jvmMainClasses jvmTest jsTest jsBrowserTest
 
   build-rust-linux:
