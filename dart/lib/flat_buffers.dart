@@ -1273,7 +1273,7 @@ class Int8ListReader extends Reader<List<int>> {
 
 /// The list backed by 64-bit values - Uint64 length and Float64.
 class _FbFloat64List extends _FbList<double> {
-  _FbFloat64List(BufferContext bc, int offset) : super(bc, offset);
+  _FbFloat64List(super.bc, super.offset);
 
   @override
   @pragma('vm:prefer-inline')
@@ -1282,7 +1282,7 @@ class _FbFloat64List extends _FbList<double> {
 
 /// The list backed by 32-bit values - Float32.
 class _FbFloat32List extends _FbList<double> {
-  _FbFloat32List(BufferContext bc, int offset) : super(bc, offset);
+  _FbFloat32List(super.bc, super.offset);
 
   @override
   @pragma('vm:prefer-inline')
@@ -1333,7 +1333,7 @@ abstract class _FbList<E> extends Object with ListMixin<E> implements List<E> {
 
 /// List backed by 32-bit unsigned integers.
 class _FbUint32List extends _FbList<int> {
-  _FbUint32List(BufferContext bc, int offset) : super(bc, offset);
+  _FbUint32List(super.bc, super.offset);
 
   @override
   @pragma('vm:prefer-inline')
@@ -1342,7 +1342,7 @@ class _FbUint32List extends _FbList<int> {
 
 /// List backed by 16-bit unsigned integers.
 class _FbUint16List extends _FbList<int> {
-  _FbUint16List(BufferContext bc, int offset) : super(bc, offset);
+  _FbUint16List(super.bc, super.offset);
 
   @override
   @pragma('vm:prefer-inline')
@@ -1351,7 +1351,7 @@ class _FbUint16List extends _FbList<int> {
 
 /// List backed by 8-bit unsigned integers.
 class _FbUint8List extends _FbList<int> {
-  _FbUint8List(BufferContext bc, int offset) : super(bc, offset);
+  _FbUint8List(super.bc, super.offset);
 
   @override
   @pragma('vm:prefer-inline')
@@ -1360,7 +1360,7 @@ class _FbUint8List extends _FbList<int> {
 
 /// List backed by 8-bit signed integers.
 class _FbInt8List extends _FbList<int> {
-  _FbInt8List(BufferContext bc, int offset) : super(bc, offset);
+  _FbInt8List(super.bc, super.offset);
 
   @override
   @pragma('vm:prefer-inline')
@@ -1369,7 +1369,7 @@ class _FbInt8List extends _FbList<int> {
 
 /// List backed by 8-bit unsigned integers.
 class _FbBoolList extends _FbList<bool> {
-  _FbBoolList(BufferContext bc, int offset) : super(bc, offset);
+  _FbBoolList(super.bc, super.offset);
 
   @override
   @pragma('vm:prefer-inline')

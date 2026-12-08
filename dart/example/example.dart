@@ -27,10 +27,10 @@ void main() {
 
 void builderTest() {
   final builder = fb.Builder(initialSize: 1024);
-  final int? weaponOneName = builder.writeString("Sword");
+  final int weaponOneName = builder.writeString("Sword");
   final int weaponOneDamage = 3;
 
-  final int? weaponTwoName = builder.writeString("Axe");
+  final int weaponTwoName = builder.writeString("Axe");
   final int weaponTwoDamage = 5;
 
   final swordBuilder = my_game.WeaponBuilder(builder)
@@ -46,7 +46,7 @@ void builderTest() {
   final int axe = axeBuilder.finish();
 
   // Serialize a name for our monster, called "Orc".
-  final int? name = builder.writeString('Orc');
+  final int name = builder.writeString('Orc');
 
   // Create a list representing the inventory of the Orc. Each number
   // could correspond to an item that can be claimed after he is slain.
