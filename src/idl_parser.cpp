@@ -929,33 +929,31 @@ CheckedError Parser::ParseMapType(Type &type, bool is_set) {
 
   EXPECT('>');
 
-  // The entry table is named after its key and value types. A forward
-  // referenced type still carries its name as written (`X.P`), so the namespace
-  // is cut off to give the same name wherever the type is declared.
-  auto type_name_for = [](const Type& t, bool qualified) -> std::string {
+  // An entry table's name depends only on the namespace of the map and on its
+  // key and value types, never on what else has been parsed: two schemas that
+  // do not know of each other must not give one name to different tables. So a
+  // type from another namespace carries that namespace.
+  auto type_name_for = [this](const Type& t) -> std::string {
     if (!t.enum_def && !t.struct_def) {
       return IsString(t) ? "string" : TypeName(t.base_type);
     }
     const Definition& def = t.enum_def
                                 ? static_cast<const Definition&>(*t.enum_def)
                                 : static_cast<const Definition&>(*t.struct_def);
-    const auto dot = def.name.rfind('.');
-    if (!qualified) {
-      return dot == std::string::npos ? def.name : def.name.substr(dot + 1);
-    }
-    std::string name =
-        dot == std::string::npos
+    // A forward referenced type still carries its name as written (`X.P`).
+    const std::string full =
+        def.name.find('.') == std::string::npos
             ? def.defined_namespace->GetFullyQualifiedName(def.name)
             : def.name;
-    std::replace(name.begin(), name.end(), '.', '_');
-    return name;
+    const std::string name = full.substr(full.rfind('.') + 1);
+    if (full == current_namespace_->GetFullyQualifiedName(name)) return name;
+    std::string qualified = full == name ? "global_" + name : full;
+    std::replace(qualified.begin(), qualified.end(), '.', '_');
+    return qualified;
   };
-  auto name_stem = [&](bool qualified) {
-    std::string stem = is_set ? "__Set_" : "__Map_";
-    stem += type_name_for(key_type, qualified);
-    if (!is_set) stem += "_" + type_name_for(value_type, qualified);
-    return stem;
-  };
+  std::string stem = is_set ? "__Set_" : "__Map_";
+  stem += type_name_for(key_type);
+  if (!is_set) stem += "_" + type_name_for(value_type);
 
   // Names alone do not tell `X.P` from `Y.P`, so an entry table is only reused
   // when its key and value types are the ones asked for.
@@ -967,13 +965,12 @@ CheckedError Parser::ParseMapType(Type &type, bool is_set) {
            (is_set || (value && value->value.type == value_type));
   };
 
-  // The plain name is tried first. When another entry table holds it, the next
-  // is the name with the types' namespaces, then numbered ones.
+  // Underscores can still spell one name for different types (`A_B` + `C` and
+  // `A` + `B_C`): the later entry table is then numbered.
   StructDef* entry_struct = nullptr;
-  for (int attempt = 1; !entry_struct; ++attempt) {
-    std::string entry_name = name_stem(attempt > 1);
-    if (attempt > 2) entry_name += "_" + NumToString(attempt - 1);
-    entry_name += "_Entry";
+  for (int number = 1; !entry_struct; ++number) {
+    const std::string entry_name =
+        stem + (number > 1 ? "_" + NumToString(number) : "") + "_Entry";
 
     // Entry structs are stored under their fully-qualified name. One declared
     // in the global namespace is shared with every other namespace.

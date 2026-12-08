@@ -95,7 +95,7 @@
       "required" : ["key"],
       "additionalProperties" : false
     },
-    "CanonicalJson___Map_Mode_string_Entry" : {
+    "CanonicalJson___Map_CanonicalJsonInc_Mode_string_Entry" : {
       "type" : "object",
       "properties" : {
         "key" : {

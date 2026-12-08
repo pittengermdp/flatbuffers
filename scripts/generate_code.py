@@ -688,15 +688,23 @@ flatc(
     schema="rust_map_set_test.fbs",
 )
 
-# map and set entry tables across an include, without --gen-all: the including
-# schema's output has to name the entry tables the included one declares.
+# map and set entry tables across includes, without --gen-all: the including
+# schema's output has to name the entry tables the included ones declare, and
+# the C++ headers of two schemas that declare the same one have to compile
+# together.
+MAP_ENTRY_INCLUDE_SCHEMAS = [
+    "map_entry_include_test/map_entry_base.fbs",
+    "map_entry_include_test/map_entry_sibling.fbs",
+    "map_entry_include_test/map_entry_include_test.fbs",
+]
 flatc(
     BASE_OPTS + ["--rust", "--gen-name-strings", "--rust-serialize"],
-    include="rust_map_include_test",
-    schema=[
-        "rust_map_include_test/rust_map_entry_base.fbs",
-        "rust_map_include_test/rust_map_include_test.fbs",
-    ],
+    schema=MAP_ENTRY_INCLUDE_SCHEMAS,
+)
+flatc(
+    BASE_OPTS + ["--cpp", "--gen-compare"],
+    prefix="map_entry_include_test",
+    schema=MAP_ENTRY_INCLUDE_SCHEMAS,
 )
 
 # Generate the schema evolution tests

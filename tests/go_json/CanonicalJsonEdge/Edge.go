@@ -147,10 +147,10 @@ func (t_ *EdgeT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 		for i_, e_ := range leavesEntries_ {
 			keyOffset_ := builder_.CreateString(e_.k)
 			valOffset_ := e_.v.Pack(builder_)
-			__Map_string_Leaf_EntryStart(builder_)
-			__Map_string_Leaf_EntryAddKey(builder_, keyOffset_)
-			__Map_string_Leaf_EntryAddValue(builder_, valOffset_)
-			leavesOffsets_[i_] = __Map_string_Leaf_EntryEnd(builder_)
+			__Map_string_value_Leaf_EntryStart(builder_)
+			__Map_string_value_Leaf_EntryAddKey(builder_, keyOffset_)
+			__Map_string_value_Leaf_EntryAddValue(builder_, valOffset_)
+			leavesOffsets_[i_] = __Map_string_value_Leaf_EntryEnd(builder_)
 		}
 		EdgeStartLeavesVector(builder_, leavesLength_)
 		for i_ := leavesLength_ - 1; i_ >= 0; i_-- {
@@ -234,7 +234,7 @@ func (rcv_ *Edge) UnPackTo(t_ *EdgeT) {
 	leavesLength_ := rcv_.LeavesLength()
 	t_.Leaves = make(map[string]*value.LeafT, leavesLength_)
 	for j_ := 0; j_ < leavesLength_; j_++ {
-		x_ := __Map_string_Leaf_Entry{}
+		x_ := __Map_string_value_Leaf_Entry{}
 		rcv_.Leaves(&x_, j_)
 		t_.Leaves[string(x_.Key())] = x_.Value(nil).UnPack()
 	}
@@ -352,7 +352,7 @@ func (rcv_ *Edge) UnpackFields(fields_ ...string) *EdgeT {
 		leavesLength_ := rcv_.LeavesLength()
 		t_.Leaves = make(map[string]*value.LeafT, leavesLength_)
 		for j_ := 0; j_ < leavesLength_; j_++ {
-			x_ := __Map_string_Leaf_Entry{}
+			x_ := __Map_string_value_Leaf_Entry{}
 			rcv_.Leaves(&x_, j_)
 			t_.Leaves[string(x_.Key())] = x_.Value(nil).UnPack()
 		}
@@ -850,7 +850,7 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, 28); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_string_Leaf_Entry); err_ != nil {
+		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_string_value_Leaf_Entry); err_ != nil {
 			return err_
 		}
 	}
@@ -1113,7 +1113,7 @@ func (rcv_ *Edge) BoolsLength() int {
 	return 0
 }
 
-func (rcv_ *Edge) Leaves(obj_ *__Map_string_Leaf_Entry, j_ int) bool {
+func (rcv_ *Edge) Leaves(obj_ *__Map_string_value_Leaf_Entry, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(28))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
@@ -1125,7 +1125,7 @@ func (rcv_ *Edge) Leaves(obj_ *__Map_string_Leaf_Entry, j_ int) bool {
 	return false
 }
 
-func (rcv_ *Edge) LeavesByKey(obj_ *__Map_string_Leaf_Entry, key_ string) bool {
+func (rcv_ *Edge) LeavesByKey(obj_ *__Map_string_value_Leaf_Entry, key_ string) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(28))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
