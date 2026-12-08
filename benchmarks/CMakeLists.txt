@@ -2,9 +2,9 @@
 # flatbuffers. This requires both that benchmark library and its dependency gtest
 # to build. Instead of including them here or doing a submodule, this uses
 # FetchContent (https://cmake.org/cmake/help/latest/module/FetchContent.html) to
-# grab the dependencies at config time. This requires CMake 3.14 or higher.
+# grab the dependencies at config time. This requires CMake 3.16 or higher.
 
-cmake_minimum_required(VERSION 3.14)
+cmake_minimum_required(VERSION 3.16)
 include(FetchContent)
 
 # No particular reason for the specific GIT_TAGs for the following repos, they
@@ -12,12 +12,12 @@ include(FetchContent)
 FetchContent_Declare(
     googletest
     GIT_REPOSITORY https://github.com/google/googletest.git
-    GIT_TAG        e2239ee6043f73722e7aa812a459f54a28552929 # release-1.11.0
+    GIT_TAG        063de7e9578f82b369302001269680b4b1553359 # v1.18.0
 )
 FetchContent_Declare(
     googlebenchmark
     GIT_REPOSITORY https://github.com/google/benchmark.git
-    GIT_TAG        0d98dba29d66e93259db7daa53a9327df767a415 # v1.6.1
+    GIT_TAG        a6b4a9f00b36c19af9997d68a1cf6e0b5b3d032c # v1.10.0
 )
 
 # For Windows: Prevent overriding the parent project's compiler/linker 
@@ -62,9 +62,9 @@ add_custom_command(
 # The main flatbuffers benchmark executable
 add_executable(flatbenchmark ${FlatBenchmark_SRCS})
 
-# Benchmark requires C++11 
+# GoogleTest requires C++17
 target_compile_features(flatbenchmark PRIVATE
-    cxx_std_11 # requires cmake 3.8
+    cxx_std_17 # requires cmake 3.8
 )
 
 target_compile_options(flatbenchmark
