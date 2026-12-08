@@ -1,6 +1,8 @@
 #ifndef TESTS_PARSER_TEST_H
 #define TESTS_PARSER_TEST_H
 
+#include <string>
+
 namespace flatbuffers {
 namespace tests {
 
@@ -28,6 +30,8 @@ void WarningsAsErrorsTest();
 void StringVectorDefaultsTest();
 void FieldIdentifierTest();
 void MapSetSyntaxTest();
+void MapSetEntryNameTest();
+void MapSetEntryIncludeTest(const std::string& tests_data_path);
 
 }  // namespace tests
 }  // namespace flatbuffers

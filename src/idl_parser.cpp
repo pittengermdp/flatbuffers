@@ -929,50 +929,91 @@ CheckedError Parser::ParseMapType(Type &type, bool is_set) {
 
   EXPECT('>');
 
-  // Build entry table name from type names
-  auto type_name_for = [](const Type &t) -> std::string {
-    if (IsString(t)) return "string";
-    if (t.enum_def) return t.enum_def->name;
-    if (t.struct_def) return t.struct_def->name;
-    return TypeName(t.base_type);
+  // The entry table is named after its key and value types. A forward
+  // referenced type still carries its name as written (`X.P`), so the namespace
+  // is cut off to give the same name wherever the type is declared.
+  auto type_name_for = [](const Type& t, bool qualified) -> std::string {
+    if (!t.enum_def && !t.struct_def) {
+      return IsString(t) ? "string" : TypeName(t.base_type);
+    }
+    const Definition& def = t.enum_def
+                                ? static_cast<const Definition&>(*t.enum_def)
+                                : static_cast<const Definition&>(*t.struct_def);
+    const auto dot = def.name.rfind('.');
+    if (!qualified) {
+      return dot == std::string::npos ? def.name : def.name.substr(dot + 1);
+    }
+    std::string name =
+        dot == std::string::npos
+            ? def.defined_namespace->GetFullyQualifiedName(def.name)
+            : def.name;
+    std::replace(name.begin(), name.end(), '.', '_');
+    return name;
+  };
+  auto name_stem = [&](bool qualified) {
+    std::string stem = is_set ? "__Set_" : "__Map_";
+    stem += type_name_for(key_type, qualified);
+    if (!is_set) stem += "_" + type_name_for(value_type, qualified);
+    return stem;
   };
 
-  std::string entry_name;
-  if (is_set) {
-    entry_name = "__Set_" + type_name_for(key_type) + "_Entry";
-  } else {
-    entry_name = "__Map_" + type_name_for(key_type) + "_" +
-                 type_name_for(value_type) + "_Entry";
-  }
+  // Names alone do not tell `X.P` from `Y.P`, so an entry table is only reused
+  // when its key and value types are the ones asked for.
+  auto is_reusable = [&](const StructDef* entry) {
+    if (!entry || entry->predecl) return false;
+    const FieldDef* key = entry->fields.Lookup("key");
+    const FieldDef* value = entry->fields.Lookup("value");
+    return key && key->value.type == key_type &&
+           (is_set || (value && value->value.type == value_type));
+  };
 
-  // Deduplication guard — reuse existing entry table if already created.
-  // Entry structs are stored under their fully-qualified name; look up both.
-  std::string qualified_entry_name =
-      current_namespace_->GetFullyQualifiedName(entry_name);
-  StructDef *entry_struct = LookupStruct(qualified_entry_name);
-  if (!entry_struct) entry_struct = LookupStruct(entry_name);
-  if (!entry_struct || entry_struct->predecl) {
-    ECHECK(StartStruct(entry_name, &entry_struct));
-    entry_struct->has_key = true;
-    entry_struct->sortbysize = false;
+  // The plain name is tried first. When another entry table holds it, the next
+  // is the name with the types' namespaces, then numbered ones.
+  StructDef* entry_struct = nullptr;
+  for (int attempt = 1; !entry_struct; ++attempt) {
+    std::string entry_name = name_stem(attempt > 1);
+    if (attempt > 2) entry_name += "_" + NumToString(attempt - 1);
+    entry_name += "_Entry";
 
-    // Add key field (marked as the sort key)
-    FieldDef *key_field;
-    ECHECK(AddField(*entry_struct, "key", key_type, &key_field));
-    key_field->key = true;
-    if (IsString(key_type)) {
-      key_field->presence = FieldDef::kRequired;
-    }
+    // Entry structs are stored under their fully-qualified name. One declared
+    // in the global namespace is shared with every other namespace.
+    StructDef* local =
+        LookupStruct(current_namespace_->GetFullyQualifiedName(entry_name));
+    StructDef* global = LookupStruct(entry_name);
+    if (is_reusable(local)) {
+      entry_struct = local;
+    } else if (is_reusable(global)) {
+      entry_struct = global;
+    } else if (!local || local->predecl) {
+      ECHECK(StartStruct(entry_name, &entry_struct));
+      entry_struct->has_key = true;
+      entry_struct->sortbysize = false;
+      // As ParseDecl does, so that a schema which includes this one knows
+      // which file declares the entry table.
+      if (!file_being_parsed_.empty() && !opts.project_root.empty()) {
+        entry_struct->declaration_file =
+            &GetPooledString(FilePath(opts.project_root, file_being_parsed_,
+                                      opts.binary_schema_absolute_paths));
+      }
 
-    // Add value field for maps only
-    if (!is_set) {
-      FieldDef *value_field;
-      ECHECK(AddField(*entry_struct, "value", value_type, &value_field));
-      // As ParseField does for a table field without a default: a scalar reads
-      // as its default when absent, anything else can be absent.
-      value_field->presence = IsScalar(value_type.base_type)
-                                  ? FieldDef::kDefault
-                                  : FieldDef::kOptional;
+      // Add key field (marked as the sort key)
+      FieldDef* key_field;
+      ECHECK(AddField(*entry_struct, "key", key_type, &key_field));
+      key_field->key = true;
+      if (IsString(key_type)) {
+        key_field->presence = FieldDef::kRequired;
+      }
+
+      // Add value field for maps only
+      if (!is_set) {
+        FieldDef* value_field;
+        ECHECK(AddField(*entry_struct, "value", value_type, &value_field));
+        // As ParseField does for a table field without a default: a scalar
+        // reads as its default when absent, anything else can be absent.
+        value_field->presence = IsScalar(value_type.base_type)
+                                    ? FieldDef::kDefault
+                                    : FieldDef::kOptional;
+      }
     }
   }
 

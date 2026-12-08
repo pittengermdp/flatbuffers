@@ -30,6 +30,20 @@ necessarily listed.
   `"0"`, and a struct value is optional when building an entry.
 * [Rust] **Breaking:** the entry types behind `map` and `set` are named in camel
   case (`__Map_string_int_Entry` is now `__MapStringIntEntry`).
+* `map` and `set` fields whose types share a name in two namespaces
+  (`map<string, X.P>` and `map<string, Y.P>`) no longer share one entry type,
+  which typed the second field as the first in every language. **Breaking:** the
+  second field now has the type the schema gives it. The first entry keeps its
+  name (`__Map_string_P_Entry`); a later one of the same name carries its types'
+  namespaces (`__Map_string_Y_P_Entry`), numbered if that is taken too.
+* The entry of a `map` value referenced before its declaration (`X.P`) is named
+  `__Map_string_P_Entry`, no longer `__Map_string_X.P_Entry`, which did not
+  compile.
+* [Rust] Output without `--gen-all` names a `map` or `set` entry type declared by
+  an included schema by its `crate::<include>_generated` path. Entry types of one
+  name in different namespaces are no longer numbered (`__MapStringIntEntry2` is
+  now `__MapStringIntEntry`). `.bfbs` reflection records the declaring file of
+  entry types.
 
 ## [0.5.10] (November 12 2026)
 

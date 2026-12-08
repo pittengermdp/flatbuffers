@@ -77,6 +77,10 @@ class RustNamer : public IdlNamer {
           name.compare(0, 6, "__Set_") != 0) {
         continue;
       }
+      // Entries of one name sit in different namespaces, which are different
+      // modules: they share one Rust name, so that a schema and the schemas
+      // that include it agree on what an entry is called.
+      if (entry_names_.count(name)) continue;
       // Camel case drops the separators, so two entries can come out alike
       // (`Side` + `DoorPanel` and `SideDoor` + `Panel`): number the later one.
       const std::string camel =
