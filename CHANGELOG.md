@@ -44,6 +44,16 @@ necessarily listed.
   name in different namespaces are no longer numbered (`__MapStringIntEntry2` is
   now `__MapStringIntEntry`). `.bfbs` reflection records the declaring file of
   entry types.
+* Dependencies, build tools and CI actions moved to current releases.
+* [Rust][FlexBuffers] **Breaking:** `flexbuffers` uses `bitflags` 2 and `num_enum` 0.7:
+  `BuilderOptions` follows the bitflags 2 API, the `TryFrom<u8>` error type of `BitWidth`
+  and `FlexBufferType` changed, and the crate needs a newer compiler than before.
+* [Kotlin] **Breaking:** the `macosX64` target is gone (Kotlin 2.5 does not compile it).
+  Building needs JDK 17 or later.
+* [C++] The benchmarks need C++17 and CMake 3.16.
+* [Go] The gRPC greeter example needs Go 1.26.
+* [Bazel] Module dependencies are current, including `aspect_rules_js` 3 and
+  `rules_swift` 4.
 
 ## [0.5.10] (November 12 2026)
 
