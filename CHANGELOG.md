@@ -9,6 +9,9 @@ necessarily listed.
 * [TS/JS][FlexBuffers] Adding a typed array or `DataView` writes only the bytes the view
   covers. It wrote the whole backing `ArrayBuffer`, so a `subarray` or a pooled Node
   `Buffer` put unrelated memory into the blob.
+* [Bazel][TS] `flatbuffer_ts_library` and `//ts:flatbuffers` build again, also from a
+  project that depends on the module. The module's TypeScript compiler repository is now
+  `flatbuffers_npm_typescript`.
 * Dependencies, build tools and CI actions moved to current releases.
 * [Rust][FlexBuffers] **Breaking:** `flexbuffers` uses `bitflags` 2 and `num_enum` 0.7:
   `BuilderOptions` follows the bitflags 2 API, the `TryFrom<u8>` error type of `BitWidth`

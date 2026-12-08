@@ -69,6 +69,9 @@ use_repo(npm, "flatbuffers_npm")
 node = use_extension("@rules_nodejs//nodejs:extensions.bzl", "node")
 use_repo(node, "nodejs_linux_amd64")
 
-rules_ts_ext = use_extension("@aspect_rules_ts//ts:extensions.bzl", "ext", dev_dependency = True)
-rules_ts_ext.deps()
-use_repo(rules_ts_ext, "npm_typescript")
+# The TypeScript compiler for //ts. A project that depends on this module needs
+# it too, so this is not a dev dependency. It is named for this module, so that
+# the project keeps "npm_typescript" and its TypeScript version to itself.
+rules_ts_ext = use_extension("@aspect_rules_ts//ts:extensions.bzl", "typescript")
+rules_ts_ext.deps(name = "flatbuffers_npm_typescript")
+use_repo(rules_ts_ext, "flatbuffers_npm_typescript")
