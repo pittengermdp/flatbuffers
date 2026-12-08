@@ -39,6 +39,8 @@ ts_project(
         ":index.ts",
     ],
     declaration = True,
+    tsc = "@flatbuffers_npm_typescript//:tsc",
+    tsc_worker = "@flatbuffers_npm_typescript//:tsc_worker",
     tsconfig = {
         "compilerOptions": {
             "module": "commonjs",
@@ -53,6 +55,7 @@ ts_project(
             "strict": True,
         },
     },
+    validator = "@flatbuffers_npm_typescript//:validator",
     visibility = ["//visibility:public"],
     deps = [
         ":node_modules/@types/node",
