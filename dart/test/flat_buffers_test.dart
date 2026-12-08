@@ -747,6 +747,31 @@ class BuilderTest {
     expect(items, orderedEquals(<int>[1, 2, 60000]));
   }
 
+  void test_writeList_ofInt8() {
+    List<int> byteList;
+    {
+      Builder builder = Builder(initialSize: 0);
+      int offset = builder.writeListInt8(<int>[-128, -1, 0, 1, 127]);
+      builder.finish(offset);
+      byteList = builder.buffer;
+    }
+    // read and verify
+    BufferContext buf = BufferContext.fromBytes(byteList);
+    const buffOffset = 8; // 32-bit offset to the list, + 32-bit length
+    for (final lazy in [true, false]) {
+      List<int> items = Int8ListReader(lazy: lazy).read(buf, 0);
+      expect(items, hasLength(5));
+      expect(items, orderedEquals(<int>[-128, -1, 0, 1, 127]));
+
+      // overwrite the buffer to verify the laziness
+      buf.buffer.setInt8(buffOffset + 1, -99);
+      expect(items, orderedEquals(<int>[-128, lazy ? -99 : -1, 0, 1, 127]));
+
+      // restore the previous value for the next loop
+      buf.buffer.setInt8(buffOffset + 1, -1);
+    }
+  }
+
   void test_writeList_ofUint8() {
     List<int> byteList;
     {

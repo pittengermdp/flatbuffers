@@ -22,6 +22,8 @@ necessarily listed.
   architecture) to `telemetry.aspect.build` by default. This repository turns that off;
   a project that depends on the module can too, with
   `common --repo_env=DO_NOT_TRACK=1` in its `.bazelrc`.
+* [Dart] `Int8ListReader` returns signed values when `lazy` is true, which is the default:
+  a stored -1 read back as 255.
 
 ## [0.5.11] (December 8 2026)
 
