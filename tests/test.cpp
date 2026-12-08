@@ -2388,6 +2388,8 @@ int FlatBufferTests(const std::string& tests_data_path) {
   FixedLengthArrayOperatorEqualTest();
   FieldIdentifierTest();
   MapSetSyntaxTest();
+  MapSetEntryNameTest();
+  MapSetEntryIncludeTest(tests_data_path);
   MapSetRoundTripTest();
   MapSetJsonRoundTripTest();
   MapSetJsonAllKindsTest();
