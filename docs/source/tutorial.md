@@ -417,13 +417,10 @@ generally involves two things:
 === "Rust"
 
     ```rust
-    // import the flatbuffers runtime library
-    extern crate flatbuffers;
-
-    // import the generated code
-    #[allow(dead_code, unused_imports)]
+    // import the generated code (in `lib.rs`, so that unused accessors are
+    // part of your public API rather than dead code)
     #[path = "./monster_generated.rs"]
-    mod monster_generated;
+    pub mod monster_generated;
     pub use monster_generated::my_game::sample::{root_as_monster,
                                                 Color, Equipment,
                                                 Monster, MonsterArgs,

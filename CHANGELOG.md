@@ -4,6 +4,20 @@ All major or breaking changes will be documented in this file, as well as any
 new features that should be highlighted. Minor fixes or improvements are not
 necessarily listed.
 
+## [Unreleased]
+
+* [Rust] Generated code is silent under `clippy::all`, `pedantic` and `nursery` on
+  nightly-2026-12-07 when it is part of a library's public API, and carries fewer
+  lint `allow` attributes. It uses standard-library APIs stabilized up to Rust 1.87
+  (tested on 1.99.0).
+* [Rust] **Breaking:** the unused `pub enum <Type>Offset {}` declarations are gone.
+* [Rust] **Breaking:** union accessors of a field whose name ends in `_` use a single
+  underscore (`type__as_x` is now `type_as_x`).
+* [Rust] **Breaking:** the `<file>_ns` alias imports and the `use super::*` of
+  `--rust-module-root-file` output are gone; paths are written out where used.
+* [Rust] **Breaking:** deserializing a `bit_flags` value that does not fit its
+  underlying type is now an error.
+
 ## [0.5.10] (November 12 2026)
 
 * [Rust] The `flatbuffers`, `flexbuffers` and `flatbuffers-reflection` crates are versioned

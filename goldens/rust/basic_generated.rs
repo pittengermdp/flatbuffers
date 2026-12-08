@@ -2,15 +2,11 @@
 // @generated
 extern crate alloc;
 
-#[allow(unused_imports, dead_code)]
 pub mod flatbuffers {
     extern crate alloc;
 
-    #[allow(unused_imports, dead_code)]
     pub mod goldens {
         extern crate alloc;
-
-        pub enum GalaxyOffset {}
 
         #[derive(Copy, Clone, PartialEq, Eq)]
         pub struct Galaxy<'a> {
@@ -37,7 +33,6 @@ pub mod flatbuffers {
                 Self { tab: table }
             }
 
-            #[allow(unused_mut)]
             #[must_use]
             pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
                 fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
@@ -124,8 +119,6 @@ pub mod flatbuffers {
             }
         }
 
-        pub enum UniverseOffset {}
-
         #[derive(Copy, Clone, PartialEq, Eq)]
         pub struct Universe<'a> {
             pub tab: ::flatbuffers::Table<'a>,
@@ -152,7 +145,6 @@ pub mod flatbuffers {
                 Self { tab: table }
             }
 
-            #[allow(unused_mut)]
             #[must_use]
             pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: ::flatbuffers::Allocator + 'bldr>(
                 fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,

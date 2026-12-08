@@ -19,6 +19,7 @@
 #include "idl_gen_rust.h"
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <set>
 
@@ -388,8 +389,6 @@ static bool GenerateRustModuleRootFile(const Parser& parser,
       for (auto it = sub_modules.begin(); it != sub_modules.end(); it++) {
         code += "pub mod " + it->first + " {";
         code.IncrementIdentLevel();
-        code += "#[allow(clippy::wildcard_imports)]";
-        code += "use super::*;";
         it->second.GenerateImports(code);
         code.DecrementIdentLevel();
         code += "} // " + it->first;
@@ -513,26 +512,7 @@ class RustGenerator : public BaseGenerator {
       code_.Clear();
       code_ += "// " + std::string(FlatBuffersGeneratedWarning());
       code_ += "// @generated";
-      code_ += "extern crate alloc;";
-      if (parser_.opts.generate_object_based_api) {
-        code_ += "#[allow(unused_imports)]";
-        code_ += "use alloc::vec::Vec;";
-        if (!AnyNamespaceHasStringTable()) {
-          code_ += "#[allow(unused_imports)]";
-          code_ += "use alloc::string::String;";
-        }
-        code_ += "#[allow(unused_imports)]";
-        code_ += "use alloc::boxed::Box;";
-        code_ += "#[allow(unused_imports)]";
-        code_ += "use alloc::string::ToString;";
-      }
-      if (parser_.opts.rust_serialize) {
-        code_ += "extern crate serde;";
-        code_ +=
-            "use self::serde::ser::{Serialize, Serializer, SerializeStruct};";
-      }
-      code_ += "#[allow(clippy::wildcard_imports)]";
-      code_ += "use super::*;";
+      GenExternCrates();
       cur_name_space_ = symbol.defined_namespace;
       gen_symbol(symbol);
 
@@ -581,7 +561,7 @@ class RustGenerator : public BaseGenerator {
 
     // Generate imports for the global scope in case no namespace is used
     // in the schema file.
-    GenNamespaceImports();
+    GenExternCrates();
 
     // Generate all code in their namespaces, once, because Rust does not
     // permit re-opening modules.
@@ -747,9 +727,9 @@ class RustGenerator : public BaseGenerator {
   // emits by default, where each schema becomes a `<file>_generated` module at
   // the crate root. `--rust-module-root-file` produces the other layout: a
   // single `mod.rs` mounts every namespace as a nested `pub mod`, so there is
-  // no `crate::<file>_generated` to name, and the `use super::*;` chain that
-  // mod.rs sets up is what makes the relative path resolve. Emitting the
-  // absolute form under a module root yields E0433 (cannot find
+  // no `crate::<file>_generated` to name, and WrapInNameSpace's relative path
+  // is the one that resolves. Emitting the absolute form under a module root
+  // yields E0433 (cannot find
   // `<file>_generated` in `crate`), which is what the Rust test crate hit.
   bool NeedsCrossFilePath(const Definition& def) const {
     return def.declaration_file && !IsFromCurrentFile(def) &&
@@ -772,12 +752,63 @@ class RustGenerator : public BaseGenerator {
 
   std::string WrapInNameSpace(const Namespace* ns,
                               const std::string& name) const {
+    // Under --rust-module-root-file every definition has a file module of its
+    // own, one level below its namespace's module, so each path starts by
+    // leaving the file.
+    if (parser_.opts.rust_module_root_file) {
+      return "super::" + GetRelativeNamespaceTraversal(CurrentNameSpace(), ns) +
+             name;
+    }
     if (CurrentNameSpace() == ns) {
       if (IsRustPreludeType(name)) return "self::" + name;
       return name;
     }
     std::string prefix = GetRelativeNamespaceTraversal(CurrentNameSpace(), ns);
     return prefix + name;
+  }
+
+  // `path` as it is written inside a string literal or a doc comment, where the
+  // `super::` that leaves a module-root file module would only be noise.
+  std::string PathForText(const std::string& path) const {
+    const std::string leave_file = "super::";
+    if (parser_.opts.rust_module_root_file &&
+        path.compare(0, leave_file.size(), leave_file) == 0) {
+      return path.substr(leave_file.size());
+    }
+    return path;
+  }
+
+  // The path of an enum type as referenced from the code being generated.
+  std::string EnumTypePath(const EnumDef& enum_def) const {
+    if (NeedsCrossFilePath(enum_def)) {
+      return CrossFileNamespacePath(enum_def) + namer_.Type(enum_def);
+    }
+    return WrapInNameSpace(enum_def.defined_namespace, namer_.Type(enum_def));
+  }
+
+  // How generated code spells one value of an enum, given the path of the enum
+  // type. A value whose schema name starts with `_` (a numbered code such as
+  // `_13`) has an associated constant of that name, but using it is
+  // clippy::used_underscore_items, so such a value is built from its number.
+  // Bit-flags have no public field to build from.
+  std::string EnumValueExpr(const EnumDef& enum_def, const EnumVal& ev,
+                            const std::string& type_path) const {
+    const std::string variant = namer_.Variant(ev);
+    if (!IsBitFlagsEnum(enum_def) && !variant.empty() && variant[0] == '_') {
+      return type_path + "(" + GroupIntLiteral(enum_def.ToString(ev)) + ")";
+    }
+    return type_path + "::" + variant;
+  }
+
+  // Sets {{FIELD}} and {{FIELD_STEM}}. The stem is the field name without the
+  // underscore that escapes a keyword, for identifiers that continue after it:
+  // `type_` + `_as_x` would be a double underscore (non_snake_case).
+  void SetFieldName(const FieldDef& field) {
+    const std::string name = FieldName(field);
+    std::string stem = name;
+    while (!stem.empty() && stem.back() == '_') stem.pop_back();
+    code_.SetValue("FIELD", name);
+    code_.SetValue("FIELD_STEM", stem);
   }
 
   // Names every generated table type's own static builder-offset function
@@ -997,13 +1028,13 @@ class RustGenerator : public BaseGenerator {
              "));";
     }
     return " e.sort_by(|a, b| a." + key_field + ".partial_cmp(&b." + key_field +
-           ").unwrap_or(::std::cmp::Ordering::Equal));";
+           ").unwrap_or(::core::cmp::Ordering::Equal));";
   }
 
   // Produce the Rust type string for a map key (must be Hash + Eq + Clone).
   // Keys may be strings, scalars, or enums.
   std::string RustKeyType(const Type& type) const {
-    if (IsString(type)) return "String";
+    if (IsString(type)) return "alloc::string::String";
     if (type.enum_def) return WrapInNameSpace(*type.enum_def);
     // Scalar: delegate to GetTypeBasic which reads from FLATBUFFERS_GEN_TYPES.
     return GetTypeBasic(type);
@@ -1012,14 +1043,15 @@ class RustGenerator : public BaseGenerator {
   // Produce the Rust native type string for a map value.
   // Values may be strings, scalars, enums, structs, or tables.
   std::string RustValueType(const Type& type) {
-    if (IsString(type)) return "String";
+    if (IsString(type)) return "alloc::string::String";
     if (type.base_type == BASE_TYPE_STRUCT) {
       if (type.struct_def->fixed) {
         // Inline struct — use native name directly.
         return NamespacedNativeName(*type.struct_def);
       }
       // Table — Box to avoid infinite types.
-      return "Box<" + NamespacedNativeName(*type.struct_def) + ">";
+      return "alloc::boxed::Box<" + NamespacedNativeName(*type.struct_def) +
+             ">";
     }
     if (type.enum_def) return WrapInNameSpace(*type.enum_def);
     if (type.base_type == BASE_TYPE_FLOAT ||
@@ -1104,7 +1136,8 @@ class RustGenerator : public BaseGenerator {
     for (auto it = enum_def.Vals().begin(); it != enum_def.Vals().end(); ++it) {
       const auto& ev = **it;
       code_.SetValue("VARIANT", namer_.Variant(ev));
-      code_.SetValue("VALUE", enum_def.ToString(ev));
+      code_.SetValue("VALUE", GroupIntLiteral(enum_def.ToString(ev)));
+      code_.SetValue("SELF_VALUE", EnumValueExpr(enum_def, ev, "Self"));
       code_.IncrementIdentLevel();
       cb(ev);
       code_.DecrementIdentLevel();
@@ -1134,15 +1167,15 @@ class RustGenerator : public BaseGenerator {
     const EnumVal* minv = enum_def.MinValue();
     const EnumVal* maxv = enum_def.MaxValue();
     FLATBUFFERS_ASSERT(minv && maxv);
-    code_.SetValue("ENUM_MIN_BASE_VALUE", enum_def.ToString(*minv));
-    code_.SetValue("ENUM_MAX_BASE_VALUE", enum_def.ToString(*maxv));
+    code_.SetValue("ENUM_MIN_BASE_VALUE",
+                   GroupIntLiteral(enum_def.ToString(*minv)));
+    code_.SetValue("ENUM_MAX_BASE_VALUE",
+                   GroupIntLiteral(enum_def.ToString(*maxv)));
 
     if (IsBitFlagsEnum(enum_def)) {
-      // Defer to the convenient and canonical bitflags crate. We declare it in
-      // a module to #allow camel case constants in a smaller scope. This
-      // matches Flatbuffers c-modeled enums where variants are associated
-      // constants but in camel case.
-      code_ += "#[allow(non_upper_case_globals)]";
+      // Defer to the convenient and canonical bitflags crate. This matches
+      // Flatbuffers c-modeled enums where variants are associated constants but
+      // in camel case.
       code_ += "mod bitflags_{{ENUM_NAMESPACE}} {";
       code_ += "    ::flatbuffers::bitflags::bitflags! {";
       GenComment(enum_def.doc_comment, "        ");
@@ -1181,11 +1214,10 @@ class RustGenerator : public BaseGenerator {
 
       auto num_fields = NumToString(enum_def.size());
       code_ += deprecation_warning;
-      code_ += "#[allow(non_camel_case_types)]";
       code_ += "pub const ENUM_VALUES_{{ENUM_CONSTANT}}: [{{ENUM_TY}}; " +
                num_fields + "] = [";
       ForAllEnumValues1(enum_def, [&](const EnumVal& ev) {
-        code_ += namer_.EnumVariant(enum_def, ev) + ",";
+        code_ += EnumValueExpr(enum_def, ev, namer_.Type(enum_def)) + ",";
       });
       code_ += "];";
       code_ += "";
@@ -1201,7 +1233,11 @@ class RustGenerator : public BaseGenerator {
       code_ += "{{ACCESS_TYPE}} struct {{ENUM_TY}}(pub {{BASE_TYPE}});";
       code_ += "";
 
-      code_ += "#[allow(non_upper_case_globals)]";
+      // The constants keep the schema's spelling: renaming them would break
+      // every user of the type. Only a lower-case letter trips the lint.
+      if (HasLowerCaseVariant(enum_def)) {
+        code_ += "#[allow(non_upper_case_globals)]";
+      }
       code_ += "impl {{ENUM_TY}} {";
       ForAllEnumValues1(enum_def, [&](const EnumVal& ev) {
         this->GenComment(ev.doc_comment);
@@ -1214,7 +1250,7 @@ class RustGenerator : public BaseGenerator {
       code_ +=
           "    pub const ENUM_MAX: {{BASE_TYPE}} = {{ENUM_MAX_BASE_VALUE}};";
       code_ += "    pub const ENUM_VALUES: &'static [Self] = &[";
-      ForAllEnumValues(enum_def, [&]() { code_ += "    Self::{{VARIANT}},"; });
+      ForAllEnumValues(enum_def, [&]() { code_ += "    {{SELF_VALUE}},"; });
       code_ += "    ];";
       code_ += "";
 
@@ -1261,7 +1297,8 @@ class RustGenerator : public BaseGenerator {
                ++it, ++seen) {
             if (seen < index || seen >= chunk_end) continue;
             code_.SetValue("VARIANT", namer_.Variant(**it));
-            code_ += "            Self::{{VARIANT}} => Some(\"{{VARIANT}}\"),";
+            code_.SetValue("SELF_VALUE", EnumValueExpr(enum_def, **it, "Self"));
+            code_ += "            {{SELF_VALUE}} => Some(\"{{VARIANT}}\"),";
           }
           code_ += "            _ => None,";
           code_ += "        }";
@@ -1290,7 +1327,7 @@ class RustGenerator : public BaseGenerator {
             "    pub const fn variant_name(self) -> Option<&'static str> {";
         code_ += "        match self {";
         ForAllEnumValues(enum_def, [&]() {
-          code_ += "        Self::{{VARIANT}} => Some(\"{{VARIANT}}\"),";
+          code_ += "        {{SELF_VALUE}} => Some(\"{{VARIANT}}\"),";
         });
         code_ += "            _ => None,";
         code_ += "        }";
@@ -1319,25 +1356,29 @@ class RustGenerator : public BaseGenerator {
 
     // Implement serde::Serialize
     if (parser_.opts.rust_serialize) {
-      // Bit-flags round-trip through u64; a u64-backed enum needs no cast
-      // (clippy::unnecessary_cast).
-      const bool bits_are_u64 =
-          enum_def.underlying_type.base_type == BASE_TYPE_ULONG;
-      code_.SetValue("AS_U64", bits_are_u64 ? "" : " as u64");
-      code_.SetValue("AS_BASE_TYPE",
-                     bits_are_u64 ? "" : " as " + code_.GetValue("BASE_TYPE"));
-      code_ += "impl Serialize for {{ENUM_TY}} {";
+      const std::string serde_disc_ty =
+          GetEnumTypeForDecl(enum_def.underlying_type);
+      code_ += "impl serde::Serialize for {{ENUM_TY}} {";
       code_ +=
           "    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, "
           "S::Error>";
       code_ += "    where";
-      code_ += "        S: Serializer,";
+      code_ += "        S: serde::Serializer,";
       code_ += "    {";
       if (IsBitFlagsEnum(enum_def)) {
         // Serialize as u64 so this is correct for every bit-flags underlying
         // width (u8..u64). `u32::from(self.bits())` failed to compile for
         // `long`-backed flags, and serialize_u32 would truncate them.
-        code_ += "        serializer.serialize_u64(self.bits(){{AS_U64}})";
+        // Signed flags are sign-extended and keep their bit pattern.
+        std::string bits_u64 = "u64::from(self.bits())";
+        if (serde_disc_ty == "u64") {
+          bits_u64 = "self.bits()";
+        } else if (serde_disc_ty == "i64") {
+          bits_u64 = "self.bits().cast_unsigned()";
+        } else if (serde_disc_ty[0] == 'i') {
+          bits_u64 = "i64::from(self.bits()).cast_unsigned()";
+        }
+        code_ += "        serializer.serialize_u64(" + bits_u64 + ")";
       } else {
         // A value not present in the schema (e.g. written by a newer peer) has
         // no variant name; serialize it as its numeric discriminant rather than
@@ -1346,25 +1387,25 @@ class RustGenerator : public BaseGenerator {
         //   * u32 base   -> `self.0`            (no clippy::unnecessary_cast)
         //   * u8/u16 base-> `u32::from(self.0)` (no clippy::cast_lossless)
         //   * signed base (`byte`/`short`/`int`) -> widen losslessly, then
-        //     reinterpret the bit pattern through `to_ne_bytes`. This is
-        //     byte-for-byte what `self.0 as u32` produced, but `as` on a
-        //     signed source is clippy::cast_sign_loss; the round-trip is not.
-        //   * 64-bit base (`long`/`ulong`) -> `self.0 as u32`. serde's
-        //     `variant_index` is u32 by API, so some narrowing is unavoidable
-        //     here; no schema in this tree uses a 64-bit enum.
-        const std::string serde_disc_ty =
-            GetEnumTypeForDecl(enum_def.underlying_type);
+        //     `cast_unsigned`. This is byte-for-byte what `self.0 as u32`
+        //     produced, but `as` on a signed source is clippy::cast_sign_loss.
+        //   * 64-bit base (`long`/`ulong`) -> the low four bytes, again what
+        //     `self.0 as u32` produced without
+        //     clippy::cast_possible_truncation. serde's `variant_index` is u32
+        //     by API, so the narrowing is unavoidable.
         std::string serde_disc;
         if (serde_disc_ty == "u32") {
           serde_disc = "self.0";
         } else if (serde_disc_ty == "u8" || serde_disc_ty == "u16") {
           serde_disc = "u32::from(self.0)";
         } else if (serde_disc_ty == "i8" || serde_disc_ty == "i16") {
-          serde_disc = "u32::from_ne_bytes(i32::from(self.0).to_ne_bytes())";
+          serde_disc = "i32::from(self.0).cast_unsigned()";
         } else if (serde_disc_ty == "i32") {
-          serde_disc = "u32::from_ne_bytes(self.0.to_ne_bytes())";
+          serde_disc = "self.0.cast_unsigned()";
         } else {
-          serde_disc = "self.0 as u32";
+          serde_disc =
+              "u32::from_le_bytes({ let [a, b, c, d, ..] = "
+              "self.0.to_le_bytes(); [a, b, c, d] })";
         }
         code_.SetValue("SERDE_DISCRIMINANT", serde_disc);
         code_ += "        match self.variant_name() {";
@@ -1387,13 +1428,15 @@ class RustGenerator : public BaseGenerator {
         code_ += "    where";
         code_ += "        D: serde::Deserializer<'de>,";
         code_ += "    {";
-        code_ += "        let s = <std::string::String as serde::Deserialize>::deserialize(deserializer)?;";
+        code_ +=
+            "        let s = <alloc::string::String as "
+            "serde::Deserialize>::deserialize(deserializer)?;";
         code_ += "        for item in Self::ENUM_VALUES {";
         code_ += "            if item.variant_name() == Some(s.as_str()) {";
         code_ += "                return Ok(*item);";
         code_ += "            }";
         code_ += "        }";
-        code_ += "        Err(serde::de::Error::custom(format!(";
+        code_ += "        Err(serde::de::Error::custom(alloc::format!(";
         code_ += "            \"Unknown {{ENUM_TY}} variant: {s}\"";
         code_ += "        )))";
         code_ += "    }";
@@ -1401,7 +1444,7 @@ class RustGenerator : public BaseGenerator {
         code_ += "";
       } else {
         // Bit-flags enums serialize as their numeric value (see the Serialize
-        // impl above), so they deserialize from a u32 and reconstruct via
+        // impl above), so they deserialize from a u64 and reconstruct via
         // `from_bits_retain`. Without this, `*T` structs containing a bit-flags
         // field cannot derive `serde::Deserialize`.
         code_ += "impl<'de> serde::Deserialize<'de> for {{ENUM_TY}} {";
@@ -1413,7 +1456,22 @@ class RustGenerator : public BaseGenerator {
         code_ +=
             "        let bits = <u64 as "
             "serde::Deserialize>::deserialize(deserializer)?;";
-        code_ += "        Ok(Self::from_bits_retain(bits{{AS_BASE_TYPE}}))";
+        // A value that does not fit the underlying type is an error rather
+        // than a silent truncation.
+        if (serde_disc_ty == "u64") {
+          code_ += "        Ok(Self::from_bits_retain(bits))";
+        } else if (serde_disc_ty == "i64") {
+          code_ += "        Ok(Self::from_bits_retain(bits.cast_signed()))";
+        } else {
+          const bool is_signed = serde_disc_ty[0] == 'i';
+          code_ += std::string(
+                       "        <{{BASE_TYPE}} as "
+                       "::core::convert::TryFrom<") +
+                   (is_signed ? "i64" : "u64") + ">>::try_from(bits" +
+                   (is_signed ? ".cast_signed()" : "") + ")";
+          code_ += "            .map(Self::from_bits_retain)";
+          code_ += "            .map_err(serde::de::Error::custom)";
+        }
         code_ += "    }";
         code_ += "}";
         code_ += "";
@@ -1457,7 +1515,6 @@ class RustGenerator : public BaseGenerator {
     code_ += "    }";
     code_ += "";
     code_ += "    #[inline]";
-    code_ += "    #[allow(clippy::wrong_self_convention)]";
     code_ += "    fn from_little_endian(v: {{BASE_TYPE}}) -> Self {";
     code_ += "        let b = {{BASE_TYPE}}::from_le(v);";
     if (IsBitFlagsEnum(enum_def)) {
@@ -1505,8 +1562,10 @@ class RustGenerator : public BaseGenerator {
       code_.SetValue("NATIVE_VARIANT",
                      namer_.LegacyRustNativeVariant(enum_val));
       code_.SetValue("U_ELEMENT_NAME", namer_.Method(enum_val));
-      code_.SetValue("U_ELEMENT_TABLE_TYPE",
-                     NamespacedNativeName(*enum_val.union_type.struct_def));
+      const std::string table_type =
+          NamespacedNativeName(*enum_val.union_type.struct_def);
+      code_.SetValue("U_ELEMENT_TABLE_TYPE", table_type);
+      code_.SetValue("U_ELEMENT_TABLE_TEXT", PathForText(table_type));
       code_.IncrementIdentLevel();
       cb();
       code_.DecrementIdentLevel();
@@ -1519,8 +1578,6 @@ class RustGenerator : public BaseGenerator {
 
     // Generate native union.
     code_ += "";
-    code_ += "#[allow(clippy::upper_case_acronyms)]";  // NONE's spelling is
-                                                       // intended.
     // Default is NONE. `#[default]` on an enum variant needs Rust 1.62.
     code_ += ObjectDerives(UnionIsHashable(enum_def), true);
     code_ += "{{ACCESS_TYPE}} enum {{ENUM_OTY}} {";
@@ -1528,7 +1585,7 @@ class RustGenerator : public BaseGenerator {
     code_ += "    NONE,";
     ForAllUnionObjectVariantsBesidesNone(enum_def, [&] {
       code_ +=
-          "{{NATIVE_VARIANT}}(Box<{{U_ELEMENT_TABLE_TYPE}}>),";
+          "{{NATIVE_VARIANT}}(alloc::boxed::Box<{{U_ELEMENT_TABLE_TYPE}}>),";
     });
     code_ += "}";
     code_ += "";
@@ -1569,25 +1626,33 @@ class RustGenerator : public BaseGenerator {
     code_ += "    }";
 
     // Generate some accessors;
+    // With one member the only other variant is NONE, and a wildcard standing
+    // for one variant is clippy::match_wildcard_for_single_variants.
+    const auto member_count = std::count_if(
+        enum_def.Vals().begin(), enum_def.Vals().end(), [](const EnumVal* ev) {
+          return ev->union_type.base_type != BASE_TYPE_NONE;
+        });
     ForAllUnionObjectVariantsBesidesNone(enum_def, [&] {
       // Move accessor.
       code_ += "";
       code_ +=
           "/// If the union variant matches, return the owned "
-          "`{{U_ELEMENT_TABLE_TYPE}}`, setting the union to NONE.";
+          "`{{U_ELEMENT_TABLE_TEXT}}`, setting the union to NONE.";
       code_ += "#[must_use]";
       code_ +=
           "pub fn take_{{U_ELEMENT_NAME}}(&mut self) -> "
-          "Option<Box<{{U_ELEMENT_TABLE_TYPE}}>> {";
-      code_ += "    if let Self::{{NATIVE_VARIANT}}(_) = self {";
-      code_ += "        let v = ::core::mem::replace(self, Self::NONE);";
-      code_ += "        if let Self::{{NATIVE_VARIANT}}(w) = v {";
-      code_ += "            Some(w)";
-      code_ += "        } else {";
-      code_ += "            unreachable!()";
-      code_ += "        }";
-      code_ += "    } else {";
-      code_ += "        None";
+          "Option<alloc::boxed::Box<{{U_ELEMENT_TABLE_TYPE}}>> {";
+      code_ += "    match ::core::mem::take(self) {";
+      code_ += "        Self::{{NATIVE_VARIANT}}(w) => Some(w),";
+      if (member_count == 1) {
+        // `take` already left NONE behind.
+        code_ += "        Self::NONE => None,";
+      } else {
+        code_ += "        other => {";
+        code_ += "            *self = other;";
+        code_ += "            None";
+        code_ += "        }";
+      }
       code_ += "    }";
       code_ += "}";
 
@@ -1595,7 +1660,7 @@ class RustGenerator : public BaseGenerator {
       code_ += "";
       code_ +=
           "/// If the union variant matches, return a reference to the "
-          "`{{U_ELEMENT_TABLE_TYPE}}`.";
+          "`{{U_ELEMENT_TABLE_TEXT}}`.";
       code_ += "#[must_use]";
       code_ +=
           "pub fn as_{{U_ELEMENT_NAME}}(&self) -> "
@@ -1609,7 +1674,7 @@ class RustGenerator : public BaseGenerator {
       code_ += "";
       code_ +=
           "/// If the union variant matches, return a mutable reference"
-          " to the `{{U_ELEMENT_TABLE_TYPE}}`.";
+          " to the `{{U_ELEMENT_TABLE_TEXT}}`.";
       code_ += "#[must_use]";
       code_ +=
           "pub fn as_{{U_ELEMENT_NAME}}_mut(&mut self) -> "
@@ -1753,15 +1818,12 @@ class RustGenerator : public BaseGenerator {
       }
       case ftUnionKey:
       case ftEnumKey: {
-        auto ev = field.value.type.enum_def->FindByValue(field.value.constant);
-        if (!ev) return "Default::default()";  // Bitflags enum.
         const auto& enum_def = *field.value.type.enum_def;
-        if (NeedsCrossFilePath(enum_def)) {
-          return CrossFileNamespacePath(enum_def) +
-                 namer_.EnumVariant(enum_def, *ev);
-        }
-        return WrapInNameSpace(enum_def.defined_namespace,
-                               namer_.EnumVariant(enum_def, *ev));
+        auto ev = enum_def.FindByValue(field.value.constant);
+        // Bit-flags have no single value to name. The type is spelled out
+        // (clippy::default_trait_access).
+        if (!ev) return EnumTypePath(enum_def) + "::default()";
+        return EnumValueExpr(enum_def, *ev, EnumTypePath(enum_def));
       }
       case ftUnionValue: {
         return ObjectFieldType(field, true) + "::NONE";
@@ -1781,9 +1843,9 @@ class RustGenerator : public BaseGenerator {
         }
         if (context == kObject) {
           if (field.IsRequired() || field.value.constant.empty()) {
-            return "String::new()";
+            return "alloc::string::String::new()";
           }
-          return defval + ".to_string()";
+          return "alloc::string::String::from(" + defval + ")";
         }
         if (context == kAccessor) return defval;
         FLATBUFFERS_ASSERT(false);
@@ -1796,7 +1858,7 @@ class RustGenerator : public BaseGenerator {
       case ftVectorOfString:
       case ftVectorOfEnumKey:
       case ftVectorOfUnionValue: {
-        if (context == kObject) return "Vec::new()";
+        if (context == kObject) return "alloc::vec::Vec::new()";
         return "Default::default()";
       }
       case ftVectorOfStruct:
@@ -1804,12 +1866,12 @@ class RustGenerator : public BaseGenerator {
         if (context == kObject) {
           if (IsMapField(field)) return "Default::default()";
           if (IsSetField(field)) return "Default::default()";
-          return "Vec::new()";
+          return "alloc::vec::Vec::new()";
         }
         return "Default::default()";
       }
       case ftTable: {
-        if (context == kObject) return "Box::default()";
+        if (context == kObject) return "alloc::boxed::Box::default()";
         return "Default::default()";
       }
       case ftArrayOfStruct:
@@ -1930,7 +1992,7 @@ class RustGenerator : public BaseGenerator {
         break;
       }
       case ftString: {
-        ty = parent_struct ? ObjectStringType(*parent_struct) : "String";
+        ty = "alloc::string::String";
         break;
       }
       case ftStruct: {
@@ -1941,7 +2003,7 @@ class RustGenerator : public BaseGenerator {
         // Since Tables can contain themselves, Box is required to avoid
         // infinite types.
         ty =
-            "Box<" + NamespacedNativeName(*type.struct_def) + ">";
+            "alloc::boxed::Box<" + NamespacedNativeName(*type.struct_def) + ">";
         break;
       }
       case ftUnionKey: {
@@ -1959,21 +2021,21 @@ class RustGenerator : public BaseGenerator {
       }
       // Vectors are in tables and are optional
       case ftVectorOfEnumKey: {
-        ty = "Vec<" + WrapInNameSpace(*type.VectorType().enum_def) +
+        ty = "alloc::vec::Vec<" + WrapInNameSpace(*type.VectorType().enum_def) +
              ">";
         break;
       }
       case ftVectorOfInteger:
       case ftVectorOfBool: {
-        ty = "Vec<" + GetTypeBasic(type.VectorType()) + ">";
+        ty = "alloc::vec::Vec<" + GetTypeBasic(type.VectorType()) + ">";
         break;
       }
       case ftVectorOfFloat: {
-        ty = "Vec<" + ObjectFloatType(type.VectorType()) + ">";
+        ty = "alloc::vec::Vec<" + ObjectFloatType(type.VectorType()) + ">";
         break;
       }
       case ftVectorOfString: {
-        ty = "Vec<" + (parent_struct ? ObjectStringType(*parent_struct) : std::string("String")) + ">";
+        ty = "alloc::vec::Vec<alloc::string::String>";
         break;
       }
       case ftVectorOfTable:
@@ -1998,10 +2060,10 @@ class RustGenerator : public BaseGenerator {
           // [Organization]). Naming the object type again inside its own
           // definition trips clippy::use_self; `Self` is legal in a struct
           // field type and means exactly the same thing.
-          ty = "Vec<Self>";
+          ty = "alloc::vec::Vec<Self>";
         } else {
           ty = NamespacedNativeName(*type.VectorType().struct_def);
-          ty = "Vec<" + ty + ">";
+          ty = "alloc::vec::Vec<" + ty + ">";
         }
         break;
       }
@@ -2374,12 +2436,10 @@ class RustGenerator : public BaseGenerator {
       if (ev.union_type.base_type == BASE_TYPE_NONE) {
         continue;
       }
-      code_.SetValue(
-          "U_ELEMENT_ENUM_TYPE",
-          NeedsCrossFilePath(def)
-              ? CrossFileNamespacePath(def) + namer_.EnumVariant(def, ev)
-              : WrapInNameSpace(def.defined_namespace,
-                                namer_.EnumVariant(def, ev)));
+      const std::string variant_path =
+          EnumTypePath(def) + "::" + namer_.Variant(ev);
+      code_.SetValue("U_ELEMENT_ENUM_TYPE", variant_path);
+      code_.SetValue("U_ELEMENT_ENUM_TEXT", PathForText(variant_path));
       code_.SetValue("U_ELEMENT_TABLE_TYPE",
                      WrapInNameSpace(*ev.union_type.struct_def));
       code_.SetValue("U_ELEMENT_NAME", namer_.Function(ev.name));
@@ -2396,7 +2456,7 @@ class RustGenerator : public BaseGenerator {
       if (field.deprecated) return;
       code_.SetValue("OFFSET_NAME", namer_.LegacyRustFieldOffsetName(field));
       code_.SetValue("OFFSET_VALUE", NumToString(field.value.offset));
-      code_.SetValue("FIELD", FieldName(field));
+      SetFieldName(field);
       code_.SetValue("BLDR_DEF_VAL", GetDefaultValue(field, kBuilder));
       code_.SetValue("DISCRIMINANT", namer_.LegacyRustUnionTypeMethod(field));
       code_.IncrementIdentLevel();
@@ -2422,11 +2482,7 @@ class RustGenerator : public BaseGenerator {
     code_.SetValue("STRUCT_TY", namer_.Type(struct_def));
     code_.SetValue("STRUCT_FN", namer_.Function(struct_def));
 
-    // Generate an offset type, the base type, the Follow impl, and the
-    // init_from_table impl.
-    code_ += "{{ACCESS_TYPE}} enum {{STRUCT_TY}}Offset {}";
-    code_ += "";
-
+    // Generate the base type, the Follow impl, and the init_from_table impl.
     GenComment(struct_def.doc_comment);
 
     code_ += "#[derive(Copy, Clone, PartialEq, Eq)]";
@@ -2473,10 +2529,13 @@ class RustGenerator : public BaseGenerator {
 
     // Generate a convenient create* function that uses the above builder
     // to create a table in one function call.
-    code_.SetValue("MAYBE_US", struct_def.fields.vec.size() == 0 ? "_" : "");
+    // With every field deprecated (or none at all) there is nothing to read
+    // from `args` and nothing to add to the builder.
+    const bool has_live_fields = HasLiveFields(struct_def);
+    code_.SetValue("MAYBE_US", has_live_fields ? "" : "_");
+    code_.SetValue("MAYBE_MUT", has_live_fields ? "mut " : "");
     code_.SetValue("MAYBE_LT",
                    TableBuilderArgsNeedsLifetime(struct_def) ? "<'args>" : "");
-    code_ += "    #[allow(unused_mut)]";
     code_ += "    #[must_use]";
     code_ +=
         "    pub fn create<'bldr: 'args, 'args: 'mut_bldr, 'mut_bldr, A: "
@@ -2487,7 +2546,8 @@ class RustGenerator : public BaseGenerator {
     code_ += "        {{MAYBE_US}}args: &'args {{STRUCT_TY}}Args{{MAYBE_LT}}";
     code_ += "    ) -> ::flatbuffers::WIPOffset<{{STRUCT_TY}}<'bldr>> {";
 
-    code_ += "        let mut builder = {{STRUCT_TY}}Builder::new(fbb);";
+    code_ +=
+        "        let {{MAYBE_MUT}}builder = {{STRUCT_TY}}Builder::new(fbb);";
     for (size_t size = struct_def.sortbysize ? sizeof(largest_scalar_t) : 1;
          size; size /= 2) {
       ForAllTableFields(
@@ -2561,6 +2621,8 @@ class RustGenerator : public BaseGenerator {
           case ftUnionValue: {
             const auto& enum_def = *type.enum_def;
             code_.SetValue("ENUM_TY", WrapInNameSpace(enum_def));
+            code_.SetValue("ENUM_TY_TEXT",
+                           PathForText(WrapInNameSpace(enum_def)));
             code_.SetValue("NATIVE_ENUM_NAME", NamespacedNativeName(enum_def));
             code_.SetValue("UNION_TYPE_METHOD",
                            namer_.LegacyRustUnionTypeMethod(field));
@@ -2569,12 +2631,12 @@ class RustGenerator : public BaseGenerator {
             ForAllUnionObjectVariantsBesidesNone(enum_def, [&] {
               code_ +=
                   "    {{ENUM_TY}}::{{VARIANT_NAME}} => "
-                  "{{NATIVE_ENUM_NAME}}::{{NATIVE_VARIANT}}(Box::"
-                  "new(";
-              code_ += "        self.{{FIELD}}_as_{{U_ELEMENT_NAME}}()";
+                  "{{NATIVE_ENUM_NAME}}::{{NATIVE_VARIANT}}("
+                  "alloc::boxed::Box::new(";
+              code_ += "        self.{{FIELD_STEM}}_as_{{U_ELEMENT_NAME}}()";
               code_ +=
                   "            .expect(\"Invalid union table, "
-                  "expected `{{ENUM_TY}}::{{VARIANT_NAME}}`.\")";
+                  "expected `{{ENUM_TY_TEXT}}::{{VARIANT_NAME}}`.\")";
               code_ += "            .unpack()";
               code_ += "    )),";
             });
@@ -2587,18 +2649,27 @@ class RustGenerator : public BaseGenerator {
           // is optional or not.
           case ftString: {
             if (field.IsOptional()) {
-              code_ += "  let {{FIELD}} = self.{{FIELD}}().map(ToString::to_string);";
+              code_ +=
+                  "  let {{FIELD}} = self.{{FIELD}}()"
+                  ".map(alloc::string::String::from);";
             } else {
-              code_ += "  let {{FIELD}} = self.{{FIELD}}().to_string();";
+              code_ +=
+                  "  let {{FIELD}} = "
+                  "alloc::string::String::from(self.{{FIELD}}());";
             }
             return;
           }
           case ftStruct: {
+            if (field.IsOptional()) {
+              code_ += "    let {{FIELD}} = self.{{FIELD}}().map(" +
+                       WrapInNameSpace(*type.struct_def) + "::unpack);";
+              return;
+            }
             code_.SetValue("EXPR", "x.unpack()");
             break;
           }
           case ftTable: {
-            code_.SetValue("EXPR", "Box::new(x.unpack())");
+            code_.SetValue("EXPR", "alloc::boxed::Box::new(x.unpack())");
             break;
           }
           case ftVectorOfInteger:
@@ -2610,8 +2681,8 @@ class RustGenerator : public BaseGenerator {
           case ftVectorOfFloat: {
             if (parser_.opts.rust_object_api_hashable_floats) {
               code_.SetValue("EXPR",
-                             "x.iter().map(|v| "
-                             "::flatbuffers::ordered_float::OrderedFloat(v))"
+                             "x.iter().map("
+                             "::flatbuffers::ordered_float::OrderedFloat)"
                              ".collect()");
             } else {
               code_.SetValue("EXPR", "x.into_iter().collect()");
@@ -2620,7 +2691,8 @@ class RustGenerator : public BaseGenerator {
           }
           case ftVectorOfString: {
             code_.SetValue("EXPR",
-                           "x.iter().map(ToString::to_string).collect()");
+                           "x.iter().map(alloc::string::String::from)"
+                           ".collect()");
             break;
           }
           case ftVectorOfStruct:
@@ -2631,24 +2703,28 @@ class RustGenerator : public BaseGenerator {
               const FieldDef* vf = GetEntryValueField(entry);
               FLATBUFFERS_ASSERT(kf && vf && "map entry struct missing key or value field");
               // Build key unpack expression.
-              const std::string key_expr =
-                  IsString(kf->value.type)
-                      ? "entry.key().unwrap_or(\"\").to_owned()"
-                      : "entry.key()";
+              const std::string key_expr = IsString(kf->value.type)
+                                               ? "alloc::string::String::from("
+                                                 "entry.key().unwrap_or(\"\"))"
+                                               : "entry.key()";
               // Build value unpack expression.
               std::string val_expr;
               if (IsString(vf->value.type)) {
-                val_expr = "entry.value().unwrap_or(\"\").to_owned()";
+                val_expr =
+                    "alloc::string::String::from("
+                    "entry.value().unwrap_or(\"\"))";
               } else if (vf->value.type.base_type == BASE_TYPE_STRUCT &&
                          !vf->value.type.struct_def->fixed) {
                 // Table value: accessor returns Option<Table>
                 val_expr =
-                    "entry.value().map(|t| Box::new(t.unpack()))"
+                    "entry.value().map(|t| alloc::boxed::Box::new(t.unpack()))"
                     ".unwrap_or_default()";
               } else if (vf->value.type.base_type == BASE_TYPE_STRUCT &&
                          vf->value.type.struct_def->fixed) {
                 // Inline struct value
-                val_expr = "entry.value().map(|s| s.unpack()).unwrap_or_default()";
+                val_expr = "entry.value().map(" +
+                           WrapInNameSpace(*vf->value.type.struct_def) +
+                           "::unpack).unwrap_or_default()";
               } else {
                 val_expr = "entry.value()";
               }
@@ -2660,13 +2736,18 @@ class RustGenerator : public BaseGenerator {
               const StructDef& entry = *type.VectorType().struct_def;
               const FieldDef* kf = GetEntryKeyField(entry);
               FLATBUFFERS_ASSERT(kf && "set entry struct missing key field");
-              const std::string key_expr =
-                  IsString(kf->value.type)
-                      ? "entry.key().unwrap_or(\"\").to_owned()"
-                      : "entry.key()";
+              const std::string key_expr = IsString(kf->value.type)
+                                               ? "alloc::string::String::from("
+                                                 "entry.key().unwrap_or(\"\"))"
+                                               : "entry.key()";
               code_.SetValue(
                   "EXPR",
                   "x.iter().map(|entry| " + key_expr + ").collect()");
+            } else if (type.VectorType().struct_def->fixed) {
+              code_.SetValue(
+                  "EXPR", "x.iter().map(" +
+                              WrapInNameSpace(*type.VectorType().struct_def) +
+                              "::unpack).collect()");
             } else {
               code_.SetValue("EXPR",
                              "x.iter().map(|t| t.unpack()).collect()");
@@ -2755,29 +2836,26 @@ class RustGenerator : public BaseGenerator {
         FLATBUFFERS_ASSERT(nested_root);  // Guaranteed to exist by parser.
 
         code_.SetValue("NESTED", WrapInNameSpace(*nested_root));
+        const std::string follow =
+            "<::flatbuffers::ForwardsUOffset<{{NESTED}}<'a>> as "
+            "::flatbuffers::Follow<'a>>::follow(data.bytes(), 0)";
         code_ += "";
-        code_ += "pub fn {{FIELD}}_nested_flatbuffer(&'a self) -> \\";
+        code_ += "#[must_use]";
+        code_ += "pub fn {{FIELD_STEM}}_nested_flatbuffer(&'a self) -> \\";
         if (field.IsRequired()) {
           code_ += "{{NESTED}}<'a> {";
           code_ += "    let data = self.{{FIELD}}();";
-          code_ += "    use ::flatbuffers::Follow;";
           code_ += "    // Safety:";
           code_ += "    // Created from a valid Table for this object";
           code_ += "    // Which contains a valid flatbuffer in this slot";
-          code_ +=
-              "    unsafe { <::flatbuffers::ForwardsUOffset<{{NESTED}}<'a>>>"
-              "::follow(data.bytes(), 0) }";
+          code_ += "    unsafe { " + follow + " }";
         } else {
           code_ += "Option<{{NESTED}}<'a>> {";
           code_ += "    self.{{FIELD}}().map(|data| {";
-          code_ += "        use ::flatbuffers::Follow;";
           code_ += "        // Safety:";
           code_ += "        // Created from a valid Table for this object";
           code_ += "        // Which contains a valid flatbuffer in this slot";
-          code_ +=
-              "        unsafe { "
-              "<::flatbuffers::ForwardsUOffset<{{NESTED}}<'a>>>"
-              "::follow(data.bytes(), 0) }";
+          code_ += "        unsafe { " + follow + " }";
           code_ += "    })";
         }
         code_ += "}";
@@ -2793,9 +2871,8 @@ class RustGenerator : public BaseGenerator {
             code_ += "";
             code_ += "#[inline]";
             code_ += "#[must_use]";
-            code_ += "#[allow(non_snake_case)]";
             code_ +=
-                "pub fn {{FIELD}}_as_{{U_ELEMENT_NAME}}(&self) -> "
+                "pub fn {{FIELD_STEM}}_as_{{U_ELEMENT_NAME}}(&self) -> "
                 "Option<{{U_ELEMENT_TABLE_TYPE}}<'a>> {";
             // If the user defined schemas name a field that clashes with a
             // language reserved word, flatc will try to escape the field name
@@ -2883,7 +2960,7 @@ class RustGenerator : public BaseGenerator {
             "                {{U_ELEMENT_ENUM_TYPE}} => "
             "v.verify_union_variant::"
             "<::flatbuffers::ForwardsUOffset<{{U_ELEMENT_TABLE_TYPE}}>>("
-            "\"{{U_ELEMENT_ENUM_TYPE}}\", pos),";
+            "\"{{U_ELEMENT_ENUM_TEXT}}\", pos),";
       });
       code_ += "                _ => Ok(()),";
       code_ += "            }";
@@ -2926,28 +3003,27 @@ class RustGenerator : public BaseGenerator {
     if (parser_.opts.rust_serialize) {
       const auto numFields = struct_def.fields.vec.size();
       code_.SetValue("NUM_FIELDS", NumToString(numFields));
-      code_ += "impl Serialize for {{STRUCT_TY}}<'_> {";
+      code_ += "impl serde::Serialize for {{STRUCT_TY}}<'_> {";
       code_ +=
           "    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, "
           "S::Error>";
       code_ += "    where";
-      code_ += "        S: Serializer,";
+      code_ += "        S: serde::Serializer,";
       code_ += "    {";
-      if (numFields == 0) {
-        code_ +=
-            "        let s = serializer.serialize_struct(\"{{STRUCT_TY}}\", "
-            "0)?;";
-      } else {
-        code_ +=
-            "        let mut s = "
-            "serializer.serialize_struct(\"{{STRUCT_TY}}\", {{NUM_FIELDS}})?;";
-      }
+      code_ += "        use serde::ser::SerializeStruct as _;";
+      // Only a field that is written needs `s` to be mutable.
+      code_.SetValue("MAYBE_MUT", HasLiveFields(struct_def) ? "mut " : "");
+      code_ +=
+          "        let {{MAYBE_MUT}}s = "
+          "serializer.serialize_struct(\"{{STRUCT_TY}}\", {{NUM_FIELDS}})?;";
       ForAllTableFields(struct_def, [&](const FieldDef& field) {
         const Type& type = field.value.type;
         if (IsUnion(type)) {
           if (type.base_type == BASE_TYPE_UNION) {
             const auto& enum_def = *type.enum_def;
             code_.SetValue("ENUM_TY", WrapInNameSpace(enum_def));
+            code_.SetValue("ENUM_TY_TEXT",
+                           PathForText(WrapInNameSpace(enum_def)));
             code_.SetValue("FIELD", FieldName(field));
             code_.SetValue("UNION_TYPE_METHOD",
                            namer_.LegacyRustUnionTypeMethod(field));
@@ -2971,10 +3047,10 @@ class RustGenerator : public BaseGenerator {
                     "{{ENUM_TY}}::{{VARIANT_NAME}} {";
                 code_ +=
                     "        let f = "
-                    "self.{{FIELD}}_as_{{U_ELEMENT_NAME}}()";
+                    "self.{{FIELD_STEM}}_as_{{U_ELEMENT_NAME}}()";
                 code_ +=
                     "            .expect(\"Invalid union table, expected "
-                    "`{{ENUM_TY}}::{{VARIANT_NAME}}`.\");";
+                    "`{{ENUM_TY_TEXT}}::{{VARIANT_NAME}}`.\");";
                 code_ += "        s.serialize_field(\"{{FIELD}}\", &f)?;";
                 code_ += "    }";
               });
@@ -2985,10 +3061,10 @@ class RustGenerator : public BaseGenerator {
                 code_ += "        {{ENUM_TY}}::{{VARIANT_NAME}} => {";
                 code_ +=
                     "            let f = "
-                    "self.{{FIELD}}_as_{{U_ELEMENT_NAME}}()";
+                    "self.{{FIELD_STEM}}_as_{{U_ELEMENT_NAME}}()";
                 code_ +=
                     "                .expect(\"Invalid union table, expected "
-                    "`{{ENUM_TY}}::{{VARIANT_NAME}}`.\");";
+                    "`{{ENUM_TY_TEXT}}::{{VARIANT_NAME}}`.\");";
                 code_ += "            s.serialize_field(\"{{FIELD}}\", &f)?;";
                 code_ += "        }";
               });
@@ -3133,7 +3209,7 @@ class RustGenerator : public BaseGenerator {
                     "{{U_ELEMENT_ENUM_TYPE}} {";
                 code_ +=
                     "      if let Some(x) = "
-                    "self.{{FIELD}}_as_"
+                    "self.{{FIELD_STEM}}_as_"
                     "{{U_ELEMENT_NAME}}() {";
                 code_ += "        ds.field(\"{{FIELD}}\", &x);";
                 code_ += "      } else {";
@@ -3152,7 +3228,7 @@ class RustGenerator : public BaseGenerator {
                 code_ += "      {{U_ELEMENT_ENUM_TYPE}} => {";
                 code_ +=
                     "        if let Some(x) = "
-                    "self.{{FIELD}}_as_"
+                    "self.{{FIELD_STEM}}_as_"
                     "{{U_ELEMENT_NAME}}() {";
                 code_ += "          ds.field(\"{{FIELD}}\", &x)";
                 code_ += "        } else {";
@@ -3236,7 +3312,8 @@ class RustGenerator : public BaseGenerator {
           if (parser_.opts.rust_object_api_hashable_floats) {
             if (field.IsOptional()) {
               code_ +=
-                  "  let {{FIELD}} = self.{{FIELD}}.map(|v| v.into_inner());";
+                  "  let {{FIELD}} = self.{{FIELD}}.map("
+                  "::flatbuffers::ordered_float::OrderedFloat::into_inner);";
             } else {
               code_ += "  let {{FIELD}} = self.{{FIELD}}.into_inner();";
             }
@@ -3273,13 +3350,14 @@ class RustGenerator : public BaseGenerator {
         case ftStruct: {
           // Hold the struct in a variable so we can reference it.
           if (field.IsRequired()) {
-            code_ += "    let {{FIELD}}_tmp = Some(self.{{FIELD}}.pack());";
+            code_ +=
+                "    let {{FIELD_STEM}}_tmp = Some(self.{{FIELD}}.pack());";
           } else {
             code_ +=
-                "    let {{FIELD}}_tmp = self.{{FIELD}}"
-                ".as_ref().map(|x| x.pack());";
+                "    let {{FIELD_STEM}}_tmp = self.{{FIELD}}.as_ref().map(" +
+                NamespacedNativeName(*type.struct_def) + "::pack);";
           }
-          code_ += "    let {{FIELD}} = {{FIELD}}_tmp.as_ref();";
+          code_ += "    let {{FIELD}} = {{FIELD_STEM}}_tmp.as_ref();";
 
           return;
         }
@@ -3296,7 +3374,7 @@ class RustGenerator : public BaseGenerator {
         case ftVectorOfFloat: {
           if (parser_.opts.rust_object_api_hashable_floats) {
             MapNativeTableField(field,
-                                "let w: Vec<_> = x.iter().map(|v| "
+                                "let w: alloc::vec::Vec<_> = x.iter().map(|v| "
                                 "v.into_inner()).collect();"
                                 "fbb.create_vector(&w)");
           } else {
@@ -3315,17 +3393,19 @@ class RustGenerator : public BaseGenerator {
             const std::string key_field = FieldName(*kf);
             MapNativeTableField(
                 field,
-                "{ let mut e: Vec<_> = x.iter().map(|k| " + entry_oty +
-                    " { " + key_field + ": k.clone(), ..Default::default() }"
-                    ").collect();" +
-                    MapSetEntrySortBy(key_field, *kf) +
-                    " let w: Vec<_> = e.iter().map(|t| t.pack()).collect();"
+                "{ let mut e: alloc::vec::Vec<_> = x.iter().map(|k| " +
+                    entry_oty + " { " + key_field + ": " +
+                    EntryCopy("k", kf->value.type) + EntryRest(entry, 1) +
+                    " }).collect();" + MapSetEntrySortBy(key_field, *kf) +
+                    " let w: alloc::vec::Vec<_> = e.iter().map(" + entry_oty +
+                    "::pack).collect();"
                     " fbb.create_vector(&w) }");
           } else {
-            MapNativeTableField(field,
-                                "let w: Vec<_> = x.iter().map(|t| "
-                                "t.pack()).collect();"
-                                "fbb.create_vector(&w)");
+            MapNativeTableField(
+                field, "let w: alloc::vec::Vec<_> = x.iter().map(" +
+                           NamespacedNativeName(*type.VectorType().struct_def) +
+                           "::pack).collect();"
+                           "fbb.create_vector(&w)");
           }
           return;
         }
@@ -3334,7 +3414,7 @@ class RustGenerator : public BaseGenerator {
           // allocations.
 
           MapNativeTableField(field,
-                              "let w: Vec<_> = x.iter().map(|s| "
+                              "let w: alloc::vec::Vec<_> = x.iter().map(|s| "
                               "fbb.create_string(s)).collect();"
                               "fbb.create_vector(&w)");
           return;
@@ -3352,12 +3432,13 @@ class RustGenerator : public BaseGenerator {
             const std::string val_field = FieldName(*vf);
             MapNativeTableField(
                 field,
-                "{ let mut e: Vec<_> = x.iter().map(|(k, v)| " + entry_oty +
-                    " { " + key_field + ": k.clone(), " + val_field +
-                    ": v.clone(), ..Default::default() }"
-                    ").collect();" +
-                    MapSetEntrySortBy(key_field, *kf) +
-                    " let w: Vec<_> = e.iter().map(|t| t.pack(fbb)).collect();"
+                "{ let mut e: alloc::vec::Vec<_> = x.iter().map(|(k, v)| " +
+                    entry_oty + " { " + key_field + ": " +
+                    EntryCopy("k", kf->value.type) + ", " + val_field + ": " +
+                    EntryCopy("v", vf->value.type) + EntryRest(entry, 2) +
+                    " }).collect();" + MapSetEntrySortBy(key_field, *kf) +
+                    " let w: alloc::vec::Vec<_> = "
+                    "e.iter().map(|t| t.pack(fbb)).collect();"
                     " fbb.create_vector(&w) }");
           } else if (IsSetField(field)) {
             // Set field backed by table entries — sort by key then pack.
@@ -3368,16 +3449,17 @@ class RustGenerator : public BaseGenerator {
                 NamespacedNativeName(*type.VectorType().struct_def);
             const std::string key_field = FieldName(*kf);
             MapNativeTableField(
-                field,
-                "{ let mut e: Vec<_> = x.iter().map(|k| " + entry_oty +
-                    " { " + key_field + ": k.clone(), ..Default::default() }"
-                    ").collect();" +
-                    MapSetEntrySortBy(key_field, *kf) +
-                    " let w: Vec<_> = e.iter().map(|t| t.pack(fbb)).collect();"
-                    " fbb.create_vector(&w) }");
+                field, "{ let mut e: alloc::vec::Vec<_> = x.iter().map(|k| " +
+                           entry_oty + " { " + key_field + ": " +
+                           EntryCopy("k", kf->value.type) +
+                           EntryRest(entry, 1) + " }).collect();" +
+                           MapSetEntrySortBy(key_field, *kf) +
+                           " let w: alloc::vec::Vec<_> = "
+                           "e.iter().map(|t| t.pack(fbb)).collect();"
+                           " fbb.create_vector(&w) }");
           } else {
             MapNativeTableField(field,
-                                "let w: Vec<_> = x.iter().map(|t| "
+                                "let w: alloc::vec::Vec<_> = x.iter().map(|t| "
                                 "t.pack(fbb)).collect();"
                                 "fbb.create_vector(&w)");
           }
@@ -3410,7 +3492,7 @@ class RustGenerator : public BaseGenerator {
     for (auto it = v.begin(); it != v.end(); it++) {
       const FieldDef& field = **it;
       if (field.deprecated) continue;
-      code_.SetValue("FIELD", FieldName(field));
+      SetFieldName(field);
       code_.SetValue("FIELD_OTY", ObjectFieldType(field, true, &table));
       code_.IncrementIdentLevel();
       cb(field);
@@ -3688,8 +3770,10 @@ class RustGenerator : public BaseGenerator {
       const auto& field = **it;
       code_.SetValue("FIELD_TYPE", GetTypeGet(field.value.type));
       code_.SetValue("FIELD_OTY", ObjectFieldType(field, false, &struct_def));
-      code_.SetValue("FIELD", FieldName(field));
+      SetFieldName(field);
       code_.SetValue("FIELD_OFFSET", NumToString(offset_to_field));
+      code_.SetValue("FIELD_END", NumToString(offset_to_field +
+                                              InlineSize(field.value.type)));
       code_.SetValue(
           "REF",
           IsStruct(field.value.type) || IsArray(field.value.type) ? "&" : "");
@@ -3766,7 +3850,7 @@ class RustGenerator : public BaseGenerator {
     code_ += "";
     code_ += "    #[inline]";
     code_ += "    unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {";
-    code_ += "        unsafe { <&'a {{STRUCT_TY}}>::follow(buf, loc) }";
+    code_ += "        unsafe { <&'a Self>::follow(buf, loc) }";
     code_ += "    }";
     code_ += "}";
     code_ += "";
@@ -3790,7 +3874,7 @@ class RustGenerator : public BaseGenerator {
     code_ += "    unsafe fn push(&self, dst: &mut [u8], _written_len: usize) {";
     code_ +=
         "        let src = unsafe { ::core::slice::from_raw_parts("
-        "::core::ptr::addr_of!(*self).cast::<u8>(), "
+        "::core::ptr::from_ref(self).cast::<u8>(), "
         "<Self as ::flatbuffers::Push>::size()) };";
     code_ += "        dst.copy_from_slice(src);";
     code_ += "    }";
@@ -3819,13 +3903,14 @@ class RustGenerator : public BaseGenerator {
     if (parser_.opts.rust_serialize) {
       const auto numFields = struct_def.fields.vec.size();
       code_.SetValue("NUM_FIELDS", NumToString(numFields));
-      code_ += "impl Serialize for {{STRUCT_TY}} {";
+      code_ += "impl serde::Serialize for {{STRUCT_TY}} {";
       code_ +=
           "    fn serialize<S>(&self, serializer: S) -> Result<S::Ok, "
           "S::Error>";
       code_ += "    where";
-      code_ += "        S: Serializer,";
+      code_ += "        S: serde::Serializer,";
       code_ += "    {";
+      code_ += "        use serde::ser::SerializeStruct as _;";
       if (numFields == 0) {
         code_ +=
             "    let s = serializer.serialize_struct(\"{{STRUCT_TY}}\", 0)?;";
@@ -3850,7 +3935,11 @@ class RustGenerator : public BaseGenerator {
     // carries no lifetime: a struct owns its bytes, so the only borrow its
     // methods return (an array view) is tied to `&self` by elision.
     code_ += "impl {{STRUCT_TY}} {";
-    code_ += "    #[allow(clippy::too_many_arguments)]";
+    // One argument per field is the constructor's public signature, so past
+    // clippy's default of seven there is nothing to change but the signature.
+    if (struct_def.fields.vec.size() > 7) {
+      code_ += "    #[allow(clippy::too_many_arguments)]";
+    }
     code_ += "    #[must_use]";
     code_ += "    pub fn new(";
     ForAllStructFields(struct_def, [&](const FieldDef& unused) {
@@ -3922,12 +4011,10 @@ class RustGenerator : public BaseGenerator {
       code_ += "}\n";
       // Setter.
       if (IsStruct(field.value.type)) {
-        code_.SetValue("FIELD_SIZE", NumToString(InlineSize(field.value.type)));
-        code_ += "#[allow(clippy::identity_op)]";  // If FIELD_OFFSET=0.
         code_ += "pub fn set_{{FIELD}}(&mut self, x: &{{FIELD_TYPE}}) {";
         code_ +=
-            "    self.0[{{FIELD_OFFSET}}..{{FIELD_OFFSET}} + {{FIELD_SIZE}}]"
-            ".copy_from_slice(&x.0)";
+            "    self.0[{{FIELD_OFFSET}}..{{FIELD_END}}]"
+            ".copy_from_slice(&x.0);";
       } else if (IsArray(field.value.type)) {
         if (GetFullType(field.value.type) == ftArrayOfBuiltin) {
           code_.SetValue("ARRAY_ITEM",
@@ -3947,7 +4034,8 @@ class RustGenerator : public BaseGenerator {
         } else {
           code_.SetValue("FIELD_SIZE",
                          NumToString(InlineSize(field.value.type)));
-          code_ += "pub fn set_{{FIELD}}(&mut self, x: &{{FIELD_TYPE}}) {";
+          code_ +=
+              "pub const fn set_{{FIELD}}(&mut self, x: &{{FIELD_TYPE}}) {";
           code_ += "    // Safety:";
           code_ += "    // Created from a valid Table for this object";
           code_ += "    // Which contains a valid array in this slot";
@@ -3968,7 +4056,7 @@ class RustGenerator : public BaseGenerator {
         code_ += "    // Which contains a valid value in this slot";
         code_ += "    unsafe {";
         code_ += "        ::core::ptr::copy_nonoverlapping(";
-        code_ += "            ::core::ptr::addr_of!(x_le).cast::<u8>(),";
+        code_ += "            (&raw const x_le).cast::<u8>(),";
         code_ += "            self.0[{{FIELD_OFFSET}}..].as_mut_ptr(),";
         code_ +=
             "            ::core::mem::size_of::<<{{FIELD_TYPE}} as "
@@ -3995,19 +4083,19 @@ class RustGenerator : public BaseGenerator {
           if (GetFullType(field.value.type) == ftArrayOfStruct) {
             code_ +=
                 "    {{FIELD}}: { let {{FIELD}} = "
-                "self.{{FIELD}}(); ::flatbuffers::array_init(|i| "
+                "self.{{FIELD}}(); ::core::array::from_fn(|i| "
                 "{{FIELD}}.get(i).unpack()) },";
           } else if (IsFloat(field.value.type.VectorType().base_type)) {
             if (parser_.opts.rust_object_api_hashable_floats) {
               code_ +=
                   "    {{FIELD}}: { let {{FIELD}} = "
-                  "self.{{FIELD}}(); ::flatbuffers::array_init(|i| "
+                  "self.{{FIELD}}(); ::core::array::from_fn(|i| "
                   "::flatbuffers::ordered_float::OrderedFloat("
                   "{{FIELD}}.get(i))) },";
             } else {
               code_ +=
                   "    {{FIELD}}: { let {{FIELD}} = "
-                  "self.{{FIELD}}(); ::flatbuffers::array_init(|i| "
+                  "self.{{FIELD}}(); ::core::array::from_fn(|i| "
                   "{{FIELD}}.get(i)) },";
             }
           } else {
@@ -4056,12 +4144,12 @@ class RustGenerator : public BaseGenerator {
         } else if (IsArray(field.value.type)) {
           if (GetFullType(field.value.type) == ftArrayOfStruct) {
             code_ +=
-                "        &::flatbuffers::array_init(|i| "
+                "        &::core::array::from_fn(|i| "
                 "self.{{FIELD}}[i].pack()),";
           } else if (IsFloat(field.value.type.VectorType().base_type)) {
             if (parser_.opts.rust_object_api_hashable_floats) {
               code_ +=
-                  "    &::flatbuffers::array_init(|i| "
+                  "    &::core::array::from_fn(|i| "
                   "self.{{FIELD}}[i].into_inner()),";
             } else {
               code_ += "        &self.{{FIELD}},";
@@ -4085,114 +4173,16 @@ class RustGenerator : public BaseGenerator {
     }
   }
 
-  // Returns the Rust module-path suffix (e.g. "::archive" or "::front_end")
-  // for whichever namespace the included file's top-level definitions live
-  // in, or "" if that file declares no namespace. SetNameSpace nests all of
-  // a namespaced file's generated code inside `pub mod <ns> { ... }`
-  // (possibly several levels deep for a dotted namespace); a `use` statement
-  // that imports the file by its bare module name alone resolves against
-  // that file's *empty* top-level scope instead, silently importing nothing
-  // and leaving every reference to the included file's types unresolved.
-  // Matched by basename (not full path) because included_files_ and
-  // declaration_file are not guaranteed to share the same path format
-  // (absolute vs. project-root-relative), while basenames are unique across
-  // this schema set.
-  std::string IncludedFileNamespaceSuffix(const std::string& included_filename) {
-    auto want = flatbuffers::StripPath(flatbuffers::StripExtension(included_filename));
-
-    auto suffix_for = [&](const Namespace* ns) -> std::string {
-      std::string suffix;
-      if (ns) {
-        for (const auto& component : ns->components) {
-          suffix += "::" + namer_.Namespace(component);
-        }
-      }
-      return suffix;
-    };
-
-    for (auto it = parser_.enums_.vec.begin(); it != parser_.enums_.vec.end(); ++it) {
-      const auto& def = **it;
-      if (def.declaration_file &&
-          flatbuffers::StripPath(flatbuffers::StripExtension(*def.declaration_file)) == want) {
-        return suffix_for(def.defined_namespace);
-      }
-    }
-    for (auto it = parser_.structs_.vec.begin(); it != parser_.structs_.vec.end(); ++it) {
-      const auto& def = **it;
-      if (def.declaration_file &&
-          flatbuffers::StripPath(flatbuffers::StripExtension(*def.declaration_file)) == want) {
-        return suffix_for(def.defined_namespace);
-      }
-    }
-    return "";
-  }
-
-  void GenNamespaceImports() {
+  // The extern crates a module of generated code needs. Everything else is
+  // named by path, so there is no import that a given schema might leave
+  // unused. References to included schemas are absolute `crate::` paths (see
+  // CrossFileNamespacePath), so they need no import either.
+  void GenExternCrates() {
     // DO not use global attributes (i.e. #![...]) since it interferes
     // with users who include! generated files.
     // See: https://github.com/google/flatbuffers/issues/6261
-    const std::string indent;
-    if (!parser_.opts.generate_all) {
-      // Every cross-file reference this generator emits (WrapInNameSpace /
-      // CrossFileNamespacePath, see above) is already an absolute
-      // "crate::<file>_generated::<ns>::Type" path, so nothing in this file's
-      // own generated code needs these names in scope unqualified. A blanket
-      // `use ...::*;` glob is therefore not just unnecessary but actively
-      // dangerous: once the namespace suffix resolves correctly (fixed
-      // above), two included files that each declare a same-named type (e.g.
-      // two schemas that both define a table called `String`) glob-import
-      // that name into the same scope and collide — including colliding with
-      // an unrelated plain `std::string::String` field elsewhere in the file
-      // (E0659 "ambiguous name"). Import the namespace module itself under a
-      // basename-derived alias instead of its contents: this still lets any
-      // remaining unqualified `include!`d consumer reach it as
-      // `<basename>_ns::Type`, but a single aliased name can only collide if
-      // another import chose the exact same alias, which the unique file
-      // basename here rules out.
-      for (auto it = parser_.included_files_.begin();
-           it != parser_.included_files_.end(); ++it) {
-        if (it->second.empty()) continue;
-        auto noext = flatbuffers::StripExtension(it->second);
-        auto basename = flatbuffers::StripPath(noext);
-        auto ns_suffix = IncludedFileNamespaceSuffix(it->second);
-        auto alias = basename + "_ns";
-
-        if (parser_.opts.include_prefix.empty()) {
-          code_ += indent + "#[allow(unused_imports)]";
-          code_ += indent + "use crate::" + basename +
-                   parser_.opts.filename_suffix + ns_suffix + " as " + alias +
-                   ";";
-        } else {
-          auto prefix = parser_.opts.include_prefix;
-          prefix.pop_back();
-
-          code_ += indent + "#[allow(unused_imports)]";
-          code_ += indent + "use crate::" + prefix + "::" + basename +
-                   parser_.opts.filename_suffix + ns_suffix + " as " + alias +
-                   ";";
-        }
-      }
-    }
-
-    if (parser_.opts.rust_serialize) {
-      code_ += indent + "extern crate serde;";
-      code_ += indent + "#[allow(unused_imports)]";
-      code_ +=
-          "use self::serde::ser::{Serialize, Serializer, SerializeStruct};";
-    }
-    code_ += indent + "extern crate alloc;";
-    if (parser_.opts.generate_object_based_api) {
-      code_ += indent + "#[allow(unused_imports)]";
-      code_ += indent + "use alloc::vec::Vec;";
-      if (!AnyNamespaceHasStringTable()) {
-        code_ += indent + "#[allow(unused_imports)]";
-        code_ += indent + "use alloc::string::String;";
-      }
-      code_ += indent + "#[allow(unused_imports)]";
-      code_ += indent + "use alloc::boxed::Box;";
-      code_ += indent + "#[allow(unused_imports)]";
-      code_ += indent + "use alloc::string::ToString;";
-    }
+    code_ += "extern crate alloc;";
+    if (parser_.opts.rust_serialize) code_ += "extern crate serde;";
   }
 
   // Set up the correct namespace. This opens a namespace if the current
@@ -4231,10 +4221,9 @@ class RustGenerator : public BaseGenerator {
     // in the previous example, E, then F, then G are opened
     for (auto j = common_prefix_size; j != new_size; ++j) {
       code_ += "";
-      code_ += "#[allow(unused_imports, dead_code)]";
       code_ += "pub mod " + namer_.Namespace(ns->components[j]) + " {";
       code_.IncrementIdentLevel();
-      GenNamespaceImports();
+      GenExternCrates();
     }
 
     cur_name_space_ = ns;
@@ -4382,9 +4371,13 @@ class RustGenerator : public BaseGenerator {
         }
         case ftArrayOfEnum:
         case ftArrayOfStruct: {
-          code_ +=
-              "        {{FIELD}}: ::flatbuffers::array_init(|_| "
-              "Default::default()),";
+          const Type elem = field.value.type.VectorType();
+          const std::string elem_ty =
+              full_type == ftArrayOfEnum
+                  ? EnumTypePath(*elem.enum_def)
+                  : NamespacedNativeName(*elem.struct_def);
+          code_ += "        {{FIELD}}: ::core::array::from_fn(|_| <" + elem_ty +
+                   ">::default()),";
           break;
         }
         default: {
@@ -4400,38 +4393,42 @@ class RustGenerator : public BaseGenerator {
     code_ += "";
   }
 
-  // Check if any namespace in the schema defines a table named "String".
-  // When true, we must not emit `use alloc::string::String;` because it
-  // would shadow the FlatBuffer String table type in generated code.
-  bool AnyNamespaceHasStringTable() const {
-    for (auto it = parser_.structs_.vec.begin();
-         it != parser_.structs_.vec.end(); ++it) {
-      const StructDef& other = **it;
-      if (other.name == "String") return true;
-    }
-    return false;
+  // The value a map or set entry takes from the borrowed key or value: copied
+  // where the type is `Copy` (clippy::clone_on_copy), cloned otherwise.
+  static std::string EntryCopy(const std::string& name, const Type& type) {
+    const bool is_copy = IsScalar(type.base_type);
+    return is_copy ? "*" + name : name + ".clone()";
   }
 
-  // Check if a namespace defines a table named "String" which would shadow
-  // std::string::String in Rust Object API types.
-  bool NamespaceShadowsString(const StructDef& struct_def) const {
-    if (!struct_def.defined_namespace) return false;
-    for (auto it = parser_.structs_.vec.begin();
-         it != parser_.structs_.vec.end(); ++it) {
-      const StructDef& other = **it;
-      if (other.defined_namespace == struct_def.defined_namespace &&
-          other.name == "String")
+  // Whether a table has any field the generated code reads or writes.
+  static bool HasLiveFields(const StructDef& struct_def) {
+    return std::any_of(
+        struct_def.fields.vec.begin(), struct_def.fields.vec.end(),
+        [](const FieldDef* field) { return !field->deprecated; });
+  }
+
+  // Fills the entry fields a map or set does not set itself. With none left,
+  // struct-update syntax would be clippy::needless_update.
+  static std::string EntryRest(const StructDef& entry, size_t fields_set) {
+    const auto live =
+        std::count_if(entry.fields.vec.begin(), entry.fields.vec.end(),
+                      [](const FieldDef* field) { return !field->deprecated; });
+    return static_cast<size_t>(live) > fields_set ? ", ..Default::default()"
+                                                  : "";
+  }
+
+  // True when an enum value's Rust name has a lower-case letter, which is what
+  // non_upper_case_globals reports on the associated constant.
+  bool HasLowerCaseVariant(const EnumDef& enum_def) const {
+    for (auto it = enum_def.Vals().begin(); it != enum_def.Vals().end(); ++it) {
+      const std::string variant = namer_.Variant(**it);
+      if (std::any_of(variant.begin(), variant.end(), [](char c) {
+            return std::islower(static_cast<unsigned char>(c)) != 0;
+          })) {
         return true;
+      }
     }
     return false;
-  }
-
-  // Return the Rust type for a String field in Object API, qualified if needed.
-  std::string ObjectStringType(const StructDef& struct_def) const {
-    if (NamespaceShadowsString(struct_def)) {
-      return "std::string::String";
-    }
-    return "String";
   }
 
  private:
