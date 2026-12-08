@@ -21,7 +21,7 @@ package com.google.flatbuffers.kotlin
 import kotlin.experimental.ExperimentalNativeApi
 
 /**
- * This implementation assumes that of native macOSX64 the byte order of the implementation is
+ * This implementation assumes that the byte order of the native targets (Apple silicon and iOS) is
  * Little Endian.
  */
 public actual inline fun ByteArray.getUByte(index: Int): UByte = getUByteAt(index)
