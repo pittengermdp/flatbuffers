@@ -7,6 +7,7 @@ function main() {
   testSingleValueBuffers();
   testGoldBuffer();
   testEncode();
+  testBlobFromView();
   testIndirectAdd();
   testIndirectWithCache();
   testMapBuilder();
@@ -173,6 +174,23 @@ function testDeduplicationOff() {
         115, 111, 109, 101, 116, 104, 105, 110, 103, 0,   4, 100,
         97,  114, 107, 0,   3,   28,  18,  8,   3,   60,  1
       ]));
+}
+
+// A blob holds the bytes the view covers, not the whole backing ArrayBuffer.
+function testBlobFromView() {
+  function _assert(view, buffer) {
+    assert.ok(view.buffer.byteLength > view.byteLength);
+    assert.deepStrictEqual(flexbuffers.encode(view), new Uint8Array(buffer));
+  }
+  const backing = new Uint8Array([1, 2, 3, 4, 5, 6]);
+  _assert(backing.subarray(2, 5), [3, 3, 4, 5, 3, 100, 1]);
+  _assert(new DataView(backing.buffer, 1, 2), [2, 2, 3, 2, 100, 1]);
+  _assert(
+      new Uint16Array(new Uint8Array([9, 9, 1, 2, 3, 4, 9, 9]).buffer, 2, 2),
+      [4, 1, 2, 3, 4, 4, 100, 1]);
+  _assert(backing.subarray(6), [0, 0, 100, 1]);
+  // Small Node Buffers are slices of a shared pool.
+  _assert(Buffer.from([7, 8]), [2, 7, 8, 2, 100, 1]);
 }
 
 function testIndirectAdd() {
