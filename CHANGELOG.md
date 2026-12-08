@@ -4,7 +4,7 @@ All major or breaking changes will be documented in this file, as well as any
 new features that should be highlighted. Minor fixes or improvements are not
 necessarily listed.
 
-## [Unreleased]
+## [0.5.11] (December 8 2026)
 
 * [Rust] Generated code is silent under `clippy::all`, `pedantic` and `nursery` on
   nightly-2026-12-07 when it is part of a library's public API, and carries fewer
