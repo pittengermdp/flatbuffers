@@ -19,6 +19,8 @@ necessarily listed.
   underlying type is now an error.
 * [Rust] Single-file output with `--gen-all` compiles: included definitions are
   named by their path in the same file, not by `crate::<include>_generated`.
+* [Rust] `--rust-serialize --gen-object-api` compiles for fixed-size arrays longer
+  than 32 elements, through the new `flatbuffers::serde_array` module.
 
 ## [0.5.10] (November 12 2026)
 

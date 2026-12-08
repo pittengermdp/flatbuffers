@@ -41,6 +41,8 @@ mod follow;
 mod get_root;
 mod primitives;
 mod push;
+#[cfg(feature = "serialize")]
+pub mod serde_array;
 mod table;
 mod vector;
 mod verifier;

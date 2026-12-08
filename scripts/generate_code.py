@@ -675,6 +675,12 @@ flatc(
     schema="rust_gen_all_test/rust_gen_all_test.fbs",
 )
 
+# Fixed-size arrays longer than serde implements its traits for.
+flatc(
+    RUST_STANDALONE_OPTS + ["--rust-serialize"],
+    schema="rust_serde_array_test.fbs",
+)
+
 # Generate the schema evolution tests
 flatc(
     CPP_OPTS + ["--scoped-enums"],

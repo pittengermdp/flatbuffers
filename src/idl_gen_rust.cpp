@@ -278,6 +278,10 @@ static bool IsBitFlagsEnum(const EnumDef& enum_def) {
 // elements, so only types whose arrays fit can #[derive(Default)].
 static const size_t kMaxDefaultArrayLen = 32;
 
+// serde likewise implements its traits for arrays of at most this many
+// elements, so longer ones are serialized through flatbuffers::serde_array.
+static const size_t kMaxSerdeArrayLen = 32;
+
 // The exact decimal spelling of `v` ("0.5", "-3.0", "-0.0"), or "" unless `v`
 // is a whole number below 2^64 or that spelling has at most `max_digits`
 // significant digits. Every finite double is a dyadic rational I / 2^k, whose
@@ -4131,7 +4135,10 @@ class RustGenerator : public BaseGenerator {
           ObjectDerives(TypeIsHashable(struct_def), can_derive_object_default);
       code_ += "{{ACCESS_TYPE}} struct {{STRUCT_OTY}} {";
       ForAllStructFields(struct_def, [&](const FieldDef& field) {
-        (void)field;  // unused.
+        if (parser_.opts.rust_serialize && IsArray(field.value.type) &&
+            field.value.type.fixed_length > kMaxSerdeArrayLen) {
+          code_ += "#[serde(with = \"::flatbuffers::serde_array\")]";
+        }
         code_ += "pub {{FIELD}}: {{FIELD_OTY}},";
       });
       code_ += "}";

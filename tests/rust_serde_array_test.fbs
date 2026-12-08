@@ -1,0 +1,25 @@
+// Fixed-size arrays longer than the 32 elements serde covers itself, of every
+// kind of element, next to one that is just short enough.
+namespace SerdeArray;
+
+enum Kind : byte { A = 0, B }
+
+struct Pair {
+  x:int;
+  y:int;
+}
+
+struct Big {
+  ints:[int:33];
+  floats:[float:40];
+  bools:[bool:64];
+  kinds:[Kind:34];
+  pairs:[Pair:35];
+  small:[ubyte:32];
+}
+
+table Holder {
+  big:Big;
+}
+
+root_type Holder;
