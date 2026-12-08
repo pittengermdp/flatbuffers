@@ -488,7 +488,7 @@ jobs:
     # runner image ships. Bump the version on purpose, in a change that also
     # fixes the new lints it reports.
     - name: Set up Rust (clippy)
-      uses: dtolnay/rust-toolchain@1.99.0
+      uses: dtolnay/rust-toolchain@1.100.1
       with:
         components: clippy
     - name: test
