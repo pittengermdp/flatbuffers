@@ -7,6 +7,168 @@ pub mod map_entry {
     extern crate alloc;
     extern crate serde;
 
+    pub mod left {
+        extern crate alloc;
+        extern crate serde;
+
+        #[derive(Copy, Clone, PartialEq, Eq)]
+        pub struct Part<'a> {
+            pub tab: ::flatbuffers::Table<'a>,
+        }
+
+        impl<'a> ::flatbuffers::Follow<'a> for Part<'a> {
+            type Inner = Self;
+
+            #[inline]
+            unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+                Self {
+                    tab: unsafe { ::flatbuffers::Table::new(buf, loc) },
+                }
+            }
+        }
+
+        impl<'a> Part<'a> {
+            pub const VT_WIDTH: ::flatbuffers::VOffsetT = 4;
+
+            #[must_use]
+            pub const fn get_fully_qualified_name() -> &'static str {
+                "MapEntry.Left.Part"
+            }
+
+            /// # Safety
+            /// Caller must ensure `table` is a valid flatbuffer table for this type.
+            #[inline]
+            #[must_use]
+            pub const unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+                Self { tab: table }
+            }
+
+            #[must_use]
+            pub fn create<
+                'bldr: 'args,
+                'args: 'mut_bldr,
+                'mut_bldr,
+                A: ::flatbuffers::Allocator + 'bldr,
+            >(
+                fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+                args: &'args PartArgs,
+            ) -> ::flatbuffers::WIPOffset<Part<'bldr>> {
+                let mut builder = PartBuilder::new(fbb);
+                builder.add_width(args.width);
+                builder.finish()
+            }
+
+            #[must_use]
+            pub fn unpack(&self) -> PartT {
+                let width = self.width();
+                PartT { width }
+            }
+
+            ///
+            /// # Panics
+            /// Panics if the field is not present. This should not happen for validated flatbuffers.
+            #[inline]
+            #[must_use]
+            pub fn width(&self) -> i32 {
+                // Safety:
+                // Created from valid Table for this object
+                // which contains a valid value in this slot
+                unsafe { self.tab.get::<i32>(Part::VT_WIDTH, Some(0)).unwrap() }
+            }
+        }
+
+        impl ::flatbuffers::Verifiable for Part<'_> {
+            #[inline]
+            fn run_verifier(
+                v: &mut ::flatbuffers::Verifier,
+                pos: usize,
+            ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+                v.visit_table(pos)?
+                    .visit_field::<i32>("width", Self::VT_WIDTH, false)?
+                    .finish();
+                Ok(())
+            }
+        }
+
+        pub struct PartArgs {
+            pub width: i32,
+        }
+
+        impl Default for PartArgs {
+            #[inline]
+            fn default() -> Self {
+                Self { width: 0 }
+            }
+        }
+
+        impl serde::Serialize for Part<'_> {
+            fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+            where
+                S: serde::Serializer,
+            {
+                use serde::ser::SerializeStruct as _;
+                let mut s = serializer.serialize_struct("Part", 1)?;
+                s.serialize_field("width", &self.width())?;
+                s.end()
+            }
+        }
+
+        pub struct PartBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+            fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+            start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+        }
+
+        impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> PartBuilder<'a, 'b, A> {
+            #[inline]
+            pub fn add_width(&mut self, width: i32) {
+                self.fbb_.push_slot::<i32>(Part::VT_WIDTH, width, 0);
+            }
+
+            #[inline]
+            #[must_use]
+            pub fn new(fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> Self {
+                let start = fbb.start_table();
+                PartBuilder {
+                    fbb_: fbb,
+                    start_: start,
+                }
+            }
+
+            #[inline]
+            #[must_use]
+            pub fn finish(self) -> ::flatbuffers::WIPOffset<Part<'a>> {
+                let o = self.fbb_.end_table(self.start_);
+                ::flatbuffers::WIPOffset::new(o.value())
+            }
+        }
+
+        impl ::core::fmt::Debug for Part<'_> {
+            fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+                let mut ds = f.debug_struct("Part");
+                ds.field("width", &self.width());
+                ds.finish()
+            }
+        }
+
+        #[derive(
+            Debug, Clone, PartialEq, Default, Eq, Hash, serde::Serialize, serde::Deserialize,
+        )]
+        pub struct PartT {
+            pub width: i32,
+        }
+
+        impl PartT {
+            #[must_use]
+            pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+                &self,
+                fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>,
+            ) -> ::flatbuffers::WIPOffset<Part<'b>> {
+                let width = self.width;
+                Part::create(fbb, &PartArgs { width })
+            }
+        }
+    } // pub mod Left
+
     #[derive(Copy, Clone, PartialEq, Eq)]
     pub struct Base<'a> {
         pub tab: ::flatbuffers::Table<'a>,
@@ -26,6 +188,7 @@ pub mod map_entry {
     impl<'a> Base<'a> {
         pub const VT_BY_NAME: ::flatbuffers::VOffsetT = 4;
         pub const VT_IDS: ::flatbuffers::VOffsetT = 6;
+        pub const VT_PARTS: ::flatbuffers::VOffsetT = 8;
 
         #[must_use]
         pub const fn get_fully_qualified_name() -> &'static str {
@@ -51,6 +214,9 @@ pub mod map_entry {
             args: &'args BaseArgs<'args>,
         ) -> ::flatbuffers::WIPOffset<Base<'bldr>> {
             let mut builder = BaseBuilder::new(fbb);
+            if let Some(x) = args.parts {
+                builder.add_parts(x);
+            }
             if let Some(x) = args.ids {
                 builder.add_ids(x);
             }
@@ -70,7 +236,24 @@ pub mod map_entry {
             let ids = self
                 .ids()
                 .map(|x| x.iter().map(|entry| entry.key()).collect());
-            BaseT { by_name, ids }
+            let parts = self.parts().map(|x| {
+                x.iter()
+                    .map(|entry| {
+                        (
+                            alloc::string::String::from(entry.key()),
+                            entry
+                                .value()
+                                .map(|t| alloc::boxed::Box::new(t.unpack()))
+                                .unwrap_or_default(),
+                        )
+                    })
+                    .collect()
+            });
+            BaseT {
+                by_name,
+                ids,
+                parts,
+            }
         }
 
         #[inline]
@@ -105,6 +288,29 @@ pub mod map_entry {
                 >>(Base::VT_IDS, None)
             }
         }
+
+        #[inline]
+        #[must_use]
+        pub fn parts(
+            &self,
+        ) -> Option<
+            ::flatbuffers::Vector<
+                'a,
+                ::flatbuffers::ForwardsUOffset<__MapStringMapEntryLeftPartEntry<'a>>,
+            >,
+        > {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe {
+                self.tab.get::<::flatbuffers::ForwardsUOffset<
+                    ::flatbuffers::Vector<
+                        'a,
+                        ::flatbuffers::ForwardsUOffset<__MapStringMapEntryLeftPartEntry>,
+                    >,
+                >>(Base::VT_PARTS, None)
+            }
+        }
     }
 
     impl ::flatbuffers::Verifiable for Base<'_> {
@@ -120,6 +326,12 @@ pub mod map_entry {
                 .visit_field::<::flatbuffers::ForwardsUOffset<
                     ::flatbuffers::Vector<'_, ::flatbuffers::ForwardsUOffset<__SetIntEntry>>,
                 >>("ids", Self::VT_IDS, false)?
+                .visit_field::<::flatbuffers::ForwardsUOffset<
+                    ::flatbuffers::Vector<
+                        '_,
+                        ::flatbuffers::ForwardsUOffset<__MapStringMapEntryLeftPartEntry>,
+                    >,
+                >>("parts", Self::VT_PARTS, false)?
                 .finish();
             Ok(())
         }
@@ -136,6 +348,14 @@ pub mod map_entry {
                 ::flatbuffers::Vector<'a, ::flatbuffers::ForwardsUOffset<__SetIntEntry<'a>>>,
             >,
         >,
+        pub parts: Option<
+            ::flatbuffers::WIPOffset<
+                ::flatbuffers::Vector<
+                    'a,
+                    ::flatbuffers::ForwardsUOffset<__MapStringMapEntryLeftPartEntry<'a>>,
+                >,
+            >,
+        >,
     }
 
     impl Default for BaseArgs<'_> {
@@ -144,6 +364,7 @@ pub mod map_entry {
             Self {
                 by_name: None,
                 ids: None,
+                parts: None,
             }
         }
     }
@@ -154,7 +375,7 @@ pub mod map_entry {
             S: serde::Serializer,
         {
             use serde::ser::SerializeStruct as _;
-            let mut s = serializer.serialize_struct("Base", 2)?;
+            let mut s = serializer.serialize_struct("Base", 3)?;
             if let Some(f) = self.by_name() {
                 s.serialize_field("by_name", &f)?;
             } else {
@@ -164,6 +385,11 @@ pub mod map_entry {
                 s.serialize_field("ids", &f)?;
             } else {
                 s.skip_field("ids")?;
+            }
+            if let Some(f) = self.parts() {
+                s.serialize_field("parts", &f)?;
+            } else {
+                s.skip_field("parts")?;
             }
             s.end()
         }
@@ -198,6 +424,20 @@ pub mod map_entry {
         }
 
         #[inline]
+        pub fn add_parts(
+            &mut self,
+            parts: ::flatbuffers::WIPOffset<
+                ::flatbuffers::Vector<
+                    'b,
+                    ::flatbuffers::ForwardsUOffset<__MapStringMapEntryLeftPartEntry<'b>>,
+                >,
+            >,
+        ) {
+            self.fbb_
+                .push_slot_always::<::flatbuffers::WIPOffset<_>>(Base::VT_PARTS, parts);
+        }
+
+        #[inline]
         #[must_use]
         pub fn new(fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> Self {
             let start = fbb.start_table();
@@ -220,6 +460,7 @@ pub mod map_entry {
             let mut ds = f.debug_struct("Base");
             ds.field("by_name", &self.by_name());
             ds.field("ids", &self.ids());
+            ds.field("parts", &self.parts());
             ds.finish()
         }
     }
@@ -228,6 +469,8 @@ pub mod map_entry {
     pub struct BaseT {
         pub by_name: Option<::flatbuffers::HashMap<alloc::string::String, i32>>,
         pub ids: Option<::flatbuffers::HashSet<i32>>,
+        pub parts:
+            Option<::flatbuffers::HashMap<alloc::string::String, alloc::boxed::Box<left::PartT>>>,
     }
 
     impl BaseT {
@@ -263,7 +506,30 @@ pub mod map_entry {
                 let w: alloc::vec::Vec<_> = e.iter().map(|t| t.pack(fbb)).collect();
                 fbb.create_vector(&w)
             });
-            Base::create(fbb, &BaseArgs { by_name, ids })
+            let parts = self.parts.as_ref().map(|x| {
+                let mut e: alloc::vec::Vec<_> = x
+                    .iter()
+                    .map(|(k, v)| __MapStringMapEntryLeftPartEntryT {
+                        key: k.clone(),
+                        value: Some(v.clone()),
+                    })
+                    .collect();
+                e.sort_by(|a, b| {
+                    a.key
+                        .partial_cmp(&b.key)
+                        .unwrap_or(::core::cmp::Ordering::Equal)
+                });
+                let w: alloc::vec::Vec<_> = e.iter().map(|t| t.pack(fbb)).collect();
+                fbb.create_vector(&w)
+            });
+            Base::create(
+                fbb,
+                &BaseArgs {
+                    by_name,
+                    ids,
+                    parts,
+                },
+            )
         }
     }
 
@@ -645,6 +911,241 @@ pub mod map_entry {
         ) -> ::flatbuffers::WIPOffset<__SetIntEntry<'b>> {
             let key = self.key;
             __SetIntEntry::create(fbb, &__SetIntEntryArgs { key })
+        }
+    }
+
+    #[derive(Copy, Clone, PartialEq, Eq)]
+    pub struct __MapStringMapEntryLeftPartEntry<'a> {
+        pub tab: ::flatbuffers::Table<'a>,
+    }
+
+    impl<'a> ::flatbuffers::Follow<'a> for __MapStringMapEntryLeftPartEntry<'a> {
+        type Inner = Self;
+
+        #[inline]
+        unsafe fn follow(buf: &'a [u8], loc: usize) -> Self::Inner {
+            Self {
+                tab: unsafe { ::flatbuffers::Table::new(buf, loc) },
+            }
+        }
+    }
+
+    impl<'a> __MapStringMapEntryLeftPartEntry<'a> {
+        pub const VT_KEY: ::flatbuffers::VOffsetT = 4;
+        pub const VT_VALUE: ::flatbuffers::VOffsetT = 6;
+
+        #[must_use]
+        pub const fn get_fully_qualified_name() -> &'static str {
+            "MapEntry.__Map_string_MapEntry_Left_Part_Entry"
+        }
+
+        /// # Safety
+        /// Caller must ensure `table` is a valid flatbuffer table for this type.
+        #[inline]
+        #[must_use]
+        pub const unsafe fn init_from_table(table: ::flatbuffers::Table<'a>) -> Self {
+            Self { tab: table }
+        }
+
+        #[must_use]
+        pub fn create<
+            'bldr: 'args,
+            'args: 'mut_bldr,
+            'mut_bldr,
+            A: ::flatbuffers::Allocator + 'bldr,
+        >(
+            fbb: &'mut_bldr mut ::flatbuffers::FlatBufferBuilder<'bldr, A>,
+            args: &'args __MapStringMapEntryLeftPartEntryArgs<'args>,
+        ) -> ::flatbuffers::WIPOffset<__MapStringMapEntryLeftPartEntry<'bldr>> {
+            let mut builder = __MapStringMapEntryLeftPartEntryBuilder::new(fbb);
+            if let Some(x) = args.value {
+                builder.add_value(x);
+            }
+            if let Some(x) = args.key {
+                builder.add_key(x);
+            }
+            builder.finish()
+        }
+
+        #[must_use]
+        pub fn unpack(&self) -> __MapStringMapEntryLeftPartEntryT {
+            let key = alloc::string::String::from(self.key());
+            let value = self.value().map(|x| alloc::boxed::Box::new(x.unpack()));
+            __MapStringMapEntryLeftPartEntryT { key, value }
+        }
+
+        ///
+        /// # Panics
+        /// Panics if the field is not present. This should not happen for validated flatbuffers.
+        #[inline]
+        #[must_use]
+        pub fn key(&self) -> &'a str {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe {
+                self.tab
+                    .get::<::flatbuffers::ForwardsUOffset<&str>>(
+                        __MapStringMapEntryLeftPartEntry::VT_KEY,
+                        None,
+                    )
+                    .unwrap()
+            }
+        }
+
+        #[inline]
+        #[must_use]
+        pub fn key_compare_less_than(&self, o: &__MapStringMapEntryLeftPartEntry) -> bool {
+            self.key() < o.key()
+        }
+
+        #[inline]
+        #[must_use]
+        pub fn key_compare_with_value(&self, val: &str) -> ::core::cmp::Ordering {
+            let key = self.key();
+            key.cmp(val)
+        }
+
+        #[inline]
+        #[must_use]
+        pub fn value(&self) -> Option<left::Part<'a>> {
+            // Safety:
+            // Created from valid Table for this object
+            // which contains a valid value in this slot
+            unsafe {
+                self.tab.get::<::flatbuffers::ForwardsUOffset<left::Part>>(
+                    __MapStringMapEntryLeftPartEntry::VT_VALUE,
+                    None,
+                )
+            }
+        }
+    }
+
+    impl ::flatbuffers::Verifiable for __MapStringMapEntryLeftPartEntry<'_> {
+        #[inline]
+        fn run_verifier(
+            v: &mut ::flatbuffers::Verifier,
+            pos: usize,
+        ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
+            v.visit_table(pos)?
+                .visit_field::<::flatbuffers::ForwardsUOffset<&str>>("key", Self::VT_KEY, true)?
+                .visit_field::<::flatbuffers::ForwardsUOffset<left::Part>>(
+                    "value",
+                    Self::VT_VALUE,
+                    false,
+                )?
+                .finish();
+            Ok(())
+        }
+    }
+
+    pub struct __MapStringMapEntryLeftPartEntryArgs<'a> {
+        pub key: Option<::flatbuffers::WIPOffset<&'a str>>,
+        pub value: Option<::flatbuffers::WIPOffset<left::Part<'a>>>,
+    }
+
+    impl Default for __MapStringMapEntryLeftPartEntryArgs<'_> {
+        #[inline]
+        fn default() -> Self {
+            Self {
+                key: None, // required field
+                value: None,
+            }
+        }
+    }
+
+    impl serde::Serialize for __MapStringMapEntryLeftPartEntry<'_> {
+        fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
+        where
+            S: serde::Serializer,
+        {
+            use serde::ser::SerializeStruct as _;
+            let mut s = serializer.serialize_struct("__MapStringMapEntryLeftPartEntry", 2)?;
+            s.serialize_field("key", &self.key())?;
+            if let Some(f) = self.value() {
+                s.serialize_field("value", &f)?;
+            } else {
+                s.skip_field("value")?;
+            }
+            s.end()
+        }
+    }
+
+    pub struct __MapStringMapEntryLeftPartEntryBuilder<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> {
+        fbb_: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>,
+        start_: ::flatbuffers::WIPOffset<::flatbuffers::TableUnfinishedWIPOffset>,
+    }
+
+    impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a>
+        __MapStringMapEntryLeftPartEntryBuilder<'a, 'b, A>
+    {
+        #[inline]
+        pub fn add_key(&mut self, key: ::flatbuffers::WIPOffset<&'b str>) {
+            self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(
+                __MapStringMapEntryLeftPartEntry::VT_KEY,
+                key,
+            );
+        }
+
+        #[inline]
+        pub fn add_value(&mut self, value: ::flatbuffers::WIPOffset<left::Part<'b>>) {
+            self.fbb_
+                .push_slot_always::<::flatbuffers::WIPOffset<left::Part>>(
+                    __MapStringMapEntryLeftPartEntry::VT_VALUE,
+                    value,
+                );
+        }
+
+        #[inline]
+        #[must_use]
+        pub fn new(fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a, A>) -> Self {
+            let start = fbb.start_table();
+            __MapStringMapEntryLeftPartEntryBuilder {
+                fbb_: fbb,
+                start_: start,
+            }
+        }
+
+        #[inline]
+        #[must_use]
+        pub fn finish(self) -> ::flatbuffers::WIPOffset<__MapStringMapEntryLeftPartEntry<'a>> {
+            let o = self.fbb_.end_table(self.start_);
+            self.fbb_
+                .required(o, __MapStringMapEntryLeftPartEntry::VT_KEY, "key");
+            ::flatbuffers::WIPOffset::new(o.value())
+        }
+    }
+
+    impl ::core::fmt::Debug for __MapStringMapEntryLeftPartEntry<'_> {
+        fn fmt(&self, f: &mut ::core::fmt::Formatter<'_>) -> ::core::fmt::Result {
+            let mut ds = f.debug_struct("__MapStringMapEntryLeftPartEntry");
+            ds.field("key", &self.key());
+            ds.field("value", &self.value());
+            ds.finish()
+        }
+    }
+
+    #[derive(Debug, Clone, PartialEq, Default, Eq, Hash, serde::Serialize, serde::Deserialize)]
+    pub struct __MapStringMapEntryLeftPartEntryT {
+        pub key: alloc::string::String,
+        pub value: Option<alloc::boxed::Box<left::PartT>>,
+    }
+
+    impl __MapStringMapEntryLeftPartEntryT {
+        #[must_use]
+        pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(
+            &self,
+            fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>,
+        ) -> ::flatbuffers::WIPOffset<__MapStringMapEntryLeftPartEntry<'b>> {
+            let key = Some({
+                let x = &self.key;
+                fbb.create_string(x)
+            });
+            let value = self.value.as_ref().map(|x| x.pack(fbb));
+            __MapStringMapEntryLeftPartEntry::create(
+                fbb,
+                &__MapStringMapEntryLeftPartEntryArgs { key, value },
+            )
         }
     }
 } // pub mod MapEntry

@@ -1,0 +1,27 @@
+// map and set entry tables across includes and across namespaces. Generated
+// without --gen-all, so this schema's output names what the others declare.
+include "map_entry_base.fbs";
+include "map_entry_sibling.fbs";
+
+namespace MapEntry.Right;
+
+// The same entry name as in `MapEntry`, in a namespace of its own.
+table Shelf {
+  by_name:map<string, int>;
+}
+
+namespace MapEntry;
+
+table Assembly {
+  by_name:map<string, int>;
+  ids:set<int>;
+  // Both values are called `Part`, and each map is the one an included schema
+  // declares.
+  left:map<string, Left.Part>;
+  right:map<string, Right.Part>;
+  shelf:Right.Shelf;
+  base:Base;
+  sibling:Sibling;
+}
+
+root_type Assembly;

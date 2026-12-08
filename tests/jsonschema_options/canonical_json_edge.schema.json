@@ -154,7 +154,7 @@
       },
       "additionalProperties" : false
     },
-    "CanonicalJsonEdge___Map_string_Leaf_Entry" : {
+    "CanonicalJsonEdge___Map_string_value_Leaf_Entry" : {
       "type" : "object",
       "properties" : {
         "key" : {

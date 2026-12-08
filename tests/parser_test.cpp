@@ -1243,10 +1243,11 @@ const Type& EntryFieldType(const StructDef& entry, const char* name) {
 
 }  // namespace
 
-// Entry tables are named after unqualified type names, which types in two
-// namespaces can share.
+// An entry table's name comes from the namespace of the map and its types
+// alone.
 void MapSetEntryNameTest() {
-  // Same-named values: the first map keeps the plain name.
+  // Same-named values of two namespaces: each name carries the namespace, and a
+  // value of the map's own namespace needs none.
   {
     Parser parser;
     TEST_EQ(parser.Parse("namespace X; table P{x:int;} "
@@ -1257,7 +1258,7 @@ void MapSetEntryNameTest() {
             true);
     StructDef* m1 = EntryOf(parser, "M.T", "m1");
     StructDef* m2 = EntryOf(parser, "M.T", "m2");
-    TEST_EQ_STR(m1->name.c_str(), "__Map_string_P_Entry");
+    TEST_EQ_STR(m1->name.c_str(), "__Map_string_X_P_Entry");
     TEST_EQ_STR(m2->name.c_str(), "__Map_string_Y_P_Entry");
     TEST_EQ(EntryOf(parser, "M.T", "m3"), m2);
     TEST_EQ(EntryFieldType(*m1, "value").struct_def,
@@ -1276,16 +1277,16 @@ void MapSetEntryNameTest() {
             true);
     StructDef* s2 = EntryOf(parser, "M.T", "s2");
     StructDef* m2 = EntryOf(parser, "M.T", "m2");
-    TEST_EQ_STR(EntryOf(parser, "M.T", "s1")->name.c_str(), "__Set_E_Entry");
+    TEST_EQ_STR(EntryOf(parser, "M.T", "s1")->name.c_str(), "__Set_X_E_Entry");
     TEST_EQ_STR(s2->name.c_str(), "__Set_Y_E_Entry");
     TEST_EQ_STR(EntryOf(parser, "M.T", "m1")->name.c_str(),
-                "__Map_E_int_Entry");
+                "__Map_X_E_int_Entry");
     TEST_EQ_STR(m2->name.c_str(), "__Map_Y_E_int_Entry");
     TEST_EQ(EntryFieldType(*s2, "key").enum_def, parser.enums_.Lookup("Y.E"));
     TEST_EQ(EntryFieldType(*m2, "key").enum_def, parser.enums_.Lookup("Y.E"));
   }
 
-  // `A_B` + `C` and `A` + `B_C` spell one name even with their namespaces.
+  // `A_B` + `C` and `A` + `B_C` spell one name.
   {
     Parser parser;
     TEST_EQ(parser.Parse("enum A:byte{x} enum A_B:byte{y} "
@@ -1316,55 +1317,75 @@ void MapSetEntryNameTest() {
     TEST_EQ(EntryOf(parser, "N.U", "i"), EntryOf(parser, "T", "i"));
   }
 
+  // A global type used in a namespace is marked: `P` there means `N.P`.
+  {
+    Parser parser;
+    TEST_EQ(parser.Parse("table P{} namespace N; table U{m:map<string,P>;}"),
+            true);
+    TEST_EQ_STR(EntryOf(parser, "N.U", "m")->name.c_str(),
+                "__Map_string_global_P_Entry");
+  }
+
   // A value referenced before its declaration is named like a declared one.
   {
     Parser parser;
-    TEST_EQ(parser.Parse("namespace Y; table P{} "
-                         "namespace M; table T{m1:map<string,Y.P>; "
-                         "m2:map<string,X.P>;} "
+    TEST_EQ(parser.Parse("namespace M; table T{m1:map<string,X.P>; "
+                         "m2:map<string,Q>;} table Q{} "
                          "namespace X; table P{x:int;} "
-                         "namespace Z; table U{m:map<string,X.P>;}"),
+                         "namespace M; table U{m1:map<string,X.P>; "
+                         "m2:map<string,M.Q>;}"),
             true);
-    TEST_EQ_STR(EntryOf(parser, "M.T", "m2")->name.c_str(),
-                "__Map_string_X_P_Entry");
-    TEST_EQ_STR(EntryOf(parser, "Z.U", "m")->name.c_str(),
-                "__Map_string_P_Entry");
+    StructDef* foreign = EntryOf(parser, "M.T", "m1");
+    StructDef* local = EntryOf(parser, "M.T", "m2");
+    TEST_EQ_STR(foreign->name.c_str(), "__Map_string_X_P_Entry");
+    TEST_EQ_STR(local->name.c_str(), "__Map_string_Q_Entry");
+    TEST_EQ(EntryOf(parser, "M.U", "m1"), foreign);
+    TEST_EQ(EntryOf(parser, "M.U", "m2"), local);
   }
+
+  // So is one referenced early by its qualified name in the same namespace.
   {
     Parser parser;
-    TEST_EQ(parser.Parse("namespace M; table T{m:map<string,X.P>;} "
-                         "namespace X; table P{x:int;} "
-                         "namespace M; table U{m:map<string,X.P>;}"),
+    TEST_EQ(parser.Parse("namespace M; table T{m:map<int,M.Q>;} table Q{}"),
             true);
-    StructDef* entry = EntryOf(parser, "M.T", "m");
-    TEST_EQ_STR(entry->name.c_str(), "__Map_string_P_Entry");
-    TEST_EQ(EntryOf(parser, "M.U", "m"), entry);
+    TEST_EQ_STR(EntryOf(parser, "M.T", "m")->name.c_str(), "__Map_int_Q_Entry");
   }
 }
 
-// An entry table records the file that declares it, as a declared table does.
+// Entry tables record the file that declares them, and an included schema's
+// are named as when it is parsed alone, whatever else is included.
 void MapSetEntryIncludeTest(const std::string& tests_data_path) {
-  const std::string directory = tests_data_path + "rust_map_include_test/";
-  const std::string path = directory + "rust_map_include_test.fbs";
-  std::string schema;
-  TEST_EQ(flatbuffers::LoadFile(path.c_str(), false, &schema), true);
+  const std::string directory = tests_data_path + "map_entry_include_test/";
+  const auto parse = [&directory](Parser& parser, const char* file) {
+    const std::string path = directory + file;
+    std::string schema;
+    TEST_EQ(flatbuffers::LoadFile(path.c_str(), false, &schema), true);
+    parser.opts.project_root = directory;
+    const char* include_directories[] = {directory.c_str(), nullptr};
+    TEST_EQ(parser.Parse(schema.c_str(), include_directories, path.c_str()),
+            true);
+  };
+  Parser parser;
+  parse(parser, "map_entry_include_test.fbs");
+  Parser alone;
+  parse(alone, "map_entry_sibling.fbs");
 
-  IDLOptions opts;
-  opts.project_root = directory;
-  Parser parser(opts);
-  const char* include_directories[] = {directory.c_str(), nullptr};
-  TEST_EQ(parser.Parse(schema.c_str(), include_directories, path.c_str()),
-          true);
+  StructDef* by_name = EntryOf(parser, "MapEntry.Assembly", "by_name");
+  TEST_EQ(by_name, EntryOf(parser, "MapEntry.Base", "by_name"));
+  TEST_NOTNULL(by_name->declaration_file);
+  TEST_EQ_STR(by_name->declaration_file->c_str(), "//map_entry_base.fbs");
+  TEST_EQ(by_name->generated, true);
 
-  StructDef* included = EntryOf(parser, "MapEntry.Assembly", "by_name");
-  TEST_EQ(included, EntryOf(parser, "MapEntry.Base", "by_name"));
-  TEST_NOTNULL(included->declaration_file);
-  TEST_EQ_STR(included->declaration_file->c_str(), "//rust_map_entry_base.fbs");
-  TEST_EQ(included->generated, true);
+  StructDef* right = EntryOf(parser, "MapEntry.Assembly", "right");
+  TEST_EQ(right, EntryOf(parser, "MapEntry.Sibling", "parts"));
+  TEST_NOTNULL(right->declaration_file);
+  TEST_EQ_STR(right->declaration_file->c_str(), "//map_entry_sibling.fbs");
+  TEST_EQ_STR(right->name.c_str(),
+              EntryOf(alone, "MapEntry.Sibling", "parts")->name.c_str());
 
-  StructDef* own = EntryOf(parser, "MapEntry.Assembly", "left");
+  StructDef* own = EntryOf(parser, "MapEntry.Right.Shelf", "by_name");
   TEST_NOTNULL(own->declaration_file);
-  TEST_EQ_STR(own->declaration_file->c_str(), "//rust_map_include_test.fbs");
+  TEST_EQ_STR(own->declaration_file->c_str(), "//map_entry_include_test.fbs");
   TEST_EQ(own->generated, false);
 }
 

@@ -18,6 +18,7 @@
 
 #include "idl_gen_cpp.h"
 
+#include <functional>
 #include <limits>
 #include <memory>
 #include <string>
@@ -28,6 +29,7 @@
 #include "flatbuffers/code_generators.h"
 #include "flatbuffers/flatbuffers.h"
 #include "flatbuffers/flatc.h"
+#include "flatbuffers/hash.h"
 #include "flatbuffers/idl.h"
 #include "flatbuffers/util.h"
 
@@ -464,6 +466,41 @@ class CppGenerator : public BaseGenerator {
                                              false);
   }
 
+  // A map or set entry table is declared by every header whose schema uses it,
+  // and headers that do not include each other can be included together, so
+  // its definitions are guarded. The guard carries the key and value types:
+  // different entry tables of one name still fail to compile.
+  void GenEntryOnce(const StructDef& struct_def, const std::string& part,
+                    const std::function<void()>& generate_part) {
+    if (struct_def.name.compare(0, 6, "__Map_") != 0 &&
+        struct_def.name.compare(0, 6, "__Set_") != 0) {
+      generate_part();
+      return;
+    }
+    std::string types;
+    for (const FieldDef* field : struct_def.fields.vec) {
+      const Type& type = field->value.type;
+      const Definition* def =
+          type.enum_def ? static_cast<const Definition*>(type.enum_def)
+                        : static_cast<const Definition*>(type.struct_def);
+      types += def ? def->defined_namespace->GetFullyQualifiedName(def->name)
+                   : TypeName(type.base_type);
+      types += ';';
+    }
+    std::string guard = "FLATBUFFERS_ENTRY_";
+    for (const std::string& component :
+         struct_def.defined_namespace->components) {
+      guard += component + "_";
+    }
+    guard += struct_def.name.substr(2) + "_" +
+             NumToString(HashFnv1a<uint32_t>(types.c_str())) + "_" + part;
+    code_ += "#ifndef " + guard;
+    code_ += "#define " + guard;
+    generate_part();
+    code_ += "#endif  // " + guard;
+    code_ += "";
+  }
+
   // Iterate through all definitions we haven't generate code for (enums,
   // structs, and tables) and output them to a single file.
   bool generate() {
@@ -603,13 +640,13 @@ class CppGenerator : public BaseGenerator {
     for (const auto& struct_def : parser_.structs_.vec) {
       if (!struct_def->fixed && !struct_def->generated) {
         SetNameSpace(struct_def->defined_namespace);
-        GenTable(*struct_def);
+        GenEntryOnce(*struct_def, "TABLE", [&] { GenTable(*struct_def); });
       }
     }
     for (const auto& struct_def : parser_.structs_.vec) {
       if (!struct_def->fixed && !struct_def->generated) {
         SetNameSpace(struct_def->defined_namespace);
-        GenTablePost(*struct_def);
+        GenEntryOnce(*struct_def, "POST", [&] { GenTablePost(*struct_def); });
       }
     }
 
@@ -634,7 +671,8 @@ class CppGenerator : public BaseGenerator {
       for (const auto& struct_def : parser_.structs_.vec) {
         if (!struct_def->generated) {
           SetNameSpace(struct_def->defined_namespace);
-          GenMiniReflect(struct_def, nullptr);
+          GenEntryOnce(*struct_def, "REFLECT",
+                       [&] { GenMiniReflect(struct_def, nullptr); });
         }
       }
     }
