@@ -17,6 +17,19 @@ necessarily listed.
   `--rust-module-root-file` output are gone; paths are written out where used.
 * [Rust] **Breaking:** deserializing a `bit_flags` value that does not fit its
   underlying type is now an error.
+* [Rust] Single-file output with `--gen-all` compiles: included definitions are
+  named by their path in the same file, not by `crate::<include>_generated`.
+* [Rust] `--rust-serialize --gen-object-api` compiles for fixed-size arrays longer
+  than 32 elements, through the new `flatbuffers::serde_array` module.
+* [Rust] `--gen-object-api` compiles for `map<K, V>` and `set<V>` fields, using
+  `flatbuffers::HashMap` and `HashSet` (no `ahash` dependency needed).
+* [Rust][Swift][Nim] A `map` value of string, struct or table type is now an
+  optional field, as in a hand-written table, and `.bfbs` reflection marks it
+  `optional`. **Breaking:** the Rust and Nim `value()` accessors of such an entry
+  return an `Option`. Swift reads an absent string value as `nil` instead of
+  `"0"`, and a struct value is optional when building an entry.
+* [Rust] **Breaking:** the entry types behind `map` and `set` are named in camel
+  case (`__Map_string_int_Entry` is now `__MapStringIntEntry`).
 
 ## [0.5.10] (November 12 2026)
 

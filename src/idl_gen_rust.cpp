@@ -60,6 +60,46 @@ static Namer::Config RustDefaultConfig() {
           /*filename_extension=*/".rs"};
 }
 
+// The parser names the entry table behind a map or set `__Map_<K>_<V>_Entry` or
+// `__Set_<V>_Entry`, which rustc rejects as non_camel_case_types. Overriding
+// the one method every type name goes through renames it to `__Map<K><V>Entry`
+// at its declaration and at every reference. The lint ignores leading
+// underscores, and they keep the name clear of the schema's own types.
+class RustNamer : public IdlNamer {
+ public:
+  RustNamer(Namer::Config config, std::set<std::string> keywords,
+            const std::vector<StructDef*>& structs)
+      : IdlNamer(config, std::move(keywords)) {
+    std::set<std::string> taken;
+    for (auto it = structs.begin(); it != structs.end(); ++it) {
+      const std::string& name = (*it)->name;
+      if (name.compare(0, 6, "__Map_") != 0 &&
+          name.compare(0, 6, "__Set_") != 0) {
+        continue;
+      }
+      // Camel case drops the separators, so two entries can come out alike
+      // (`Side` + `DoorPanel` and `SideDoor` + `Panel`): number the later one.
+      const std::string camel =
+          "__" + ConvertCase(name.substr(2), Case::kUpperCamel, Case::kSnake);
+      std::string unique = camel;
+      for (int n = 2; !taken.insert(unique).second; ++n) {
+        unique = camel + NumToString(n);
+      }
+      entry_names_[name] = unique;
+    }
+  }
+
+  using IdlNamer::Type;
+
+  std::string Type(const std::string& s) const FLATBUFFERS_OVERRIDE {
+    const auto entry = entry_names_.find(s);
+    return entry == entry_names_.end() ? IdlNamer::Type(s) : entry->second;
+  }
+
+ private:
+  std::map<std::string, std::string> entry_names_;
+};
+
 static std::set<std::string> RustKeywords() {
   return {
       // https://doc.rust-lang.org/book/second-edition/appendix-01-keywords.html
@@ -278,6 +318,10 @@ static bool IsBitFlagsEnum(const EnumDef& enum_def) {
 // elements, so only types whose arrays fit can #[derive(Default)].
 static const size_t kMaxDefaultArrayLen = 32;
 
+// serde likewise implements its traits for arrays of at most this many
+// elements, so longer ones are serialized through flatbuffers::serde_array.
+static const size_t kMaxSerdeArrayLen = 32;
+
 // The exact decimal spelling of `v` ("0.5", "-3.0", "-0.0"), or "" unless `v`
 // is a whole number below 2^64 or that spelling has at most `max_digits`
 // significant digits. Every finite double is a dyadic rational I / 2^k, whose
@@ -431,7 +475,7 @@ class RustGenerator : public BaseGenerator {
       : BaseGenerator(parser, path, file_name, "", "::", "rs"),
         cur_name_space_(nullptr),
         namer_(WithFlagOptions(RustDefaultConfig(), parser.opts, path),
-               RustKeywords()) {
+               RustKeywords(), parser.structs_.vec) {
     // TODO: Namer flag overrides should be in flatc or flatc_main.
     code_.SetPadding("    ");
   }
@@ -723,6 +767,11 @@ class RustGenerator : public BaseGenerator {
   // True when a reference to `def` has to be spelled as the absolute
   // CrossFileNamespacePath above rather than a relative one.
   //
+  // Only a definition that another output file emits has to be named that way,
+  // and `def.generated` marks those: the parser sets it on included
+  // definitions unless --gen-all is on. With --gen-all they are emitted into
+  // this file, so they are reached by a relative path.
+  //
   // That absolute path is only correct for the flat layout this generator
   // emits by default, where each schema becomes a `<file>_generated` module at
   // the crate root. `--rust-module-root-file` produces the other layout: a
@@ -732,16 +781,15 @@ class RustGenerator : public BaseGenerator {
   // yields E0433 (cannot find
   // `<file>_generated` in `crate`), which is what the Rust test crate hit.
   bool NeedsCrossFilePath(const Definition& def) const {
-    return def.declaration_file && !IsFromCurrentFile(def) &&
+    return def.generated && def.declaration_file && !IsFromCurrentFile(def) &&
            !parser_.opts.rust_module_root_file;
   }
 
   std::string WrapInNameSpace(const Definition& def) const {
     if (NeedsCrossFilePath(def)) {
-      return CrossFileNamespacePath(def) + namer_.EscapeKeyword(def.name);
+      return CrossFileNamespacePath(def) + namer_.Type(def.name);
     }
-    return WrapInNameSpace(def.defined_namespace,
-                           namer_.EscapeKeyword(def.name));
+    return WrapInNameSpace(def.defined_namespace, namer_.Type(def.name));
   }
   // Returns true if `name` is a Rust prelude type that would shadow a
   // FlatBuffer table with the same name if used unqualified.
@@ -2045,15 +2093,13 @@ class RustGenerator : public BaseGenerator {
           const FieldDef* kf = GetEntryKeyField(entry);
           const FieldDef* vf = GetEntryValueField(entry);
           FLATBUFFERS_ASSERT(kf && vf && "map entry struct missing key or value field");
-          ty = "std::collections::HashMap<" + RustKeyType(kf->value.type) +
-               ", " + RustValueType(vf->value.type) +
-               ", ::std::hash::BuildHasherDefault<ahash::AHasher>>";
+          ty = "::flatbuffers::HashMap<" + RustKeyType(kf->value.type) + ", " +
+               RustValueType(vf->value.type) + ">";
         } else if (IsSetField(field)) {
           const StructDef& entry = *type.VectorType().struct_def;
           const FieldDef* kf = GetEntryKeyField(entry);
           FLATBUFFERS_ASSERT(kf && "set entry struct missing key field");
-          ty = "std::collections::HashSet<" + RustKeyType(kf->value.type) +
-               ", ::std::hash::BuildHasherDefault<ahash::AHasher>>";
+          ty = "::flatbuffers::HashSet<" + RustKeyType(kf->value.type) + ">";
         } else if (parent_struct &&
                    type.VectorType().struct_def == parent_struct) {
           // Self-referential table (e.g. Organization.children:
@@ -2702,11 +2748,12 @@ class RustGenerator : public BaseGenerator {
               const FieldDef* kf = GetEntryKeyField(entry);
               const FieldDef* vf = GetEntryValueField(entry);
               FLATBUFFERS_ASSERT(kf && vf && "map entry struct missing key or value field");
-              // Build key unpack expression.
-              const std::string key_expr = IsString(kf->value.type)
-                                               ? "alloc::string::String::from("
-                                                 "entry.key().unwrap_or(\"\"))"
-                                               : "entry.key()";
+              // Build key unpack expression. A string key is required, so its
+              // accessor returns the string itself.
+              const std::string key_expr =
+                  IsString(kf->value.type)
+                      ? "alloc::string::String::from(entry.key())"
+                      : "entry.key()";
               // Build value unpack expression.
               std::string val_expr;
               if (IsString(vf->value.type)) {
@@ -2725,6 +2772,10 @@ class RustGenerator : public BaseGenerator {
                 val_expr = "entry.value().map(" +
                            WrapInNameSpace(*vf->value.type.struct_def) +
                            "::unpack).unwrap_or_default()";
+              } else if (IsFloat(vf->value.type.base_type) &&
+                         parser_.opts.rust_object_api_hashable_floats) {
+                val_expr =
+                    "::flatbuffers::ordered_float::OrderedFloat(entry.value())";
               } else {
                 val_expr = "entry.value()";
               }
@@ -2736,10 +2787,10 @@ class RustGenerator : public BaseGenerator {
               const StructDef& entry = *type.VectorType().struct_def;
               const FieldDef* kf = GetEntryKeyField(entry);
               FLATBUFFERS_ASSERT(kf && "set entry struct missing key field");
-              const std::string key_expr = IsString(kf->value.type)
-                                               ? "alloc::string::String::from("
-                                                 "entry.key().unwrap_or(\"\"))"
-                                               : "entry.key()";
+              const std::string key_expr =
+                  IsString(kf->value.type)
+                      ? "alloc::string::String::from(entry.key())"
+                      : "entry.key()";
               code_.SetValue(
                   "EXPR",
                   "x.iter().map(|entry| " + key_expr + ").collect()");
@@ -3430,13 +3481,16 @@ class RustGenerator : public BaseGenerator {
                 NamespacedNativeName(*type.VectorType().struct_def);
             const std::string key_field = FieldName(*kf);
             const std::string val_field = FieldName(*vf);
+            const std::string val_copy = EntryCopy("v", vf->value.type);
+            const std::string val_expr =
+                vf->IsOptional() ? "Some(" + val_copy + ")" : val_copy;
             MapNativeTableField(
                 field,
                 "{ let mut e: alloc::vec::Vec<_> = x.iter().map(|(k, v)| " +
                     entry_oty + " { " + key_field + ": " +
                     EntryCopy("k", kf->value.type) + ", " + val_field + ": " +
-                    EntryCopy("v", vf->value.type) + EntryRest(entry, 2) +
-                    " }).collect();" + MapSetEntrySortBy(key_field, *kf) +
+                    val_expr + EntryRest(entry, 2) + " }).collect();" +
+                    MapSetEntrySortBy(key_field, *kf) +
                     " let w: alloc::vec::Vec<_> = "
                     "e.iter().map(|t| t.pack(fbb)).collect();"
                     " fbb.create_vector(&w) }");
@@ -4126,7 +4180,10 @@ class RustGenerator : public BaseGenerator {
           ObjectDerives(TypeIsHashable(struct_def), can_derive_object_default);
       code_ += "{{ACCESS_TYPE}} struct {{STRUCT_OTY}} {";
       ForAllStructFields(struct_def, [&](const FieldDef& field) {
-        (void)field;  // unused.
+        if (parser_.opts.rust_serialize && IsArray(field.value.type) &&
+            field.value.type.fixed_length > kMaxSerdeArrayLen) {
+          code_ += "#[serde(with = \"::flatbuffers::serde_array\")]";
+        }
         code_ += "pub {{FIELD}}: {{FIELD_OTY}},";
       });
       code_ += "}";
@@ -4175,8 +4232,9 @@ class RustGenerator : public BaseGenerator {
 
   // The extern crates a module of generated code needs. Everything else is
   // named by path, so there is no import that a given schema might leave
-  // unused. References to included schemas are absolute `crate::` paths (see
-  // CrossFileNamespacePath), so they need no import either.
+  // unused. References to definitions that another generated file emits are
+  // absolute `crate::` paths (see CrossFileNamespacePath), so they need no
+  // import either.
   void GenExternCrates() {
     // DO not use global attributes (i.e. #![...]) since it interferes
     // with users who include! generated files.
@@ -4432,7 +4490,7 @@ class RustGenerator : public BaseGenerator {
   }
 
  private:
-  IdlNamer namer_;
+  RustNamer namer_;
   const RustFloatConstantGenerator float_constant_gen_;
 };
 
