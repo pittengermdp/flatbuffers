@@ -1111,6 +1111,13 @@ mod generated_code_alignment_and_padding {
     }
 }
 
+// Scalars are compared as the integers they are stored as: quickcheck generates
+// NaN, which never equals itself, and a round trip has to preserve it anyway.
+#[cfg(not(miri))]  // slow.
+fn stored<T: flatbuffers::EndianScalar>(xs: &[T]) -> alloc::vec::Vec<T::Scalar> {
+    xs.iter().map(|x| x.to_little_endian()).collect()
+}
+
 #[cfg(not(miri))]
 quickcheck! {
   fn struct_of_structs(
@@ -1164,7 +1171,9 @@ mod roundtrip_vectors {
                 + flatbuffers::EndianScalar
                 + flatbuffers::Push
                 + ::core::fmt::Debug,
+            T::Scalar: PartialEq + ::core::fmt::Debug,
         {
+            use crate::flatbuffers_tests::stored;
             use flatbuffers::Follow;
 
             let mut b = flatbuffers::FlatBufferBuilder::new();
@@ -1182,14 +1191,14 @@ mod roundtrip_vectors {
             for i in 0..got.len() {
                 result_vec.push(got.get(i));
             }
-            assert_eq!(result_vec, xs);
+            assert_eq!(stored(&result_vec), stored(&xs));
 
             let rust_vec_iter = got.iter().collect::<Vec<T>>();
-            assert_eq!(rust_vec_iter, xs);
+            assert_eq!(stored(&rust_vec_iter), stored(&xs));
 
             let mut rust_vec_rev_iter = got.iter().rev().collect::<Vec<T>>();
             rust_vec_rev_iter.reverse();
-            assert_eq!(rust_vec_rev_iter, xs);
+            assert_eq!(stored(&rust_vec_rev_iter), stored(&xs));
         }
 
         #[test]
@@ -1567,7 +1576,9 @@ mod roundtrip_table {
                 + flatbuffers::EndianScalar
                 + flatbuffers::Push
                 + ::core::fmt::Debug,
+            T::Scalar: PartialEq + ::core::fmt::Debug,
         {
+            use crate::flatbuffers_tests::stored;
             use flatbuffers::field_index_to_field_offset as fi2fo;
             use flatbuffers::Follow;
 
@@ -1605,7 +1616,7 @@ mod roundtrip_table {
                 for i in 0..got2.len() {
                     got3.push(got2.get(i));
                 }
-                assert_eq!(*want, got3);
+                assert_eq!(stored(want), stored(&got3));
             }
         }
 
@@ -1646,13 +1657,16 @@ mod roundtrip_scalars {
 
     const N: u64 = 1000;
 
-    fn prop<T: PartialEq + ::core::fmt::Debug + Copy + flatbuffers::EndianScalar>(x: T) {
+    fn prop<T: PartialEq + ::core::fmt::Debug + Copy + flatbuffers::EndianScalar>(x: T)
+    where
+        T::Scalar: PartialEq + ::core::fmt::Debug,
+    {
         let mut buf = vec![0u8; ::core::mem::size_of::<T>()];
         let y = unsafe {
             flatbuffers::emplace_scalar(&mut buf[..], x);
-            flatbuffers::read_scalar(&buf[..])
+            flatbuffers::read_scalar::<T>(&buf[..])
         };
-        assert_eq!(x, y);
+        assert_eq!(x.to_little_endian(), y.to_little_endian());
     }
 
     #[test]
@@ -1702,7 +1716,11 @@ mod roundtrip_push_follow_scalars {
                 let mut buf = vec![0u8; ::core::mem::size_of::<$ty>()];
                 unsafe { x.push(&mut buf[..], 0) };
                 let fs: flatbuffers::FollowStart<$ty> = flatbuffers::FollowStart::new();
-                assert_eq!(unsafe { fs.self_follow(&buf[..], 0) }, x);
+                let got = unsafe { fs.self_follow(&buf[..], 0) };
+                assert_eq!(
+                    flatbuffers::EndianScalar::to_little_endian(got),
+                    flatbuffers::EndianScalar::to_little_endian(x)
+                );
             }
         )
     }

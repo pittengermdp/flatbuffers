@@ -23,12 +23,20 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub struct NonNullString(String);
 impl quickcheck::Arbitrary for NonNullString {
-    fn arbitrary<G: quickcheck::Gen>(g: &mut G) -> Self {
+    fn arbitrary(g: &mut quickcheck::Gen) -> Self {
         let size = core::cmp::min(1, usize::arbitrary(g));
         NonNullString(
             (0..).map(|_| <char>::arbitrary(g)).filter(|&b| b != '\0').take(size).collect(),
         )
     }
+}
+
+// A NaN never equals itself, so it cannot be used to check a round trip.
+#[cfg(not(miri))] // slow.
+fn without_nan(mut f32s: Vec<f32>, mut f64s: Vec<f64>) -> (Vec<f32>, Vec<f64>) {
+    f32s.retain(|x| !x.is_nan());
+    f64s.retain(|x| !x.is_nan());
+    (f32s, f64s)
 }
 
 // The argument of qc_serde_ints: one vector of each integer type. They come in
@@ -85,7 +93,7 @@ quickcheck! {
         }
         v.end_vector();
         let r = Reader::get_root(builder.view()).unwrap().as_vector();
-        xs.iter().enumerate().all(|(i, &x)| (r.idx(i).as_f64() - x).abs() < f64::EPSILON)
+        xs.iter().enumerate().all(|(i, &x)| r.idx(i).as_f64().to_bits() == x.to_bits())
     }
     fn qc_vec_string(xs: Vec<String>) -> bool {
         let mut builder = Builder::default();
@@ -161,6 +169,7 @@ quickcheck! {
         f32s: Vec<f32>,
         f64s: Vec<f64>
     ) -> bool {
+        let (f32s, f64s) = without_nan(f32s, f64s);
         #[derive(Serialize, Deserialize, PartialEq)]
         struct Foo {
             bools: Vec<bool>,
@@ -181,6 +190,7 @@ quickcheck! {
         f32s: Vec<f32>,
         f64s: Vec<f64>
     ) -> bool {
+        let (f32s, f64s) = without_nan(f32s, f64s);
         #[derive(Serialize, Deserialize, PartialEq)]
         struct Foo (Vec<bool>, Vec<String>, Vec<f32>, Vec<f64>);
         let mut ser = FlexbufferSerializer::new();
@@ -382,7 +392,9 @@ quickcheck! {
         data.serialize(&mut s).unwrap();
 
         let read = Foo::deserialize(Reader::get_root(s.view()).unwrap()).unwrap();
-        data == read
+        // `b` is compared by its bits: a NaN never equals itself.
+        data.b.to_bits() == read.b.to_bits()
+            && (data.a, data.c, data.d) == (read.a, read.c, read.d)
     }
 }
 

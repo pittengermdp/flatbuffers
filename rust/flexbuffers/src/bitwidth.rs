@@ -30,9 +30,11 @@ use std::slice::Iter;
     Deserialize,
     Ord,
     num_enum::TryFromPrimitive,
+    Default,
 )]
 #[repr(u8)]
 pub enum BitWidth {
+    #[default]
     W8 = 0,
     W16 = 1,
     W32 = 2,
@@ -53,14 +55,6 @@ impl BitWidth {
             8 => Some(W64),
             _ => None,
         }
-    }
-}
-
-/// Written out, not derived: num_enum 0.5 would also read `#[default]` and make
-/// `TryFrom<u8>` accept every unknown width as `W8` (see `tests/packed_type.rs`).
-impl Default for BitWidth {
-    fn default() -> Self {
-        W8
     }
 }
 

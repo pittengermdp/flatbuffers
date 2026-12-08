@@ -21,8 +21,8 @@ serialize_human_readable = []
 deserialize_human_readable = []
 
 [dependencies]
-serde = "1.0.119"
-serde_derive = "1.0.119"
-byteorder = "1.4.2"
-num_enum = "0.5.1"
-bitflags = "1.2.1"
+serde = "1.0.229"
+serde_derive = "1.0.229"
+byteorder = "1.5.1"
+num_enum = "0.7.6"
+bitflags = "2.13.2"

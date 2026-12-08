@@ -110,12 +110,16 @@ fn store_vec_uint_16() {
 
 #[cfg(not(miri))] // slow.
 quickcheck! {
-    fn qc_f32(x: f32) -> bool {
+    fn qc_f32(x: f32) -> quickcheck::TestResult {
+        // NaN is stored in 64 bits on purpose (see `BitWidth::from(f64)`).
+        if x.is_nan() {
+            return quickcheck::TestResult::discard();
+        }
         let fxb = singleton(x);
         let mut expected = x.to_le_bytes().to_vec();
         expected.push(3 << 2 | 2);  // Float W32.
         expected.push(4); // Root width W32.
-        fxb == expected
+        quickcheck::TestResult::from_bool(fxb == expected)
     }
 }
 
