@@ -89,14 +89,14 @@ class Builder {
         this.pushUInt(value, (0, bit_width_util_js_1.fromByteWidth)(byteWidth));
         this.offset = newOffset;
     }
-    writeBlob(arrayBuffer) {
-        const length = arrayBuffer.byteLength;
+    writeBlob(bytes) {
+        const length = bytes.byteLength;
         const bitWidth = (0, bit_width_util_js_1.uwidth)(length);
         const byteWidth = this.align(bitWidth);
         this.writeUInt(length, byteWidth);
         const blobOffset = this.offset;
         const newOffset = this.computeOffset(length);
-        new Uint8Array(this.buffer).set(new Uint8Array(arrayBuffer), blobOffset);
+        new Uint8Array(this.buffer).set(bytes, blobOffset);
         this.stack.push(this.offsetStackValue(blobOffset, value_type_js_1.ValueType.BLOB, bitWidth));
         this.offset = newOffset;
     }
@@ -433,7 +433,7 @@ class Builder {
             }
         }
         else if (ArrayBuffer.isView(value)) {
-            this.writeBlob(value.buffer);
+            this.writeBlob(new Uint8Array(value.buffer, value.byteOffset, value.byteLength));
         }
         else if (typeof value === "string" || value instanceof String) {
             this.writeString(value);
