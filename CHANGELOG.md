@@ -33,12 +33,18 @@ necessarily listed.
 * `map` and `set` fields whose types share a name in two namespaces
   (`map<string, X.P>` and `map<string, Y.P>`) no longer share one entry type,
   which typed the second field as the first in every language. **Breaking:** the
-  second field now has the type the schema gives it. The first entry keeps its
-  name (`__Map_string_P_Entry`); a later one of the same name carries its types'
-  namespaces (`__Map_string_Y_P_Entry`), numbered if that is taken too.
-* The entry of a `map` value referenced before its declaration (`X.P`) is named
-  `__Map_string_P_Entry`, no longer `__Map_string_X.P_Entry`, which did not
-  compile.
+  second field now has the type the schema gives it.
+* **Breaking:** an entry type is named from the namespace of the map and its key
+  and value types alone, so that schemas which do not include each other cannot
+  give one name to different entry types. A type from another namespace carries
+  it, clash or not (`__Map_string_P_Entry` is now `__Map_string_X_P_Entry`), and
+  a type of the global namespace used inside a namespace is marked
+  (`__Map_string_global_P_Entry`). Built-in types and types of the map's own
+  namespace keep their names. JSON Schema definitions are renamed with them.
+* The entry of a `map` value referenced before its declaration (`X.P`) no longer
+  has a `.` in its name (`__Map_string_X.P_Entry`), which did not compile.
+* [C++] Headers of two schemas that declare the same entry type can be included
+  together.
 * [Rust] Output without `--gen-all` names a `map` or `set` entry type declared by
   an included schema by its `crate::<include>_generated` path. Entry types of one
   name in different namespaces are no longer numbered (`__MapStringIntEntry2` is

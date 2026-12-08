@@ -8,12 +8,12 @@ import (
 	CanonicalJsonInc "CanonicalJsonInc"
 )
 
-type __Map_Mode_string_EntryT struct {
+type __Map_CanonicalJsonInc_Mode_string_EntryT struct {
 	Key   CanonicalJsonInc.Mode `json:"key,omitempty"`
 	Value string                `json:"value,omitempty"`
 }
 
-func (t_ *__Map_Mode_string_EntryT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+func (t_ *__Map_CanonicalJsonInc_Mode_string_EntryT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
@@ -21,37 +21,37 @@ func (t_ *__Map_Mode_string_EntryT) Pack(builder_ *flatbuffers.Builder) flatbuff
 	if t_.Value != "" {
 		valueOffset_ = builder_.CreateString(t_.Value)
 	}
-	__Map_Mode_string_EntryStart(builder_)
-	__Map_Mode_string_EntryAddKey(builder_, t_.Key)
-	__Map_Mode_string_EntryAddValue(builder_, valueOffset_)
-	return __Map_Mode_string_EntryEnd(builder_)
+	__Map_CanonicalJsonInc_Mode_string_EntryStart(builder_)
+	__Map_CanonicalJsonInc_Mode_string_EntryAddKey(builder_, t_.Key)
+	__Map_CanonicalJsonInc_Mode_string_EntryAddValue(builder_, valueOffset_)
+	return __Map_CanonicalJsonInc_Mode_string_EntryEnd(builder_)
 }
 
-func (rcv_ *__Map_Mode_string_Entry) UnPackTo(t_ *__Map_Mode_string_EntryT) {
+func (rcv_ *__Map_CanonicalJsonInc_Mode_string_Entry) UnPackTo(t_ *__Map_CanonicalJsonInc_Mode_string_EntryT) {
 	t_.Key = rcv_.Key()
 	t_.Value = string(rcv_.Value())
 }
 
-func (rcv_ *__Map_Mode_string_Entry) UnPack() *__Map_Mode_string_EntryT {
+func (rcv_ *__Map_CanonicalJsonInc_Mode_string_Entry) UnPack() *__Map_CanonicalJsonInc_Mode_string_EntryT {
 	if rcv_ == nil {
 		return nil
 	}
-	t_ := &__Map_Mode_string_EntryT{}
+	t_ := &__Map_CanonicalJsonInc_Mode_string_EntryT{}
 	rcv_.UnPackTo(t_)
 	return t_
 }
 
 const (
-	__Map_Mode_string_EntryFieldKey   = "key"
-	__Map_Mode_string_EntryFieldValue = "value"
+	__Map_CanonicalJsonInc_Mode_string_EntryFieldKey   = "key"
+	__Map_CanonicalJsonInc_Mode_string_EntryFieldValue = "value"
 )
 
-// UnpackFields returns a partial *__Map_Mode_string_EntryT with only the named fields populated.
+// UnpackFields returns a partial *__Map_CanonicalJsonInc_Mode_string_EntryT with only the named fields populated.
 // Fields not in the list are left at their zero/default values.
 // This avoids materializing the entire table tree. Pass the
-// generated __Map_Mode_string_EntryField* constants rather than raw strings.
-func (rcv_ *__Map_Mode_string_Entry) UnpackFields(fields_ ...string) *__Map_Mode_string_EntryT {
-	t_ := &__Map_Mode_string_EntryT{}
+// generated __Map_CanonicalJsonInc_Mode_string_EntryField* constants rather than raw strings.
+func (rcv_ *__Map_CanonicalJsonInc_Mode_string_Entry) UnpackFields(fields_ ...string) *__Map_CanonicalJsonInc_Mode_string_EntryT {
+	t_ := &__Map_CanonicalJsonInc_Mode_string_EntryT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
@@ -66,13 +66,13 @@ func (rcv_ *__Map_Mode_string_Entry) UnpackFields(fields_ ...string) *__Map_Mode
 }
 
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
-// generates for __Map_Mode_string_Entry: its file, and its name there.
-func (*__Map_Mode_string_EntryT) FlatJSONSchema() (string, string) {
-	return "canonical_json_test.schema.json", "CanonicalJson___Map_Mode_string_Entry"
+// generates for __Map_CanonicalJsonInc_Mode_string_Entry: its file, and its name there.
+func (*__Map_CanonicalJsonInc_Mode_string_EntryT) FlatJSONSchema() (string, string) {
+	return "canonical_json_test.schema.json", "CanonicalJson___Map_CanonicalJsonInc_Mode_string_Entry"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.
-func (t_ *__Map_Mode_string_EntryT) MarshalFlatJSON() ([]byte, error) {
+func (t_ *__Map_CanonicalJsonInc_Mode_string_EntryT) MarshalFlatJSON() ([]byte, error) {
 	w_ := flatbuffers.NewJSONWriter()
 	t_.WriteFlatJSON(w_)
 
@@ -80,7 +80,7 @@ func (t_ *__Map_Mode_string_EntryT) MarshalFlatJSON() ([]byte, error) {
 }
 
 // WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.
-func (t_ *__Map_Mode_string_EntryT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
+func (t_ *__Map_CanonicalJsonInc_Mode_string_EntryT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 	if t_ == nil {
 		w_.Null()
 
@@ -101,7 +101,7 @@ func (t_ *__Map_Mode_string_EntryT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 
 // UnmarshalFlatJSON replaces t with the value the canonical FlatBuffers
 // JSON in data_ describes; an absent scalar takes its schema default.
-func (t_ *__Map_Mode_string_EntryT) UnmarshalFlatJSON(data_ []byte) error {
+func (t_ *__Map_CanonicalJsonInc_Mode_string_EntryT) UnmarshalFlatJSON(data_ []byte) error {
 	v_, err_ := flatbuffers.ParseJSON(data_)
 	if err_ != nil {
 		return err_
@@ -112,7 +112,7 @@ func (t_ *__Map_Mode_string_EntryT) UnmarshalFlatJSON(data_ []byte) error {
 
 // UnmarshalFlatJSONValue is UnmarshalFlatJSON for a value
 // flatbuffers.ParseJSON has already parsed; pointer_ locates it in errors.
-func (t_ *__Map_Mode_string_EntryT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
+func (t_ *__Map_CanonicalJsonInc_Mode_string_EntryT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
 	if err_ != nil {
 		return err_
@@ -123,7 +123,7 @@ func (t_ *__Map_Mode_string_EntryT) UnmarshalFlatJSONValue(v_ any, pointer_ stri
 		return err_
 	}
 
-	*t_ = __Map_Mode_string_EntryT{}
+	*t_ = __Map_CanonicalJsonInc_Mode_string_EntryT{}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "key"); ok_ {
 		if t_.Key, err_ = flatbuffers.JSONEnum(x_, flatbuffers.JSONPointer(pointer_, "key"), CanonicalJsonInc.EnumValuesMode); err_ != nil {
@@ -139,46 +139,46 @@ func (t_ *__Map_Mode_string_EntryT) UnmarshalFlatJSONValue(v_ any, pointer_ stri
 	return nil
 }
 
-type __Map_Mode_string_Entry struct {
+type __Map_CanonicalJsonInc_Mode_string_Entry struct {
 	_tab flatbuffers.Table
 }
 
-func GetRootAs__Map_Mode_string_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *__Map_Mode_string_Entry {
+func GetRootAs__Map_CanonicalJsonInc_Mode_string_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *__Map_CanonicalJsonInc_Mode_string_Entry {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
-	x_ := &__Map_Mode_string_Entry{}
+	x_ := &__Map_CanonicalJsonInc_Mode_string_Entry{}
 	x_.Init(buf_, n_+offset_)
 	return x_
 }
 
-func Finish__Map_Mode_string_EntryBuffer(builder_ *flatbuffers.Builder, offset_ flatbuffers.UOffsetT) {
+func Finish__Map_CanonicalJsonInc_Mode_string_EntryBuffer(builder_ *flatbuffers.Builder, offset_ flatbuffers.UOffsetT) {
 	builder_.Finish(offset_)
 }
 
-func GetSizePrefixedRootAs__Map_Mode_string_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *__Map_Mode_string_Entry {
+func GetSizePrefixedRootAs__Map_CanonicalJsonInc_Mode_string_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *__Map_CanonicalJsonInc_Mode_string_Entry {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
-	x_ := &__Map_Mode_string_Entry{}
+	x_ := &__Map_CanonicalJsonInc_Mode_string_Entry{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
 	return x_
 }
 
-func FinishSizePrefixed__Map_Mode_string_EntryBuffer(builder_ *flatbuffers.Builder, offset_ flatbuffers.UOffsetT) {
+func FinishSizePrefixed__Map_CanonicalJsonInc_Mode_string_EntryBuffer(builder_ *flatbuffers.Builder, offset_ flatbuffers.UOffsetT) {
 	builder_.FinishSizePrefixed(offset_)
 }
 
-func VerifyRootAs__Map_Mode_string_Entry(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
+func VerifyRootAs__Map_CanonicalJsonInc_Mode_string_Entry(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
-	return verify__Map_Mode_string_Entry(v_, int(tablePos_))
+	return verify__Map_CanonicalJsonInc_Mode_string_Entry(v_, int(tablePos_))
 }
 
-func Verify__Map_Mode_string_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
-	return verify__Map_Mode_string_Entry(v_, tablePos_)
+func Verify__Map_CanonicalJsonInc_Mode_string_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	return verify__Map_CanonicalJsonInc_Mode_string_Entry(v_, tablePos_)
 }
 
-func verify__Map_Mode_string_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
+func verify__Map_CanonicalJsonInc_Mode_string_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
@@ -203,16 +203,16 @@ func verify__Map_Mode_string_Entry(v_ *flatbuffers.Verifier, tablePos_ int) erro
 	return nil
 }
 
-func (rcv_ *__Map_Mode_string_Entry) Init(buf_ []byte, i_ flatbuffers.UOffsetT) {
+func (rcv_ *__Map_CanonicalJsonInc_Mode_string_Entry) Init(buf_ []byte, i_ flatbuffers.UOffsetT) {
 	rcv_._tab.Bytes = buf_
 	rcv_._tab.Pos = i_
 }
 
-func (rcv_ *__Map_Mode_string_Entry) Table() flatbuffers.Table {
+func (rcv_ *__Map_CanonicalJsonInc_Mode_string_Entry) Table() flatbuffers.Table {
 	return rcv_._tab
 }
 
-func (rcv_ *__Map_Mode_string_Entry) Key() CanonicalJsonInc.Mode {
+func (rcv_ *__Map_CanonicalJsonInc_Mode_string_Entry) Key() CanonicalJsonInc.Mode {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
 	if o_ != 0 {
 		return CanonicalJsonInc.Mode(rcv_._tab.GetInt16(o_ + rcv_._tab.Pos))
@@ -220,24 +220,24 @@ func (rcv_ *__Map_Mode_string_Entry) Key() CanonicalJsonInc.Mode {
 	return 0
 }
 
-func (rcv_ *__Map_Mode_string_Entry) MutateKey(n_ CanonicalJsonInc.Mode) bool {
+func (rcv_ *__Map_CanonicalJsonInc_Mode_string_Entry) MutateKey(n_ CanonicalJsonInc.Mode) bool {
 	return rcv_._tab.MutateInt16Slot(4, int16(n_))
 }
 
-func __Map_Mode_string_EntryKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byte) bool {
-	var obj1_, obj2_ __Map_Mode_string_Entry
+func __Map_CanonicalJsonInc_Mode_string_EntryKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byte) bool {
+	var obj1_, obj2_ __Map_CanonicalJsonInc_Mode_string_Entry
 	obj1_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o1_)
 	obj2_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o2_)
 	return obj1_.Key() < obj2_.Key()
 }
 
-func (rcv_ *__Map_Mode_string_Entry) LookupByKey(key_ CanonicalJsonInc.Mode, vectorLocation_ flatbuffers.UOffsetT, buf_ []byte) bool {
+func (rcv_ *__Map_CanonicalJsonInc_Mode_string_Entry) LookupByKey(key_ CanonicalJsonInc.Mode, vectorLocation_ flatbuffers.UOffsetT, buf_ []byte) bool {
 	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-4:])
 	start_ := flatbuffers.UOffsetT(0)
 	for span_ != 0 {
 		middle_ := span_ / 2
 		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+4*(start_+middle_))
-		var obj_ __Map_Mode_string_Entry
+		var obj_ __Map_CanonicalJsonInc_Mode_string_Entry
 		obj_.Init(buf_, tableOffset_)
 		val_ := obj_.Key()
 		comp_ := 0
@@ -260,7 +260,7 @@ func (rcv_ *__Map_Mode_string_Entry) LookupByKey(key_ CanonicalJsonInc.Mode, vec
 	return false
 }
 
-func (rcv_ *__Map_Mode_string_Entry) Value() []byte {
+func (rcv_ *__Map_CanonicalJsonInc_Mode_string_Entry) Value() []byte {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
@@ -268,15 +268,15 @@ func (rcv_ *__Map_Mode_string_Entry) Value() []byte {
 	return nil
 }
 
-func __Map_Mode_string_EntryStart(builder_ *flatbuffers.Builder) {
+func __Map_CanonicalJsonInc_Mode_string_EntryStart(builder_ *flatbuffers.Builder) {
 	builder_.StartObject(2)
 }
-func __Map_Mode_string_EntryAddKey(builder_ *flatbuffers.Builder, keyArg_ CanonicalJsonInc.Mode) {
+func __Map_CanonicalJsonInc_Mode_string_EntryAddKey(builder_ *flatbuffers.Builder, keyArg_ CanonicalJsonInc.Mode) {
 	builder_.PrependInt16Slot(0, int16(keyArg_), 0)
 }
-func __Map_Mode_string_EntryAddValue(builder_ *flatbuffers.Builder, valueArg_ flatbuffers.UOffsetT) {
+func __Map_CanonicalJsonInc_Mode_string_EntryAddValue(builder_ *flatbuffers.Builder, valueArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(1, flatbuffers.UOffsetT(valueArg_), 0)
 }
-func __Map_Mode_string_EntryEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+func __Map_CanonicalJsonInc_Mode_string_EntryEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()
 }

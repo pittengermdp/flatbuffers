@@ -63,10 +63,11 @@
 #endif
 #include "binary_annotator_test.h"
 #include "flexbuffers_test.h"
-#include "is_quiet_nan.h"
-#include "monster_test_bfbs_generated.h"  // Generated using --bfbs-comments --bfbs-builtins --cpp --bfbs-gen-embed
 #include "idl_gen_fbs.h"
+#include "is_quiet_nan.h"
+#include "map_entry_include_test/map_entry_include_test_generated.h"
 #include "map_set_test_generated.h"
+#include "monster_test_bfbs_generated.h"  // Generated using --bfbs-comments --bfbs-builtins --cpp --bfbs-gen-embed
 #include "native_type_test_generated.h"
 #include "test_assert.h"
 #include "util_test.h"
@@ -1872,6 +1873,34 @@ void CrossNamespacePackTest() {
   TEST_EQ(unpacked->c2[0]->value, 99);
 }
 
+// map_entry_include_test.fbs includes two schemas that do not know of each
+// other and declare the same map entry tables, and entry tables of same-named
+// values. That this file compiles shows their headers can be included together.
+void MapEntryIncludeRoundTripTest() {
+  using namespace MapEntry;
+
+  AssemblyT assembly;
+  assembly.left["l"] = std::unique_ptr<Left::PartT>(new Left::PartT());
+  assembly.left["l"]->width = 5;
+  assembly.right["r"] = std::unique_ptr<Right::PartT>(new Right::PartT());
+  assembly.right["r"]->label = "hinge";
+  assembly.base.reset(new BaseT());
+  assembly.base->by_name["base"] = 1;
+  assembly.sibling.reset(new SiblingT());
+  assembly.sibling->by_name["sibling"] = 2;
+
+  flatbuffers::FlatBufferBuilder fbb;
+  fbb.Finish(Assembly::Pack(fbb, &assembly));
+  flatbuffers::Verifier verifier(fbb.GetBufferPointer(), fbb.GetSize());
+  TEST_EQ(VerifyAssemblyBuffer(verifier), true);
+
+  const Assembly* read = GetAssembly(fbb.GetBufferPointer());
+  TEST_EQ(read->left()->Get(0)->value()->width(), 5);
+  TEST_EQ_STR(read->right()->Get(0)->value()->label()->c_str(), "hinge");
+  TEST_EQ(read->base()->by_name()->Get(0)->value(), 1);
+  TEST_EQ(read->sibling()->by_name()->Get(0)->value(), 2);
+}
+
 void MapSetRoundTripTest() {
   // Test C++ Object API round-trip for map and set fields.
   using namespace MapSetTest;
@@ -2393,6 +2422,7 @@ int FlatBufferTests(const std::string& tests_data_path) {
   MapSetRoundTripTest();
   MapSetJsonRoundTripTest();
   MapSetJsonAllKindsTest();
+  MapEntryIncludeRoundTripTest();
   MapStructValueJsonTest();
   JsonNonFiniteFloatsTest();
   JsonInt64AsStringTest();

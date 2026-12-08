@@ -1,0 +1,15 @@
+// One of two schemas that map_entry_include_test.fbs includes. Neither knows of
+// the other, and both declare map entry tables in `MapEntry`.
+namespace MapEntry.Left;
+
+table Part {
+  width:int;
+}
+
+namespace MapEntry;
+
+table Base {
+  by_name:map<string, int>;
+  ids:set<int>;
+  parts:map<string, Left.Part>;
+}

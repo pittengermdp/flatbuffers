@@ -1,7 +1,0 @@
-// Declares map and set entry tables that rust_map_include_test.fbs reuses.
-namespace MapEntry;
-
-table Base {
-  by_name:map<string, int>;
-  ids:set<int>;
-}

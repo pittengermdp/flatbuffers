@@ -1,0 +1,15 @@
+// The other schema that map_entry_include_test.fbs includes: the same maps as
+// map_entry_base.fbs, but its `Part` is another table.
+namespace MapEntry.Right;
+
+table Part {
+  label:string;
+}
+
+namespace MapEntry;
+
+table Sibling {
+  by_name:map<string, int>;
+  ids:set<int>;
+  parts:map<string, Right.Part>;
+}

@@ -98,10 +98,10 @@ func (t_ *RootT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 		byModeOffsets_ := make([]flatbuffers.UOffsetT, byModeLength_)
 		for i_, e_ := range byModeEntries_ {
 			valOffset_ := builder_.CreateString(e_.v)
-			__Map_Mode_string_EntryStart(builder_)
-			__Map_Mode_string_EntryAddKey(builder_, e_.k)
-			__Map_Mode_string_EntryAddValue(builder_, valOffset_)
-			byModeOffsets_[i_] = __Map_Mode_string_EntryEnd(builder_)
+			__Map_CanonicalJsonInc_Mode_string_EntryStart(builder_)
+			__Map_CanonicalJsonInc_Mode_string_EntryAddKey(builder_, e_.k)
+			__Map_CanonicalJsonInc_Mode_string_EntryAddValue(builder_, valOffset_)
+			byModeOffsets_[i_] = __Map_CanonicalJsonInc_Mode_string_EntryEnd(builder_)
 		}
 		RootStartByModeVector(builder_, byModeLength_)
 		for i_ := byModeLength_ - 1; i_ >= 0; i_-- {
@@ -211,7 +211,7 @@ func (rcv_ *Root) UnPackTo(t_ *RootT) {
 	byModeLength_ := rcv_.ByModeLength()
 	t_.ByMode = make(map[CanonicalJsonInc.Mode]string, byModeLength_)
 	for j_ := 0; j_ < byModeLength_; j_++ {
-		x_ := __Map_Mode_string_Entry{}
+		x_ := __Map_CanonicalJsonInc_Mode_string_Entry{}
 		rcv_.ByMode(&x_, j_)
 		t_.ByMode[x_.Key()] = string(x_.Value())
 	}
@@ -335,7 +335,7 @@ func (rcv_ *Root) UnpackFields(fields_ ...string) *RootT {
 		byModeLength_ := rcv_.ByModeLength()
 		t_.ByMode = make(map[CanonicalJsonInc.Mode]string, byModeLength_)
 		for j_ := 0; j_ < byModeLength_; j_++ {
-			x_ := __Map_Mode_string_Entry{}
+			x_ := __Map_CanonicalJsonInc_Mode_string_Entry{}
 			rcv_.ByMode(&x_, j_)
 			t_.ByMode[x_.Key()] = string(x_.Value())
 		}
@@ -859,7 +859,7 @@ func verifyRoot(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, 26); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_Mode_string_Entry); err_ != nil {
+		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_CanonicalJsonInc_Mode_string_Entry); err_ != nil {
 			return err_
 		}
 	}
@@ -1091,7 +1091,7 @@ func (rcv_ *Root) ScoresLength() int {
 	return 0
 }
 
-func (rcv_ *Root) ByMode(obj_ *__Map_Mode_string_Entry, j_ int) bool {
+func (rcv_ *Root) ByMode(obj_ *__Map_CanonicalJsonInc_Mode_string_Entry, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(26))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
@@ -1103,7 +1103,7 @@ func (rcv_ *Root) ByMode(obj_ *__Map_Mode_string_Entry, j_ int) bool {
 	return false
 }
 
-func (rcv_ *Root) ByModeByKey(obj_ *__Map_Mode_string_Entry, key_ CanonicalJsonInc.Mode) bool {
+func (rcv_ *Root) ByModeByKey(obj_ *__Map_CanonicalJsonInc_Mode_string_Entry, key_ CanonicalJsonInc.Mode) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(26))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
