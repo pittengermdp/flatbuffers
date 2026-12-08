@@ -54,7 +54,6 @@ function serve(): void {
         console.error(`Server error: ${err.message}`);
       } else {
         console.log(`Server bound on port: ${port}`);
-        server.start();
       }
     },
   );

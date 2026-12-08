@@ -1,8 +1,10 @@
 # TS Greeter example
 
-The following is an example on how to run the TS grpc server. Make sure that you have `Typescript` installed
+The following is an example on how to run the TS grpc server. It uses the
+FlatBuffers runtime from this repository.
 
-you would need to run `npm run build` or simply use `npm install && tsc`
+Run `npm run build`, which installs the dependencies (TypeScript included) and
+compiles the example.
 
 ## How to run Server:
 
