@@ -252,7 +252,7 @@ fn equals_itself<T: PartialEq>(x: &T) -> bool {
 }
 
 impl<T: Arbitrary + Debug + PartialEq, const N: usize> Arbitrary for FakeArray<T, N> {
-    fn arbitrary<G: Gen>(g: &mut G) -> FakeArray<T, N> {
+    fn arbitrary(g: &mut Gen) -> FakeArray<T, N> {
         let x: [T; N] = array_init(|_| {
             loop {
                 let generated_scalar = T::arbitrary(g);
@@ -318,7 +318,7 @@ mod array_fuzz {
     struct NestedStructWrapper(NestedStruct);
 
     impl Arbitrary for NestedStructWrapper {
-        fn arbitrary<G: Gen>(g: &mut G) -> NestedStructWrapper {
+        fn arbitrary(g: &mut Gen) -> NestedStructWrapper {
             NestedStructWrapper(NestedStruct(
                 FakeArray::<u8, NESTED_STRUCT_SIZE>::arbitrary(g).0,
             ))

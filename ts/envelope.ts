@@ -39,7 +39,8 @@ const ENVELOPE_HEADER_SIZE = 42;
 export async function computeSchemaHash(
   bfbsData: Uint8Array,
 ): Promise<Uint8Array> {
-  const hash = await crypto.subtle.digest("SHA-256", bfbsData);
+  // Web Crypto takes no view of a shared buffer, so hash a copy.
+  const hash = await crypto.subtle.digest("SHA-256", new Uint8Array(bfbsData));
   return new Uint8Array(hash);
 }
 

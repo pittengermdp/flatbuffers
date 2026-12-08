@@ -5,6 +5,7 @@
     "moduleResolution": "Bundler",
     "lib": ["ES2020", "DOM"],
     "declaration": true,
+    "rootDir": "./ts",
     "outDir": "./mjs",
     "strict": true,
     "esModuleInterop": true,

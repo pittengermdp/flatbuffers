@@ -109,7 +109,7 @@ export class Builder {
     this.offset = newOffset;
   }
 
-  private writeBlob(arrayBuffer: ArrayBuffer) {
+  private writeBlob(arrayBuffer: ArrayBufferLike) {
     const length = arrayBuffer.byteLength;
     const bitWidth = uwidth(length);
     const byteWidth = this.align(bitWidth);

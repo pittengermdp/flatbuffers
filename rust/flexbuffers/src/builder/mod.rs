@@ -86,6 +86,7 @@ bitflags! {
     /// ## Not Yet Implemented
     /// - `SHARE_STRINGS`
     /// - `SHARE_KEY_VECTORS`
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
     pub struct BuilderOptions: u8 {
         const SHARE_NONE = 0;
         const SHARE_KEYS = 1;

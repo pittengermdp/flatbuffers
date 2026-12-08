@@ -12,10 +12,10 @@ autobenches = false
 [dependencies]
 flatbuffers = { path = "../../rust/flatbuffers", default-features = false }
 flexbuffers = { path = "../../rust/flexbuffers" }
-serde_derive = "1.0"
-serde = "1.0"
-serde_bytes = "0.11"
-libc_alloc = { version = "1.0.3", optional = true }
+serde_derive = "1.0.229"
+serde = "1.0.229"
+serde_bytes = "0.11.19"
+libc_alloc = { version = "1.0.7", optional = true }
 
 [features]
 default = ["flatbuffers/default"]
@@ -48,13 +48,13 @@ name = "sample_flatbuffers"
 path = "../../samples/sample_binary.rs"
 
 [dev-dependencies]
-quickcheck = "0.6"
+quickcheck = "1.1.0"
 # TODO(rw): look into moving to criterion.rs
-serde = "1.0"
+serde = "1.0.229"
 bencher = "0.1.5"
-static_assertions = "1.0.0"
-rand = "*"
-array-init = "2.0"
+static_assertions = "1.1.0"
+rand = "0.10.4"
+array-init = "2.1.0"
 
 [[bench]]
 # setup for bencher

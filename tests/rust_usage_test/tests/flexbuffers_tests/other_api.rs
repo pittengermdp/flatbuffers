@@ -32,6 +32,11 @@ fn qc_reader_no_crash() {
 
     no_crash(vec![0, 10 << 2 | 2, 0]);
 }
+// What bitflags 1 derived for the options, which bitflags 2 leaves to the crate.
+static_assertions::assert_impl_all!(
+    BuilderOptions: core::fmt::Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, core::hash::Hash
+);
+
 #[test]
 fn as_num() {
     let mut fxb = Builder::default();

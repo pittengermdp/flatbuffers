@@ -31,9 +31,11 @@ ts_project(
         "byte-buffer.ts",
         "constants.ts",
         "encoding.ts",
+        "envelope.ts",
         "flatbuffers.ts",
         "types.ts",
         "utils.ts",
+        "verifier.ts",
         ":index.ts",
     ],
     declaration = True,
@@ -41,7 +43,7 @@ ts_project(
         "compilerOptions": {
             "module": "commonjs",
             "declaration": True,
-            "moduleResolution": "node",
+            "moduleResolution": "bundler",
             "lib": [
                 "ES2015",
                 "ES2020.BigInt",
@@ -63,6 +65,13 @@ npm_package(
     include_external_repositories = ["*"],
     package = "flatbuffers",
     visibility = ["//visibility:public"],
+)
+
+# The tests/ts pnpm workspace depends on this package, and rules_js looks for a
+# workspace dependency under the name "pkg".
+alias(
+    name = "pkg",
+    actual = ":flatbuffers",
 )
 
 sh_binary(

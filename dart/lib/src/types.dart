@@ -172,7 +172,7 @@ class ValueTypeUtils {
         toInt(self) - toInt(ValueType.Int) + toInt(ValueType.VectorInt4),
       );
     }
-    throw Exception('unexpected length ' + length.toString());
+    throw Exception('unexpected length $length');
   }
 
   static ValueType typedVectorElementType(ValueType self) {

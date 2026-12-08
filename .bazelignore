@@ -1,4 +1,7 @@
 ts/node_modules
+# aspect_rules_js reads the lockfile's "tests/ts" importer relative to //ts,
+# where ts/pnpm-lock.yaml (a link to the root one) lives.
+ts/tests/ts/node_modules
 
 # Test workspaces
 tests/bazel_repository_test_dir

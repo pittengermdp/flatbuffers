@@ -1,1 +1,3 @@
 build --symlink_prefix=/
+# The Aspect rules report usage data to telemetry.aspect.build unless told not to.
+common --repo_env=DO_NOT_TRACK=1

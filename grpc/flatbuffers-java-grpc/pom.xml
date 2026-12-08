@@ -24,13 +24,13 @@
         </developer>
     </developers>
     <properties>
-        <gRPC.version>1.67.1</gRPC.version>
+        <gRPC.version>1.86.0</gRPC.version>
     </properties>
     <dependencies>
         <dependency>
             <groupId>com.google.flatbuffers</groupId>
             <artifactId>flatbuffers-java</artifactId>
-            <version>${project.parent.version}</version>
+            <version>${flatbuffers.version}</version>
         </dependency>
         <dependency>
             <groupId>io.grpc</groupId>

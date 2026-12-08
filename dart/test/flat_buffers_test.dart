@@ -11,7 +11,7 @@ import './monster_test_my_game.example2_generated.dart' as example2;
 import './monster_test_my_game.example_generated.dart' as example;
 import 'enums_generated.dart' as example3;
 
-main() {
+void main() {
   defineReflectiveSuite(() {
     defineReflectiveTests(BuilderTest);
     defineReflectiveTests(ObjectAPITest);
@@ -897,7 +897,7 @@ class ObjectAPITest {
     expect(
         // map Monster => MonsterT, Vec3 => Vec3T, ...
         monster2.toString().replaceAllMapped(
-            RegExp('([a-zA-z0-9]+){'), (match) => match.group(1)! + 'T{'),
+            RegExp('([a-zA-z0-9]+){'), (match) => '${match.group(1)!}T{'),
         monster.toString());
 
     final monster3 = monster2.unpack(); // MonsterT

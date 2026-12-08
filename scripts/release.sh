@@ -100,6 +100,11 @@ xmlstarlet edit --inplace -N s=http://maven.apache.org/POM/4.0.0 \
     --update '//s:project/s:version' --value "$version" \
     java/pom.xml
 
+echo "Updating grpc/pom.xml..."
+xmlstarlet edit --inplace -N s=http://maven.apache.org/POM/4.0.0 \
+    --update '//s:project/s:properties/s:flatbuffers.version' --value "$version" \
+    grpc/pom.xml
+
 echo "Updating package.json..."
 sed -i -e "s/\(\"version\": \).*/\1\"$version\",/" package.json
 

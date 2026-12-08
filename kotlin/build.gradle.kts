@@ -1,6 +1,5 @@
 import java.nio.charset.StandardCharsets
-import org.jetbrains.kotlin.gradle.dsl.KotlinCommonOptions
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 buildscript {
   repositories {
@@ -23,22 +22,17 @@ allprojects {
   }
 }
 
-tasks.withType<org.jetbrains.kotlin.gradle.dsl.KotlinCompile<KotlinCommonOptions>>().configureEach {
-  kotlinOptions {
-    freeCompilerArgs +=
-      "-progressive" // https://kotlinlang.org/docs/whatsnew13.html#progressive-mode
+// Java 8 bytecode, whichever JDK runs the build.
+subprojects {
+  tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
+    compilerOptions.jvmTarget.set(JvmTarget.JVM_1_8)
   }
 }
 
-tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile>().configureEach {
-  kotlinOptions {
-    jvmTarget = JavaVersion.VERSION_1_8.toString()
-    freeCompilerArgs += "-Xjvm-default=all"
+allprojects {
+  tasks.withType<JavaCompile>().configureEach {
+    options.encoding = StandardCharsets.UTF_8.toString()
+    sourceCompatibility = JavaVersion.VERSION_1_8.toString()
+    targetCompatibility = JavaVersion.VERSION_1_8.toString()
   }
-}
-
-tasks.withType<JavaCompile> {
-  options.encoding = StandardCharsets.UTF_8.toString()
-  sourceCompatibility = JavaVersion.VERSION_1_8.toString()
-  targetCompatibility = JavaVersion.VERSION_1_8.toString()
 }

@@ -35,9 +35,12 @@
 ///   indirect numbers instead of their inline counterparts in maps and typed
 ///   vectors can reduce the minimum element width and therefore bytes used.
 #[repr(u8)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, num_enum::TryFromPrimitive)]
+#[derive(
+    Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, num_enum::TryFromPrimitive, Default,
+)]
 pub enum FlexBufferType {
     /// Nulls are represented with `()` in Rust.
+    #[default]
     Null = 0,
     /// Variable width signed integer: `i8, i16, i32, i64`
     Int = 1,
@@ -103,14 +106,6 @@ pub enum FlexBufferType {
     Blob = 25,
 }
 use FlexBufferType::*;
-
-/// Written out, not derived: num_enum 0.5 would also read `#[default]` and make
-/// `TryFrom<u8>` decode every unknown type as `Null` (see `tests/packed_type.rs`).
-impl Default for FlexBufferType {
-    fn default() -> Self {
-        Null
-    }
-}
 
 macro_rules! is_ty {
     ($is_T: ident, $FTy: ident) => {

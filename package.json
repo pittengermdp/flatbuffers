@@ -35,15 +35,16 @@
   },
   "homepage": "https://google.github.io/flatbuffers/",
   "devDependencies": {
-    "@eslint/js": "^9.29.0",
-    "@types/node": "^24.0.3",
-    "@typescript-eslint/eslint-plugin": "^8.34.1",
-    "@typescript-eslint/parser": "^8.34.1",
-    "esbuild": "^0.25.5",
-    "eslint": "^9.29.0",
-    "prettier": "3.8.4",
-    "typescript": "5.8.3",
-    "typescript-eslint": "^8.34.1"
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^26.6.11",
+    "@typescript-eslint/eslint-plugin": "^8.75.0",
+    "@typescript-eslint/parser": "^8.75.0",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
+    "prettier": "3.10.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "^8.75.0"
   },
   "pnpm": {
     "onlyBuiltDependencies": [],
