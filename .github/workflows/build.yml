@@ -642,10 +642,10 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
-      # Explicitly use 8.5.1 until we can update or https://github.com/actions/runner-images/issues/13564 is fixed.
+      # Pinned, so a new Bazel release cannot change what this job runs.
       - name: Set env
         run: >
-          echo "USE_BAZEL_VERSION=8.9.0" >> "$GITHUB_ENV"
+          echo "USE_BAZEL_VERSION=9.3.3" >> "$GITHUB_ENV"
       - name: bazel build
         run: >
           bazel build

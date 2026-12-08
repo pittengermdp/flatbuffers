@@ -16,3 +16,5 @@ build --per_file_copt=external/.*@-Wno-everything --host_per_file_copt=external/
 common --@aspect_rules_ts//ts:skipLibCheck=honor_tsconfig
 # Use "tsc" as the transpiler when ts_project has no `transpiler` set.
 common --@aspect_rules_ts//ts:default_to_tsc_transpiler
+# The Aspect rules report usage data to telemetry.aspect.build unless told not to.
+common --repo_env=DO_NOT_TRACK=1

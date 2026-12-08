@@ -13,9 +13,9 @@
 // limitations under the License.
 
 //! A packed type byte that names no `FlexBufferType` or `BitWidth` must be
-//! rejected. Deriving `Default` with `#[default]` would break this: num_enum
-//! 0.5 reads that attribute too and turns `TryFromPrimitive` into a catch-all
-//! that decodes every unknown value as the default variant.
+//! rejected. The `#[default]` variant must not become a catch-all: num_enum
+//! 0.5 read that attribute in `TryFromPrimitive` and decoded every unknown
+//! value as it, so these checks guard the derive across num_enum upgrades.
 
 use flexbuffers::{BitWidth, FlexBufferType, Reader, ReaderError};
 use std::convert::TryFrom;

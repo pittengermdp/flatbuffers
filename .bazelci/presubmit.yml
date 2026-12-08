@@ -2,7 +2,6 @@
 buildifier: latest
 matrix:
   bazel:
-    - 7.x
     - 8.x
 tasks:
   verify_ubuntu2004:
