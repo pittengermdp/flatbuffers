@@ -150,8 +150,6 @@ class TsGenerator : public BaseGenerator {
 
     std::string code;
     code += "// " + std::string(FlatBuffersGeneratedWarning()) + "\n\n";
-    code +=
-        "/* eslint-disable @typescript-eslint/no-unused-vars */\n\n";
 
     auto binary_schema_hex_text =
         BufferToHexText(parser_.builder_.GetBufferPointer(),
@@ -208,10 +206,7 @@ class TsGenerator : public BaseGenerator {
 
     std::string code;
 
-    code += "// " + std::string(FlatBuffersGeneratedWarning()) + "\n\n" +
-            "/* eslint-disable @typescript-eslint/no-unused-vars, "
-            "@typescript-eslint/no-explicit-any, "
-            "@typescript-eslint/no-non-null-assertion */\n\n";
+    code += "// " + std::string(FlatBuffersGeneratedWarning()) + "\n\n";
 
     // Import only the names the code uses: an import set collects a type's
     // class and its *T class together, and helpers some code paths need.
@@ -328,10 +323,7 @@ class TsGenerator : public BaseGenerator {
     }
 
     for (const auto& it : ns_defs_) {
-      code = "// " + std::string(FlatBuffersGeneratedWarning()) + "\n\n" +
-             "/* eslint-disable @typescript-eslint/no-unused-vars, "
-             "@typescript-eslint/no-explicit-any, "
-             "@typescript-eslint/no-non-null-assertion */\n\n";
+      code = "// " + std::string(FlatBuffersGeneratedWarning()) + "\n\n";
 
       // export all definitions in ns entry point module
       int export_counter = 0;

@@ -63,7 +63,11 @@ static void GenerateImports(const grpc_generator::Service* service,
   auto vars = *dictonary;
   printer->Print(
       "// Generated GRPC code for FlatBuffers TS *** DO NOT EDIT ***\n");
-  printer->Print("import * as flatbuffers from 'flatbuffers';\n");
+  // Only the JavaScript (grpc_var_import) serializes with flatbuffers; the
+  // declaration file would import it without using it.
+  if (grpc_var_import) {
+    printer->Print("import * as flatbuffers from 'flatbuffers';\n");
+  }
 
   std::set<grpc::string> generated_imports;
 
@@ -334,7 +338,7 @@ static void GenerateMainInterface(
   printer->Print(
       vars,
       "interface I$ServiceName$Service extends "
-      "grpc.ServiceDefinition<grpc.UntypedServiceImplementation> {\n");
+      "grpc.ServiceDefinition {\n");
   printer->Indent();
   for (auto it = 0; it < service->method_count(); it++) {
     auto method = service->method(it);
@@ -356,6 +360,12 @@ static grpc::string GenerateMetaData() { return "metadata: grpc.Metadata"; }
 
 static grpc::string GenerateOptions() {
   return "options: Partial<grpc.CallOptions>";
+}
+
+// One parameter for the overloads that differ only in taking metadata or
+// call options in the same position.
+static grpc::string GenerateMetaDataOrOptions() {
+  return "metadataOrOptions: grpc.Metadata | Partial<grpc.CallOptions>";
 }
 
 static void GenerateUnaryClientInterface(
@@ -385,8 +395,8 @@ static void GenerateClientWriteStreamInterface(
   auto meta_data = GenerateMetaData() + ", ";
   auto options = GenerateOptions() + ", ";
   printer->Print(vars, (main + callback).c_str());
-  printer->Print(vars, (main + meta_data + callback).c_str());
-  printer->Print(vars, (main + options + callback).c_str());
+  printer->Print(vars,
+                 (main + GenerateMetaDataOrOptions() + ", " + callback).c_str());
   printer->Print(vars, (main + meta_data + options + callback).c_str());
 }
 
@@ -396,10 +406,8 @@ static void GenerateClientReadableStreamInterface(
   auto vars = *dictonary;
   grpc::string main = "$ISPUBLIC$$MethodName$(request: $INPUT$, ";
   grpc::string end_function = "): grpc.ClientReadableStream<$OUTPUT$>;\n";
-  auto meta_data = GenerateMetaData();
-  auto options = GenerateOptions();
-  printer->Print(vars, (main + meta_data + end_function).c_str());
-  printer->Print(vars, (main + options + end_function).c_str());
+  printer->Print(vars,
+                 (main + GenerateMetaDataOrOptions() + end_function).c_str());
 }
 
 static void GenerateDepluxStreamInterface(
@@ -410,9 +418,9 @@ static void GenerateDepluxStreamInterface(
   grpc::string end_function =
       "): grpc.ClientDuplexStream<$INPUT$, $OUTPUT$>;\n";
   auto meta_data = GenerateMetaData();
-  auto options = GenerateOptions();
-  printer->Print(vars, (main + end_function).c_str());
-  printer->Print(vars, (main + options + end_function).c_str());
+  printer->Print(vars, (main + "metadataOrOptions?: grpc.Metadata | "
+                               "Partial<grpc.CallOptions>" + end_function)
+                           .c_str());
   printer->Print(vars, (main + meta_data +
                         ", options?: Partial<grpc.CallOptions>" + end_function)
                            .c_str());
