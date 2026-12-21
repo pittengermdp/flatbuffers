@@ -121,8 +121,11 @@ const (
 type TraceKind int
 
 const (
+	// TraceTableField is a location that is a field of a table.
 	TraceTableField TraceKind = iota
+	// TraceVectorElement is a location that is an element of a vector.
 	TraceVectorElement
+	// TraceUnionVariant is a location that is a variant of a union.
 	TraceUnionVariant
 )
 
@@ -174,35 +177,42 @@ type VerificationError struct {
 	Trace []TraceDetail
 }
 
+// verificationErrorFormat is the message template VerificationError.Error
+// renders for one ErrorKind. text is a printf template ending in the offset;
+// usesField marks the kinds that also name the offending field with %q.
+type verificationErrorFormat struct {
+	text      string
+	usesField bool
+}
+
+// verificationErrorFormats maps each ErrorKind to its message template. Kinds
+// absent from the table render the default message.
+var verificationErrorFormats = map[ErrorKind]verificationErrorFormat{
+	ErrMissingRequiredField:    {text: "missing required field %q at offset %d", usesField: true},
+	ErrRangeOutOfBounds:        {text: "range out of bounds at offset %d"},
+	ErrDepthLimitReached:       {text: "nested table depth limit reached at offset %d"},
+	ErrTooManyTables:           {text: "too many tables at offset %d"},
+	ErrApparentSizeTooLarge:    {text: "apparent size too large at offset %d"},
+	ErrUtf8Error:               {text: "invalid UTF-8 string at offset %d"},
+	ErrMissingNullTerminator:   {text: "string missing null terminator at offset %d"},
+	ErrUnaligned:               {text: "unaligned access at offset %d"},
+	ErrInconsistentUnion:       {text: "inconsistent union field %q at offset %d", usesField: true},
+	ErrInvalidVtable:           {text: "invalid vtable at offset %d"},
+	ErrInvalidVectorLength:     {text: "invalid vector length at offset %d"},
+	ErrSignedOffsetOutOfBounds: {text: "signed offset out of bounds at offset %d"},
+}
+
 func (e *VerificationError) Error() string {
-	switch e.Kind {
-	case ErrMissingRequiredField:
-		return fmt.Sprintf("missing required field %q at offset %d", e.Field, e.Offset)
-	case ErrRangeOutOfBounds:
-		return fmt.Sprintf("range out of bounds at offset %d", e.Offset)
-	case ErrDepthLimitReached:
-		return fmt.Sprintf("nested table depth limit reached at offset %d", e.Offset)
-	case ErrTooManyTables:
-		return fmt.Sprintf("too many tables at offset %d", e.Offset)
-	case ErrApparentSizeTooLarge:
-		return fmt.Sprintf("apparent size too large at offset %d", e.Offset)
-	case ErrUtf8Error:
-		return fmt.Sprintf("invalid UTF-8 string at offset %d", e.Offset)
-	case ErrMissingNullTerminator:
-		return fmt.Sprintf("string missing null terminator at offset %d", e.Offset)
-	case ErrUnaligned:
-		return fmt.Sprintf("unaligned access at offset %d", e.Offset)
-	case ErrInconsistentUnion:
-		return fmt.Sprintf("inconsistent union field %q at offset %d", e.Field, e.Offset)
-	case ErrInvalidVtable:
-		return fmt.Sprintf("invalid vtable at offset %d", e.Offset)
-	case ErrInvalidVectorLength:
-		return fmt.Sprintf("invalid vector length at offset %d", e.Offset)
-	case ErrSignedOffsetOutOfBounds:
-		return fmt.Sprintf("signed offset out of bounds at offset %d", e.Offset)
-	default:
+	format, ok := verificationErrorFormats[e.Kind]
+	if !ok {
 		return fmt.Sprintf("verification error (kind %d) at offset %d", int(e.Kind), e.Offset)
 	}
+
+	if format.usesField {
+		return fmt.Sprintf(format.text, e.Field, e.Offset)
+	}
+
+	return fmt.Sprintf(format.text, e.Offset)
 }
 
 // Verifier validates the structural integrity of a raw FlatBuffer byte slice.
@@ -342,6 +352,10 @@ func (v *Verifier) vtablePos(tablePos int) (int, error) {
 	return vtable, nil
 }
 
+// verifierVtableHeaderFields is the number of VOffsetT fields every vtable
+// starts with: the vtable size followed by the object size.
+const verifierVtableHeaderFields = 2
+
 // CheckVtable verifies the vtable reachable from the table at tablePos.
 // It follows the SOffsetT stored at tablePos backward to the vtable and
 // validates that the vtable's size field is at least 4 bytes, is a multiple
@@ -353,13 +367,13 @@ func (v *Verifier) CheckVtable(tablePos int) error {
 		return err
 	}
 	// Vtable must have at least 4 bytes: vtable-size (VOffsetT) + object-size (VOffsetT).
-	if err = v.CheckRange(vt, 2*SizeVOffsetT); err != nil {
+	if err = v.CheckRange(vt, verifierVtableHeaderFields*SizeVOffsetT); err != nil {
 		return verifyErr(ErrInvalidVtable, "", vt)
 	}
 
 	vtSize := int(GetVOffsetT(v.buf[vt:]))
 	// Minimum vtable size is 4 (two VOffsetT fields).
-	if vtSize < 2*SizeVOffsetT {
+	if vtSize < verifierVtableHeaderFields*SizeVOffsetT {
 		return verifyErr(ErrInvalidVtable, "", vt)
 	}
 	// Vtable size must be even (all entries are 2-byte VOffsetT).
@@ -577,7 +591,9 @@ func (v *Verifier) CheckRequiredField(tablePos int, vOffset VOffsetT, fieldName 
 // is present, it returns [ErrInconsistentUnion]. fieldName is included in the
 // error for diagnostics. Generated code calls this method for every union field
 // pair.
-func (v *Verifier) CheckUnionConsistency(tablePos int, typeVOffset VOffsetT, valueVOffset VOffsetT, fieldName string) error {
+func (v *Verifier) CheckUnionConsistency(
+	tablePos int, typeVOffset VOffsetT, valueVOffset VOffsetT, fieldName string,
+) error {
 	typeOff, err := v.vtableFieldOffset(tablePos, typeVOffset)
 	if err != nil {
 		return err

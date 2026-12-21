@@ -313,7 +313,7 @@ func (t *Table) GetVOffsetTSlot(slot VOffsetT, d VOffsetT) VOffsetT {
 		return d
 	}
 
-	return VOffsetT(off)
+	return off
 }
 
 // MutateBool updates a bool at the given offset.
