@@ -12,8 +12,10 @@ func (t_ *__Set_ulong_EntryT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UO
 	if t_ == nil {
 		return 0
 	}
+
 	__Set_ulong_EntryStart(builder_)
 	__Set_ulong_EntryAddKey(builder_, t_.Key)
+
 	return __Set_ulong_EntryEnd(builder_)
 }
 
@@ -25,8 +27,10 @@ func (rcv_ *__Set_ulong_Entry) UnPack() *__Set_ulong_EntryT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &__Set_ulong_EntryT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -41,12 +45,15 @@ const (
 func (rcv_ *__Set_ulong_Entry) UnpackFields(fields_ ...string) *__Set_ulong_EntryT {
 	t_ := &__Set_ulong_EntryT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	if fieldSet_["key"] {
 		t_.Key = rcv_.Key()
 	}
+
 	return t_
 }
 
@@ -73,10 +80,12 @@ func (t_ *__Set_ulong_EntryT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 	}
 
 	w_.BeginObject()
+
 	if t_.Key != 0 {
 		w_.Key("key")
 		w_.UintString(t_.Key)
 	}
+
 	w_.EndObject()
 }
 
@@ -123,6 +132,7 @@ func GetRootAs__Set_ulong_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *__Se
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &__Set_ulong_Entry{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -134,6 +144,7 @@ func GetSizePrefixedRootAs__Set_ulong_Entry(buf_ []byte, offset_ flatbuffers.UOf
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &__Set_ulong_Entry{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -143,10 +154,12 @@ func FinishSizePrefixed__Set_ulong_EntryBuffer(builder_ *flatbuffers.Builder, of
 
 func VerifyRootAs__Set_ulong_Entry(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verify__Set_ulong_Entry(v_, int(tablePos_))
 }
 
@@ -158,9 +171,11 @@ func verify__Set_ulong_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -169,6 +184,7 @@ func verify__Set_ulong_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, 4, 8); err_ != nil {
 		return err_
 	}
+
 	return nil
 }
 
@@ -186,6 +202,7 @@ func (rcv_ *__Set_ulong_Entry) Key() uint64 {
 	if o_ != 0 {
 		return rcv_._tab.GetUint64(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -197,24 +214,29 @@ func __Set_ulong_EntryKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byte) boo
 	var obj1_, obj2_ __Set_ulong_Entry
 	obj1_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o1_)
 	obj2_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o2_)
+
 	return obj1_.Key() < obj2_.Key()
 }
 
 func (rcv_ *__Set_ulong_Entry) LookupByKey(key_ uint64, vectorLocation_ flatbuffers.UOffsetT, buf_ []byte) bool {
 	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-4:])
 	start_ := flatbuffers.UOffsetT(0)
+
 	for span_ != 0 {
 		middle_ := span_ / 2
 		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+4*(start_+middle_))
+
 		var obj_ __Set_ulong_Entry
 		obj_.Init(buf_, tableOffset_)
 		val_ := obj_.Key()
 		comp_ := 0
+
 		if val_ > key_ {
 			comp_ = 1
 		} else if val_ < key_ {
 			comp_ = -1
 		}
+
 		if comp_ > 0 {
 			span_ = middle_
 		} else if comp_ < 0 {
@@ -226,6 +248,7 @@ func (rcv_ *__Set_ulong_Entry) LookupByKey(key_ uint64, vectorLocation_ flatbuff
 			return true
 		}
 	}
+
 	return false
 }
 

@@ -85,7 +85,382 @@ static Namer::Config GoDefaultConfig() {
           /*filename_extension=*/".go"};
 }
 
+// ── Blank lines between statements (GoLintLayout) ─────────────────────
+//
+// The generator writes function bodies without blank lines. wsl_v5 wants
+// one wherever a statement is not "cuddled" with the one above it. Rather
+// than placing blank lines in hundreds of templates, GoLintLayout inserts
+// them afterwards, on the text the generator writes (tab indented, before
+// gofmt, which keeps blank lines). It works one function body at a time,
+// tracks the blocks a body opens by their indentation, and decides for each
+// statement that starts at its block's indentation whether a blank line must
+// come before it. It never removes or edits a line.
+
+bool IsGoWordChar(char c) {
+  return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') ||
+         (c >= '0' && c <= '9') || c == '_';
+}
+
+bool IsGoSpace(char c) {
+  return c == ' ' || c == '\t' || c == '\n' || c == '\r' || c == '\v' ||
+         c == '\f';
+}
+
+// `s` starts with `word` as a whole word.
+bool StartsWithGoWord(const std::string& s, const std::string& word) {
+  return s.compare(0, word.size(), word) == 0 &&
+         (s.size() == word.size() || !IsGoWordChar(s[word.size()]));
+}
+
+bool StartsWithText(const std::string& s, const std::string& prefix) {
+  return s.compare(0, prefix.size(), prefix) == 0;
+}
+
+bool EndsWithAnyOf(const std::string& s, const char* chars) {
+  return !s.empty() && std::string(chars).find(s.back()) != std::string::npos;
+}
+
+size_t GoIndent(const std::string& line) {
+  size_t n = 0;
+  while (n < line.size() && line[n] == '\t') ++n;
+  return n;
+}
+
+std::string GoStrip(const std::string& s) {
+  size_t begin = 0;
+  size_t end = s.size();
+  while (begin < end && IsGoSpace(s[begin])) ++begin;
+  while (end > begin && IsGoSpace(s[end - 1])) --end;
+  return s.substr(begin, end - begin);
+}
+
+size_t SkipGoSpace(const std::string& s, size_t pos) {
+  while (pos < s.size() && IsGoSpace(s[pos])) ++pos;
+  return pos;
+}
+
+// The end of the identifier starting at `pos`, or npos if none starts there.
+size_t ScanGoIdent(const std::string& s, size_t pos) {
+  if (pos >= s.size() ||
+      !(IsGoWordChar(s[pos]) && !(s[pos] >= '0' && s[pos] <= '9'))) {
+    return std::string::npos;
+  }
+  while (pos < s.size() && IsGoWordChar(s[pos])) ++pos;
+  return pos;
+}
+
+// `a, b := …`, `x = …`, `n += …` and the other assignment operators: the
+// assigned identifiers, or false.
+bool MatchGoAssign(const std::string& s, std::vector<std::string>* names) {
+  static const char* const kOps[] = {
+      ":=", "<<=", ">>=", "+=", "-=", "*=", "/=", "|=", "&=", "="};
+  std::vector<std::string> found;
+  size_t pos = 0;
+  for (;;) {
+    const size_t end = ScanGoIdent(s, pos);
+    if (end == std::string::npos) return false;
+    found.push_back(s.substr(pos, end - pos));
+    pos = SkipGoSpace(s, end);
+    if (pos < s.size() && s[pos] == ',') {
+      pos = SkipGoSpace(s, pos + 1);
+      continue;
+    }
+    break;
+  }
+  for (const char* op : kOps) {
+    if (s.compare(pos, std::string(op).size(), op) == 0) {
+      if (names != nullptr) *names = found;
+      return true;
+    }
+  }
+  return false;
+}
+
+// The length of the run of identifier characters, dots and brackets that
+// starts `s`: a selector or index expression such as t_.X or a_[i_].
+size_t ScanGoSelector(const std::string& s) {
+  size_t pos = 0;
+  while (pos < s.size() && (IsGoWordChar(s[pos]) || s[pos] == '.' ||
+                            s[pos] == '[' || s[pos] == ']')) {
+    ++pos;
+  }
+  return pos;
+}
+
+// `t_.X = …`, `a_[i_] += …`: an assignment to a selector or index.
+bool MatchGoSelectorAssign(const std::string& s) {
+  size_t pos = ScanGoSelector(s);
+  if (pos == 0) return false;
+  pos = SkipGoSpace(s, pos);
+  for (const char* op : {"+=", "-=", "="}) {
+    const size_t n = std::string(op).size();
+    if (s.compare(pos, n, op) == 0) {
+      return pos + n < s.size() && IsGoSpace(s[pos + n]);
+    }
+  }
+  return false;
+}
+
+// `x_++`, `t_.N--`.
+bool MatchGoIncDec(const std::string& s) {
+  const size_t pos = ScanGoSelector(s);
+  return pos > 0 && s.size() == pos + 2 &&
+         (s.compare(pos, 2, "++") == 0 || s.compare(pos, 2, "--") == 0);
+}
+
+bool IsGoControl(const std::string& s) {
+  return StartsWithGoWord(s, "if") || StartsWithGoWord(s, "for") ||
+         StartsWithGoWord(s, "switch") || StartsWithGoWord(s, "select");
+}
+
+// The keyword `func` at index `pos`, at the start of a word.
+bool IsGoFuncAt(const std::string& s, size_t pos) {
+  return s.compare(pos, 4, "func") == 0 &&
+         (pos == 0 || !IsGoWordChar(s[pos - 1]));
+}
+
+// A line ending in `{` that opens a block of statements, rather than a
+// composite literal: a control statement, a case, or a function literal.
+bool OpensGoStatementBlock(const std::string& s) {
+  static const char* const kKeywords[] = {"if",   "for", "switch", "select",
+                                          "else", "go",  "defer",  "case"};
+  for (const char* keyword : kKeywords) {
+    if (StartsWithGoWord(s, keyword)) return true;
+  }
+  if (StartsWithGoWord(s, "} else") || StartsWithText(s, "default:")) {
+    return true;
+  }
+  for (size_t pos = s.find("func"); pos != std::string::npos;
+       pos = s.find("func", pos + 1)) {
+    if (!IsGoFuncAt(s, pos)) continue;
+    if (s.compare(pos, 5, "func(") == 0) return true;
+    const size_t open = SkipGoSpace(s, pos + 4);
+    if (open >= s.size() || s[open] != '(') continue;
+    if (s.empty() || s.back() != '{') continue;
+    const size_t close = s.rfind(')', s.size() - 2);
+    if (close != std::string::npos && close > open &&
+        s.find('{', close) == s.size() - 1) {
+      return true;
+    }
+  }
+  return false;
+}
+
+enum GoStmtKind {
+  kGoControl,
+  kGoDecl,
+  kGoBranch,
+  kGoDefer,
+  kGoGo,
+  kGoAssign,
+  kGoExpr
+};
+
+GoStmtKind GoStatementKind(const std::string& s) {
+  if (IsGoControl(s)) return kGoControl;
+  if (StartsWithGoWord(s, "var") || StartsWithGoWord(s, "const") ||
+      StartsWithGoWord(s, "type")) {
+    return kGoDecl;
+  }
+  for (const char* branch :
+       {"return", "break", "continue", "goto", "fallthrough"}) {
+    if (StartsWithGoWord(s, branch)) return kGoBranch;
+  }
+  if (StartsWithText(s, "defer ")) return kGoDefer;
+  if (StartsWithText(s, "go ")) return kGoGo;
+  if (MatchGoAssign(s, nullptr) || MatchGoSelectorAssign(s) ||
+      MatchGoIncDec(s)) {
+    return kGoAssign;
+  }
+  return kGoExpr;
+}
+
+// The identifiers a statement assigns or declares.
+std::vector<std::string> GoAssignedNames(const std::string& s) {
+  std::vector<std::string> names;
+  if (MatchGoAssign(s, &names)) {
+    names.erase(std::remove(names.begin(), names.end(), "_"), names.end());
+    return names;
+  }
+  if (StartsWithText(s, "var") && s.size() > 3 && IsGoSpace(s[3])) {
+    const size_t begin = SkipGoSpace(s, 3);
+    size_t end = begin;
+    while (end < s.size() && IsGoWordChar(s[end])) ++end;
+    if (end > begin) return {s.substr(begin, end - begin)};
+    return names;
+  }
+  size_t end = 0;
+  while (end < s.size() && IsGoWordChar(s[end])) ++end;
+  if (end > 0 && end < s.size() && (s[end] == '.' || s[end] == '[') &&
+      MatchGoSelectorAssign(s)) {
+    return {s.substr(0, end)};
+  }
+  return names;
+}
+
+// `s` mentions one of `names` as a whole word.
+bool UsesGoName(const std::string& s, const std::vector<std::string>& names) {
+  for (const std::string& name : names) {
+    if (name.empty()) continue;
+    for (size_t pos = s.find(name); pos != std::string::npos;
+         pos = s.find(name, pos + 1)) {
+      const size_t end = pos + name.size();
+      if ((pos == 0 || !IsGoWordChar(s[pos - 1])) &&
+          (end == s.size() || !IsGoWordChar(s[end]))) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
+std::string BeforeBrace(const std::string& s) {
+  return s.substr(0, s.find('{'));
+}
+
+// The last line of the statement starting at line `i`: the line closing
+// what it opens, at its own indentation (an `} else {` continues it).
+size_t GoStatementEnd(const std::vector<std::string>& lines, size_t i) {
+  const size_t base = GoIndent(lines[i]);
+  std::string s = lines[i];
+  while (!s.empty() && IsGoSpace(s.back())) s.pop_back();
+  if (!EndsWithAnyOf(s, "{([")) return i;
+  size_t j = i + 1;
+  for (; j < lines.size(); ++j) {
+    const std::string t = GoStrip(lines[j]);
+    if (t.empty() || GoIndent(lines[j]) != base) continue;
+    if (t[0] != '}' && t[0] != ')' && t[0] != ']') continue;
+    if (t[0] == '}' && t.back() == '{') continue;  // } else {
+    return j;
+  }
+  return j;
+}
+
+struct GoBlock {
+  GoBlock(size_t indent_, bool statements_)
+      : indent(indent_), statements(statements_) {}
+  size_t indent;
+  bool statements;   // holds statements, not literal elements or arguments
+  size_t count = 0;  // statements so far
+  size_t lines = 0;  // non-blank lines so far, nested blocks included
+  size_t group = 0;  // statements since the last blank line
+  bool has_prev = false;
+  GoStmtKind prev_kind = kGoExpr;
+  std::string prev_text;
+  bool prev_multi = false;
+};
+
 }  // namespace
+
+std::string GoLintLayout(const std::string& code) {
+  std::vector<std::string> lines;
+  for (size_t begin = 0;;) {
+    const size_t end = code.find('\n', begin);
+    if (end == std::string::npos) {
+      lines.push_back(code.substr(begin));
+      break;
+    }
+    lines.push_back(code.substr(begin, end - begin));
+    begin = end + 1;
+  }
+
+  std::vector<std::string> out;
+  out.reserve(lines.size() + lines.size() / 4);
+  std::vector<GoBlock> stack;
+  bool in_func = false;
+  for (size_t i = 0; i < lines.size(); ++i) {
+    const std::string& l = lines[i];
+    const std::string s = GoStrip(l);
+    if (!in_func) {
+      out.push_back(l);
+      if ((StartsWithText(l, "func ") || StartsWithText(l, ") ")) &&
+          !l.empty() && l.back() == '{') {
+        in_func = true;
+        stack.assign(1, GoBlock(1, true));
+      }
+      continue;
+    }
+    if (l == "}") {
+      in_func = false;
+      out.push_back(l);
+      continue;
+    }
+    const size_t d = GoIndent(l);
+    if (!s.empty()) {
+      while (stack.size() > 1 && d < stack.back().indent) stack.pop_back();
+    }
+    GoBlock& top = stack.back();
+    const bool closer =
+        (!s.empty() && (s[0] == '}' || s[0] == ')' || s[0] == ']')) ||
+        StartsWithText(s, "case ") || StartsWithText(s, "default:");
+    if (!s.empty() && !closer && d == top.indent && top.statements &&
+        !StartsWithText(s, "//")) {
+      const GoStmtKind kind = GoStatementKind(s);
+      const size_t end = GoStatementEnd(lines, i);
+      const bool multi = end > i;
+      const bool prev_blank = !out.empty() && GoStrip(out.back()).empty();
+      bool need = false;
+      if (top.count > 0 && !prev_blank &&
+          !StartsWithText(GoStrip(out.back()), "//")) {
+        if (top.prev_multi) {
+          // A multi-line statement stands apart, except that a defer may
+          // follow the if that checked the error of what it releases.
+          need = !(kind == kGoDefer && top.prev_kind == kGoControl);
+        } else if (kind == kGoDecl) {
+          need = true;
+        } else if (kind == kGoBranch) {
+          need = top.lines >= 2;
+        } else if (kind == kGoControl) {
+          // An if, for or switch may only be cuddled with a single
+          // assignment above it whose result it uses.
+          const bool cuddled =
+              (top.prev_kind == kGoAssign || top.prev_kind == kGoDecl) &&
+              top.group == 1 &&
+              UsesGoName(BeforeBrace(s), GoAssignedNames(top.prev_text));
+          need = !cuddled;
+        } else {
+          need = top.prev_kind == kGoBranch;
+          // An assignment that the next if, for or switch uses must be alone
+          // with it, so it starts a new group.
+          if (!need && kind == kGoAssign && !multi && end + 1 < lines.size()) {
+            const std::string& next = lines[end + 1];
+            if (GoIndent(next) == d && IsGoControl(GoStrip(next)) &&
+                UsesGoName(BeforeBrace(next), GoAssignedNames(s))) {
+              need = true;
+            }
+          }
+        }
+      }
+      if (need || prev_blank) {
+        if (need) out.push_back("");
+        top.group = 0;
+      }
+      top.count++;
+      top.group++;
+      top.has_prev = true;
+      top.prev_kind = kind;
+      top.prev_text = s;
+      top.prev_multi = multi;
+    }
+    if (!s.empty()) {
+      for (GoBlock& block : stack) block.lines++;
+    }
+    out.push_back(l);
+    if (EndsWithAnyOf(s, "{:([") && !StartsWithText(s, "//")) {
+      const bool statements =
+          s.back() == ':' || (s.back() == '{' && OpensGoStatementBlock(s));
+      stack.push_back(GoBlock(d + 1, statements));
+    }
+  }
+
+  std::string result;
+  result.reserve(code.size() + out.size());
+  for (size_t i = 0; i < out.size(); ++i) {
+    if (i > 0) result += '\n';
+    result += out[i];
+  }
+  return result;
+}
 
 class GoGenerator : public BaseGenerator {
  public:
@@ -120,6 +495,7 @@ class GoGenerator : public BaseGenerator {
       code += one_file_code;
       const std::string filename =
           GeneratedFileName(path_, file_name_, parser_.opts);
+      code = GoLintLayout(code);
       if (!parser_.opts.file_saver->SaveFile(filename.c_str(), code, false))
         return false;
     }
@@ -175,7 +551,8 @@ class GoGenerator : public BaseGenerator {
     std::string directory = namer_.Directories(ns);
     EnsureDirExists(directory);
     std::string filename = directory + type_name + "BinarySchema.go";
-    return parser_.opts.file_saver->SaveFile(filename.c_str(), code, false);
+    return parser_.opts.file_saver->SaveFile(filename.c_str(),
+                                             GoLintLayout(code), false);
   }
 
  private:
@@ -1579,8 +1956,10 @@ class GoGenerator : public BaseGenerator {
         code += "\t" + offset + " := flatbuffers.UOffsetT(0)\n";
         code += "\tif t_." + field_field + " != nil {\n";
         // Collect map entries into a typed slice so we can sort them.
-        code += "\t\ttype " + field_var + "KV_ struct { k " + key_go + "; v " +
-                val_go + " }\n";
+        // One field per line: gofmt expands a one-line struct type, and the
+        // blank-line pass must see the shape gofmt leaves.
+        code += "\t\ttype " + field_var + "KV_ struct {\n\t\t\tk " + key_go +
+                "\n\t\t\tv " + val_go + "\n\t\t}\n";
         code += "\t\t" + entries_var + " := make([]" + field_var +
                 "KV_, 0, len(t_." + field_field + "))\n";
         code += "\t\tfor k_, v_ := range t_." + field_field + " {\n";
@@ -2962,7 +3341,8 @@ class GoGenerator : public BaseGenerator {
     if (start > 0) file = file.substr(start);
     EnsureDirExists(directory);
     std::string filename = directory + file;
-    return parser_.opts.file_saver->SaveFile(filename.c_str(), code, false);
+    return parser_.opts.file_saver->SaveFile(filename.c_str(),
+                                             GoLintLayout(code), false);
   }
 
   // Create the full name of the imported namespace (format: A__B__C).

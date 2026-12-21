@@ -47,67 +47,93 @@ func (t_ *ScalarStuffT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT
 	if t_ == nil {
 		return 0
 	}
+
 	ScalarStuffStart(builder_)
 	ScalarStuffAddJustI8(builder_, t_.JustI8)
+
 	if t_.MaybeI8 != nil {
 		ScalarStuffAddMaybeI8(builder_, *t_.MaybeI8)
 	}
+
 	ScalarStuffAddDefaultI8(builder_, t_.DefaultI8)
 	ScalarStuffAddJustU8(builder_, t_.JustU8)
+
 	if t_.MaybeU8 != nil {
 		ScalarStuffAddMaybeU8(builder_, *t_.MaybeU8)
 	}
+
 	ScalarStuffAddDefaultU8(builder_, t_.DefaultU8)
 	ScalarStuffAddJustI16(builder_, t_.JustI16)
+
 	if t_.MaybeI16 != nil {
 		ScalarStuffAddMaybeI16(builder_, *t_.MaybeI16)
 	}
+
 	ScalarStuffAddDefaultI16(builder_, t_.DefaultI16)
 	ScalarStuffAddJustU16(builder_, t_.JustU16)
+
 	if t_.MaybeU16 != nil {
 		ScalarStuffAddMaybeU16(builder_, *t_.MaybeU16)
 	}
+
 	ScalarStuffAddDefaultU16(builder_, t_.DefaultU16)
 	ScalarStuffAddJustI32(builder_, t_.JustI32)
+
 	if t_.MaybeI32 != nil {
 		ScalarStuffAddMaybeI32(builder_, *t_.MaybeI32)
 	}
+
 	ScalarStuffAddDefaultI32(builder_, t_.DefaultI32)
 	ScalarStuffAddJustU32(builder_, t_.JustU32)
+
 	if t_.MaybeU32 != nil {
 		ScalarStuffAddMaybeU32(builder_, *t_.MaybeU32)
 	}
+
 	ScalarStuffAddDefaultU32(builder_, t_.DefaultU32)
 	ScalarStuffAddJustI64(builder_, t_.JustI64)
+
 	if t_.MaybeI64 != nil {
 		ScalarStuffAddMaybeI64(builder_, *t_.MaybeI64)
 	}
+
 	ScalarStuffAddDefaultI64(builder_, t_.DefaultI64)
 	ScalarStuffAddJustU64(builder_, t_.JustU64)
+
 	if t_.MaybeU64 != nil {
 		ScalarStuffAddMaybeU64(builder_, *t_.MaybeU64)
 	}
+
 	ScalarStuffAddDefaultU64(builder_, t_.DefaultU64)
 	ScalarStuffAddJustF32(builder_, t_.JustF32)
+
 	if t_.MaybeF32 != nil {
 		ScalarStuffAddMaybeF32(builder_, *t_.MaybeF32)
 	}
+
 	ScalarStuffAddDefaultF32(builder_, t_.DefaultF32)
 	ScalarStuffAddJustF64(builder_, t_.JustF64)
+
 	if t_.MaybeF64 != nil {
 		ScalarStuffAddMaybeF64(builder_, *t_.MaybeF64)
 	}
+
 	ScalarStuffAddDefaultF64(builder_, t_.DefaultF64)
 	ScalarStuffAddJustBool(builder_, t_.JustBool)
+
 	if t_.MaybeBool != nil {
 		ScalarStuffAddMaybeBool(builder_, *t_.MaybeBool)
 	}
+
 	ScalarStuffAddDefaultBool(builder_, t_.DefaultBool)
 	ScalarStuffAddJustEnum(builder_, t_.JustEnum)
+
 	if t_.MaybeEnum != nil {
 		ScalarStuffAddMaybeEnum(builder_, *t_.MaybeEnum)
 	}
+
 	ScalarStuffAddDefaultEnum(builder_, t_.DefaultEnum)
+
 	return ScalarStuffEnd(builder_)
 }
 
@@ -154,8 +180,10 @@ func (rcv_ *ScalarStuff) UnPack() *ScalarStuffT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &ScalarStuffT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -205,117 +233,155 @@ const (
 func (rcv_ *ScalarStuff) UnpackFields(fields_ ...string) *ScalarStuffT {
 	t_ := &ScalarStuffT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	if fieldSet_["just_i8"] {
 		t_.JustI8 = rcv_.JustI8()
 	}
+
 	if fieldSet_["maybe_i8"] {
 		t_.MaybeI8 = rcv_.MaybeI8()
 	}
+
 	if fieldSet_["default_i8"] {
 		t_.DefaultI8 = rcv_.DefaultI8()
 	}
+
 	if fieldSet_["just_u8"] {
 		t_.JustU8 = rcv_.JustU8()
 	}
+
 	if fieldSet_["maybe_u8"] {
 		t_.MaybeU8 = rcv_.MaybeU8()
 	}
+
 	if fieldSet_["default_u8"] {
 		t_.DefaultU8 = rcv_.DefaultU8()
 	}
+
 	if fieldSet_["just_i16"] {
 		t_.JustI16 = rcv_.JustI16()
 	}
+
 	if fieldSet_["maybe_i16"] {
 		t_.MaybeI16 = rcv_.MaybeI16()
 	}
+
 	if fieldSet_["default_i16"] {
 		t_.DefaultI16 = rcv_.DefaultI16()
 	}
+
 	if fieldSet_["just_u16"] {
 		t_.JustU16 = rcv_.JustU16()
 	}
+
 	if fieldSet_["maybe_u16"] {
 		t_.MaybeU16 = rcv_.MaybeU16()
 	}
+
 	if fieldSet_["default_u16"] {
 		t_.DefaultU16 = rcv_.DefaultU16()
 	}
+
 	if fieldSet_["just_i32"] {
 		t_.JustI32 = rcv_.JustI32()
 	}
+
 	if fieldSet_["maybe_i32"] {
 		t_.MaybeI32 = rcv_.MaybeI32()
 	}
+
 	if fieldSet_["default_i32"] {
 		t_.DefaultI32 = rcv_.DefaultI32()
 	}
+
 	if fieldSet_["just_u32"] {
 		t_.JustU32 = rcv_.JustU32()
 	}
+
 	if fieldSet_["maybe_u32"] {
 		t_.MaybeU32 = rcv_.MaybeU32()
 	}
+
 	if fieldSet_["default_u32"] {
 		t_.DefaultU32 = rcv_.DefaultU32()
 	}
+
 	if fieldSet_["just_i64"] {
 		t_.JustI64 = rcv_.JustI64()
 	}
+
 	if fieldSet_["maybe_i64"] {
 		t_.MaybeI64 = rcv_.MaybeI64()
 	}
+
 	if fieldSet_["default_i64"] {
 		t_.DefaultI64 = rcv_.DefaultI64()
 	}
+
 	if fieldSet_["just_u64"] {
 		t_.JustU64 = rcv_.JustU64()
 	}
+
 	if fieldSet_["maybe_u64"] {
 		t_.MaybeU64 = rcv_.MaybeU64()
 	}
+
 	if fieldSet_["default_u64"] {
 		t_.DefaultU64 = rcv_.DefaultU64()
 	}
+
 	if fieldSet_["just_f32"] {
 		t_.JustF32 = rcv_.JustF32()
 	}
+
 	if fieldSet_["maybe_f32"] {
 		t_.MaybeF32 = rcv_.MaybeF32()
 	}
+
 	if fieldSet_["default_f32"] {
 		t_.DefaultF32 = rcv_.DefaultF32()
 	}
+
 	if fieldSet_["just_f64"] {
 		t_.JustF64 = rcv_.JustF64()
 	}
+
 	if fieldSet_["maybe_f64"] {
 		t_.MaybeF64 = rcv_.MaybeF64()
 	}
+
 	if fieldSet_["default_f64"] {
 		t_.DefaultF64 = rcv_.DefaultF64()
 	}
+
 	if fieldSet_["just_bool"] {
 		t_.JustBool = rcv_.JustBool()
 	}
+
 	if fieldSet_["maybe_bool"] {
 		t_.MaybeBool = rcv_.MaybeBool()
 	}
+
 	if fieldSet_["default_bool"] {
 		t_.DefaultBool = rcv_.DefaultBool()
 	}
+
 	if fieldSet_["just_enum"] {
 		t_.JustEnum = rcv_.JustEnum()
 	}
+
 	if fieldSet_["maybe_enum"] {
 		t_.MaybeEnum = rcv_.MaybeEnum()
 	}
+
 	if fieldSet_["default_enum"] {
 		t_.DefaultEnum = rcv_.DefaultEnum()
 	}
+
 	return t_
 }
 
@@ -329,6 +395,7 @@ func GetRootAsScalarStuff(buf_ []byte, offset_ flatbuffers.UOffsetT) *ScalarStuf
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &ScalarStuff{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -345,6 +412,7 @@ func GetSizePrefixedRootAsScalarStuff(buf_ []byte, offset_ flatbuffers.UOffsetT)
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &ScalarStuff{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -359,10 +427,12 @@ func SizePrefixedScalarStuffBufferHasIdentifier(buf_ []byte) bool {
 
 func VerifyRootAsScalarStuff(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verifyScalarStuff(v_, int(tablePos_))
 }
 
@@ -374,9 +444,11 @@ func verifyScalarStuff(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -385,111 +457,147 @@ func verifyScalarStuff(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, 4, 1); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 6, 1); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 8, 1); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 10, 1); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 12, 1); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 14, 1); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 16, 2); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 18, 2); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 20, 2); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 22, 2); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 24, 2); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 26, 2); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 28, 4); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 30, 4); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 32, 4); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 34, 4); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 36, 4); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 38, 4); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 40, 8); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 42, 8); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 44, 8); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 46, 8); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 48, 8); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 50, 8); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 52, 4); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 54, 4); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 56, 4); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 58, 8); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 60, 8); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 62, 8); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 64, 1); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 66, 1); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 68, 1); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 70, 1); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 72, 1); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 74, 1); err_ != nil {
 		return err_
 	}
+
 	return nil
 }
 
@@ -507,6 +615,7 @@ func (rcv_ *ScalarStuff) JustI8() int8 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt8(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -520,6 +629,7 @@ func (rcv_ *ScalarStuff) MaybeI8() *int8 {
 		v_ := rcv_._tab.GetInt8(o_ + rcv_._tab.Pos)
 		return &v_
 	}
+
 	return nil
 }
 
@@ -532,6 +642,7 @@ func (rcv_ *ScalarStuff) DefaultI8() int8 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt8(o_ + rcv_._tab.Pos)
 	}
+
 	return 42
 }
 
@@ -544,6 +655,7 @@ func (rcv_ *ScalarStuff) JustU8() byte {
 	if o_ != 0 {
 		return rcv_._tab.GetByte(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -557,6 +669,7 @@ func (rcv_ *ScalarStuff) MaybeU8() *byte {
 		v_ := rcv_._tab.GetByte(o_ + rcv_._tab.Pos)
 		return &v_
 	}
+
 	return nil
 }
 
@@ -569,6 +682,7 @@ func (rcv_ *ScalarStuff) DefaultU8() byte {
 	if o_ != 0 {
 		return rcv_._tab.GetByte(o_ + rcv_._tab.Pos)
 	}
+
 	return 42
 }
 
@@ -581,6 +695,7 @@ func (rcv_ *ScalarStuff) JustI16() int16 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt16(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -594,6 +709,7 @@ func (rcv_ *ScalarStuff) MaybeI16() *int16 {
 		v_ := rcv_._tab.GetInt16(o_ + rcv_._tab.Pos)
 		return &v_
 	}
+
 	return nil
 }
 
@@ -606,6 +722,7 @@ func (rcv_ *ScalarStuff) DefaultI16() int16 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt16(o_ + rcv_._tab.Pos)
 	}
+
 	return 42
 }
 
@@ -618,6 +735,7 @@ func (rcv_ *ScalarStuff) JustU16() uint16 {
 	if o_ != 0 {
 		return rcv_._tab.GetUint16(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -631,6 +749,7 @@ func (rcv_ *ScalarStuff) MaybeU16() *uint16 {
 		v_ := rcv_._tab.GetUint16(o_ + rcv_._tab.Pos)
 		return &v_
 	}
+
 	return nil
 }
 
@@ -643,6 +762,7 @@ func (rcv_ *ScalarStuff) DefaultU16() uint16 {
 	if o_ != 0 {
 		return rcv_._tab.GetUint16(o_ + rcv_._tab.Pos)
 	}
+
 	return 42
 }
 
@@ -655,6 +775,7 @@ func (rcv_ *ScalarStuff) JustI32() int32 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt32(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -668,6 +789,7 @@ func (rcv_ *ScalarStuff) MaybeI32() *int32 {
 		v_ := rcv_._tab.GetInt32(o_ + rcv_._tab.Pos)
 		return &v_
 	}
+
 	return nil
 }
 
@@ -680,6 +802,7 @@ func (rcv_ *ScalarStuff) DefaultI32() int32 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt32(o_ + rcv_._tab.Pos)
 	}
+
 	return 42
 }
 
@@ -692,6 +815,7 @@ func (rcv_ *ScalarStuff) JustU32() uint32 {
 	if o_ != 0 {
 		return rcv_._tab.GetUint32(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -705,6 +829,7 @@ func (rcv_ *ScalarStuff) MaybeU32() *uint32 {
 		v_ := rcv_._tab.GetUint32(o_ + rcv_._tab.Pos)
 		return &v_
 	}
+
 	return nil
 }
 
@@ -717,6 +842,7 @@ func (rcv_ *ScalarStuff) DefaultU32() uint32 {
 	if o_ != 0 {
 		return rcv_._tab.GetUint32(o_ + rcv_._tab.Pos)
 	}
+
 	return 42
 }
 
@@ -729,6 +855,7 @@ func (rcv_ *ScalarStuff) JustI64() int64 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt64(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -742,6 +869,7 @@ func (rcv_ *ScalarStuff) MaybeI64() *int64 {
 		v_ := rcv_._tab.GetInt64(o_ + rcv_._tab.Pos)
 		return &v_
 	}
+
 	return nil
 }
 
@@ -754,6 +882,7 @@ func (rcv_ *ScalarStuff) DefaultI64() int64 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt64(o_ + rcv_._tab.Pos)
 	}
+
 	return 42
 }
 
@@ -766,6 +895,7 @@ func (rcv_ *ScalarStuff) JustU64() uint64 {
 	if o_ != 0 {
 		return rcv_._tab.GetUint64(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -779,6 +909,7 @@ func (rcv_ *ScalarStuff) MaybeU64() *uint64 {
 		v_ := rcv_._tab.GetUint64(o_ + rcv_._tab.Pos)
 		return &v_
 	}
+
 	return nil
 }
 
@@ -791,6 +922,7 @@ func (rcv_ *ScalarStuff) DefaultU64() uint64 {
 	if o_ != 0 {
 		return rcv_._tab.GetUint64(o_ + rcv_._tab.Pos)
 	}
+
 	return 42
 }
 
@@ -803,6 +935,7 @@ func (rcv_ *ScalarStuff) JustF32() float32 {
 	if o_ != 0 {
 		return rcv_._tab.GetFloat32(o_ + rcv_._tab.Pos)
 	}
+
 	return 0.0
 }
 
@@ -816,6 +949,7 @@ func (rcv_ *ScalarStuff) MaybeF32() *float32 {
 		v_ := rcv_._tab.GetFloat32(o_ + rcv_._tab.Pos)
 		return &v_
 	}
+
 	return nil
 }
 
@@ -828,6 +962,7 @@ func (rcv_ *ScalarStuff) DefaultF32() float32 {
 	if o_ != 0 {
 		return rcv_._tab.GetFloat32(o_ + rcv_._tab.Pos)
 	}
+
 	return 42.0
 }
 
@@ -840,6 +975,7 @@ func (rcv_ *ScalarStuff) JustF64() float64 {
 	if o_ != 0 {
 		return rcv_._tab.GetFloat64(o_ + rcv_._tab.Pos)
 	}
+
 	return 0.0
 }
 
@@ -853,6 +989,7 @@ func (rcv_ *ScalarStuff) MaybeF64() *float64 {
 		v_ := rcv_._tab.GetFloat64(o_ + rcv_._tab.Pos)
 		return &v_
 	}
+
 	return nil
 }
 
@@ -865,6 +1002,7 @@ func (rcv_ *ScalarStuff) DefaultF64() float64 {
 	if o_ != 0 {
 		return rcv_._tab.GetFloat64(o_ + rcv_._tab.Pos)
 	}
+
 	return 42.0
 }
 
@@ -877,6 +1015,7 @@ func (rcv_ *ScalarStuff) JustBool() bool {
 	if o_ != 0 {
 		return rcv_._tab.GetBool(o_ + rcv_._tab.Pos)
 	}
+
 	return false
 }
 
@@ -890,6 +1029,7 @@ func (rcv_ *ScalarStuff) MaybeBool() *bool {
 		v_ := rcv_._tab.GetBool(o_ + rcv_._tab.Pos)
 		return &v_
 	}
+
 	return nil
 }
 
@@ -902,6 +1042,7 @@ func (rcv_ *ScalarStuff) DefaultBool() bool {
 	if o_ != 0 {
 		return rcv_._tab.GetBool(o_ + rcv_._tab.Pos)
 	}
+
 	return true
 }
 
@@ -914,6 +1055,7 @@ func (rcv_ *ScalarStuff) JustEnum() OptionalByte {
 	if o_ != 0 {
 		return OptionalByte(rcv_._tab.GetInt8(o_ + rcv_._tab.Pos))
 	}
+
 	return 0
 }
 
@@ -927,6 +1069,7 @@ func (rcv_ *ScalarStuff) MaybeEnum() *OptionalByte {
 		v_ := OptionalByte(rcv_._tab.GetInt8(o_ + rcv_._tab.Pos))
 		return &v_
 	}
+
 	return nil
 }
 
@@ -939,6 +1082,7 @@ func (rcv_ *ScalarStuff) DefaultEnum() OptionalByte {
 	if o_ != 0 {
 		return OptionalByte(rcv_._tab.GetInt8(o_ + rcv_._tab.Pos))
 	}
+
 	return 1
 }
 

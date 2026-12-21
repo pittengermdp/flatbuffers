@@ -13,13 +13,17 @@ func (t_ *WarriorT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	nameOffset_ := flatbuffers.UOffsetT(0)
+
 	if t_.Name != "" {
 		nameOffset_ = builder_.CreateString(t_.Name)
 	}
+
 	WarriorStart(builder_)
 	WarriorAddName(builder_, nameOffset_)
 	WarriorAddHp(builder_, t_.Hp)
+
 	return WarriorEnd(builder_)
 }
 
@@ -32,8 +36,10 @@ func (rcv_ *Warrior) UnPack() *WarriorT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &WarriorT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -49,15 +55,19 @@ const (
 func (rcv_ *Warrior) UnpackFields(fields_ ...string) *WarriorT {
 	t_ := &WarriorT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	if fieldSet_["name"] {
 		t_.Name = string(rcv_.Name())
 	}
+
 	if fieldSet_["hp"] {
 		t_.Hp = rcv_.Hp()
 	}
+
 	return t_
 }
 
@@ -69,6 +79,7 @@ func GetRootAsWarrior(buf_ []byte, offset_ flatbuffers.UOffsetT) *Warrior {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Warrior{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -80,6 +91,7 @@ func GetSizePrefixedRootAsWarrior(buf_ []byte, offset_ flatbuffers.UOffsetT) *Wa
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Warrior{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -89,10 +101,12 @@ func FinishSizePrefixedWarriorBuffer(builder_ *flatbuffers.Builder, offset_ flat
 
 func VerifyRootAsWarrior(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verifyWarrior(v_, int(tablePos_))
 }
 
@@ -104,9 +118,11 @@ func verifyWarrior(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -119,9 +135,11 @@ func verifyWarrior(v_ *flatbuffers.Verifier, tablePos_ int) error {
 			return err_
 		}
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 6, 4); err_ != nil {
 		return err_
 	}
+
 	return nil
 }
 
@@ -139,6 +157,7 @@ func (rcv_ *Warrior) Name() []byte {
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
 	}
+
 	return nil
 }
 
@@ -147,6 +166,7 @@ func (rcv_ *Warrior) Hp() uint32 {
 	if o_ != 0 {
 		return rcv_._tab.GetUint32(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 

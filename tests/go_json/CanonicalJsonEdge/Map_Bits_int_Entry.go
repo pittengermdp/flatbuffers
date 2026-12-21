@@ -13,9 +13,11 @@ func (t_ *__Map_Bits_int_EntryT) Pack(builder_ *flatbuffers.Builder) flatbuffers
 	if t_ == nil {
 		return 0
 	}
+
 	__Map_Bits_int_EntryStart(builder_)
 	__Map_Bits_int_EntryAddKey(builder_, t_.Key)
 	__Map_Bits_int_EntryAddValue(builder_, t_.Value)
+
 	return __Map_Bits_int_EntryEnd(builder_)
 }
 
@@ -28,8 +30,10 @@ func (rcv_ *__Map_Bits_int_Entry) UnPack() *__Map_Bits_int_EntryT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &__Map_Bits_int_EntryT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -45,15 +49,19 @@ const (
 func (rcv_ *__Map_Bits_int_Entry) UnpackFields(fields_ ...string) *__Map_Bits_int_EntryT {
 	t_ := &__Map_Bits_int_EntryT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	if fieldSet_["key"] {
 		t_.Key = rcv_.Key()
 	}
+
 	if fieldSet_["value"] {
 		t_.Value = rcv_.Value()
 	}
+
 	return t_
 }
 
@@ -80,14 +88,17 @@ func (t_ *__Map_Bits_int_EntryT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 	}
 
 	w_.BeginObject()
+
 	if t_.Key != 0 {
 		w_.Key("key")
 		flatbuffers.WriteJSONBitFlags(w_, t_.Key, EnumNamesBits)
 	}
+
 	if t_.Value != 0 {
 		w_.Key("value")
 		w_.Int(int64(t_.Value))
 	}
+
 	w_.EndObject()
 }
 
@@ -122,6 +133,7 @@ func (t_ *__Map_Bits_int_EntryT) UnmarshalFlatJSONValue(v_ any, pointer_ string)
 			return err_
 		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "value"); ok_ {
 		if t_.Value, err_ = flatbuffers.JSONInt[int32](x_, flatbuffers.JSONPointer(pointer_, "value")); err_ != nil {
 			return err_
@@ -139,6 +151,7 @@ func GetRootAs__Map_Bits_int_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *_
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &__Map_Bits_int_Entry{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -150,6 +163,7 @@ func GetSizePrefixedRootAs__Map_Bits_int_Entry(buf_ []byte, offset_ flatbuffers.
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &__Map_Bits_int_Entry{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -159,10 +173,12 @@ func FinishSizePrefixed__Map_Bits_int_EntryBuffer(builder_ *flatbuffers.Builder,
 
 func VerifyRootAs__Map_Bits_int_Entry(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verify__Map_Bits_int_Entry(v_, int(tablePos_))
 }
 
@@ -174,9 +190,11 @@ func verify__Map_Bits_int_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -185,9 +203,11 @@ func verify__Map_Bits_int_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, 4, 1); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 6, 4); err_ != nil {
 		return err_
 	}
+
 	return nil
 }
 
@@ -205,6 +225,7 @@ func (rcv_ *__Map_Bits_int_Entry) Key() Bits {
 	if o_ != 0 {
 		return Bits(rcv_._tab.GetByte(o_ + rcv_._tab.Pos))
 	}
+
 	return 0
 }
 
@@ -216,24 +237,29 @@ func __Map_Bits_int_EntryKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byte) 
 	var obj1_, obj2_ __Map_Bits_int_Entry
 	obj1_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o1_)
 	obj2_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o2_)
+
 	return obj1_.Key() < obj2_.Key()
 }
 
 func (rcv_ *__Map_Bits_int_Entry) LookupByKey(key_ Bits, vectorLocation_ flatbuffers.UOffsetT, buf_ []byte) bool {
 	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-4:])
 	start_ := flatbuffers.UOffsetT(0)
+
 	for span_ != 0 {
 		middle_ := span_ / 2
 		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+4*(start_+middle_))
+
 		var obj_ __Map_Bits_int_Entry
 		obj_.Init(buf_, tableOffset_)
 		val_ := obj_.Key()
 		comp_ := 0
+
 		if val_ > key_ {
 			comp_ = 1
 		} else if val_ < key_ {
 			comp_ = -1
 		}
+
 		if comp_ > 0 {
 			span_ = middle_
 		} else if comp_ < 0 {
@@ -245,6 +271,7 @@ func (rcv_ *__Map_Bits_int_Entry) LookupByKey(key_ Bits, vectorLocation_ flatbuf
 			return true
 		}
 	}
+
 	return false
 }
 
@@ -253,6 +280,7 @@ func (rcv_ *__Map_Bits_int_Entry) Value() int32 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt32(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 

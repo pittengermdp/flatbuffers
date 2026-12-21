@@ -17,9 +17,11 @@ func (t_ *Vec3T) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	if t_.Test3 == nil {
 		t_.Test3 = &TestT{}
 	}
+
 	return CreateVec3(builder_, t_.X, t_.Y, t_.Z, t_.Test1, t_.Test2, t_.Test3.A, t_.Test3.B)
 }
 func (rcv_ *Vec3) UnPackTo(t_ *Vec3T) {
@@ -35,8 +37,10 @@ func (rcv_ *Vec3) UnPack() *Vec3T {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &Vec3T{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -92,7 +96,9 @@ func (rcv_ *Vec3) Test3(obj_ *Test) *Test {
 	if obj_ == nil {
 		obj_ = new(Test)
 	}
+
 	obj_.Init(rcv_._tab.Bytes, rcv_._tab.Pos+26)
+
 	return obj_
 }
 
@@ -110,5 +116,6 @@ func CreateVec3(builder_ *flatbuffers.Builder, xArg_ float32, yArg_ float32, zAr
 	builder_.PrependFloat32(zArg_)
 	builder_.PrependFloat32(yArg_)
 	builder_.PrependFloat32(xArg_)
+
 	return builder_.Offset()
 }

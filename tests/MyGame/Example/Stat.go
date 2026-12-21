@@ -14,14 +14,18 @@ func (t_ *StatT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	idOffset_ := flatbuffers.UOffsetT(0)
+
 	if t_.Id != "" {
 		idOffset_ = builder_.CreateString(t_.Id)
 	}
+
 	StatStart(builder_)
 	StatAddId(builder_, idOffset_)
 	StatAddVal(builder_, t_.Val)
 	StatAddCount(builder_, t_.Count)
+
 	return StatEnd(builder_)
 }
 
@@ -35,8 +39,10 @@ func (rcv_ *Stat) UnPack() *StatT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &StatT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -53,18 +59,23 @@ const (
 func (rcv_ *Stat) UnpackFields(fields_ ...string) *StatT {
 	t_ := &StatT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	if fieldSet_["id"] {
 		t_.Id = string(rcv_.Id())
 	}
+
 	if fieldSet_["val"] {
 		t_.Val = rcv_.Val()
 	}
+
 	if fieldSet_["count"] {
 		t_.Count = rcv_.Count()
 	}
+
 	return t_
 }
 
@@ -76,6 +87,7 @@ func GetRootAsStat(buf_ []byte, offset_ flatbuffers.UOffsetT) *Stat {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Stat{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -87,6 +99,7 @@ func GetSizePrefixedRootAsStat(buf_ []byte, offset_ flatbuffers.UOffsetT) *Stat 
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Stat{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -96,10 +109,12 @@ func FinishSizePrefixedStatBuffer(builder_ *flatbuffers.Builder, offset_ flatbuf
 
 func VerifyRootAsStat(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verifyStat(v_, int(tablePos_))
 }
 
@@ -111,9 +126,11 @@ func verifyStat(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -126,12 +143,15 @@ func verifyStat(v_ *flatbuffers.Verifier, tablePos_ int) error {
 			return err_
 		}
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 6, 8); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 8, 2); err_ != nil {
 		return err_
 	}
+
 	return nil
 }
 
@@ -149,6 +169,7 @@ func (rcv_ *Stat) Id() []byte {
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
 	}
+
 	return nil
 }
 
@@ -157,6 +178,7 @@ func (rcv_ *Stat) Val() int64 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt64(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -169,6 +191,7 @@ func (rcv_ *Stat) Count() uint16 {
 	if o_ != 0 {
 		return rcv_._tab.GetUint16(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -180,24 +203,29 @@ func StatKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byte) bool {
 	var obj1_, obj2_ Stat
 	obj1_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o1_)
 	obj2_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o2_)
+
 	return obj1_.Count() < obj2_.Count()
 }
 
 func (rcv_ *Stat) LookupByKey(key_ uint16, vectorLocation_ flatbuffers.UOffsetT, buf_ []byte) bool {
 	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-4:])
 	start_ := flatbuffers.UOffsetT(0)
+
 	for span_ != 0 {
 		middle_ := span_ / 2
 		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+4*(start_+middle_))
+
 		var obj_ Stat
 		obj_.Init(buf_, tableOffset_)
 		val_ := obj_.Count()
 		comp_ := 0
+
 		if val_ > key_ {
 			comp_ = 1
 		} else if val_ < key_ {
 			comp_ = -1
 		}
+
 		if comp_ > 0 {
 			span_ = middle_
 		} else if comp_ < 0 {
@@ -209,6 +237,7 @@ func (rcv_ *Stat) LookupByKey(key_ uint16, vectorLocation_ flatbuffers.UOffsetT,
 			return true
 		}
 	}
+
 	return false
 }
 

@@ -12,8 +12,10 @@ func (t_ *ReferrableT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT 
 	if t_ == nil {
 		return 0
 	}
+
 	ReferrableStart(builder_)
 	ReferrableAddId(builder_, t_.Id)
+
 	return ReferrableEnd(builder_)
 }
 
@@ -25,8 +27,10 @@ func (rcv_ *Referrable) UnPack() *ReferrableT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &ReferrableT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -41,12 +45,15 @@ const (
 func (rcv_ *Referrable) UnpackFields(fields_ ...string) *ReferrableT {
 	t_ := &ReferrableT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	if fieldSet_["id"] {
 		t_.Id = rcv_.Id()
 	}
+
 	return t_
 }
 
@@ -58,6 +65,7 @@ func GetRootAsReferrable(buf_ []byte, offset_ flatbuffers.UOffsetT) *Referrable 
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Referrable{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -69,6 +77,7 @@ func GetSizePrefixedRootAsReferrable(buf_ []byte, offset_ flatbuffers.UOffsetT) 
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Referrable{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -78,10 +87,12 @@ func FinishSizePrefixedReferrableBuffer(builder_ *flatbuffers.Builder, offset_ f
 
 func VerifyRootAsReferrable(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verifyReferrable(v_, int(tablePos_))
 }
 
@@ -93,9 +104,11 @@ func verifyReferrable(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -104,6 +117,7 @@ func verifyReferrable(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, 4, 8); err_ != nil {
 		return err_
 	}
+
 	return nil
 }
 
@@ -121,6 +135,7 @@ func (rcv_ *Referrable) Id() uint64 {
 	if o_ != 0 {
 		return rcv_._tab.GetUint64(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -132,24 +147,29 @@ func ReferrableKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byte) bool {
 	var obj1_, obj2_ Referrable
 	obj1_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o1_)
 	obj2_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o2_)
+
 	return obj1_.Id() < obj2_.Id()
 }
 
 func (rcv_ *Referrable) LookupByKey(key_ uint64, vectorLocation_ flatbuffers.UOffsetT, buf_ []byte) bool {
 	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-4:])
 	start_ := flatbuffers.UOffsetT(0)
+
 	for span_ != 0 {
 		middle_ := span_ / 2
 		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+4*(start_+middle_))
+
 		var obj_ Referrable
 		obj_.Init(buf_, tableOffset_)
 		val_ := obj_.Id()
 		comp_ := 0
+
 		if val_ > key_ {
 			comp_ = 1
 		} else if val_ < key_ {
 			comp_ = -1
 		}
+
 		if comp_ > 0 {
 			span_ = middle_
 		} else if comp_ < 0 {
@@ -161,6 +181,7 @@ func (rcv_ *Referrable) LookupByKey(key_ uint64, vectorLocation_ flatbuffers.UOf
 			return true
 		}
 	}
+
 	return false
 }
 

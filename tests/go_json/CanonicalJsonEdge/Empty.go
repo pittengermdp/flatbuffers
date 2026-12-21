@@ -26,6 +26,7 @@ func (v_ Empty) String() string {
 	if s_, ok_ := EnumNamesEmpty[v_]; ok_ {
 		return s_
 	}
+
 	return "Empty(" + strconv.FormatInt(int64(v_), 10) + ")"
 }
 
@@ -38,14 +39,17 @@ func (t_ *EmptyT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	switch t_.Type {
 	}
+
 	return 0
 }
 
 func (rcv_ Empty) UnPack(table_ flatbuffers.Table) *EmptyT {
 	switch rcv_ {
 	}
+
 	return nil
 }
 
@@ -56,6 +60,7 @@ func (t_ *EmptyT) Match() {
 	if t_ == nil {
 		return
 	}
+
 	switch t_.Type {
 	}
 }

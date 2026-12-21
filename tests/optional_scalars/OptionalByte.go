@@ -28,5 +28,6 @@ func (v_ OptionalByte) String() string {
 	if s_, ok_ := EnumNamesOptionalByte[v_]; ok_ {
 		return s_
 	}
+
 	return "OptionalByte(" + strconv.FormatInt(int64(v_), 10) + ")"
 }

@@ -12,8 +12,10 @@ func (t_ *TestSimpleTableWithEnumT) Pack(builder_ *flatbuffers.Builder) flatbuff
 	if t_ == nil {
 		return 0
 	}
+
 	TestSimpleTableWithEnumStart(builder_)
 	TestSimpleTableWithEnumAddColor(builder_, t_.Color)
+
 	return TestSimpleTableWithEnumEnd(builder_)
 }
 
@@ -25,8 +27,10 @@ func (rcv_ *TestSimpleTableWithEnum) UnPack() *TestSimpleTableWithEnumT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &TestSimpleTableWithEnumT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -41,12 +45,15 @@ const (
 func (rcv_ *TestSimpleTableWithEnum) UnpackFields(fields_ ...string) *TestSimpleTableWithEnumT {
 	t_ := &TestSimpleTableWithEnumT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	if fieldSet_["color"] {
 		t_.Color = rcv_.Color()
 	}
+
 	return t_
 }
 
@@ -58,6 +65,7 @@ func GetRootAsTestSimpleTableWithEnum(buf_ []byte, offset_ flatbuffers.UOffsetT)
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &TestSimpleTableWithEnum{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -69,6 +77,7 @@ func GetSizePrefixedRootAsTestSimpleTableWithEnum(buf_ []byte, offset_ flatbuffe
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &TestSimpleTableWithEnum{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -78,10 +87,12 @@ func FinishSizePrefixedTestSimpleTableWithEnumBuffer(builder_ *flatbuffers.Build
 
 func VerifyRootAsTestSimpleTableWithEnum(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verifyTestSimpleTableWithEnum(v_, int(tablePos_))
 }
 
@@ -93,9 +104,11 @@ func verifyTestSimpleTableWithEnum(v_ *flatbuffers.Verifier, tablePos_ int) erro
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -104,6 +117,7 @@ func verifyTestSimpleTableWithEnum(v_ *flatbuffers.Verifier, tablePos_ int) erro
 	if err_ := v_.CheckScalarField(tablePos_, 4, 1); err_ != nil {
 		return err_
 	}
+
 	return nil
 }
 
@@ -121,6 +135,7 @@ func (rcv_ *TestSimpleTableWithEnum) Color() Color {
 	if o_ != 0 {
 		return Color(rcv_._tab.GetByte(o_ + rcv_._tab.Pos))
 	}
+
 	return 2
 }
 

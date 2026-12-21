@@ -29,6 +29,7 @@ func (v_ UnionInNestedNS) String() string {
 	if s_, ok_ := EnumNamesUnionInNestedNS[v_]; ok_ {
 		return s_
 	}
+
 	return "UnionInNestedNS(" + strconv.FormatInt(int64(v_), 10) + ")"
 }
 
@@ -41,10 +42,12 @@ func (t_ *UnionInNestedNST) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOff
 	if t_ == nil {
 		return 0
 	}
+
 	switch t_.Type {
 	case UnionInNestedNSTableInNestedNS:
 		return t_.Value.(*TableInNestedNST).Pack(builder_)
 	}
+
 	return 0
 }
 
@@ -53,8 +56,10 @@ func (rcv_ UnionInNestedNS) UnPack(table_ flatbuffers.Table) *UnionInNestedNST {
 	case UnionInNestedNSTableInNestedNS:
 		var x_ TableInNestedNS
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &UnionInNestedNST{Type: UnionInNestedNSTableInNestedNS, Value: x_.UnPack()}
 	}
+
 	return nil
 }
 
@@ -67,6 +72,7 @@ func (t_ *UnionInNestedNST) Match(
 	if t_ == nil {
 		return
 	}
+
 	switch t_.Type {
 	case UnionInNestedNSTableInNestedNS:
 		if v_, ok_ := t_.Value.(*TableInNestedNST); ok_ {

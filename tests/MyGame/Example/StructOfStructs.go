@@ -14,15 +14,19 @@ func (t_ *StructOfStructsT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOff
 	if t_ == nil {
 		return 0
 	}
+
 	if t_.A == nil {
 		t_.A = &AbilityT{}
 	}
+
 	if t_.B == nil {
 		t_.B = &TestT{}
 	}
+
 	if t_.C == nil {
 		t_.C = &AbilityT{}
 	}
+
 	return CreateStructOfStructs(builder_, t_.A.Id, t_.A.Distance, t_.B.A, t_.B.B, t_.C.Id, t_.C.Distance)
 }
 func (rcv_ *StructOfStructs) UnPackTo(t_ *StructOfStructsT) {
@@ -35,8 +39,10 @@ func (rcv_ *StructOfStructs) UnPack() *StructOfStructsT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &StructOfStructsT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -57,21 +63,27 @@ func (rcv_ *StructOfStructs) A(obj_ *Ability) *Ability {
 	if obj_ == nil {
 		obj_ = new(Ability)
 	}
+
 	obj_.Init(rcv_._tab.Bytes, rcv_._tab.Pos+0)
+
 	return obj_
 }
 func (rcv_ *StructOfStructs) B(obj_ *Test) *Test {
 	if obj_ == nil {
 		obj_ = new(Test)
 	}
+
 	obj_.Init(rcv_._tab.Bytes, rcv_._tab.Pos+8)
+
 	return obj_
 }
 func (rcv_ *StructOfStructs) C(obj_ *Ability) *Ability {
 	if obj_ == nil {
 		obj_ = new(Ability)
 	}
+
 	obj_.Init(rcv_._tab.Bytes, rcv_._tab.Pos+12)
+
 	return obj_
 }
 
@@ -87,5 +99,6 @@ func CreateStructOfStructs(builder_ *flatbuffers.Builder, a_idArg_ uint32, a_dis
 	builder_.Prep(4, 8)
 	builder_.PrependUint32(a_distanceArg_)
 	builder_.PrependUint32(a_idArg_)
+
 	return builder_.Offset()
 }

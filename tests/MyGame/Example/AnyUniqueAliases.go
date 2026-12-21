@@ -36,6 +36,7 @@ func (v_ AnyUniqueAliases) String() string {
 	if s_, ok_ := EnumNamesAnyUniqueAliases[v_]; ok_ {
 		return s_
 	}
+
 	return "AnyUniqueAliases(" + strconv.FormatInt(int64(v_), 10) + ")"
 }
 
@@ -48,6 +49,7 @@ func (t_ *AnyUniqueAliasesT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOf
 	if t_ == nil {
 		return 0
 	}
+
 	switch t_.Type {
 	case AnyUniqueAliasesM:
 		return t_.Value.(*MonsterT).Pack(builder_)
@@ -56,6 +58,7 @@ func (t_ *AnyUniqueAliasesT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOf
 	case AnyUniqueAliasesM2:
 		return t_.Value.(*MyGame__Example2.MonsterT).Pack(builder_)
 	}
+
 	return 0
 }
 
@@ -64,16 +67,20 @@ func (rcv_ AnyUniqueAliases) UnPack(table_ flatbuffers.Table) *AnyUniqueAliasesT
 	case AnyUniqueAliasesM:
 		var x_ Monster
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &AnyUniqueAliasesT{Type: AnyUniqueAliasesM, Value: x_.UnPack()}
 	case AnyUniqueAliasesTS:
 		var x_ TestSimpleTableWithEnum
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &AnyUniqueAliasesT{Type: AnyUniqueAliasesTS, Value: x_.UnPack()}
 	case AnyUniqueAliasesM2:
 		var x_ MyGame__Example2.Monster
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &AnyUniqueAliasesT{Type: AnyUniqueAliasesM2, Value: x_.UnPack()}
 	}
+
 	return nil
 }
 
@@ -88,6 +95,7 @@ func (t_ *AnyUniqueAliasesT) Match(
 	if t_ == nil {
 		return
 	}
+
 	switch t_.Type {
 	case AnyUniqueAliasesM:
 		if v_, ok_ := t_.Value.(*MonsterT); ok_ {

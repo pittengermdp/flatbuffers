@@ -13,6 +13,7 @@ func (t_ *TestT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	return CreateTest(builder_, t_.A, t_.B)
 }
 func (rcv_ *Test) UnPackTo(t_ *TestT) {
@@ -24,8 +25,10 @@ func (rcv_ *Test) UnPack() *TestT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &TestT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -61,5 +64,6 @@ func CreateTest(builder_ *flatbuffers.Builder, aArg_ int16, bArg_ int8) flatbuff
 	builder_.Pad(1)
 	builder_.PrependInt8(bArg_)
 	builder_.PrependInt16(aArg_)
+
 	return builder_.Offset()
 }

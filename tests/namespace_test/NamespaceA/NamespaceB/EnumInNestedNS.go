@@ -28,5 +28,6 @@ func (v_ EnumInNestedNS) String() string {
 	if s_, ok_ := EnumNamesEnumInNestedNS[v_]; ok_ {
 		return s_
 	}
+
 	return "EnumInNestedNS(" + strconv.FormatInt(int64(v_), 10) + ")"
 }

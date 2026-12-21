@@ -12,8 +12,10 @@ func (t_ *TableInNestedNST) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOff
 	if t_ == nil {
 		return 0
 	}
+
 	TableInNestedNSStart(builder_)
 	TableInNestedNSAddFoo(builder_, t_.Foo)
+
 	return TableInNestedNSEnd(builder_)
 }
 
@@ -25,8 +27,10 @@ func (rcv_ *TableInNestedNS) UnPack() *TableInNestedNST {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &TableInNestedNST{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -41,12 +45,15 @@ const (
 func (rcv_ *TableInNestedNS) UnpackFields(fields_ ...string) *TableInNestedNST {
 	t_ := &TableInNestedNST{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	if fieldSet_["foo"] {
 		t_.Foo = rcv_.Foo()
 	}
+
 	return t_
 }
 
@@ -58,6 +65,7 @@ func GetRootAsTableInNestedNS(buf_ []byte, offset_ flatbuffers.UOffsetT) *TableI
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &TableInNestedNS{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -69,6 +77,7 @@ func GetSizePrefixedRootAsTableInNestedNS(buf_ []byte, offset_ flatbuffers.UOffs
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &TableInNestedNS{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -78,10 +87,12 @@ func FinishSizePrefixedTableInNestedNSBuffer(builder_ *flatbuffers.Builder, offs
 
 func VerifyRootAsTableInNestedNS(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verifyTableInNestedNS(v_, int(tablePos_))
 }
 
@@ -93,9 +104,11 @@ func verifyTableInNestedNS(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -104,6 +117,7 @@ func verifyTableInNestedNS(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, 4, 4); err_ != nil {
 		return err_
 	}
+
 	return nil
 }
 
@@ -121,6 +135,7 @@ func (rcv_ *TableInNestedNS) Foo() int32 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt32(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 

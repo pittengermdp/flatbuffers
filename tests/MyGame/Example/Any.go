@@ -36,6 +36,7 @@ func (v_ Any) String() string {
 	if s_, ok_ := EnumNamesAny[v_]; ok_ {
 		return s_
 	}
+
 	return "Any(" + strconv.FormatInt(int64(v_), 10) + ")"
 }
 
@@ -48,6 +49,7 @@ func (t_ *AnyT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	switch t_.Type {
 	case AnyMonster:
 		return t_.Value.(*MonsterT).Pack(builder_)
@@ -56,6 +58,7 @@ func (t_ *AnyT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	case AnyMyGame_Example2_Monster:
 		return t_.Value.(*MyGame__Example2.MonsterT).Pack(builder_)
 	}
+
 	return 0
 }
 
@@ -64,16 +67,20 @@ func (rcv_ Any) UnPack(table_ flatbuffers.Table) *AnyT {
 	case AnyMonster:
 		var x_ Monster
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &AnyT{Type: AnyMonster, Value: x_.UnPack()}
 	case AnyTestSimpleTableWithEnum:
 		var x_ TestSimpleTableWithEnum
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &AnyT{Type: AnyTestSimpleTableWithEnum, Value: x_.UnPack()}
 	case AnyMyGame_Example2_Monster:
 		var x_ MyGame__Example2.Monster
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &AnyT{Type: AnyMyGame_Example2_Monster, Value: x_.UnPack()}
 	}
+
 	return nil
 }
 
@@ -88,6 +95,7 @@ func (t_ *AnyT) Match(
 	if t_ == nil {
 		return
 	}
+
 	switch t_.Type {
 	case AnyMonster:
 		if v_, ok_ := t_.Value.(*MonsterT); ok_ {

@@ -13,6 +13,7 @@ func (t_ *PairT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	return CreatePair(builder_, t_.A, t_.B)
 }
 func (rcv_ *Pair) UnPackTo(t_ *PairT) {
@@ -24,8 +25,10 @@ func (rcv_ *Pair) UnPack() *PairT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &PairT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -92,6 +95,7 @@ func (t_ *PairT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	} else {
 		return flatbuffers.JSONRequired(pointer_, "a")
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "b"); ok_ {
 		if t_.B, err_ = flatbuffers.JSONInt[int32](x_, flatbuffers.JSONPointer(pointer_, "b")); err_ != nil {
 			return err_
@@ -135,5 +139,6 @@ func CreatePair(builder_ *flatbuffers.Builder, aArg_ byte, bArg_ int32) flatbuff
 	builder_.PrependInt32(bArg_)
 	builder_.Pad(3)
 	builder_.PrependByte(aArg_)
+
 	return builder_.Offset()
 }

@@ -15,9 +15,11 @@ func (t_ *SecondTableInAT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffs
 	if t_ == nil {
 		return 0
 	}
+
 	referToCOffset_ := t_.ReferToC.Pack(builder_)
 	SecondTableInAStart(builder_)
 	SecondTableInAAddReferToC(builder_, referToCOffset_)
+
 	return SecondTableInAEnd(builder_)
 }
 
@@ -29,8 +31,10 @@ func (rcv_ *SecondTableInA) UnPack() *SecondTableInAT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &SecondTableInAT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -45,12 +49,15 @@ const (
 func (rcv_ *SecondTableInA) UnpackFields(fields_ ...string) *SecondTableInAT {
 	t_ := &SecondTableInAT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	if fieldSet_["refer_to_c"] {
 		t_.ReferToC = rcv_.ReferToC(nil).UnPack()
 	}
+
 	return t_
 }
 
@@ -62,6 +69,7 @@ func GetRootAsSecondTableInA(buf_ []byte, offset_ flatbuffers.UOffsetT) *SecondT
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &SecondTableInA{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -73,6 +81,7 @@ func GetSizePrefixedRootAsSecondTableInA(buf_ []byte, offset_ flatbuffers.UOffse
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &SecondTableInA{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -82,10 +91,12 @@ func FinishSizePrefixedSecondTableInABuffer(builder_ *flatbuffers.Builder, offse
 
 func VerifyRootAsSecondTableInA(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verifySecondTableInA(v_, int(tablePos_))
 }
 
@@ -97,9 +108,11 @@ func verifySecondTableInA(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -112,6 +125,7 @@ func verifySecondTableInA(v_ *flatbuffers.Verifier, tablePos_ int) error {
 			return err_
 		}
 	}
+
 	return nil
 }
 
@@ -128,12 +142,16 @@ func (rcv_ *SecondTableInA) ReferToC(obj_ *NamespaceC.TableInC) *NamespaceC.Tabl
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
+
 		if obj_ == nil {
 			obj_ = new(NamespaceC.TableInC)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 

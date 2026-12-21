@@ -35,6 +35,7 @@ func (v_ AnyAmbiguousAliases) String() string {
 	if s_, ok_ := EnumNamesAnyAmbiguousAliases[v_]; ok_ {
 		return s_
 	}
+
 	return "AnyAmbiguousAliases(" + strconv.FormatInt(int64(v_), 10) + ")"
 }
 
@@ -47,6 +48,7 @@ func (t_ *AnyAmbiguousAliasesT) Pack(builder_ *flatbuffers.Builder) flatbuffers.
 	if t_ == nil {
 		return 0
 	}
+
 	switch t_.Type {
 	case AnyAmbiguousAliasesM1:
 		return t_.Value.(*MonsterT).Pack(builder_)
@@ -55,6 +57,7 @@ func (t_ *AnyAmbiguousAliasesT) Pack(builder_ *flatbuffers.Builder) flatbuffers.
 	case AnyAmbiguousAliasesM3:
 		return t_.Value.(*MonsterT).Pack(builder_)
 	}
+
 	return 0
 }
 
@@ -63,16 +66,20 @@ func (rcv_ AnyAmbiguousAliases) UnPack(table_ flatbuffers.Table) *AnyAmbiguousAl
 	case AnyAmbiguousAliasesM1:
 		var x_ Monster
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &AnyAmbiguousAliasesT{Type: AnyAmbiguousAliasesM1, Value: x_.UnPack()}
 	case AnyAmbiguousAliasesM2:
 		var x_ Monster
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &AnyAmbiguousAliasesT{Type: AnyAmbiguousAliasesM2, Value: x_.UnPack()}
 	case AnyAmbiguousAliasesM3:
 		var x_ Monster
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &AnyAmbiguousAliasesT{Type: AnyAmbiguousAliasesM3, Value: x_.UnPack()}
 	}
+
 	return nil
 }
 
@@ -87,6 +94,7 @@ func (t_ *AnyAmbiguousAliasesT) Match(
 	if t_ == nil {
 		return
 	}
+
 	switch t_.Type {
 	case AnyAmbiguousAliasesM1:
 		if v_, ok_ := t_.Value.(*MonsterT); ok_ {

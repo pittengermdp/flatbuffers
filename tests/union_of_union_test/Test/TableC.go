@@ -12,8 +12,10 @@ func (t_ *TableCT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	TableCStart(builder_)
 	TableCAddZ(builder_, t_.Z)
+
 	return TableCEnd(builder_)
 }
 
@@ -25,8 +27,10 @@ func (rcv_ *TableC) UnPack() *TableCT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &TableCT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -41,12 +45,15 @@ const (
 func (rcv_ *TableC) UnpackFields(fields_ ...string) *TableCT {
 	t_ := &TableCT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	if fieldSet_["z"] {
 		t_.Z = rcv_.Z()
 	}
+
 	return t_
 }
 
@@ -58,6 +65,7 @@ func GetRootAsTableC(buf_ []byte, offset_ flatbuffers.UOffsetT) *TableC {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &TableC{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -69,6 +77,7 @@ func GetSizePrefixedRootAsTableC(buf_ []byte, offset_ flatbuffers.UOffsetT) *Tab
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &TableC{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -78,10 +87,12 @@ func FinishSizePrefixedTableCBuffer(builder_ *flatbuffers.Builder, offset_ flatb
 
 func VerifyRootAsTableC(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verifyTableC(v_, int(tablePos_))
 }
 
@@ -93,9 +104,11 @@ func verifyTableC(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -104,6 +117,7 @@ func verifyTableC(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, 4, 4); err_ != nil {
 		return err_
 	}
+
 	return nil
 }
 
@@ -121,6 +135,7 @@ func (rcv_ *TableC) Z() float32 {
 	if o_ != 0 {
 		return rcv_._tab.GetFloat32(o_ + rcv_._tab.Pos)
 	}
+
 	return 0.0
 }
 

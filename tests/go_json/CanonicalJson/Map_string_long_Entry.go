@@ -17,10 +17,12 @@ func (t_ *__Map_string_long_EntryT) Pack(builder_ *flatbuffers.Builder) flatbuff
 	if t_ == nil {
 		return 0
 	}
+
 	keyOffset_ := builder_.CreateString(t_.Key)
 	__Map_string_long_EntryStart(builder_)
 	__Map_string_long_EntryAddKey(builder_, keyOffset_)
 	__Map_string_long_EntryAddValue(builder_, t_.Value)
+
 	return __Map_string_long_EntryEnd(builder_)
 }
 
@@ -33,8 +35,10 @@ func (rcv_ *__Map_string_long_Entry) UnPack() *__Map_string_long_EntryT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &__Map_string_long_EntryT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -50,15 +54,19 @@ const (
 func (rcv_ *__Map_string_long_Entry) UnpackFields(fields_ ...string) *__Map_string_long_EntryT {
 	t_ := &__Map_string_long_EntryT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	if fieldSet_["key"] {
 		t_.Key = string(rcv_.Key())
 	}
+
 	if fieldSet_["value"] {
 		t_.Value = rcv_.Value()
 	}
+
 	return t_
 }
 
@@ -87,10 +95,12 @@ func (t_ *__Map_string_long_EntryT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 	w_.BeginObject()
 	w_.Key("key")
 	w_.String(t_.Key)
+
 	if t_.Value != 0 {
 		w_.Key("value")
 		w_.IntString(t_.Value)
 	}
+
 	w_.EndObject()
 }
 
@@ -127,6 +137,7 @@ func (t_ *__Map_string_long_EntryT) UnmarshalFlatJSONValue(v_ any, pointer_ stri
 	} else {
 		return flatbuffers.JSONRequired(pointer_, "key")
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "value"); ok_ {
 		if t_.Value, err_ = flatbuffers.JSONInt[int64](x_, flatbuffers.JSONPointer(pointer_, "value")); err_ != nil {
 			return err_
@@ -144,6 +155,7 @@ func GetRootAs__Map_string_long_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT)
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &__Map_string_long_Entry{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -155,6 +167,7 @@ func GetSizePrefixedRootAs__Map_string_long_Entry(buf_ []byte, offset_ flatbuffe
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &__Map_string_long_Entry{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -164,10 +177,12 @@ func FinishSizePrefixed__Map_string_long_EntryBuffer(builder_ *flatbuffers.Build
 
 func VerifyRootAs__Map_string_long_Entry(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verify__Map_string_long_Entry(v_, int(tablePos_))
 }
 
@@ -179,9 +194,11 @@ func verify__Map_string_long_Entry(v_ *flatbuffers.Verifier, tablePos_ int) erro
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -194,12 +211,15 @@ func verify__Map_string_long_Entry(v_ *flatbuffers.Verifier, tablePos_ int) erro
 			return err_
 		}
 	}
+
 	if err_ := v_.CheckRequiredField(tablePos_, 4, "key"); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 6, 8); err_ != nil {
 		return err_
 	}
+
 	return nil
 }
 
@@ -217,6 +237,7 @@ func (rcv_ *__Map_string_long_Entry) Key() []byte {
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
 	}
+
 	return nil
 }
 
@@ -224,6 +245,7 @@ func __Map_string_long_EntryKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byt
 	var obj1_, obj2_ __Map_string_long_Entry
 	obj1_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o1_)
 	obj2_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o2_)
+
 	return string(obj1_.Key()) < string(obj2_.Key())
 }
 
@@ -231,11 +253,14 @@ func (rcv_ *__Map_string_long_Entry) LookupByKey(key_ string, vectorLocation_ fl
 	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-4:])
 	start_ := flatbuffers.UOffsetT(0)
 	bKey_ := []byte(key_)
+
 	for span_ != 0 {
 		middle_ := span_ / 2
 		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+4*(start_+middle_))
+
 		var obj_ __Map_string_long_Entry
 		obj_.Init(buf_, tableOffset_)
+
 		comp_ := bytes.Compare(obj_.Key(), bKey_)
 		if comp_ > 0 {
 			span_ = middle_
@@ -248,6 +273,7 @@ func (rcv_ *__Map_string_long_Entry) LookupByKey(key_ string, vectorLocation_ fl
 			return true
 		}
 	}
+
 	return false
 }
 
@@ -256,6 +282,7 @@ func (rcv_ *__Map_string_long_Entry) Value() int64 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt64(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 

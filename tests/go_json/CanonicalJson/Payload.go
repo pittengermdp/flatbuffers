@@ -30,6 +30,7 @@ func (v_ Payload) String() string {
 	if s_, ok_ := EnumNamesPayload[v_]; ok_ {
 		return s_
 	}
+
 	return "Payload(" + strconv.FormatInt(int64(v_), 10) + ")"
 }
 
@@ -42,10 +43,12 @@ func (t_ *PayloadT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	switch t_.Type {
 	case PayloadCanonicalJsonInc_Leaf:
 		return t_.Value.(*CanonicalJsonInc.LeafT).Pack(builder_)
 	}
+
 	return 0
 }
 
@@ -54,8 +57,10 @@ func (rcv_ Payload) UnPack(table_ flatbuffers.Table) *PayloadT {
 	case PayloadCanonicalJsonInc_Leaf:
 		var x_ CanonicalJsonInc.Leaf
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &PayloadT{Type: PayloadCanonicalJsonInc_Leaf, Value: x_.UnPack()}
 	}
+
 	return nil
 }
 
@@ -68,6 +73,7 @@ func (t_ *PayloadT) Match(
 	if t_ == nil {
 		return
 	}
+
 	switch t_.Type {
 	case PayloadCanonicalJsonInc_Leaf:
 		if v_, ok_ := t_.Value.(*CanonicalJsonInc.LeafT); ok_ {

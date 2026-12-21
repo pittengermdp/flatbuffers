@@ -32,5 +32,6 @@ func (v_ Color) String() string {
 	if s_, ok_ := EnumNamesColor[v_]; ok_ {
 		return s_
 	}
+
 	return "Color(" + strconv.FormatInt(int64(v_), 10) + ")"
 }

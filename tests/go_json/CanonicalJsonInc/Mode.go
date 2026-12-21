@@ -25,5 +25,6 @@ func (v_ Mode) String() string {
 	if s_, ok_ := EnumNamesMode[v_]; ok_ {
 		return s_
 	}
+
 	return "Mode(" + strconv.FormatInt(int64(v_), 10) + ")"
 }

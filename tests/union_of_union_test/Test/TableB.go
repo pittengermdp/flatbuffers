@@ -12,12 +12,16 @@ func (t_ *TableBT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	yOffset_ := flatbuffers.UOffsetT(0)
+
 	if t_.Y != "" {
 		yOffset_ = builder_.CreateString(t_.Y)
 	}
+
 	TableBStart(builder_)
 	TableBAddY(builder_, yOffset_)
+
 	return TableBEnd(builder_)
 }
 
@@ -29,8 +33,10 @@ func (rcv_ *TableB) UnPack() *TableBT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &TableBT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -45,12 +51,15 @@ const (
 func (rcv_ *TableB) UnpackFields(fields_ ...string) *TableBT {
 	t_ := &TableBT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	if fieldSet_["y"] {
 		t_.Y = string(rcv_.Y())
 	}
+
 	return t_
 }
 
@@ -62,6 +71,7 @@ func GetRootAsTableB(buf_ []byte, offset_ flatbuffers.UOffsetT) *TableB {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &TableB{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -73,6 +83,7 @@ func GetSizePrefixedRootAsTableB(buf_ []byte, offset_ flatbuffers.UOffsetT) *Tab
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &TableB{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -82,10 +93,12 @@ func FinishSizePrefixedTableBBuffer(builder_ *flatbuffers.Builder, offset_ flatb
 
 func VerifyRootAsTableB(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verifyTableB(v_, int(tablePos_))
 }
 
@@ -97,9 +110,11 @@ func verifyTableB(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -112,6 +127,7 @@ func verifyTableB(v_ *flatbuffers.Verifier, tablePos_ int) error {
 			return err_
 		}
 	}
+
 	return nil
 }
 
@@ -129,6 +145,7 @@ func (rcv_ *TableB) Y() []byte {
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
 	}
+
 	return nil
 }
 

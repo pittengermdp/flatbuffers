@@ -12,6 +12,7 @@ func GetRootAsGalaxy(buf_ []byte, offset_ flatbuffers.UOffsetT) *Galaxy {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Galaxy{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -23,6 +24,7 @@ func GetSizePrefixedRootAsGalaxy(buf_ []byte, offset_ flatbuffers.UOffsetT) *Gal
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Galaxy{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -32,10 +34,12 @@ func FinishSizePrefixedGalaxyBuffer(builder_ *flatbuffers.Builder, offset_ flatb
 
 func VerifyRootAsGalaxy(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verifyGalaxy(v_, int(tablePos_))
 }
 
@@ -47,9 +51,11 @@ func verifyGalaxy(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -58,6 +64,7 @@ func verifyGalaxy(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, 4, 8); err_ != nil {
 		return err_
 	}
+
 	return nil
 }
 
@@ -75,6 +82,7 @@ func (rcv_ *Galaxy) NumStars() int64 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt64(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 

@@ -28,5 +28,6 @@ func (v_ Flags) String() string {
 	if s_, ok_ := EnumNamesFlags[v_]; ok_ {
 		return s_
 	}
+
 	return "Flags(" + strconv.FormatInt(int64(v_), 10) + ")"
 }

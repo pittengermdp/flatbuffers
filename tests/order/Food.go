@@ -16,11 +16,13 @@ func (t_ *FoodT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	pizzaOffset_ := t_.Pizza.Pack(builder_)
 	pizzaTestOffset_ := t_.PizzaTest.Pack(builder_)
 	FoodStart(builder_)
 	FoodAddPizza(builder_, pizzaOffset_)
 	FoodAddPizzaTest(builder_, pizzaTestOffset_)
+
 	return FoodEnd(builder_)
 }
 
@@ -33,8 +35,10 @@ func (rcv_ *Food) UnPack() *FoodT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &FoodT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -50,15 +54,19 @@ const (
 func (rcv_ *Food) UnpackFields(fields_ ...string) *FoodT {
 	t_ := &FoodT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	if fieldSet_["pizza"] {
 		t_.Pizza = rcv_.Pizza(nil).UnPack()
 	}
+
 	if fieldSet_["pizza_test"] {
 		t_.PizzaTest = rcv_.PizzaTest(nil).UnPack()
 	}
+
 	return t_
 }
 
@@ -70,6 +78,7 @@ func GetRootAsFood(buf_ []byte, offset_ flatbuffers.UOffsetT) *Food {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Food{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -81,6 +90,7 @@ func GetSizePrefixedRootAsFood(buf_ []byte, offset_ flatbuffers.UOffsetT) *Food 
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Food{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -90,10 +100,12 @@ func FinishSizePrefixedFoodBuffer(builder_ *flatbuffers.Builder, offset_ flatbuf
 
 func VerifyRootAsFood(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verifyFood(v_, int(tablePos_))
 }
 
@@ -105,9 +117,11 @@ func verifyFood(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -120,6 +134,7 @@ func verifyFood(v_ *flatbuffers.Verifier, tablePos_ int) error {
 			return err_
 		}
 	}
+
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, 6); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
@@ -127,6 +142,7 @@ func verifyFood(v_ *flatbuffers.Verifier, tablePos_ int) error {
 			return err_
 		}
 	}
+
 	return nil
 }
 
@@ -143,12 +159,16 @@ func (rcv_ *Food) Pizza(obj_ *Pizza.Pizza) *Pizza.Pizza {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
+
 		if obj_ == nil {
 			obj_ = new(Pizza.Pizza)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 
@@ -156,12 +176,16 @@ func (rcv_ *Food) PizzaTest(obj_ *Pizza.Pizza) *Pizza.Pizza {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
+
 		if obj_ == nil {
 			obj_ = new(Pizza.Pizza)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 

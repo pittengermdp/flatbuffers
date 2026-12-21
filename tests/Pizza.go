@@ -12,8 +12,10 @@ func (t_ *PizzaT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	PizzaStart(builder_)
 	PizzaAddSize(builder_, t_.Size)
+
 	return PizzaEnd(builder_)
 }
 
@@ -25,8 +27,10 @@ func (rcv_ *Pizza) UnPack() *PizzaT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &PizzaT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -41,12 +45,15 @@ const (
 func (rcv_ *Pizza) UnpackFields(fields_ ...string) *PizzaT {
 	t_ := &PizzaT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	if fieldSet_["size"] {
 		t_.Size = rcv_.Size()
 	}
+
 	return t_
 }
 
@@ -58,6 +65,7 @@ func GetRootAsPizza(buf_ []byte, offset_ flatbuffers.UOffsetT) *Pizza {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Pizza{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -69,6 +77,7 @@ func GetSizePrefixedRootAsPizza(buf_ []byte, offset_ flatbuffers.UOffsetT) *Pizz
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Pizza{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -78,10 +87,12 @@ func FinishSizePrefixedPizzaBuffer(builder_ *flatbuffers.Builder, offset_ flatbu
 
 func VerifyRootAsPizza(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verifyPizza(v_, int(tablePos_))
 }
 
@@ -93,9 +104,11 @@ func verifyPizza(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -104,6 +117,7 @@ func verifyPizza(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, 4, 4); err_ != nil {
 		return err_
 	}
+
 	return nil
 }
 
@@ -121,6 +135,7 @@ func (rcv_ *Pizza) Size() int32 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt32(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 

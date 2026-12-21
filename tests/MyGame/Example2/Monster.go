@@ -11,7 +11,9 @@ func (t_ *MonsterT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	MonsterStart(builder_)
+
 	return MonsterEnd(builder_)
 }
 
@@ -22,8 +24,10 @@ func (rcv_ *Monster) UnPack() *MonsterT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &MonsterT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -34,9 +38,11 @@ func (rcv_ *Monster) UnPack() *MonsterT {
 func (rcv_ *Monster) UnpackFields(fields_ ...string) *MonsterT {
 	t_ := &MonsterT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	return t_
 }
 
@@ -48,6 +54,7 @@ func GetRootAsMonster(buf_ []byte, offset_ flatbuffers.UOffsetT) *Monster {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Monster{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -59,6 +66,7 @@ func GetSizePrefixedRootAsMonster(buf_ []byte, offset_ flatbuffers.UOffsetT) *Mo
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Monster{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -68,10 +76,12 @@ func FinishSizePrefixedMonsterBuffer(builder_ *flatbuffers.Builder, offset_ flat
 
 func VerifyRootAsMonster(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verifyMonster(v_, int(tablePos_))
 }
 
@@ -83,9 +93,11 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}

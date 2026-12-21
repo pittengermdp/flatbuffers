@@ -13,6 +13,7 @@ func (t_ *StructInNestedNST) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOf
 	if t_ == nil {
 		return 0
 	}
+
 	return CreateStructInNestedNS(builder_, t_.A, t_.B)
 }
 func (rcv_ *StructInNestedNS) UnPackTo(t_ *StructInNestedNST) {
@@ -24,8 +25,10 @@ func (rcv_ *StructInNestedNS) UnPack() *StructInNestedNST {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &StructInNestedNST{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -60,5 +63,6 @@ func CreateStructInNestedNS(builder_ *flatbuffers.Builder, aArg_ int32, bArg_ in
 	builder_.Prep(4, 8)
 	builder_.PrependInt32(bArg_)
 	builder_.PrependInt32(aArg_)
+
 	return builder_.Offset()
 }

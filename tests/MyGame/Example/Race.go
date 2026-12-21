@@ -31,5 +31,6 @@ func (v_ Race) String() string {
 	if s_, ok_ := EnumNamesRace[v_]; ok_ {
 		return s_
 	}
+
 	return "Race(" + strconv.FormatInt(int64(v_), 10) + ")"
 }

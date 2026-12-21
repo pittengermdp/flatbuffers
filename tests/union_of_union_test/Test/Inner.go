@@ -32,6 +32,7 @@ func (v_ Inner) String() string {
 	if s_, ok_ := EnumNamesInner[v_]; ok_ {
 		return s_
 	}
+
 	return "Inner(" + strconv.FormatInt(int64(v_), 10) + ")"
 }
 
@@ -44,12 +45,14 @@ func (t_ *InnerT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	switch t_.Type {
 	case InnerTableA:
 		return t_.Value.(*TableAT).Pack(builder_)
 	case InnerTableB:
 		return t_.Value.(*TableBT).Pack(builder_)
 	}
+
 	return 0
 }
 
@@ -58,12 +61,15 @@ func (rcv_ Inner) UnPack(table_ flatbuffers.Table) *InnerT {
 	case InnerTableA:
 		var x_ TableA
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &InnerT{Type: InnerTableA, Value: x_.UnPack()}
 	case InnerTableB:
 		var x_ TableB
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &InnerT{Type: InnerTableB, Value: x_.UnPack()}
 	}
+
 	return nil
 }
 
@@ -77,6 +83,7 @@ func (t_ *InnerT) Match(
 	if t_ == nil {
 		return
 	}
+
 	switch t_.Type {
 	case InnerTableA:
 		if v_, ok_ := t_.Value.(*TableAT); ok_ {

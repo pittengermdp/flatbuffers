@@ -16,9 +16,11 @@ func (t_ *RequestT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	playerOffset_ := t_.Player.Pack(builder_)
 	RequestStart(builder_)
 	RequestAddPlayer(builder_, playerOffset_)
+
 	return RequestEnd(builder_)
 }
 
@@ -30,8 +32,10 @@ func (rcv_ *Request) UnPack() *RequestT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &RequestT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -46,12 +50,15 @@ const (
 func (rcv_ *Request) UnpackFields(fields_ ...string) *RequestT {
 	t_ := &RequestT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	if fieldSet_["player"] {
 		t_.Player = rcv_.Player(nil).UnPack()
 	}
+
 	return t_
 }
 
@@ -63,6 +70,7 @@ func GetRootAsRequest(buf_ []byte, offset_ flatbuffers.UOffsetT) *Request {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Request{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -74,6 +82,7 @@ func GetSizePrefixedRootAsRequest(buf_ []byte, offset_ flatbuffers.UOffsetT) *Re
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Request{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -83,10 +92,12 @@ func FinishSizePrefixedRequestBuffer(builder_ *flatbuffers.Builder, offset_ flat
 
 func VerifyRootAsRequest(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verifyRequest(v_, int(tablePos_))
 }
 
@@ -98,9 +109,11 @@ func verifyRequest(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -113,6 +126,7 @@ func verifyRequest(v_ *flatbuffers.Verifier, tablePos_ int) error {
 			return err_
 		}
 	}
+
 	return nil
 }
 
@@ -129,12 +143,16 @@ func (rcv_ *Request) Player(obj_ *hero.Warrior) *hero.Warrior {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
+
 		if obj_ == nil {
 			obj_ = new(hero.Warrior)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 

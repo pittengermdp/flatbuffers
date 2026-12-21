@@ -12,6 +12,7 @@ func GetRootAsHelloReply(buf_ []byte, offset_ flatbuffers.UOffsetT) *HelloReply 
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &HelloReply{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -23,6 +24,7 @@ func GetSizePrefixedRootAsHelloReply(buf_ []byte, offset_ flatbuffers.UOffsetT) 
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &HelloReply{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -32,10 +34,12 @@ func FinishSizePrefixedHelloReplyBuffer(builder_ *flatbuffers.Builder, offset_ f
 
 func VerifyRootAsHelloReply(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verifyHelloReply(v_, int(tablePos_))
 }
 
@@ -47,9 +51,11 @@ func verifyHelloReply(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -62,6 +68,7 @@ func verifyHelloReply(v_ *flatbuffers.Verifier, tablePos_ int) error {
 			return err_
 		}
 	}
+
 	return nil
 }
 
@@ -79,6 +86,7 @@ func (rcv_ *HelloReply) Message() []byte {
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
 	}
+
 	return nil
 }
 

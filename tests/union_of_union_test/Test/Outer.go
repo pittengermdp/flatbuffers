@@ -35,6 +35,7 @@ func (v_ Outer) String() string {
 	if s_, ok_ := EnumNamesOuter[v_]; ok_ {
 		return s_
 	}
+
 	return "Outer(" + strconv.FormatInt(int64(v_), 10) + ")"
 }
 
@@ -47,6 +48,7 @@ func (t_ *OuterT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	switch t_.Type {
 	case OuterTableA:
 		return t_.Value.(*TableAT).Pack(builder_)
@@ -55,6 +57,7 @@ func (t_ *OuterT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	case OuterTableC:
 		return t_.Value.(*TableCT).Pack(builder_)
 	}
+
 	return 0
 }
 
@@ -63,16 +66,20 @@ func (rcv_ Outer) UnPack(table_ flatbuffers.Table) *OuterT {
 	case OuterTableA:
 		var x_ TableA
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &OuterT{Type: OuterTableA, Value: x_.UnPack()}
 	case OuterTableB:
 		var x_ TableB
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &OuterT{Type: OuterTableB, Value: x_.UnPack()}
 	case OuterTableC:
 		var x_ TableC
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &OuterT{Type: OuterTableC, Value: x_.UnPack()}
 	}
+
 	return nil
 }
 
@@ -87,6 +94,7 @@ func (t_ *OuterT) Match(
 	if t_ == nil {
 		return
 	}
+
 	switch t_.Type {
 	case OuterTableA:
 		if v_, ok_ := t_.Value.(*TableAT); ok_ {

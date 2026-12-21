@@ -23,24 +23,33 @@ func (t_ *TypeAliasesT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT
 	if t_ == nil {
 		return 0
 	}
+
 	v8Offset_ := flatbuffers.UOffsetT(0)
+
 	if t_.V8 != nil {
 		v8Length_ := len(t_.V8)
 		TypeAliasesStartV8Vector(builder_, v8Length_)
+
 		for j_ := v8Length_ - 1; j_ >= 0; j_-- {
 			builder_.PrependInt8(t_.V8[j_])
 		}
+
 		v8Offset_ = builder_.EndVector(v8Length_)
 	}
+
 	vf64Offset_ := flatbuffers.UOffsetT(0)
+
 	if t_.Vf64 != nil {
 		vf64Length_ := len(t_.Vf64)
 		TypeAliasesStartVf64Vector(builder_, vf64Length_)
+
 		for j_ := vf64Length_ - 1; j_ >= 0; j_-- {
 			builder_.PrependFloat64(t_.Vf64[j_])
 		}
+
 		vf64Offset_ = builder_.EndVector(vf64Length_)
 	}
+
 	TypeAliasesStart(builder_)
 	TypeAliasesAddI8(builder_, t_.I8)
 	TypeAliasesAddU8(builder_, t_.U8)
@@ -54,6 +63,7 @@ func (t_ *TypeAliasesT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT
 	TypeAliasesAddF64(builder_, t_.F64)
 	TypeAliasesAddV8(builder_, v8Offset_)
 	TypeAliasesAddVf64(builder_, vf64Offset_)
+
 	return TypeAliasesEnd(builder_)
 }
 
@@ -70,11 +80,14 @@ func (rcv_ *TypeAliases) UnPackTo(t_ *TypeAliasesT) {
 	t_.F64 = rcv_.F64()
 	v8Length_ := rcv_.V8Length()
 	t_.V8 = make([]int8, v8Length_)
+
 	for j_ := 0; j_ < v8Length_; j_++ {
 		t_.V8[j_] = rcv_.V8(j_)
 	}
+
 	vf64Length_ := rcv_.Vf64Length()
 	t_.Vf64 = make([]float64, vf64Length_)
+
 	for j_ := 0; j_ < vf64Length_; j_++ {
 		t_.Vf64[j_] = rcv_.Vf64(j_)
 	}
@@ -84,8 +97,10 @@ func (rcv_ *TypeAliases) UnPack() *TypeAliasesT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &TypeAliasesT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -111,53 +126,69 @@ const (
 func (rcv_ *TypeAliases) UnpackFields(fields_ ...string) *TypeAliasesT {
 	t_ := &TypeAliasesT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	if fieldSet_["i8"] {
 		t_.I8 = rcv_.I8()
 	}
+
 	if fieldSet_["u8"] {
 		t_.U8 = rcv_.U8()
 	}
+
 	if fieldSet_["i16"] {
 		t_.I16 = rcv_.I16()
 	}
+
 	if fieldSet_["u16"] {
 		t_.U16 = rcv_.U16()
 	}
+
 	if fieldSet_["i32"] {
 		t_.I32 = rcv_.I32()
 	}
+
 	if fieldSet_["u32"] {
 		t_.U32 = rcv_.U32()
 	}
+
 	if fieldSet_["i64"] {
 		t_.I64 = rcv_.I64()
 	}
+
 	if fieldSet_["u64"] {
 		t_.U64 = rcv_.U64()
 	}
+
 	if fieldSet_["f32"] {
 		t_.F32 = rcv_.F32()
 	}
+
 	if fieldSet_["f64"] {
 		t_.F64 = rcv_.F64()
 	}
+
 	if fieldSet_["v8"] {
 		v8Length_ := rcv_.V8Length()
 		t_.V8 = make([]int8, v8Length_)
+
 		for j_ := 0; j_ < v8Length_; j_++ {
 			t_.V8[j_] = rcv_.V8(j_)
 		}
 	}
+
 	if fieldSet_["vf64"] {
 		vf64Length_ := rcv_.Vf64Length()
 		t_.Vf64 = make([]float64, vf64Length_)
+
 		for j_ := 0; j_ < vf64Length_; j_++ {
 			t_.Vf64[j_] = rcv_.Vf64(j_)
 		}
 	}
+
 	return t_
 }
 
@@ -169,6 +200,7 @@ func GetRootAsTypeAliases(buf_ []byte, offset_ flatbuffers.UOffsetT) *TypeAliase
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &TypeAliases{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -180,6 +212,7 @@ func GetSizePrefixedRootAsTypeAliases(buf_ []byte, offset_ flatbuffers.UOffsetT)
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &TypeAliases{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -189,10 +222,12 @@ func FinishSizePrefixedTypeAliasesBuffer(builder_ *flatbuffers.Builder, offset_ 
 
 func VerifyRootAsTypeAliases(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
 		return err_
 	}
+
 	return verifyTypeAliases(v_, int(tablePos_))
 }
 
@@ -204,9 +239,11 @@ func verifyTypeAliases(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
 		return err_
 	}
@@ -215,33 +252,43 @@ func verifyTypeAliases(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, 4, 1); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 6, 1); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 8, 2); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 10, 2); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 12, 4); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 14, 4); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 16, 8); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 18, 8); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 20, 4); err_ != nil {
 		return err_
 	}
+
 	if err_ := v_.CheckScalarField(tablePos_, 22, 8); err_ != nil {
 		return err_
 	}
+
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, 24); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
@@ -249,6 +296,7 @@ func verifyTypeAliases(v_ *flatbuffers.Verifier, tablePos_ int) error {
 			return err_
 		}
 	}
+
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, 26); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
@@ -256,6 +304,7 @@ func verifyTypeAliases(v_ *flatbuffers.Verifier, tablePos_ int) error {
 			return err_
 		}
 	}
+
 	return nil
 }
 
@@ -273,6 +322,7 @@ func (rcv_ *TypeAliases) I8() int8 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt8(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -285,6 +335,7 @@ func (rcv_ *TypeAliases) U8() byte {
 	if o_ != 0 {
 		return rcv_._tab.GetByte(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -297,6 +348,7 @@ func (rcv_ *TypeAliases) I16() int16 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt16(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -309,6 +361,7 @@ func (rcv_ *TypeAliases) U16() uint16 {
 	if o_ != 0 {
 		return rcv_._tab.GetUint16(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -321,6 +374,7 @@ func (rcv_ *TypeAliases) I32() int32 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt32(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -333,6 +387,7 @@ func (rcv_ *TypeAliases) U32() uint32 {
 	if o_ != 0 {
 		return rcv_._tab.GetUint32(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -345,6 +400,7 @@ func (rcv_ *TypeAliases) I64() int64 {
 	if o_ != 0 {
 		return rcv_._tab.GetInt64(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -357,6 +413,7 @@ func (rcv_ *TypeAliases) U64() uint64 {
 	if o_ != 0 {
 		return rcv_._tab.GetUint64(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
@@ -369,6 +426,7 @@ func (rcv_ *TypeAliases) F32() float32 {
 	if o_ != 0 {
 		return rcv_._tab.GetFloat32(o_ + rcv_._tab.Pos)
 	}
+
 	return 0.0
 }
 
@@ -381,6 +439,7 @@ func (rcv_ *TypeAliases) F64() float64 {
 	if o_ != 0 {
 		return rcv_._tab.GetFloat64(o_ + rcv_._tab.Pos)
 	}
+
 	return 0.0
 }
 
@@ -394,6 +453,7 @@ func (rcv_ *TypeAliases) V8(j_ int) int8 {
 		a_ := rcv_._tab.Vector(o_)
 		return rcv_._tab.GetInt8(a_ + flatbuffers.UOffsetT(j_*1))
 	}
+
 	return 0
 }
 
@@ -402,6 +462,7 @@ func (rcv_ *TypeAliases) V8Length() int {
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
+
 	return 0
 }
 
@@ -411,6 +472,7 @@ func (rcv_ *TypeAliases) MutateV8(j_ int, n_ int8) bool {
 		a_ := rcv_._tab.Vector(o_)
 		return rcv_._tab.MutateInt8(a_+flatbuffers.UOffsetT(j_*1), n_)
 	}
+
 	return false
 }
 
@@ -420,6 +482,7 @@ func (rcv_ *TypeAliases) Vf64(j_ int) float64 {
 		a_ := rcv_._tab.Vector(o_)
 		return rcv_._tab.GetFloat64(a_ + flatbuffers.UOffsetT(j_*8))
 	}
+
 	return 0
 }
 
@@ -428,6 +491,7 @@ func (rcv_ *TypeAliases) Vf64Length() int {
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
+
 	return 0
 }
 
@@ -437,6 +501,7 @@ func (rcv_ *TypeAliases) MutateVf64(j_ int, n_ float64) bool {
 		a_ := rcv_._tab.Vector(o_)
 		return rcv_._tab.MutateFloat64(a_+flatbuffers.UOffsetT(j_*8), n_)
 	}
+
 	return false
 }
 

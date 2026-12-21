@@ -13,6 +13,7 @@ func (t_ *AbilityT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	return CreateAbility(builder_, t_.Id, t_.Distance)
 }
 func (rcv_ *Ability) UnPackTo(t_ *AbilityT) {
@@ -24,8 +25,10 @@ func (rcv_ *Ability) UnPack() *AbilityT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &AbilityT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -60,5 +63,6 @@ func CreateAbility(builder_ *flatbuffers.Builder, idArg_ uint32, distanceArg_ ui
 	builder_.Prep(4, 8)
 	builder_.PrependUint32(distanceArg_)
 	builder_.PrependUint32(idArg_)
+
 	return builder_.Offset()
 }
