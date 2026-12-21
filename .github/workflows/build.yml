@@ -528,6 +528,30 @@ jobs:
       working-directory: tests
       run: bash GoTest.sh
 
+  lint-go:
+    name: Lint Go
+    runs-on: ubuntu-24.04
+    env:
+      # Every golangci-lint release can add findings, so this job pins the
+      # version instead of taking the latest. Bump it on purpose, in a change
+      # that also fixes what the new version reports, and move
+      # .github/workflows and scripts/lint-go.sh together with it. It is the
+      # version LiftCloud's lab runs.
+      GOLANGCI_LINT_VERSION: v2.16.0
+    steps:
+    - uses: actions/checkout@v7
+    - uses: actions/setup-go@v7
+      with:
+        go-version: '1.27'
+    - name: Install golangci-lint
+      run: go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@${GOLANGCI_LINT_VERSION}
+    - name: flatc
+      run: cmake -G "Unix Makefiles" -DCMAKE_BUILD_TYPE=Release -DFLATBUFFERS_BUILD_TESTS=OFF -DFLATBUFFERS_INSTALL=OFF -DFLATBUFFERS_BUILD_FLATLIB=OFF -DFLATBUFFERS_BUILD_FLATHASH=OFF -DFLATBUFFERS_STRICT_MODE=ON . && make -j
+    # The runtime in go/ and the code flatc --go generates, both under
+    # .golangci.yml (LiftCloud's lab configuration, no exclusions).
+    - name: Lint
+      run: scripts/lint-go.sh
+
   build-php:
    name: Build PHP
    runs-on: ubuntu-24.04

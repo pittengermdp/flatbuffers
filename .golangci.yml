@@ -1,0 +1,188 @@
+# golangci-lint v2 configuration for the Go runtime (go/) and for the code
+# `flatc --go` generates. It is LiftCloud's lab configuration (golangci-lint
+# v2.16.0, Go 1.27) with the LiftCloud-only parts removed:
+#
+#   * the `linters.exclusions` rules and paths, which name LiftCloud packages;
+#   * the gomoddirectives replace allow-list;
+#   * the gci module prefix: lab's is LiftCloud's module path, which stands for
+#     a consumer's own module. Here it is example.com/lintprobe, the module
+#     scripts/lint-go.sh generates its probe code into.
+#
+# Nothing else differs, and no linter that lab enables is disabled here, so a
+# change to lab's list should be carried over rather than left to drift.
+#
+# `generated: disable` matters: golangci-lint skips any file that carries a
+# "Code generated ... DO NOT EDIT." header, and flatc writes that header, so
+# without it the generated code would never be linted at all.
+#
+# There are deliberately no exclusion rules and no //nolint directives. A
+# finding is fixed at its root (in the generator for generated code).
+version: "2"
+run:
+  go: "1.27"
+  issues-exit-code: 1
+
+# Report every finding. The defaults stop at 50 per linter and 3 of one message,
+# which hides how much is left while a finding count is being driven to zero.
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+linters:
+  disable:
+    - depguard # Default "Main" rule blocks all imports; no meaningful deny-list was configured
+    - varnamelen # Short variable names (c, v, k, r, w, b, a, l) are idiomatic Go; existing exclusions handle edge cases
+    - tagliatelle # JSON tag naming follows existing API contracts; changing breaks client compatibility
+    - tagalign # Cosmetic struct tag alignment; not enforced by gofmt
+    - paralleltest # Tests share database state via suite setup; t.Parallel() would cause data races
+    - testpackage # White-box testing of unexported functions is the codebase's predominant pattern
+    - nonamedreturns # Named returns used throughout for clarity in multi-return functions
+    - funcorder # Functions are grouped by logical role, not alphabetically; ordering improves readability
+    - exhaustruct_v5 # Partial struct initialization is intentional; existing path exclusions handle critical cases
+    - exhaustruct # Deprecated since v2.13.0; replaced by exhaustruct_v5 above. Still listed: --default all enables deprecated linters
+    - gochecknoglobals # Package-level lookup tables and singleton stores are intentional; existing path exclusions handle critical cases
+    - ireturn # Returning interfaces is idiomatic for dependency injection in Go
+    - recvcheck # Mix of value/pointer receivers reflects copy semantics; this is intentional
+    - dupl # Controller boilerplate duplication is intentional domain separation; no shared logic to extract
+    - containedctx # TCP client, WebSocket client, and protocol adapter hold context as long-lived connections require it
+    - godox # TODO/FIXME comments are tracked development notes, not code defects
+    - nlreturn # Blank lines before returns are a style preference not enforced by gofmt
+    - noinlineerr # GORM if-err-inline pattern is idiomatic; existing path exclusions handle specific cases
+    - dogsled # runtime.Caller(0) always requires 3 blank identifiers; there is no cleaner alternative
+    - wsl # Deprecated since v2.2.0; replaced by wsl_v5 which is enabled below
+    - gomodguard # Deprecated since v2.12.0; replaced by gomodguard_v2 which is enabled below
+    - godot # Trailing period on every comment is not standard Go practice
+    - gochecknoinits # init() functions are used for plugin registration and test setup; this is intentional
+    - inamedparam # Named interface parameters serve as documentation
+    - reassign # zerolog.ErrorStackMarshaler assignment is the documented zerolog API for stack marshaling
+    - musttag # Test structs and internal types do not need json tags; existing exclusions handle critical cases
+    - errchkjson # Production json.Marshal errors are fixed in code; test file false positives outweigh benefit
+    - unqueryvet # GORM Select("*").Save() and reporting Select("*") are intentional; specify-all-columns is impractical
+    - forbidigo # Production fmt.Printf/Println instances are fixed in code; mock and test files legitimately use fmt
+    - godoclint # Multiple package-doc files per package is an intentional organization choice
+  enable:
+    # Logic/Safety
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - bodyclose
+    - nilerr
+    - errorlint
+    - makezero
+    - prealloc
+    - copyloopvar
+    - intrange
+
+    # Safety — Bug/Vulnerability catchers
+    - gosec
+    - sqlclosecheck
+    - contextcheck
+    - nilnesserr
+    - nilnil
+    - fatcontext
+    - forcetypeassert
+    - rowserrcheck
+    - noctx
+    - durationcheck
+    - zerologlint
+
+    # Complexity (Strict Standards)
+    - cyclop # Set to 10
+    - gocognit # Set to 15
+    - funlen # Set to 60 lines
+    - nestif
+
+    # Code Quality
+    - unconvert
+    - unparam
+    - wastedassign
+    - dupword
+    - nakedret
+    - perfsprint
+    - modernize
+    - exhaustive
+    - testifylint
+    - thelper
+    - usestdlibvars
+    - nolintlint
+    - predeclared
+    - whitespace
+
+    # Style/Format
+    - wsl_v5
+    - goconst
+    - gocritic
+    - lll
+    - mnd
+    - revive
+    - misspell
+
+    # Enabled after code fixes (2026-03-24)
+    - wrapcheck    # External errors must be wrapped for clear stack traces
+    - err113       # Sentinel error values over inline errors.New()
+    - gosmopolitan # Locale-aware code uses explicit timezone; no CJK literals in prod
+    - ginkgolinter # Enforce Ginkgo/Gomega assertion patterns
+
+    # Replacements for deprecated linters
+    - gomodguard_v2 # Replaces gomodguard (deprecated v2.12.0)
+  settings:
+    cyclop:
+      max-complexity: 10 # You must refactor createEntities to pass this
+
+    wsl_v5:
+      allow-first-in-block: true
+      allow-whole-block: false
+      branch-max-lines: 2
+
+    # No magic numbers except 0 and 1
+    mnd:
+      ignored-numbers: ["0", "1"]
+
+    lll:
+      line-length: 120
+
+    funlen:
+      ignore-comments: true
+      lines: 60
+
+    gosec:
+      excludes:
+        - G101 # Hardcoded credentials — false positives in test data
+        - G115 # Integer overflow — handled by ClampInt* utilities
+        - G117 # Exported struct field matches secret pattern — false positives on model fields serialized intentionally to JSON
+        - G304 # File inclusion via variable — fuzz/test corpus seeding reads fixed fixture paths
+        - G703 # Path traversal via taint analysis — paths sanitized with filepath.Clean + HasPrefix checks
+        - G704 # SSRF via taint analysis — URLs constructed from server config, not user input
+        - G706 # Log injection via taint analysis — false positives in mock/test code
+
+    exhaustive:
+      default-signifies-exhaustive: true
+
+    unparam:
+      check-exported: false
+
+    nestif:
+      min-complexity: 5
+
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+
+    nakedret:
+      max-func-lines: 30
+
+  exclusions:
+    generated: disable
+
+formatters:
+  enable:
+    - gci # Strictly enforces import ordering
+  settings:
+    gci:
+      sections:
+        - standard # Standard section: captures all standard packages.
+        - default # Default section: contains all unknown packages.
+        - prefix(example.com/lintprobe)
+      custom-order: true
