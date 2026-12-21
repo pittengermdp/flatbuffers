@@ -112,6 +112,7 @@ cd "${root}/tests"
 "${gen[@]}" deprecated_required_test.fbs rust_namer_test.fbs
 "${gen[@]}" go_namespace_shadow_test/x.fbs go_namespace_shadow_test/shadow.fbs
 "${gen_json[@]}" map_set_test.fbs
+"${gen_json[@]}" lint_wide_test.fbs
 "${gen_json[@]}" --json-int64-as-string canonical_json_test.fbs canonical_json_include.fbs \
     canonical_json_edge.fbs canonical_json_edge_value.fbs
 

@@ -27,6 +27,9 @@ run:
 issues:
   max-issues-per-linter: 0
   max-same-issues: 0
+  # By default only one finding per line is kept, so cyclop, gocognit and funlen,
+  # which all report on the same func line, hide each other.
+  uniq-by-line: false
 
 linters:
   disable:
