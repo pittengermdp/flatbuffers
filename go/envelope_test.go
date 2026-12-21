@@ -1,4 +1,4 @@
-package flatbuffers //nolint:testpackage // internal tests consistent with existing test files in this package
+package flatbuffers
 
 import (
 	"bytes"
