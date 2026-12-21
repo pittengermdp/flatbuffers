@@ -16,15 +16,15 @@ const (
 )
 
 const (
-	nameEmptyNONE = "NONE"
+	nameEmpty0 = "NONE"
 )
 
 var EnumNamesEmpty = map[Empty]string{
-	EmptyNONE: nameEmptyNONE,
+	EmptyNONE: nameEmpty0,
 }
 
 var EnumValuesEmpty = map[string]Empty{
-	nameEmptyNONE: EmptyNONE,
+	nameEmpty0: EmptyNONE,
 }
 
 func (v_ Empty) String() string {

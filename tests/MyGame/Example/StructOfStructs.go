@@ -104,7 +104,15 @@ func (rcv_ *StructOfStructs) C(obj_ *Ability) *Ability {
 	return obj_
 }
 
-func CreateStructOfStructs(builder_ *flatbuffers.Builder, a_idArg_ uint32, a_distanceArg_ uint32, b_aArg_ int16, b_bArg_ int8, c_idArg_ uint32, c_distanceArg_ uint32) flatbuffers.UOffsetT {
+func CreateStructOfStructs(
+	builder_ *flatbuffers.Builder,
+	a_idArg_ uint32,
+	a_distanceArg_ uint32,
+	b_aArg_ int16,
+	b_bArg_ int8,
+	c_idArg_ uint32,
+	c_distanceArg_ uint32,
+) flatbuffers.UOffsetT {
 	builder_.Prep(alignStructOfStructs, sizeStructOfStructs)
 	builder_.Prep(alignStructOfStructsC, sizeStructOfStructsC)
 	builder_.PrependUint32(c_distanceArg_)

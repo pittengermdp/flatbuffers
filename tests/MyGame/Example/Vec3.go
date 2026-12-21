@@ -121,7 +121,16 @@ func (rcv_ *Vec3) Test3(obj_ *Test) *Test {
 	return obj_
 }
 
-func CreateVec3(builder_ *flatbuffers.Builder, xArg_ float32, yArg_ float32, zArg_ float32, test1Arg_ float64, test2Arg_ Color, test3_aArg_ int16, test3_bArg_ int8) flatbuffers.UOffsetT {
+func CreateVec3(
+	builder_ *flatbuffers.Builder,
+	xArg_ float32,
+	yArg_ float32,
+	zArg_ float32,
+	test1Arg_ float64,
+	test2Arg_ Color,
+	test3_aArg_ int16,
+	test3_bArg_ int8,
+) flatbuffers.UOffsetT {
 	builder_.Prep(alignVec3, sizeVec3)
 	builder_.Pad(padVec3Test3)
 	builder_.Prep(alignVec3Test3, sizeVec3Test3)

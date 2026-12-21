@@ -357,17 +357,72 @@ struct GoBlock {
   bool prev_multi = false;
 };
 
+// The longest line lll accepts; a tab counts as one column.
+const size_t kGoMaxLineLength = 120;
+
+// The index of the parenthesis closing the one at `open`, or npos.
+size_t MatchingGoParen(const std::string& s, size_t open) {
+  int depth = 0;
+  for (size_t i = open; i < s.size(); ++i) {
+    if (s[i] == '(') ++depth;
+    if (s[i] == ')' && --depth == 0) return i;
+  }
+  return std::string::npos;
+}
+
+// Appends to `out` the top-level function declaration `line`, with its
+// parameters one per line if the line is longer than lll accepts:
+//
+//   func (rcv_ *T) Name(
+//   \ta_ A,
+//   \tb_ B,
+//   ) R {
+void WrapGoFuncHeader(const std::string& line, std::vector<std::string>* out) {
+  if (line.size() <= kGoMaxLineLength || !StartsWithText(line, "func ") ||
+      line.back() != '{') {
+    out->push_back(line);
+    return;
+  }
+  size_t pos = 5;
+  if (pos < line.size() && line[pos] == '(') {
+    pos = MatchingGoParen(line, pos);  // the receiver
+    if (pos == std::string::npos) {
+      out->push_back(line);
+      return;
+    }
+  }
+  const size_t open = line.find('(', pos + 1);
+  const size_t close =
+      open == std::string::npos ? open : MatchingGoParen(line, open);
+  if (close == std::string::npos || close == open + 1) {
+    out->push_back(line);
+    return;
+  }
+  out->push_back(line.substr(0, open + 1));
+  int depth = 0;
+  size_t begin = open + 1;
+  for (size_t i = open + 1; i <= close; ++i) {
+    const char c = line[i];
+    if (c == '(' || c == '[' || c == '{') ++depth;
+    if ((c == ')' || c == ']' || c == '}') && i < close) --depth;
+    if ((c == ',' && depth == 0) || i == close) {
+      out->push_back("\t" + GoStrip(line.substr(begin, i - begin)) + ",");
+      begin = i + 1;
+    }
+  }
+  out->push_back(line.substr(close));
+}
+
 }  // namespace
 
 std::string GoLintLayout(const std::string& code) {
   std::vector<std::string> lines;
   for (size_t begin = 0;;) {
     const size_t end = code.find('\n', begin);
-    if (end == std::string::npos) {
-      lines.push_back(code.substr(begin));
-      break;
-    }
-    lines.push_back(code.substr(begin, end - begin));
+    const std::string line = code.substr(
+        begin, end == std::string::npos ? std::string::npos : end - begin);
+    WrapGoFuncHeader(line, &lines);
+    if (end == std::string::npos) break;
     begin = end + 1;
   }
 
@@ -411,8 +466,14 @@ std::string GoLintLayout(const std::string& code) {
           !StartsWithText(GoStrip(out.back()), "//")) {
         if (top.prev_multi) {
           // A multi-line statement stands apart, except that a defer may
-          // follow the if that checked the error of what it releases.
-          need = !(kind == kGoDefer && top.prev_kind == kGoControl);
+          // follow the if that checked the error of what it releases, and
+          // the check of an error stays with the assignment of it.
+          const bool error_check =
+              kind == kGoControl && top.prev_kind == kGoAssign &&
+              StartsWithText(s, "if err") &&
+              UsesGoName(BeforeBrace(s), GoAssignedNames(top.prev_text));
+          need = !(kind == kGoDefer && top.prev_kind == kGoControl) &&
+                 !error_check;
         } else if (kind == kGoDecl) {
           need = true;
         } else if (kind == kGoBranch) {
@@ -663,19 +724,30 @@ class GoGenerator : public BaseGenerator {
   static std::string GoWrap(const std::string& indent, const std::string& head,
                             const std::vector<std::string>& items,
                             const std::string& tail) {
-    static const size_t kMaxLineLength = 120;
     std::string line = indent + head;
     for (size_t i = 0; i < items.size(); ++i) {
       if (i > 0) line += ", ";
       line += items[i];
     }
     line += tail;
-    if (line.size() <= kMaxLineLength || items.empty()) return line + "\n";
+    if (line.size() <= kGoMaxLineLength || items.empty()) return line + "\n";
     std::string wrapped = indent + head + "\n";
     for (const std::string& item : items) {
       wrapped += indent + "\t" + item + ",\n";
     }
     return wrapped + indent + tail + "\n";
+  }
+
+  // A sort.Slice call ordering `slice` by `less` (over i_ and j_), with the
+  // function literal on its own lines if one line would be too long.
+  static std::string GoSortSlice(const std::string& indent,
+                                 const std::string& slice,
+                                 const std::string& less) {
+    const std::string line = indent + "sort.Slice(" + slice +
+                             ", func(i_, j_ int) bool { return " + less + " })";
+    if (line.size() <= kGoMaxLineLength) return line + "\n";
+    return indent + "sort.Slice(" + slice + ", func(i_, j_ int) bool {\n" +
+           indent + "\treturn " + less + "\n" + indent + "})\n";
   }
 
   // Most field accessors need to retrieve and test the field offset first,
@@ -976,7 +1048,14 @@ class GoGenerator : public BaseGenerator {
 
   // The unexported constant holding a variant's name (see GenEnum).
   std::string EnumNameConst(const EnumDef& enum_def, const EnumVal& ev) {
-    return "name" + namer_.EnumVariant(enum_def, ev);
+    // Numbered by the variant's position rather than named after it: a map
+    // entry holds a variant's exported name and this constant side by side,
+    // and with long variant names two copies of the name do not fit on a
+    // line.
+    const auto& vals = enum_def.Vals();
+    const size_t index = static_cast<size_t>(
+        std::find(vals.begin(), vals.end(), &ev) - vals.begin());
+    return "name" + namer_.Type(enum_def) + NumToString(index);
   }
 
   // Begin enum name map.
@@ -2134,10 +2213,12 @@ class GoGenerator : public BaseGenerator {
               "\n";
       code += "\t\tx_.Init(table_.Bytes, table_.Pos)\n";
 
-      code += "\t\treturn &" +
-              WrapInNameSpaceAndTrack(&enum_def, NativeName(enum_def)) +
-              "{Type: " + namer_.EnumVariant(enum_def, ev) +
-              ", Value: x_.UnPack()}\n";
+      code += GoWrap(
+          "\t\t",
+          "return &" +
+              WrapInNameSpaceAndTrack(&enum_def, NativeName(enum_def)) + "{",
+          {"Type: " + namer_.EnumVariant(enum_def, ev), "Value: x_.UnPack()"},
+          "}");
     }
     code += "\t}\n";
     code += "\treturn nil\n";
@@ -2243,11 +2324,9 @@ class GoGenerator : public BaseGenerator {
         code += "\t\t\t" + entries_var + " = append(" + entries_var + ", " +
                 field_var + "KV_{k_, v_})\n";
         code += "\t\t}\n";
-        code += "\t\tsort.Slice(" + entries_var +
-                ", func(i_, j_ int) bool { return " +
-                GoKeyLess(kf->value.type, entries_var + "[i_].k",
-                          entries_var + "[j_].k") +
-                " })\n";
+        code += GoSortSlice("\t\t", entries_var,
+                            GoKeyLess(kf->value.type, entries_var + "[i_].k",
+                                      entries_var + "[j_].k"));
         // Pack each entry struct, collecting offsets.
         code += "\t\t" + length + " := len(" + entries_var + ")\n";
         code += "\t\t" + offsets + " := make([]flatbuffers.UOffsetT, " + length +
@@ -2317,11 +2396,9 @@ class GoGenerator : public BaseGenerator {
         if (kf->value.type.base_type == BASE_TYPE_BOOL) {
           // bool is not ordered in Go: false sorts first.
           needs_sort_import_ = true;
-          code +=
-              "\t\tsort.Slice(" + keys_var +
-              ", func(i_, j_ int) bool { return " +
-              GoKeyLess(kf->value.type, keys_var + "[i_]", keys_var + "[j_]") +
-              " })\n";
+          code += GoSortSlice(
+              "\t\t", keys_var,
+              GoKeyLess(kf->value.type, keys_var + "[i_]", keys_var + "[j_]"));
         } else {
           needs_slices_import_ = true;
           code += "\t\tslices.Sort(" + keys_var + ")\n";
@@ -2741,24 +2818,23 @@ class GoGenerator : public BaseGenerator {
             ") Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {\n";
     code += "\tif t_ == nil {\n\t\treturn 0\n\t}\n";
     StructPackGuards(struct_def, "", code_ptr);
-    code += "\treturn Create" + namer_.Type(struct_def) + "(builder_";
-    StructPackArgs(struct_def, "", code_ptr);
-    code += ")\n";
+    std::vector<std::string> args = {"builder_"};
+    StructPackArgs(struct_def, "", &args);
+    code += GoWrap("\t", "return Create" + namer_.Type(struct_def) + "(", args,
+                   ")");
     code += "}\n";
   }
 
   void StructPackArgs(const StructDef& struct_def, const char* nameprefix,
-                      std::string* code_ptr) {
-    std::string& code = *code_ptr;
+                      std::vector<std::string>* args) {
     for (auto it = struct_def.fields.vec.begin();
          it != struct_def.fields.vec.end(); ++it) {
       const FieldDef& field = **it;
       if (field.value.type.base_type == BASE_TYPE_STRUCT) {
         StructPackArgs(*field.value.type.struct_def,
-                       (nameprefix + namer_.Field(field) + ".").c_str(),
-                       code_ptr);
+                       (nameprefix + namer_.Field(field) + ".").c_str(), args);
       } else {
-        code += std::string(", t_.") + nameprefix + namer_.Field(field);
+        args->push_back(std::string("t_.") + nameprefix + namer_.Field(field));
       }
     }
   }
@@ -3047,35 +3123,46 @@ class GoGenerator : public BaseGenerator {
   std::string GenJSONRead(const Type& type, const std::string& lhs,
                           const std::string& src, const std::string& ptr,
                           const std::string& fail, const std::string& indent) {
-    std::string call;
+    // The call reading the value: `fn` followed by `args`, of which the
+    // pointer is the second.
+    std::string fn;
+    std::vector<std::string> args = {src, ptr};
+    std::string head;
+    std::string tail = "); err_ != nil {";
+    std::string before;
     if (type.enum_def != nullptr && IsScalar(type.base_type)) {
-      call = std::string(IsJSONBitFlags(*type.enum_def)
-                             ? "flatbuffers.JSONBitFlags("
-                             : "flatbuffers.JSONEnum(") +
-             src + ", " + ptr + ", " + JSONEnumValues(*type.enum_def) + ")";
+      fn = IsJSONBitFlags(*type.enum_def) ? "flatbuffers.JSONBitFlags("
+                                          : "flatbuffers.JSONEnum(";
+      args.push_back(JSONEnumValues(*type.enum_def));
     } else if (type.base_type == BASE_TYPE_BOOL) {
-      call = "flatbuffers.JSONBool(" + src + ", " + ptr + ")";
+      fn = "flatbuffers.JSONBool(";
     } else if (IsFloat(type.base_type)) {
-      call = "flatbuffers.JSONFloat[" + GenTypeBasic(type) + "](" + src +
-             ", " + ptr + ")";
+      fn = "flatbuffers.JSONFloat[" + GenTypeBasic(type) + "](";
     } else if (IsInteger(type.base_type)) {
-      call = "flatbuffers.JSONInt[" + GenTypeBasic(type) + "](" + src + ", " +
-             ptr + ")";
+      fn = "flatbuffers.JSONInt[" + GenTypeBasic(type) + "](";
     } else if (IsString(type)) {
-      call = "flatbuffers.JSONString(" + src + ", " + ptr + ")";
+      fn = "flatbuffers.JSONString(";
     } else if (type.base_type == BASE_TYPE_STRUCT) {
       const std::string native =
           WrapInNameSpaceAndTrack(type.struct_def, NativeName(*type.struct_def));
-      return indent + lhs + " = &" + native + "{}\n" + indent +
-             "if err_ := " + lhs + ".UnmarshalFlatJSONValue(" + src + ", " +
-             ptr + "); err_ != nil {\n" + indent + "\t" + fail + "\n" + indent +
-             "}\n";
+      before = indent + lhs + " = &" + native + "{}\n";
+      fn = lhs + ".UnmarshalFlatJSONValue(";
+      head = "if err_ := ";
     } else {
       FLATBUFFERS_ASSERT(0);
       return "";
     }
-    return indent + "if " + lhs + ", err_ = " + call + "; err_ != nil {\n" +
-           indent + "\t" + fail + "\n" + indent + "}\n";
+    if (head.empty()) head = "if " + lhs + ", err_ = ";
+    head += fn;
+    // A call too long for one line names its pointer first, then, if still
+    // too long, takes one argument per line.
+    std::string line = GoWrap(indent, head, args, tail);
+    if (line.find('\n') != line.size() - 1 && args[1] != "p_") {
+      before += indent + "p_ := " + args[1] + "\n";
+      args[1] = "p_";
+      line = GoWrap(indent, head, args, tail);
+    }
+    return before + line + indent + "\t" + fail + "\n" + indent + "}\n";
   }
 
   // The keys of a map or set field, in FlatBuffers key order.
@@ -3306,10 +3393,10 @@ class GoGenerator : public BaseGenerator {
     std::string& code = *code_ptr;
     const std::string native = NativeName(struct_def);
 
-    std::string members;
+    std::vector<std::string> members = {"m_", "pointer_"};
     for (const FieldDef* field : struct_def.fields.vec) {
       const Type& type = field->value.type;
-      members += ", \"" + field->name + "\"";
+      members.push_back("\"" + field->name + "\"");
       if (field->deprecated) continue;
       if (IsArray(type)) JSONUnsupported(struct_def, *field, "fixed-size arrays");
       if (field->nested_flatbuffer) {
@@ -3366,7 +3453,7 @@ class GoGenerator : public BaseGenerator {
     code += "\tm_, err_ := flatbuffers.JSONObject(v_, pointer_)\n";
     code += "\tif err_ != nil {\n\t\t" +
             GoWrapErr("unmarshal " + struct_def.name) + "\n\t}\n\n";
-    code += "\terr_ = flatbuffers.JSONCheckMembers(m_, pointer_" + members + ")\n";
+    code += GoWrap("\t", "err_ = flatbuffers.JSONCheckMembers(", members, ")");
     code += "\tif err_ != nil {\n\t\t" +
             GoWrapErr("unmarshal " + struct_def.name) + "\n\t}\n\n";
     code += "\t*t_ = " + native + "{}\n";

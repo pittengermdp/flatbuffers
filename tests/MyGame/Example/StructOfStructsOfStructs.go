@@ -29,7 +29,15 @@ func (t_ *StructOfStructsOfStructsT) Pack(builder_ *flatbuffers.Builder) flatbuf
 		t_.A.C = &AbilityT{}
 	}
 
-	return CreateStructOfStructsOfStructs(builder_, t_.A.A.Id, t_.A.A.Distance, t_.A.B.A, t_.A.B.B, t_.A.C.Id, t_.A.C.Distance)
+	return CreateStructOfStructsOfStructs(
+		builder_,
+		t_.A.A.Id,
+		t_.A.A.Distance,
+		t_.A.B.A,
+		t_.A.B.B,
+		t_.A.C.Id,
+		t_.A.C.Distance,
+	)
 }
 func (rcv_ *StructOfStructsOfStructs) UnPackTo(t_ *StructOfStructsOfStructsT) {
 	t_.A = rcv_.A(nil).UnPack()
@@ -86,7 +94,15 @@ func (rcv_ *StructOfStructsOfStructs) A(obj_ *StructOfStructs) *StructOfStructs 
 	return obj_
 }
 
-func CreateStructOfStructsOfStructs(builder_ *flatbuffers.Builder, a_a_idArg_ uint32, a_a_distanceArg_ uint32, a_b_aArg_ int16, a_b_bArg_ int8, a_c_idArg_ uint32, a_c_distanceArg_ uint32) flatbuffers.UOffsetT {
+func CreateStructOfStructsOfStructs(
+	builder_ *flatbuffers.Builder,
+	a_a_idArg_ uint32,
+	a_a_distanceArg_ uint32,
+	a_b_aArg_ int16,
+	a_b_bArg_ int8,
+	a_c_idArg_ uint32,
+	a_c_distanceArg_ uint32,
+) flatbuffers.UOffsetT {
 	builder_.Prep(alignStructOfStructsOfStructs, sizeStructOfStructsOfStructs)
 	builder_.Prep(alignStructOfStructsOfStructsA, sizeStructOfStructsOfStructsA)
 	builder_.Prep(alignStructOfStructsOfStructsAC, sizeStructOfStructsOfStructsAC)

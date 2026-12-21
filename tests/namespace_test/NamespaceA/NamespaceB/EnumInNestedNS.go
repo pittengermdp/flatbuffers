@@ -13,21 +13,21 @@ const (
 )
 
 const (
-	nameEnumInNestedNSA = "A"
-	nameEnumInNestedNSB = "B"
-	nameEnumInNestedNSC = "C"
+	nameEnumInNestedNS0 = "A"
+	nameEnumInNestedNS1 = "B"
+	nameEnumInNestedNS2 = "C"
 )
 
 var EnumNamesEnumInNestedNS = map[EnumInNestedNS]string{
-	EnumInNestedNSA: nameEnumInNestedNSA,
-	EnumInNestedNSB: nameEnumInNestedNSB,
-	EnumInNestedNSC: nameEnumInNestedNSC,
+	EnumInNestedNSA: nameEnumInNestedNS0,
+	EnumInNestedNSB: nameEnumInNestedNS1,
+	EnumInNestedNSC: nameEnumInNestedNS2,
 }
 
 var EnumValuesEnumInNestedNS = map[string]EnumInNestedNS{
-	nameEnumInNestedNSA: EnumInNestedNSA,
-	nameEnumInNestedNSB: EnumInNestedNSB,
-	nameEnumInNestedNSC: EnumInNestedNSC,
+	nameEnumInNestedNS0: EnumInNestedNSA,
+	nameEnumInNestedNS1: EnumInNestedNSB,
+	nameEnumInNestedNS2: EnumInNestedNSC,
 }
 
 func (v_ EnumInNestedNS) String() string {

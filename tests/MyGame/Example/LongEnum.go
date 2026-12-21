@@ -13,21 +13,21 @@ const (
 )
 
 const (
-	nameLongEnumLongOne = "LongOne"
-	nameLongEnumLongTwo = "LongTwo"
-	nameLongEnumLongBig = "LongBig"
+	nameLongEnum0 = "LongOne"
+	nameLongEnum1 = "LongTwo"
+	nameLongEnum2 = "LongBig"
 )
 
 var EnumNamesLongEnum = map[LongEnum]string{
-	LongEnumLongOne: nameLongEnumLongOne,
-	LongEnumLongTwo: nameLongEnumLongTwo,
-	LongEnumLongBig: nameLongEnumLongBig,
+	LongEnumLongOne: nameLongEnum0,
+	LongEnumLongTwo: nameLongEnum1,
+	LongEnumLongBig: nameLongEnum2,
 }
 
 var EnumValuesLongEnum = map[string]LongEnum{
-	nameLongEnumLongOne: LongEnumLongOne,
-	nameLongEnumLongTwo: LongEnumLongTwo,
-	nameLongEnumLongBig: LongEnumLongBig,
+	nameLongEnum0: LongEnumLongOne,
+	nameLongEnum1: LongEnumLongTwo,
+	nameLongEnum2: LongEnumLongBig,
 }
 
 func (v_ LongEnum) String() string {

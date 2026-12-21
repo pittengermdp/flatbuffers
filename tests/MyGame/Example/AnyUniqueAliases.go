@@ -19,24 +19,24 @@ const (
 )
 
 const (
-	nameAnyUniqueAliasesNONE = "NONE"
-	nameAnyUniqueAliasesM    = "M"
-	nameAnyUniqueAliasesTS   = "TS"
-	nameAnyUniqueAliasesM2   = "M2"
+	nameAnyUniqueAliases0 = "NONE"
+	nameAnyUniqueAliases1 = "M"
+	nameAnyUniqueAliases2 = "TS"
+	nameAnyUniqueAliases3 = "M2"
 )
 
 var EnumNamesAnyUniqueAliases = map[AnyUniqueAliases]string{
-	AnyUniqueAliasesNONE: nameAnyUniqueAliasesNONE,
-	AnyUniqueAliasesM:    nameAnyUniqueAliasesM,
-	AnyUniqueAliasesTS:   nameAnyUniqueAliasesTS,
-	AnyUniqueAliasesM2:   nameAnyUniqueAliasesM2,
+	AnyUniqueAliasesNONE: nameAnyUniqueAliases0,
+	AnyUniqueAliasesM:    nameAnyUniqueAliases1,
+	AnyUniqueAliasesTS:   nameAnyUniqueAliases2,
+	AnyUniqueAliasesM2:   nameAnyUniqueAliases3,
 }
 
 var EnumValuesAnyUniqueAliases = map[string]AnyUniqueAliases{
-	nameAnyUniqueAliasesNONE: AnyUniqueAliasesNONE,
-	nameAnyUniqueAliasesM:    AnyUniqueAliasesM,
-	nameAnyUniqueAliasesTS:   AnyUniqueAliasesTS,
-	nameAnyUniqueAliasesM2:   AnyUniqueAliasesM2,
+	nameAnyUniqueAliases0: AnyUniqueAliasesNONE,
+	nameAnyUniqueAliases1: AnyUniqueAliasesM,
+	nameAnyUniqueAliases2: AnyUniqueAliasesTS,
+	nameAnyUniqueAliases3: AnyUniqueAliasesM2,
 }
 
 func (v_ AnyUniqueAliases) String() string {

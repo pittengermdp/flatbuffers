@@ -17,21 +17,21 @@ const (
 )
 
 const (
-	nameInnerNONE   = "NONE"
-	nameInnerTableA = "TableA"
-	nameInnerTableB = "TableB"
+	nameInner0 = "NONE"
+	nameInner1 = "TableA"
+	nameInner2 = "TableB"
 )
 
 var EnumNamesInner = map[Inner]string{
-	InnerNONE:   nameInnerNONE,
-	InnerTableA: nameInnerTableA,
-	InnerTableB: nameInnerTableB,
+	InnerNONE:   nameInner0,
+	InnerTableA: nameInner1,
+	InnerTableB: nameInner2,
 }
 
 var EnumValuesInner = map[string]Inner{
-	nameInnerNONE:   InnerNONE,
-	nameInnerTableA: InnerTableA,
-	nameInnerTableB: InnerTableB,
+	nameInner0: InnerNONE,
+	nameInner1: InnerTableA,
+	nameInner2: InnerTableB,
 }
 
 func (v_ Inner) String() string {

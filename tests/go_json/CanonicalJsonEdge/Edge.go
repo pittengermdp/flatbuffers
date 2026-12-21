@@ -644,7 +644,27 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 		return fmt.Errorf("unmarshal Edge: %w", err_)
 	}
 
-	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "must", "nan_f", "nan_d", "z", "top", "flag", "wide", "pair", "by_bits", "pairs", "by_bool", "bools", "leaves", "req", "nothing_type", "nothing", "node")
+	err_ = flatbuffers.JSONCheckMembers(
+		m_,
+		pointer_,
+		"must",
+		"nan_f",
+		"nan_d",
+		"z",
+		"top",
+		"flag",
+		"wide",
+		"pair",
+		"by_bits",
+		"pairs",
+		"by_bool",
+		"bools",
+		"leaves",
+		"req",
+		"nothing_type",
+		"nothing",
+		"node",
+	)
 	if err_ != nil {
 		return fmt.Errorf("unmarshal Edge: %w", err_)
 	}

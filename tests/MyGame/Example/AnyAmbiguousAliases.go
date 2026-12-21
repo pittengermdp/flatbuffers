@@ -18,24 +18,24 @@ const (
 )
 
 const (
-	nameAnyAmbiguousAliasesNONE = "NONE"
-	nameAnyAmbiguousAliasesM1   = "M1"
-	nameAnyAmbiguousAliasesM2   = "M2"
-	nameAnyAmbiguousAliasesM3   = "M3"
+	nameAnyAmbiguousAliases0 = "NONE"
+	nameAnyAmbiguousAliases1 = "M1"
+	nameAnyAmbiguousAliases2 = "M2"
+	nameAnyAmbiguousAliases3 = "M3"
 )
 
 var EnumNamesAnyAmbiguousAliases = map[AnyAmbiguousAliases]string{
-	AnyAmbiguousAliasesNONE: nameAnyAmbiguousAliasesNONE,
-	AnyAmbiguousAliasesM1:   nameAnyAmbiguousAliasesM1,
-	AnyAmbiguousAliasesM2:   nameAnyAmbiguousAliasesM2,
-	AnyAmbiguousAliasesM3:   nameAnyAmbiguousAliasesM3,
+	AnyAmbiguousAliasesNONE: nameAnyAmbiguousAliases0,
+	AnyAmbiguousAliasesM1:   nameAnyAmbiguousAliases1,
+	AnyAmbiguousAliasesM2:   nameAnyAmbiguousAliases2,
+	AnyAmbiguousAliasesM3:   nameAnyAmbiguousAliases3,
 }
 
 var EnumValuesAnyAmbiguousAliases = map[string]AnyAmbiguousAliases{
-	nameAnyAmbiguousAliasesNONE: AnyAmbiguousAliasesNONE,
-	nameAnyAmbiguousAliasesM1:   AnyAmbiguousAliasesM1,
-	nameAnyAmbiguousAliasesM2:   AnyAmbiguousAliasesM2,
-	nameAnyAmbiguousAliasesM3:   AnyAmbiguousAliasesM3,
+	nameAnyAmbiguousAliases0: AnyAmbiguousAliasesNONE,
+	nameAnyAmbiguousAliases1: AnyAmbiguousAliasesM1,
+	nameAnyAmbiguousAliases2: AnyAmbiguousAliasesM2,
+	nameAnyAmbiguousAliases3: AnyAmbiguousAliasesM3,
 }
 
 func (v_ AnyAmbiguousAliases) String() string {

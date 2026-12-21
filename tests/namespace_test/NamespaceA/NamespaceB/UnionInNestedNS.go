@@ -16,18 +16,18 @@ const (
 )
 
 const (
-	nameUnionInNestedNSNONE            = "NONE"
-	nameUnionInNestedNSTableInNestedNS = "TableInNestedNS"
+	nameUnionInNestedNS0 = "NONE"
+	nameUnionInNestedNS1 = "TableInNestedNS"
 )
 
 var EnumNamesUnionInNestedNS = map[UnionInNestedNS]string{
-	UnionInNestedNSNONE:            nameUnionInNestedNSNONE,
-	UnionInNestedNSTableInNestedNS: nameUnionInNestedNSTableInNestedNS,
+	UnionInNestedNSNONE:            nameUnionInNestedNS0,
+	UnionInNestedNSTableInNestedNS: nameUnionInNestedNS1,
 }
 
 var EnumValuesUnionInNestedNS = map[string]UnionInNestedNS{
-	nameUnionInNestedNSNONE:            UnionInNestedNSNONE,
-	nameUnionInNestedNSTableInNestedNS: UnionInNestedNSTableInNestedNS,
+	nameUnionInNestedNS0: UnionInNestedNSNONE,
+	nameUnionInNestedNS1: UnionInNestedNSTableInNestedNS,
 }
 
 func (v_ UnionInNestedNS) String() string {

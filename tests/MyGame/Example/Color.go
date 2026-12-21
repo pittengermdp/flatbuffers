@@ -17,21 +17,21 @@ const (
 )
 
 const (
-	nameColorRed   = "Red"
-	nameColorGreen = "Green"
-	nameColorBlue  = "Blue"
+	nameColor0 = "Red"
+	nameColor1 = "Green"
+	nameColor2 = "Blue"
 )
 
 var EnumNamesColor = map[Color]string{
-	ColorRed:   nameColorRed,
-	ColorGreen: nameColorGreen,
-	ColorBlue:  nameColorBlue,
+	ColorRed:   nameColor0,
+	ColorGreen: nameColor1,
+	ColorBlue:  nameColor2,
 }
 
 var EnumValuesColor = map[string]Color{
-	nameColorRed:   ColorRed,
-	nameColorGreen: ColorGreen,
-	nameColorBlue:  ColorBlue,
+	nameColor0: ColorRed,
+	nameColor1: ColorGreen,
+	nameColor2: ColorBlue,
 }
 
 func (v_ Color) String() string {

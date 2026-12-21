@@ -2977,7 +2977,10 @@ func MonsterAddTestarrayofstring2(builder_ *flatbuffers.Builder, testarrayofstri
 func MonsterStartTestarrayofstring2Vector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
 	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
-func MonsterAddTestarrayofsortedstruct(builder_ *flatbuffers.Builder, testarrayofsortedstructArg_ flatbuffers.UOffsetT) {
+func MonsterAddTestarrayofsortedstruct(
+	builder_ *flatbuffers.Builder,
+	testarrayofsortedstructArg_ flatbuffers.UOffsetT,
+) {
 	builder_.PrependUOffsetTSlot(slotMonsterTestarrayofsortedstruct, testarrayofsortedstructArg_, 0)
 }
 func MonsterStartTestarrayofsortedstructVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
@@ -3025,7 +3028,10 @@ func MonsterAddVectorOfWeakReferences(builder_ *flatbuffers.Builder, vectorOfWea
 func MonsterStartVectorOfWeakReferencesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
 	return builder_.StartVector(flatbuffers.SizeUint64, numElems_, flatbuffers.SizeUint64)
 }
-func MonsterAddVectorOfStrongReferrables(builder_ *flatbuffers.Builder, vectorOfStrongReferrablesArg_ flatbuffers.UOffsetT) {
+func MonsterAddVectorOfStrongReferrables(
+	builder_ *flatbuffers.Builder,
+	vectorOfStrongReferrablesArg_ flatbuffers.UOffsetT,
+) {
 	builder_.PrependUOffsetTSlot(slotMonsterVectorOfStrongReferrables, vectorOfStrongReferrablesArg_, 0)
 }
 func MonsterStartVectorOfStrongReferrablesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
@@ -3034,7 +3040,10 @@ func MonsterStartVectorOfStrongReferrablesVector(builder_ *flatbuffers.Builder, 
 func MonsterAddCoOwningReference(builder_ *flatbuffers.Builder, coOwningReferenceArg_ uint64) {
 	builder_.PrependUint64Slot(slotMonsterCoOwningReference, coOwningReferenceArg_, 0)
 }
-func MonsterAddVectorOfCoOwningReferences(builder_ *flatbuffers.Builder, vectorOfCoOwningReferencesArg_ flatbuffers.UOffsetT) {
+func MonsterAddVectorOfCoOwningReferences(
+	builder_ *flatbuffers.Builder,
+	vectorOfCoOwningReferencesArg_ flatbuffers.UOffsetT,
+) {
 	builder_.PrependUOffsetTSlot(slotMonsterVectorOfCoOwningReferences, vectorOfCoOwningReferencesArg_, 0)
 }
 func MonsterStartVectorOfCoOwningReferencesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
@@ -3043,7 +3052,10 @@ func MonsterStartVectorOfCoOwningReferencesVector(builder_ *flatbuffers.Builder,
 func MonsterAddNonOwningReference(builder_ *flatbuffers.Builder, nonOwningReferenceArg_ uint64) {
 	builder_.PrependUint64Slot(slotMonsterNonOwningReference, nonOwningReferenceArg_, 0)
 }
-func MonsterAddVectorOfNonOwningReferences(builder_ *flatbuffers.Builder, vectorOfNonOwningReferencesArg_ flatbuffers.UOffsetT) {
+func MonsterAddVectorOfNonOwningReferences(
+	builder_ *flatbuffers.Builder,
+	vectorOfNonOwningReferencesArg_ flatbuffers.UOffsetT,
+) {
 	builder_.PrependUOffsetTSlot(slotMonsterVectorOfNonOwningReferences, vectorOfNonOwningReferencesArg_, 0)
 }
 func MonsterStartVectorOfNonOwningReferencesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
@@ -3070,7 +3082,10 @@ func MonsterStartVectorOfEnumsVector(builder_ *flatbuffers.Builder, numElems_ in
 func MonsterAddSignedEnum(builder_ *flatbuffers.Builder, signedEnumArg_ Race) {
 	builder_.PrependInt8Slot(slotMonsterSignedEnum, int8(signedEnumArg_), defMonsterSignedEnum)
 }
-func MonsterAddTestrequirednestedflatbuffer(builder_ *flatbuffers.Builder, testrequirednestedflatbufferArg_ flatbuffers.UOffsetT) {
+func MonsterAddTestrequirednestedflatbuffer(
+	builder_ *flatbuffers.Builder,
+	testrequirednestedflatbufferArg_ flatbuffers.UOffsetT,
+) {
 	builder_.PrependUOffsetTSlot(slotMonsterTestrequirednestedflatbuffer, testrequirednestedflatbufferArg_, 0)
 }
 func MonsterStartTestrequirednestedflatbufferVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {

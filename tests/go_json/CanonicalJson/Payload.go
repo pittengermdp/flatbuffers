@@ -18,18 +18,18 @@ const (
 )
 
 const (
-	namePayloadNONE                  = "NONE"
-	namePayloadCanonicalJsonInc_Leaf = "CanonicalJsonInc_Leaf"
+	namePayload0 = "NONE"
+	namePayload1 = "CanonicalJsonInc_Leaf"
 )
 
 var EnumNamesPayload = map[Payload]string{
-	PayloadNONE:                  namePayloadNONE,
-	PayloadCanonicalJsonInc_Leaf: namePayloadCanonicalJsonInc_Leaf,
+	PayloadNONE:                  namePayload0,
+	PayloadCanonicalJsonInc_Leaf: namePayload1,
 }
 
 var EnumValuesPayload = map[string]Payload{
-	namePayloadNONE:                  PayloadNONE,
-	namePayloadCanonicalJsonInc_Leaf: PayloadCanonicalJsonInc_Leaf,
+	namePayload0: PayloadNONE,
+	namePayload1: PayloadCanonicalJsonInc_Leaf,
 }
 
 func (v_ Payload) String() string {

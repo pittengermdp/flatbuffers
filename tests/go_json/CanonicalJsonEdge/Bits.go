@@ -12,18 +12,18 @@ const (
 )
 
 const (
-	nameBitsP = "P"
-	nameBitsQ = "Q"
+	nameBits0 = "P"
+	nameBits1 = "Q"
 )
 
 var EnumNamesBits = map[Bits]string{
-	BitsP: nameBitsP,
-	BitsQ: nameBitsQ,
+	BitsP: nameBits0,
+	BitsQ: nameBits1,
 }
 
 var EnumValuesBits = map[string]Bits{
-	nameBitsP: BitsP,
-	nameBitsQ: BitsQ,
+	nameBits0: BitsP,
+	nameBits1: BitsQ,
 }
 
 func (v_ Bits) String() string {

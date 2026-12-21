@@ -184,7 +184,10 @@ func Finish__Map_string_value_Leaf_EntryBuffer(builder_ *flatbuffers.Builder, of
 	builder_.Finish(offset_)
 }
 
-func GetSizePrefixedRootAs__Map_string_value_Leaf_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *__Map_string_value_Leaf_Entry {
+func GetSizePrefixedRootAs__Map_string_value_Leaf_Entry(
+	buf_ []byte,
+	offset_ flatbuffers.UOffsetT,
+) *__Map_string_value_Leaf_Entry {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &__Map_string_value_Leaf_Entry{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
@@ -192,7 +195,10 @@ func GetSizePrefixedRootAs__Map_string_value_Leaf_Entry(buf_ []byte, offset_ fla
 	return x_
 }
 
-func FinishSizePrefixed__Map_string_value_Leaf_EntryBuffer(builder_ *flatbuffers.Builder, offset_ flatbuffers.UOffsetT) {
+func FinishSizePrefixed__Map_string_value_Leaf_EntryBuffer(
+	builder_ *flatbuffers.Builder,
+	offset_ flatbuffers.UOffsetT,
+) {
 	builder_.FinishSizePrefixed(offset_)
 }
 
@@ -274,7 +280,11 @@ func __Map_string_value_Leaf_EntryKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_
 	return string(obj1_.Key()) < string(obj2_.Key())
 }
 
-func (rcv_ *__Map_string_value_Leaf_Entry) LookupByKey(key_ string, vectorLocation_ flatbuffers.UOffsetT, buf_ []byte) bool {
+func (rcv_ *__Map_string_value_Leaf_Entry) LookupByKey(
+	key_ string,
+	vectorLocation_ flatbuffers.UOffsetT,
+	buf_ []byte,
+) bool {
 	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-flatbuffers.SizeUOffsetT:])
 	start_ := flatbuffers.UOffsetT(0)
 	bKey_ := []byte(key_)

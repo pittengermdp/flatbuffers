@@ -665,7 +665,29 @@ func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 		return fmt.Errorf("unmarshal Root: %w", err_)
 	}
 
-	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "name", "flags", "mode", "cars", "ratio", "big", "neg", "maybe_big", "bigs", "tags", "scores", "by_mode", "seen", "pt", "payload_type", "payload", "leaf", "leaves", "pts")
+	err_ = flatbuffers.JSONCheckMembers(
+		m_,
+		pointer_,
+		"name",
+		"flags",
+		"mode",
+		"cars",
+		"ratio",
+		"big",
+		"neg",
+		"maybe_big",
+		"bigs",
+		"tags",
+		"scores",
+		"by_mode",
+		"seen",
+		"pt",
+		"payload_type",
+		"payload",
+		"leaf",
+		"leaves",
+		"pts",
+	)
 	if err_ != nil {
 		return fmt.Errorf("unmarshal Root: %w", err_)
 	}
@@ -686,13 +708,15 @@ func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "flags"); ok_ {
-		if t_.Flags, err_ = flatbuffers.JSONBitFlags(x_, flatbuffers.JSONPointer(pointer_, "flags"), CanonicalJsonInc.EnumValuesFlags); err_ != nil {
+		p_ := flatbuffers.JSONPointer(pointer_, "flags")
+		if t_.Flags, err_ = flatbuffers.JSONBitFlags(x_, p_, CanonicalJsonInc.EnumValuesFlags); err_ != nil {
 			return fmt.Errorf("unmarshal Root.flags: %w", err_)
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "mode"); ok_ {
-		if t_.Mode, err_ = flatbuffers.JSONEnum(x_, flatbuffers.JSONPointer(pointer_, "mode"), CanonicalJsonInc.EnumValuesMode); err_ != nil {
+		p_ := flatbuffers.JSONPointer(pointer_, "mode")
+		if t_.Mode, err_ = flatbuffers.JSONEnum(x_, p_, CanonicalJsonInc.EnumValuesMode); err_ != nil {
 			return fmt.Errorf("unmarshal Root.mode: %w", err_)
 		}
 	}

@@ -19,24 +19,24 @@ const (
 )
 
 const (
-	nameAnyNONE                    = "NONE"
-	nameAnyMonster                 = "Monster"
-	nameAnyTestSimpleTableWithEnum = "TestSimpleTableWithEnum"
-	nameAnyMyGame_Example2_Monster = "MyGame_Example2_Monster"
+	nameAny0 = "NONE"
+	nameAny1 = "Monster"
+	nameAny2 = "TestSimpleTableWithEnum"
+	nameAny3 = "MyGame_Example2_Monster"
 )
 
 var EnumNamesAny = map[Any]string{
-	AnyNONE:                    nameAnyNONE,
-	AnyMonster:                 nameAnyMonster,
-	AnyTestSimpleTableWithEnum: nameAnyTestSimpleTableWithEnum,
-	AnyMyGame_Example2_Monster: nameAnyMyGame_Example2_Monster,
+	AnyNONE:                    nameAny0,
+	AnyMonster:                 nameAny1,
+	AnyTestSimpleTableWithEnum: nameAny2,
+	AnyMyGame_Example2_Monster: nameAny3,
 }
 
 var EnumValuesAny = map[string]Any{
-	nameAnyNONE:                    AnyNONE,
-	nameAnyMonster:                 AnyMonster,
-	nameAnyTestSimpleTableWithEnum: AnyTestSimpleTableWithEnum,
-	nameAnyMyGame_Example2_Monster: AnyMyGame_Example2_Monster,
+	nameAny0: AnyNONE,
+	nameAny1: AnyMonster,
+	nameAny2: AnyTestSimpleTableWithEnum,
+	nameAny3: AnyMyGame_Example2_Monster,
 }
 
 func (v_ Any) String() string {

@@ -139,7 +139,8 @@ func (t_ *__Map_Bits_int_EntryT) UnmarshalFlatJSONValue(v_ any, pointer_ string)
 	*t_ = __Map_Bits_int_EntryT{}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "key"); ok_ {
-		if t_.Key, err_ = flatbuffers.JSONBitFlags(x_, flatbuffers.JSONPointer(pointer_, "key"), EnumValuesBits); err_ != nil {
+		p_ := flatbuffers.JSONPointer(pointer_, "key")
+		if t_.Key, err_ = flatbuffers.JSONBitFlags(x_, p_, EnumValuesBits); err_ != nil {
 			return fmt.Errorf("unmarshal __Map_Bits_int_Entry.key: %w", err_)
 		}
 	}

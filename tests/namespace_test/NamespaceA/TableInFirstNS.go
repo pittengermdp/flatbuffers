@@ -235,7 +235,9 @@ func (rcv_ *TableInFirstNS) Table() flatbuffers.Table {
 	return rcv_._tab
 }
 
-func (rcv_ *TableInFirstNS) FooTable(obj_ *NamespaceA__NamespaceB.TableInNestedNS) *NamespaceA__NamespaceB.TableInNestedNS {
+func (rcv_ *TableInFirstNS) FooTable(
+	obj_ *NamespaceA__NamespaceB.TableInNestedNS,
+) *NamespaceA__NamespaceB.TableInNestedNS {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTableInFirstNSFooTable))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
@@ -288,7 +290,9 @@ func (rcv_ *TableInFirstNS) FooUnion(obj_ *flatbuffers.Table) bool {
 	return false
 }
 
-func (rcv_ *TableInFirstNS) FooStruct(obj_ *NamespaceA__NamespaceB.StructInNestedNS) *NamespaceA__NamespaceB.StructInNestedNS {
+func (rcv_ *TableInFirstNS) FooStruct(
+	obj_ *NamespaceA__NamespaceB.StructInNestedNS,
+) *NamespaceA__NamespaceB.StructInNestedNS {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTableInFirstNSFooStruct))
 	if o_ != 0 {
 		x_ := o_ + rcv_._tab.Pos
@@ -314,7 +318,10 @@ func TableInFirstNSAddFooTable(builder_ *flatbuffers.Builder, fooTableArg_ flatb
 func TableInFirstNSAddFooEnum(builder_ *flatbuffers.Builder, fooEnumArg_ NamespaceA__NamespaceB.EnumInNestedNS) {
 	builder_.PrependInt8Slot(slotTableInFirstNSFooEnum, int8(fooEnumArg_), 0)
 }
-func TableInFirstNSAddFooUnionType(builder_ *flatbuffers.Builder, fooUnionTypeArg_ NamespaceA__NamespaceB.UnionInNestedNS) {
+func TableInFirstNSAddFooUnionType(
+	builder_ *flatbuffers.Builder,
+	fooUnionTypeArg_ NamespaceA__NamespaceB.UnionInNestedNS,
+) {
 	builder_.PrependByteSlot(slotTableInFirstNSFooUnionType, byte(fooUnionTypeArg_), 0)
 }
 func TableInFirstNSAddFooUnion(builder_ *flatbuffers.Builder, fooUnionArg_ flatbuffers.UOffsetT) {

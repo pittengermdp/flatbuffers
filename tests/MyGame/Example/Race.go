@@ -14,24 +14,24 @@ const (
 )
 
 const (
-	nameRaceNone  = "None"
-	nameRaceHuman = "Human"
-	nameRaceDwarf = "Dwarf"
-	nameRaceElf   = "Elf"
+	nameRace0 = "None"
+	nameRace1 = "Human"
+	nameRace2 = "Dwarf"
+	nameRace3 = "Elf"
 )
 
 var EnumNamesRace = map[Race]string{
-	RaceNone:  nameRaceNone,
-	RaceHuman: nameRaceHuman,
-	RaceDwarf: nameRaceDwarf,
-	RaceElf:   nameRaceElf,
+	RaceNone:  nameRace0,
+	RaceHuman: nameRace1,
+	RaceDwarf: nameRace2,
+	RaceElf:   nameRace3,
 }
 
 var EnumValuesRace = map[string]Race{
-	nameRaceNone:  RaceNone,
-	nameRaceHuman: RaceHuman,
-	nameRaceDwarf: RaceDwarf,
-	nameRaceElf:   RaceElf,
+	nameRace0: RaceNone,
+	nameRace1: RaceHuman,
+	nameRace2: RaceDwarf,
+	nameRace3: RaceElf,
 }
 
 func (v_ Race) String() string {

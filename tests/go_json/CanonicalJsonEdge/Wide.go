@@ -12,18 +12,18 @@ const (
 )
 
 const (
-	nameWideZero = "Zero"
-	nameWideOne  = "One"
+	nameWide0 = "Zero"
+	nameWide1 = "One"
 )
 
 var EnumNamesWide = map[Wide]string{
-	WideZero: nameWideZero,
-	WideOne:  nameWideOne,
+	WideZero: nameWide0,
+	WideOne:  nameWide1,
 }
 
 var EnumValuesWide = map[string]Wide{
-	nameWideZero: WideZero,
-	nameWideOne:  WideOne,
+	nameWide0: WideZero,
+	nameWide1: WideOne,
 }
 
 func (v_ Wide) String() string {

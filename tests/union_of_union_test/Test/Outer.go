@@ -18,24 +18,24 @@ const (
 )
 
 const (
-	nameOuterNONE   = "NONE"
-	nameOuterTableA = "TableA"
-	nameOuterTableB = "TableB"
-	nameOuterTableC = "TableC"
+	nameOuter0 = "NONE"
+	nameOuter1 = "TableA"
+	nameOuter2 = "TableB"
+	nameOuter3 = "TableC"
 )
 
 var EnumNamesOuter = map[Outer]string{
-	OuterNONE:   nameOuterNONE,
-	OuterTableA: nameOuterTableA,
-	OuterTableB: nameOuterTableB,
-	OuterTableC: nameOuterTableC,
+	OuterNONE:   nameOuter0,
+	OuterTableA: nameOuter1,
+	OuterTableB: nameOuter2,
+	OuterTableC: nameOuter3,
 }
 
 var EnumValuesOuter = map[string]Outer{
-	nameOuterNONE:   OuterNONE,
-	nameOuterTableA: OuterTableA,
-	nameOuterTableB: OuterTableB,
-	nameOuterTableC: OuterTableC,
+	nameOuter0: OuterNONE,
+	nameOuter1: OuterTableA,
+	nameOuter2: OuterTableB,
+	nameOuter3: OuterTableC,
 }
 
 func (v_ Outer) String() string {
