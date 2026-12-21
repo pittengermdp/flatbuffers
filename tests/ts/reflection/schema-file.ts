@@ -44,7 +44,7 @@ export class SchemaFile implements flatbuffers.IUnpackableObject<SchemaFileT> {
    */
   filename(): string;
   filename(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
-  filename(optionalEncoding?: any): string | Uint8Array {
+  filename(optionalEncoding?: flatbuffers.Encoding): string | Uint8Array {
     const offset = this.bb.__offset(this.bb_pos, 4);
     return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
@@ -59,7 +59,7 @@ export class SchemaFile implements flatbuffers.IUnpackableObject<SchemaFileT> {
   ): string | Uint8Array;
   includedFilenames(
     index: number,
-    optionalEncoding?: any,
+    optionalEncoding?: flatbuffers.Encoding,
   ): string | Uint8Array | null {
     const offset = this.bb.__offset(this.bb_pos, 6);
     return offset

@@ -36,7 +36,7 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
 
   name(): string;
   name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
-  name(optionalEncoding?: any): string | Uint8Array {
+  name(optionalEncoding?: flatbuffers.Encoding): string | Uint8Array {
     const offset = this.bb.__offset(this.bb_pos, 4);
     return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
@@ -130,7 +130,7 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
   ): string | Uint8Array;
   documentation(
     index: number,
-    optionalEncoding?: any,
+    optionalEncoding?: flatbuffers.Encoding,
   ): string | Uint8Array | null {
     const offset = this.bb.__offset(this.bb_pos, 16);
     return offset
@@ -153,7 +153,9 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
   declarationFile(
     optionalEncoding: flatbuffers.Encoding,
   ): string | Uint8Array | null;
-  declarationFile(optionalEncoding?: any): string | Uint8Array | null {
+  declarationFile(
+    optionalEncoding?: flatbuffers.Encoding,
+  ): string | Uint8Array | null {
     const offset = this.bb.__offset(this.bb_pos, 18);
     return offset
       ? this.bb.__string(this.bb_pos + offset, optionalEncoding)

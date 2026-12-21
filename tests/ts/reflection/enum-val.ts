@@ -36,7 +36,7 @@ export class EnumVal implements flatbuffers.IUnpackableObject<EnumValT> {
 
   name(): string;
   name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
-  name(optionalEncoding?: any): string | Uint8Array {
+  name(optionalEncoding?: flatbuffers.Encoding): string | Uint8Array {
     const offset = this.bb.__offset(this.bb_pos, 4);
     return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
@@ -74,7 +74,7 @@ export class EnumVal implements flatbuffers.IUnpackableObject<EnumValT> {
   ): string | Uint8Array;
   documentation(
     index: number,
-    optionalEncoding?: any,
+    optionalEncoding?: flatbuffers.Encoding,
   ): string | Uint8Array | null {
     const offset = this.bb.__offset(this.bb_pos, 12);
     return offset

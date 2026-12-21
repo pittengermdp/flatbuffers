@@ -36,14 +36,14 @@ export class KeyValue implements flatbuffers.IUnpackableObject<KeyValueT> {
 
   key(): string;
   key(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
-  key(optionalEncoding?: any): string | Uint8Array {
+  key(optionalEncoding?: flatbuffers.Encoding): string | Uint8Array {
     const offset = this.bb.__offset(this.bb_pos, 4);
     return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
 
   value(): string | null;
   value(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
-  value(optionalEncoding?: any): string | Uint8Array | null {
+  value(optionalEncoding?: flatbuffers.Encoding): string | Uint8Array | null {
     const offset = this.bb.__offset(this.bb_pos, 6);
     return offset
       ? this.bb.__string(this.bb_pos + offset, optionalEncoding)

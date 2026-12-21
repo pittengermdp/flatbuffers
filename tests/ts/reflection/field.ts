@@ -36,7 +36,7 @@ export class Field implements flatbuffers.IUnpackableObject<FieldT> {
 
   name(): string;
   name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
-  name(optionalEncoding?: any): string | Uint8Array {
+  name(optionalEncoding?: flatbuffers.Encoding): string | Uint8Array {
     const offset = this.bb.__offset(this.bb_pos, 4);
     return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
@@ -187,7 +187,7 @@ export class Field implements flatbuffers.IUnpackableObject<FieldT> {
   ): string | Uint8Array;
   documentation(
     index: number,
-    optionalEncoding?: any,
+    optionalEncoding?: flatbuffers.Encoding,
   ): string | Uint8Array | null {
     const offset = this.bb.__offset(this.bb_pos, 24);
     return offset

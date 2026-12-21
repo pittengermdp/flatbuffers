@@ -19,11 +19,11 @@ export function unionToAnyAmbiguousAliases(
     case "NONE":
       return null;
     case "M1":
-      return accessor(new Monster())! as Monster;
+      return accessor(new Monster());
     case "M2":
-      return accessor(new Monster())! as Monster;
+      return accessor(new Monster());
     case "M3":
-      return accessor(new Monster())! as Monster;
+      return accessor(new Monster());
     default:
       return null;
   }
@@ -38,11 +38,11 @@ export function unionListToAnyAmbiguousAliases(
     case "NONE":
       return null;
     case "M1":
-      return accessor(index, new Monster())! as Monster;
+      return accessor(index, new Monster());
     case "M2":
-      return accessor(index, new Monster())! as Monster;
+      return accessor(index, new Monster());
     case "M3":
-      return accessor(index, new Monster())! as Monster;
+      return accessor(index, new Monster());
     default:
       return null;
   }

@@ -38,7 +38,7 @@ export class D implements flatbuffers.IUnpackableObject<DT> {
     return offset ? this.bb.readInt32(this.bb_pos + offset) : ABC.NONE;
   }
 
-  testUnion<T extends flatbuffers.Table>(obj: any): any | null {
+  testUnion<T extends flatbuffers.Table>(obj: T): T | null {
     const offset = this.bb.__offset(this.bb_pos, 6);
     return offset ? this.bb.__union(obj, this.bb_pos + offset) : null;
   }
@@ -66,7 +66,10 @@ export class D implements flatbuffers.IUnpackableObject<DT> {
       : null;
   }
 
-  testVectorOfUnion(index: number, obj: any): any | null {
+  testVectorOfUnion<T extends flatbuffers.Table>(
+    index: number,
+    obj: T,
+  ): T | null {
     const offset = this.bb.__offset(this.bb_pos, 10);
     return offset
       ? this.bb.__union(obj, this.bb.__vector(this.bb_pos + offset) + index * 4)
@@ -192,7 +195,7 @@ export class D implements flatbuffers.IUnpackableObject<DT> {
           ++targetEnumIndex
         ) {
           const targetEnum = this.testVectorOfUnionType(targetEnumIndex);
-          if (targetEnum === null || ABC[targetEnum!] === "NONE") {
+          if (targetEnum === null || ABC[targetEnum] === "NONE") {
             continue;
           }
 
@@ -232,7 +235,7 @@ export class D implements flatbuffers.IUnpackableObject<DT> {
         ++targetEnumIndex
       ) {
         const targetEnum = this.testVectorOfUnionType(targetEnumIndex);
-        if (targetEnum === null || ABC[targetEnum!] === "NONE") {
+        if (targetEnum === null || ABC[targetEnum] === "NONE") {
           continue;
         }
 
@@ -283,7 +286,7 @@ export class D implements flatbuffers.IUnpackableObject<DT> {
           ++targetEnumIndex
         ) {
           const targetEnum = this.testVectorOfUnionType(targetEnumIndex);
-          if (targetEnum === null || ABC[targetEnum!] === "NONE") {
+          if (targetEnum === null || ABC[targetEnum] === "NONE") {
             continue;
           }
 

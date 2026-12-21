@@ -41,7 +41,7 @@ export declare class Monster implements flatbuffers.IUnpackableObject<MonsterT> 
   color(): Color;
   mutate_color(value: Color): boolean;
   testType(): Any;
-  test<T extends flatbuffers.Table>(obj: any): any | null;
+  test<T extends flatbuffers.Table>(obj: T): T | null;
   test4(index: number, obj?: Test): Test | null;
   test4Length(): number;
   testarrayofstring(index: number): string;
@@ -124,9 +124,9 @@ export declare class Monster implements flatbuffers.IUnpackableObject<MonsterT> 
   vectorOfNonOwningReferences(index: number): bigint | null;
   vectorOfNonOwningReferencesLength(): number;
   anyUniqueType(): AnyUniqueAliases;
-  anyUnique<T extends flatbuffers.Table>(obj: any): any | null;
+  anyUnique<T extends flatbuffers.Table>(obj: T): T | null;
   anyAmbiguousType(): AnyAmbiguousAliases;
-  anyAmbiguous<T extends flatbuffers.Table>(obj: any): any | null;
+  anyAmbiguous<T extends flatbuffers.Table>(obj: T): T | null;
   vectorOfEnums(index: number): Color | null;
   vectorOfEnumsLength(): number;
   vectorOfEnumsArray(): Uint8Array | null;

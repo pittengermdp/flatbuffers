@@ -15,12 +15,15 @@ export declare class Movie implements flatbuffers.IUnpackableObject<MovieT> {
   static bufferHasIdentifier(bb: flatbuffers.ByteBuffer): boolean;
   mainCharacterType(): Character;
   mainCharacter<T extends flatbuffers.Table>(
-    obj: any | string,
-  ): any | string | null;
+    obj: T | string,
+  ): T | string | null;
   charactersType(index: number): Character | null;
   charactersTypeLength(): number;
   charactersTypeArray(): Uint8Array | null;
-  characters(index: number, obj: any | string): any | string | null;
+  characters<T extends flatbuffers.Table>(
+    index: number,
+    obj: T | string,
+  ): T | string | null;
   charactersLength(): number;
   static getFullyQualifiedName(): "Movie";
   static startMovie(builder: flatbuffers.Builder): void;

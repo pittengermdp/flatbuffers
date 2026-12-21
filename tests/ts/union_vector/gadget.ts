@@ -19,9 +19,9 @@ export function unionToGadget(
     case "NONE":
       return null;
     case "FallingTub":
-      return accessor(new FallingTub())! as FallingTub;
+      return accessor(new FallingTub());
     case "HandFan":
-      return accessor(new HandFan())! as HandFan;
+      return accessor(new HandFan());
     default:
       return null;
   }
@@ -39,9 +39,9 @@ export function unionListToGadget(
     case "NONE":
       return null;
     case "FallingTub":
-      return accessor(index, new FallingTub())! as FallingTub;
+      return accessor(index, new FallingTub());
     case "HandFan":
-      return accessor(index, new HandFan())! as HandFan;
+      return accessor(index, new HandFan());
     default:
       return null;
   }

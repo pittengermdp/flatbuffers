@@ -76,7 +76,9 @@ export class Schema implements flatbuffers.IUnpackableObject<SchemaT> {
 
   fileIdent(): string | null;
   fileIdent(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
-  fileIdent(optionalEncoding?: any): string | Uint8Array | null {
+  fileIdent(
+    optionalEncoding?: flatbuffers.Encoding,
+  ): string | Uint8Array | null {
     const offset = this.bb.__offset(this.bb_pos, 8);
     return offset
       ? this.bb.__string(this.bb_pos + offset, optionalEncoding)
@@ -85,7 +87,7 @@ export class Schema implements flatbuffers.IUnpackableObject<SchemaT> {
 
   fileExt(): string | null;
   fileExt(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
-  fileExt(optionalEncoding?: any): string | Uint8Array | null {
+  fileExt(optionalEncoding?: flatbuffers.Encoding): string | Uint8Array | null {
     const offset = this.bb.__offset(this.bb_pos, 10);
     return offset
       ? this.bb.__string(this.bb_pos + offset, optionalEncoding)

@@ -36,7 +36,7 @@ export class RPCCall implements flatbuffers.IUnpackableObject<RPCCallT> {
 
   name(): string;
   name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
-  name(optionalEncoding?: any): string | Uint8Array {
+  name(optionalEncoding?: flatbuffers.Encoding): string | Uint8Array {
     const offset = this.bb.__offset(this.bb_pos, 4);
     return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
@@ -85,7 +85,7 @@ export class RPCCall implements flatbuffers.IUnpackableObject<RPCCallT> {
   ): string | Uint8Array;
   documentation(
     index: number,
-    optionalEncoding?: any,
+    optionalEncoding?: flatbuffers.Encoding,
   ): string | Uint8Array | null {
     const offset = this.bb.__offset(this.bb_pos, 12);
     return offset

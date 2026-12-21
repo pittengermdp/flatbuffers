@@ -10,11 +10,14 @@ export declare class D implements flatbuffers.IUnpackableObject<DT> {
   static getRootAsD(bb: flatbuffers.ByteBuffer, obj?: D): D;
   static getSizePrefixedRootAsD(bb: flatbuffers.ByteBuffer, obj?: D): D;
   testUnionType(): ABC;
-  testUnion<T extends flatbuffers.Table>(obj: any): any | null;
+  testUnion<T extends flatbuffers.Table>(obj: T): T | null;
   testVectorOfUnionType(index: number): ABC | null;
   testVectorOfUnionTypeLength(): number;
   testVectorOfUnionTypeArray(): Int32Array | null;
-  testVectorOfUnion(index: number, obj: any): any | null;
+  testVectorOfUnion<T extends flatbuffers.Table>(
+    index: number,
+    obj: T,
+  ): T | null;
   testVectorOfUnionLength(): number;
   static getFullyQualifiedName(): "UnionUnderlyingType.D";
   static startD(builder: flatbuffers.Builder): void;

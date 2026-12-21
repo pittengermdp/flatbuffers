@@ -29,15 +29,11 @@ export function unionToAny(
     case "NONE":
       return null;
     case "Monster":
-      return accessor(new Monster())! as Monster;
+      return accessor(new Monster());
     case "TestSimpleTableWithEnum":
-      return accessor(
-        new TestSimpleTableWithEnum(),
-      )! as TestSimpleTableWithEnum;
+      return accessor(new TestSimpleTableWithEnum());
     case "MyGame_Example2_Monster":
-      return accessor(
-        new MyGame_Example2_Monster(),
-      )! as MyGame_Example2_Monster;
+      return accessor(new MyGame_Example2_Monster());
     default:
       return null;
   }
@@ -55,17 +51,11 @@ export function unionListToAny(
     case "NONE":
       return null;
     case "Monster":
-      return accessor(index, new Monster())! as Monster;
+      return accessor(index, new Monster());
     case "TestSimpleTableWithEnum":
-      return accessor(
-        index,
-        new TestSimpleTableWithEnum(),
-      )! as TestSimpleTableWithEnum;
+      return accessor(index, new TestSimpleTableWithEnum());
     case "MyGame_Example2_Monster":
-      return accessor(
-        index,
-        new MyGame_Example2_Monster(),
-      )! as MyGame_Example2_Monster;
+      return accessor(index, new MyGame_Example2_Monster());
     default:
       return null;
   }

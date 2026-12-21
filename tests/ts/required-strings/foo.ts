@@ -30,14 +30,14 @@ export class Foo {
 
   strA(): string;
   strA(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
-  strA(optionalEncoding?: any): string | Uint8Array {
+  strA(optionalEncoding?: flatbuffers.Encoding): string | Uint8Array {
     const offset = this.bb.__offset(this.bb_pos, 4);
     return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
 
   strB(): string;
   strB(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
-  strB(optionalEncoding?: any): string | Uint8Array {
+  strB(optionalEncoding?: flatbuffers.Encoding): string | Uint8Array {
     const offset = this.bb.__offset(this.bb_pos, 6);
     return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }

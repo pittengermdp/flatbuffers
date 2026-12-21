@@ -50,8 +50,8 @@ export class Movie implements flatbuffers.IUnpackableObject<MovieT> {
   }
 
   mainCharacter<T extends flatbuffers.Table>(
-    obj: any | string,
-  ): any | string | null {
+    obj: T | string,
+  ): T | string | null {
     const offset = this.bb.__offset(this.bb_pos, 6);
     return offset
       ? this.bb.__union_with_string(obj, this.bb_pos + offset)
@@ -81,7 +81,10 @@ export class Movie implements flatbuffers.IUnpackableObject<MovieT> {
       : null;
   }
 
-  characters(index: number, obj: any | string): any | string | null {
+  characters<T extends flatbuffers.Table>(
+    index: number,
+    obj: T | string,
+  ): T | string | null {
     const offset = this.bb.__offset(this.bb_pos, 10);
     return offset
       ? this.bb.__union_with_string(
@@ -227,7 +230,7 @@ export class Movie implements flatbuffers.IUnpackableObject<MovieT> {
           ++targetEnumIndex
         ) {
           const targetEnum = this.charactersType(targetEnumIndex);
-          if (targetEnum === null || Character[targetEnum!] === "NONE") {
+          if (targetEnum === null || Character[targetEnum] === "NONE") {
             continue;
           }
 
@@ -277,7 +280,7 @@ export class Movie implements flatbuffers.IUnpackableObject<MovieT> {
         ++targetEnumIndex
       ) {
         const targetEnum = this.charactersType(targetEnumIndex);
-        if (targetEnum === null || Character[targetEnum!] === "NONE") {
+        if (targetEnum === null || Character[targetEnum] === "NONE") {
           continue;
         }
 
@@ -335,7 +338,7 @@ export class Movie implements flatbuffers.IUnpackableObject<MovieT> {
           ++targetEnumIndex
         ) {
           const targetEnum = this.charactersType(targetEnumIndex);
-          if (targetEnum === null || Character[targetEnum!] === "NONE") {
+          if (targetEnum === null || Character[targetEnum] === "NONE") {
             continue;
           }
 

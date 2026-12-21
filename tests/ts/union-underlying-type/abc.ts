@@ -21,11 +21,11 @@ export function unionToAbc(
     case "NONE":
       return null;
     case "A":
-      return accessor(new A())! as A;
+      return accessor(new A());
     case "B":
-      return accessor(new B())! as B;
+      return accessor(new B());
     case "C":
-      return accessor(new C())! as C;
+      return accessor(new C());
     default:
       return null;
   }
@@ -40,11 +40,11 @@ export function unionListToAbc(
     case "NONE":
       return null;
     case "A":
-      return accessor(index, new A())! as A;
+      return accessor(index, new A());
     case "B":
-      return accessor(index, new B())! as B;
+      return accessor(index, new B());
     case "C":
-      return accessor(index, new C())! as C;
+      return accessor(index, new C());
     default:
       return null;
   }

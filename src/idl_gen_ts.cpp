@@ -910,11 +910,10 @@ class TsGenerator : public BaseGenerator {
                        });
   }
 
+  // The type of a union accessor's `obj` argument and result. T is the
+  // accessor's own type parameter, `T extends flatbuffers.Table`.
   std::string GenUnionGenericTypeTS(const EnumDef& union_enum) {
-    // TODO: make it work without any
-    // return std::string("T") + (UnionHasStringType(union_enum) ? "|string" :
-    // "");
-    return std::string("any") +
+    return std::string("T") +
            (UnionHasStringType(union_enum) ? "|string" : "");
   }
 
@@ -1283,12 +1282,11 @@ class TsGenerator : public BaseGenerator {
           ret += "    case '" + namer_.Variant(ev) + "': ";
 
           if (IsString(ev.union_type)) {
-            ret += "return " + accessor_str + "'') as string;";
+            ret += "return " + accessor_str + "'');";
           } else if (ev.union_type.base_type == BASE_TYPE_STRUCT) {
             const auto type =
                 AddImport(imports, enum_def, *ev.union_type.struct_def).name;
-            ret += "return " + accessor_str + "new " + type + "())! as " +
-                   type + ";";
+            ret += "return " + accessor_str + "new " + type + "());";
           } else {
             FLATBUFFERS_ASSERT(false);
           }
@@ -1362,7 +1360,7 @@ class TsGenerator : public BaseGenerator {
         ret += "      const targetEnum = this." +
                namer_.Method(field_name, "Type") + "(targetEnumIndex);\n";
         ret += "      if(targetEnum === " + null_keyword_ + " || " + enum_type +
-               "[targetEnum!] === 'NONE') { "
+               "[targetEnum] === 'NONE') { "
                "continue; }\n\n";
         ret += "      const temp = " + conversion_function + "(targetEnum, " +
                field_binded_method + ", targetEnumIndex);\n";
@@ -2456,7 +2454,7 @@ class TsGenerator : public BaseGenerator {
               prefix + "optionalEncoding:flatbuffers.Encoding" + "):" +
               GenTypeName(imports, struct_def, field.value.type, false, has_null_default) +
               "\n";
-          code += prefix + "optionalEncoding?:any";
+          code += prefix + "optionalEncoding?:flatbuffers.Encoding";
         } else {
           code += prefix;
         }
@@ -2553,11 +2551,7 @@ class TsGenerator : public BaseGenerator {
             }
             GenDocComment(field.doc_comment, code_ptr);
             std::string prefix = namer_.Method(field);
-            // TODO: make it work without any
-            // if (is_union) { prefix += "<T extends flatbuffers.Table>"; }
-            if (is_union) {
-              prefix += "";
-            }
+            if (is_union) { prefix += "<T extends flatbuffers.Table>"; }
             prefix += "(index: number";
             if (is_union) {
               const auto union_type =
@@ -2571,7 +2565,7 @@ class TsGenerator : public BaseGenerator {
               code += prefix + "):string\n";
               code += prefix + ",optionalEncoding:flatbuffers.Encoding" +
                       "):" + vectortypename + "\n";
-              code += prefix + ",optionalEncoding?:any";
+              code += prefix + ",optionalEncoding?:flatbuffers.Encoding";
             } else {
               code += prefix;
             }
@@ -2651,11 +2645,7 @@ class TsGenerator : public BaseGenerator {
             }
             GenDocComment(field.doc_comment, code_ptr);
             std::string prefix = namer_.Method(field);
-            // TODO: make it work without any
-            // if (is_union) { prefix += "<T extends flatbuffers.Table>"; }
-            if (is_union) {
-              prefix += "";
-            }
+            if (is_union) { prefix += "<T extends flatbuffers.Table>"; }
             prefix += "(index: number";
             if (is_union) {
               const auto union_type =
@@ -2669,7 +2659,7 @@ class TsGenerator : public BaseGenerator {
               code += prefix + "):string\n";
               code += prefix + ",optionalEncoding:flatbuffers.Encoding" +
                       "):" + vectortypename + "\n";
-              code += prefix + ",optionalEncoding?:any";
+              code += prefix + ",optionalEncoding?:flatbuffers.Encoding";
             } else {
               code += prefix;
             }

@@ -26,17 +26,17 @@ export function unionToCharacter(
     case "NONE":
       return null;
     case "MuLan":
-      return accessor(new Attacker())! as Attacker;
+      return accessor(new Attacker());
     case "Rapunzel":
-      return accessor(new Rapunzel())! as Rapunzel;
+      return accessor(new Rapunzel());
     case "Belle":
-      return accessor(new BookReader())! as BookReader;
+      return accessor(new BookReader());
     case "BookFan":
-      return accessor(new BookReader())! as BookReader;
+      return accessor(new BookReader());
     case "Other":
-      return accessor("") as string;
+      return accessor("");
     case "Unused":
-      return accessor("") as string;
+      return accessor("");
     default:
       return null;
   }
@@ -54,17 +54,17 @@ export function unionListToCharacter(
     case "NONE":
       return null;
     case "MuLan":
-      return accessor(index, new Attacker())! as Attacker;
+      return accessor(index, new Attacker());
     case "Rapunzel":
-      return accessor(index, new Rapunzel())! as Rapunzel;
+      return accessor(index, new Rapunzel());
     case "Belle":
-      return accessor(index, new BookReader())! as BookReader;
+      return accessor(index, new BookReader());
     case "BookFan":
-      return accessor(index, new BookReader())! as BookReader;
+      return accessor(index, new BookReader());
     case "Other":
-      return accessor(index, "") as string;
+      return accessor(index, "");
     case "Unused":
-      return accessor(index, "") as string;
+      return accessor(index, "");
     default:
       return null;
   }
