@@ -401,10 +401,9 @@ export class MovieT implements flatbuffers.IGeneratedObject {
     const obj = new MovieT();
     obj.mainCharacterType = this.mainCharacterType;
     obj.mainCharacter =
-      this.mainCharacter !== null &&
-      typeof (this.mainCharacter as any).clone === "function"
-        ? (this.mainCharacter as any).clone()
-        : this.mainCharacter;
+      this.mainCharacter === null || typeof this.mainCharacter === "string"
+        ? this.mainCharacter
+        : this.mainCharacter.clone();
     obj.charactersType = [...this.charactersType];
     obj.characters = [...this.characters];
     return obj;
@@ -412,11 +411,24 @@ export class MovieT implements flatbuffers.IGeneratedObject {
 
   equals(other: MovieT): boolean {
     if (this.mainCharacterType !== other.mainCharacterType) return false;
-    if (this.mainCharacter !== null && other.mainCharacter !== null) {
-      if (typeof (this.mainCharacter as any).equals === "function") {
-        if (!(this.mainCharacter as any).equals(other.mainCharacter))
-          return false;
-      } else if (this.mainCharacter !== other.mainCharacter) return false;
+    if (this.mainCharacter instanceof AttackerT) {
+      if (
+        !(other.mainCharacter instanceof AttackerT) ||
+        !this.mainCharacter.equals(other.mainCharacter)
+      )
+        return false;
+    } else if (this.mainCharacter instanceof BookReaderT) {
+      if (
+        !(other.mainCharacter instanceof BookReaderT) ||
+        !this.mainCharacter.equals(other.mainCharacter)
+      )
+        return false;
+    } else if (this.mainCharacter instanceof RapunzelT) {
+      if (
+        !(other.mainCharacter instanceof RapunzelT) ||
+        !this.mainCharacter.equals(other.mainCharacter)
+      )
+        return false;
     } else if (this.mainCharacter !== other.mainCharacter) return false;
     if (this.charactersType.length !== other.charactersType.length)
       return false;

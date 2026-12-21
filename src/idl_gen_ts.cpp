@@ -1401,6 +1401,29 @@ class TsGenerator : public BaseGenerator {
            " : " + false_val + ")";
   }
 
+  // `accessor()?.unpack()`, which is null (or undefined) when the struct or
+  // table is absent.
+  std::string GenUnpackStructAccessor(const std::string& accessor) {
+    return accessor + "?.unpack()" +
+           (null_keyword_ == "null" ? " ?? null" : "");
+  }
+
+  // The distinct *T class names of a union's table and struct members, as the
+  // Object API type of the union names them.
+  std::vector<std::string> UnionObjApiClassNames(import_set& imports,
+                                                 const StructDef& dependent,
+                                                 const EnumDef& union_enum) {
+    std::set<std::string> names;
+    for (auto it = union_enum.Vals().begin(); it != union_enum.Vals().end();
+         ++it) {
+      const auto& ev = **it;
+      if (ev.IsZero() || IsString(ev.union_type)) continue;
+      names.insert(
+          AddImport(imports, dependent, *ev.union_type.struct_def).object_name);
+    }
+    return std::vector<std::string>(names.begin(), names.end());
+  }
+
   std::string GenStructMemberValueTS(const StructDef& struct_def,
                                      const std::string& prefix,
                                      const std::string& delimiter,
@@ -1552,12 +1575,19 @@ class TsGenerator : public BaseGenerator {
       // BASE_TYPE_UTYPE here because the union value field handles the check.
       if (!struct_def.fixed && field.IsRequired() &&
           field.value.type.base_type != BASE_TYPE_UTYPE) {
-        pack_func_required_checks +=
-            "  if (this." + namer_.Field(field) + " === null || this." +
-            namer_.Field(field) + " === undefined) {\n" +
-            "    throw new Error('Required field \"" + field.name +
-            "\" is not set');\n  }\n";
+        // A vector's *T type is an array that defaults to [], never null, so
+        // only strings, tables, structs and unions are checked. The check
+        // narrows the field, so the packing below needs no conditional.
+        if (!IsVector(field.value.type)) {
+          pack_func_required_checks +=
+              "  if (this." + namer_.Field(field) + " === " + null_keyword_ +
+              ") {\n" + "    throw new Error('Required field \"" +
+              field.name + "\" is not set');\n  }\n";
+        }
       }
+      const bool required_checked = !struct_def.fixed &&
+                                    field.IsRequired() &&
+                                    !IsVector(field.value.type);
 
       std::string field_val;
       std::string field_type;
@@ -1581,9 +1611,13 @@ class TsGenerator : public BaseGenerator {
         if (field.value.type.base_type != BASE_TYPE_STRING) {
           field_offset_val = "this." + namer_.Field(field);
         } else {
-          field_offset_decl = GenNullCheckConditional(
-              "this." + namer_.Field(field),
-              "builder.createString(this." + field_field + "!)", "0");
+          const std::string create_string =
+              "builder.createString(this." + field_field + ")";
+          field_offset_decl =
+              required_checked
+                  ? create_string
+                  : GenNullCheckConditional("this." + namer_.Field(field),
+                                            create_string, "0");
         }
       }
 
@@ -1597,11 +1631,14 @@ class TsGenerator : public BaseGenerator {
 
             const std::string field_accessor =
                 "this." + namer_.Method(field) + "()";
-            field_val = GenNullCheckConditional(
-                field_accessor, field_accessor + "!.unpack()", null_keyword_);
-            auto packing = GenNullCheckConditional(
-                "this." + field_field,
-                "this." + field_field + "!.pack(builder)", "0");
+            field_val = GenUnpackStructAccessor(field_accessor);
+            const std::string pack_call =
+                "this." + field_field + ".pack(builder)";
+            auto packing =
+                required_checked
+                    ? pack_call
+                    : GenNullCheckConditional("this." + field_field, pack_call,
+                                              "0");
 
             if (sd.fixed) {
               field_offset_val = std::move(packing);
@@ -1636,8 +1673,9 @@ class TsGenerator : public BaseGenerator {
                 if (sd.fixed) {
                   field_offset_decl =
                       "builder.createStructOffsetList(this." + field_field +
-                      ", " + AddImport(imports, struct_def, struct_def).name +
-                      "." + namer_.Method("start", field, "Vector") + ")";
+                      ", (b, n) => { " +
+                      AddImport(imports, struct_def, struct_def).name + "." +
+                      namer_.Method("start", field, "Vector") + "(b, n); })";
                 } else {
                   field_offset_decl =
                       AddImport(imports, struct_def, struct_def).name + "." +
@@ -1920,8 +1958,9 @@ class TsGenerator : public BaseGenerator {
                 if (sd.fixed) {
                   field_offset_decl =
                       "builder.createStructOffsetList(this." + field_field +
-                      ", " + AddImport(imports, struct_def, struct_def).name +
-                      "." + namer_.Method("start", field, "Vector") + ")";
+                      ", (b, n) => { " +
+                      AddImport(imports, struct_def, struct_def).name + "." +
+                      namer_.Method("start", field, "Vector") + "(b, n); })";
                 } else {
                   field_offset_decl =
                       AddImport(imports, struct_def, struct_def).name + "." +
@@ -2075,8 +2114,8 @@ class TsGenerator : public BaseGenerator {
     obj_api_class += constructor_func;
     obj_api_class += pack_func_prototype + pack_func_required_checks +
                      pack_func_offset_decl + pack_func_create_call + "\n}";
-    obj_api_class += GenCloneMethodTS(struct_def);
-    obj_api_class += GenEqualsMethodTS(struct_def);
+    obj_api_class += GenCloneMethodTS(struct_def, imports);
+    obj_api_class += GenEqualsMethodTS(struct_def, imports);
 
     obj_api_class += "\n}\n";
 
@@ -2096,7 +2135,8 @@ class TsGenerator : public BaseGenerator {
   // Scalar and string fields are copied by value; nested *T objects are cloned
   // recursively; vector fields are shallow-copied for scalars/strings and
   // element-cloned for struct vectors.
-  std::string GenCloneMethodTS(const StructDef& struct_def) {
+  std::string GenCloneMethodTS(const StructDef& struct_def,
+                               import_set& imports) {
     const auto class_name = GetTypeName(struct_def, /*object_api=*/true);
     std::string ret = "\n\nclone(): " + class_name + " {\n";
     ret += "  const obj = new " + class_name + "();\n";
@@ -2114,13 +2154,22 @@ class TsGenerator : public BaseGenerator {
         ret += "  obj." + ff + " = this." + ff + ";\n";
       } else if (base == BASE_TYPE_STRUCT) {
         // Nested *T struct: recursive clone or null
-        ret += "  obj." + ff + " = this." + ff + " !== null ? this." + ff +
-               "!.clone() : null;\n";
+        ret += "  obj." + ff + " = this." + ff + " !== " + null_keyword_ +
+               " ? this." + ff + ".clone() : " + null_keyword_ + ";\n";
       } else if (base == BASE_TYPE_UNION) {
-        // Union value: handled as object that may have clone()
-        ret += "  obj." + ff + " = this." + ff + " !== null && " +
-               "typeof (this." + ff + " as any).clone === 'function'" +
-               " ? (this." + ff + " as any).clone() : this." + ff + ";\n";
+        // Union value: every member *T class has clone(); a string member is
+        // copied by value.
+        const auto& union_enum = *field.value.type.enum_def;
+        if (UnionObjApiClassNames(imports, struct_def, union_enum).empty()) {
+          ret += "  obj." + ff + " = this." + ff + ";\n";
+        } else {
+          std::string by_value = "this." + ff + " === " + null_keyword_;
+          if (UnionHasStringType(union_enum)) {
+            by_value += " || typeof this." + ff + " === 'string'";
+          }
+          ret += "  obj." + ff + " = " + by_value + " ? this." + ff +
+                 " : this." + ff + ".clone();\n";
+        }
       } else if (base == BASE_TYPE_VECTOR || base == BASE_TYPE_ARRAY) {
         if (IsMapField(field)) {
           // Map: shallow copy via new Map(this.field)
@@ -2151,7 +2200,8 @@ class TsGenerator : public BaseGenerator {
   // Generates an equals() method for a *T Object API class.
   // Scalar fields: ===; nested *T objects: recursive equals(); arrays: length
   // + element comparison.
-  std::string GenEqualsMethodTS(const StructDef& struct_def) {
+  std::string GenEqualsMethodTS(const StructDef& struct_def,
+                                import_set& imports) {
     const auto class_name = GetTypeName(struct_def, /*object_api=*/true);
     std::string ret = "\n\nequals(other: " + class_name + "): boolean {\n";
 
@@ -2164,7 +2214,13 @@ class TsGenerator : public BaseGenerator {
       const auto base = field.value.type.base_type;
 
       if (IsScalar(base) || IsString(field.value.type)) {
-        if (IsFloat(base)) {
+        // An enum with a single value is a type with one member, so `!==`
+        // between two of them type-checks as always false although a buffer
+        // can hold other values; Object.is() compares the values themselves.
+        const bool single_value_enum =
+            field.value.type.enum_def &&
+            field.value.type.enum_def->Vals().size() == 1;
+        if (IsFloat(base) || single_value_enum) {
           // Use Object.is() for floats so NaN === NaN is true.
           ret += "  if (!Object.is(this." + ff + ", other." + ff +
                  ")) return false;\n";
@@ -2172,19 +2228,26 @@ class TsGenerator : public BaseGenerator {
           ret += "  if (this." + ff + " !== other." + ff + ") return false;\n";
         }
       } else if (base == BASE_TYPE_STRUCT) {
-        ret += "  if (this." + ff + " !== null && other." + ff + " !== null) {\n";
-        ret += "    if (!this." + ff + "!.equals(other." + ff + "!)) return false;\n";
+        ret += "  if (this." + ff + " !== " + null_keyword_ + " && other." +
+               ff + " !== " + null_keyword_ + ") {\n";
+        ret += "    if (!this." + ff + ".equals(other." + ff +
+               ")) return false;\n";
         ret += "  } else if (this." + ff + " !== other." + ff + ") return false;\n";
       } else if (base == BASE_TYPE_UNION) {
-        // Compare union values: use equals() if available, else ===
-        ret += "  if (this." + ff + " !== null && other." + ff + " !== null) {\n";
-        ret += "    if (typeof (this." + ff +
-               " as any).equals === 'function') {\n";
-        ret += "      if (!(this." + ff + " as any).equals(other." + ff +
-               ")) return false;\n";
-        ret += "    } else if (this." + ff + " !== other." + ff +
-               ") return false;\n";
-        ret += "  } else if (this." + ff + " !== other." + ff + ") return false;\n";
+        // A *T member is compared with equals() against the same class;
+        // strings and null are compared with ===.
+        const auto classes = UnionObjApiClassNames(
+            imports, struct_def, *field.value.type.enum_def);
+        std::string chain = "  ";
+        for (const auto& cls : classes) {
+          chain += "if (this." + ff + " instanceof " + cls + ") {\n";
+          chain += "    if (!(other." + ff + " instanceof " + cls +
+                   ") || !this." + ff + ".equals(other." + ff +
+                   ")) return false;\n";
+          chain += "  } else ";
+        }
+        chain += "if (this." + ff + " !== other." + ff + ") return false;\n";
+        ret += chain;
       } else if (base == BASE_TYPE_VECTOR || base == BASE_TYPE_ARRAY) {
         if (IsMapField(field)) {
           // Map: compare size then check each key/value pair.
@@ -2208,9 +2271,7 @@ class TsGenerator : public BaseGenerator {
           if (vectortype.base_type == BASE_TYPE_STRUCT) {
             ret += "  for (let i = 0; i < this." + ff + ".length; i++) {\n";
             ret += "    const a = this." + ff + "[i]; const b = other." + ff + "[i];\n";
-            ret += "    if (a !== null && b !== null) {\n";
-            ret += "      if (!a.equals(b)) return false;\n";
-            ret += "    } else if (a !== b) return false;\n";
+            ret += "    if (!a.equals(b)) return false;\n";
             ret += "  }\n";
           } else {
             ret += "  for (let i = 0; i < this." + ff + ".length; i++) {\n";
@@ -2257,10 +2318,7 @@ class TsGenerator : public BaseGenerator {
         ret += "    t." + ff + " = this." + field_method + "();\n";
       } else if (base == BASE_TYPE_STRUCT) {
         const std::string field_accessor = "this." + field_method + "()";
-        ret += "    t." + ff + " = " +
-               GenNullCheckConditional(field_accessor,
-                                       field_accessor + "!.unpack()",
-                                       null_keyword_) +
+        ret += "    t." + ff + " = " + GenUnpackStructAccessor(field_accessor) +
                ";\n";
       } else if (base == BASE_TYPE_VECTOR || base == BASE_TYPE_ARRAY) {
         auto vectortype = field.value.type.VectorType();

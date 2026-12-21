@@ -189,10 +189,10 @@ var KeyValueT = class _KeyValueT {
     this.value = value;
   }
   pack(builder) {
-    if (this.key === null || this.key === void 0) {
+    if (this.key === null) {
       throw new Error('Required field "key" is not set');
     }
-    const key = this.key !== null ? builder.createString(this.key) : 0;
+    const key = builder.createString(this.key);
     const value = this.value !== null ? builder.createString(this.value) : 0;
     return KeyValue.createKeyValue(builder, key, value);
   }
@@ -232,7 +232,7 @@ var Type = class _Type {
   }
   baseType() {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? this.bb.readInt8(this.bb_pos + offset) : BaseType.None;
+    return offset ? flatbuffers2.toEnum(BaseType, this.bb.readInt8(this.bb_pos + offset)) : BaseType.None;
   }
   mutate_base_type(value) {
     const offset = this.bb.__offset(this.bb_pos, 4);
@@ -244,7 +244,7 @@ var Type = class _Type {
   }
   element() {
     const offset = this.bb.__offset(this.bb_pos, 6);
-    return offset ? this.bb.readInt8(this.bb_pos + offset) : BaseType.None;
+    return offset ? flatbuffers2.toEnum(BaseType, this.bb.readInt8(this.bb_pos + offset)) : BaseType.None;
   }
   mutate_element(value) {
     const offset = this.bb.__offset(this.bb_pos, 6);
@@ -521,12 +521,12 @@ var EnumVal = class _EnumVal {
     return offset;
   }
   unpack() {
-    return new EnumValT(this.name(), this.value(), this.unionType() !== null ? this.unionType().unpack() : null, this.bb.createScalarList(this.documentation.bind(this), this.documentationLength()), this.bb.createObjList(this.attributes.bind(this), this.attributesLength()));
+    return new EnumValT(this.name(), this.value(), this.unionType()?.unpack() ?? null, this.bb.createScalarList(this.documentation.bind(this), this.documentationLength()), this.bb.createObjList(this.attributes.bind(this), this.attributesLength()));
   }
   unpackTo(_o) {
     _o.name = this.name();
     _o.value = this.value();
-    _o.unionType = this.unionType() !== null ? this.unionType().unpack() : null;
+    _o.unionType = this.unionType()?.unpack() ?? null;
     _o.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
     _o.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
   }
@@ -540,7 +540,7 @@ var EnumVal = class _EnumVal {
       t.value = this.value();
     }
     if (fieldSet.has("union_type")) {
-      t.unionType = this.unionType() !== null ? this.unionType().unpack() : null;
+      t.unionType = this.unionType()?.unpack() ?? null;
     }
     if (fieldSet.has("documentation")) {
       t.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
@@ -560,10 +560,10 @@ var EnumValT = class _EnumValT {
     this.attributes = attributes;
   }
   pack(builder) {
-    if (this.name === null || this.name === void 0) {
+    if (this.name === null) {
       throw new Error('Required field "name" is not set');
     }
-    const name = this.name !== null ? builder.createString(this.name) : 0;
+    const name = builder.createString(this.name);
     const unionType = this.unionType !== null ? this.unionType.pack(builder) : 0;
     const documentation = EnumVal.createDocumentationVector(builder, builder.createObjectOffsetList(this.documentation));
     const attributes = EnumVal.createAttributesVector(builder, builder.createObjectOffsetList(this.attributes));
@@ -605,10 +605,7 @@ var EnumValT = class _EnumValT {
     for (let i = 0; i < this.attributes.length; i++) {
       const a = this.attributes[i];
       const b = other.attributes[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     return true;
@@ -746,13 +743,13 @@ var Enum = class _Enum {
     return offset;
   }
   unpack() {
-    return new EnumT(this.name(), this.bb.createObjList(this.values.bind(this), this.valuesLength()), this.isUnion(), this.underlyingType() !== null ? this.underlyingType().unpack() : null, this.bb.createObjList(this.attributes.bind(this), this.attributesLength()), this.bb.createScalarList(this.documentation.bind(this), this.documentationLength()), this.declarationFile());
+    return new EnumT(this.name(), this.bb.createObjList(this.values.bind(this), this.valuesLength()), this.isUnion(), this.underlyingType()?.unpack() ?? null, this.bb.createObjList(this.attributes.bind(this), this.attributesLength()), this.bb.createScalarList(this.documentation.bind(this), this.documentationLength()), this.declarationFile());
   }
   unpackTo(_o) {
     _o.name = this.name();
     _o.values = this.bb.createObjList(this.values.bind(this), this.valuesLength());
     _o.isUnion = this.isUnion();
-    _o.underlyingType = this.underlyingType() !== null ? this.underlyingType().unpack() : null;
+    _o.underlyingType = this.underlyingType()?.unpack() ?? null;
     _o.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
     _o.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
     _o.declarationFile = this.declarationFile();
@@ -770,7 +767,7 @@ var Enum = class _Enum {
       t.isUnion = this.isUnion();
     }
     if (fieldSet.has("underlying_type")) {
-      t.underlyingType = this.underlyingType() !== null ? this.underlyingType().unpack() : null;
+      t.underlyingType = this.underlyingType()?.unpack() ?? null;
     }
     if (fieldSet.has("attributes")) {
       t.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
@@ -795,18 +792,15 @@ var EnumT = class _EnumT {
     this.declarationFile = declarationFile;
   }
   pack(builder) {
-    if (this.name === null || this.name === void 0) {
+    if (this.name === null) {
       throw new Error('Required field "name" is not set');
     }
-    if (this.values === null || this.values === void 0) {
-      throw new Error('Required field "values" is not set');
-    }
-    if (this.underlyingType === null || this.underlyingType === void 0) {
+    if (this.underlyingType === null) {
       throw new Error('Required field "underlying_type" is not set');
     }
-    const name = this.name !== null ? builder.createString(this.name) : 0;
+    const name = builder.createString(this.name);
     const values = Enum.createValuesVector(builder, builder.createObjectOffsetList(this.values));
-    const underlyingType = this.underlyingType !== null ? this.underlyingType.pack(builder) : 0;
+    const underlyingType = this.underlyingType.pack(builder);
     const attributes = Enum.createAttributesVector(builder, builder.createObjectOffsetList(this.attributes));
     const documentation = Enum.createDocumentationVector(builder, builder.createObjectOffsetList(this.documentation));
     const declarationFile = this.declarationFile !== null ? builder.createString(this.declarationFile) : 0;
@@ -839,10 +833,7 @@ var EnumT = class _EnumT {
     for (let i = 0; i < this.values.length; i++) {
       const a = this.values[i];
       const b = other.values[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.isUnion !== other.isUnion)
@@ -857,10 +848,7 @@ var EnumT = class _EnumT {
     for (let i = 0; i < this.attributes.length; i++) {
       const a = this.attributes[i];
       const b = other.attributes[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.documentation.length !== other.documentation.length)
@@ -1119,11 +1107,11 @@ var Field = class _Field {
     return offset;
   }
   unpack() {
-    return new FieldT(this.name(), this.type() !== null ? this.type().unpack() : null, this.id(), this.offset(), this.defaultInteger(), this.defaultReal(), this.deprecated(), this.required(), this.key(), this.bb.createObjList(this.attributes.bind(this), this.attributesLength()), this.bb.createScalarList(this.documentation.bind(this), this.documentationLength()), this.optional(), this.padding(), this.offset64());
+    return new FieldT(this.name(), this.type()?.unpack() ?? null, this.id(), this.offset(), this.defaultInteger(), this.defaultReal(), this.deprecated(), this.required(), this.key(), this.bb.createObjList(this.attributes.bind(this), this.attributesLength()), this.bb.createScalarList(this.documentation.bind(this), this.documentationLength()), this.optional(), this.padding(), this.offset64());
   }
   unpackTo(_o) {
     _o.name = this.name();
-    _o.type = this.type() !== null ? this.type().unpack() : null;
+    _o.type = this.type()?.unpack() ?? null;
     _o.id = this.id();
     _o.offset = this.offset();
     _o.defaultInteger = this.defaultInteger();
@@ -1144,7 +1132,7 @@ var Field = class _Field {
       t.name = this.name();
     }
     if (fieldSet.has("type")) {
-      t.type = this.type() !== null ? this.type().unpack() : null;
+      t.type = this.type()?.unpack() ?? null;
     }
     if (fieldSet.has("id")) {
       t.id = this.id();
@@ -1203,14 +1191,14 @@ var FieldT = class _FieldT {
     this.offset64 = offset64;
   }
   pack(builder) {
-    if (this.name === null || this.name === void 0) {
+    if (this.name === null) {
       throw new Error('Required field "name" is not set');
     }
-    if (this.type === null || this.type === void 0) {
+    if (this.type === null) {
       throw new Error('Required field "type" is not set');
     }
-    const name = this.name !== null ? builder.createString(this.name) : 0;
-    const type = this.type !== null ? this.type.pack(builder) : 0;
+    const name = builder.createString(this.name);
+    const type = this.type.pack(builder);
     const attributes = Field.createAttributesVector(builder, builder.createObjectOffsetList(this.attributes));
     const documentation = Field.createDocumentationVector(builder, builder.createObjectOffsetList(this.documentation));
     Field.startField(builder);
@@ -1275,10 +1263,7 @@ var FieldT = class _FieldT {
     for (let i = 0; i < this.attributes.length; i++) {
       const a = this.attributes[i];
       const b = other.attributes[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.documentation.length !== other.documentation.length)
@@ -1517,13 +1502,10 @@ var Object_T = class _Object_T {
     this.declarationFile = declarationFile;
   }
   pack(builder) {
-    if (this.name === null || this.name === void 0) {
+    if (this.name === null) {
       throw new Error('Required field "name" is not set');
     }
-    if (this.fields === null || this.fields === void 0) {
-      throw new Error('Required field "fields" is not set');
-    }
-    const name = this.name !== null ? builder.createString(this.name) : 0;
+    const name = builder.createString(this.name);
     const fields = Object_.createFieldsVector(builder, builder.createObjectOffsetList(this.fields));
     const attributes = Object_.createAttributesVector(builder, builder.createObjectOffsetList(this.attributes));
     const documentation = Object_.createDocumentationVector(builder, builder.createObjectOffsetList(this.documentation));
@@ -1550,10 +1532,7 @@ var Object_T = class _Object_T {
     for (let i = 0; i < this.fields.length; i++) {
       const a = this.fields[i];
       const b = other.fields[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.isStruct !== other.isStruct)
@@ -1567,10 +1546,7 @@ var Object_T = class _Object_T {
     for (let i = 0; i < this.attributes.length; i++) {
       const a = this.attributes[i];
       const b = other.attributes[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.documentation.length !== other.documentation.length)
@@ -1681,12 +1657,12 @@ var RPCCall = class _RPCCall {
     return offset;
   }
   unpack() {
-    return new RPCCallT(this.name(), this.request() !== null ? this.request().unpack() : null, this.response() !== null ? this.response().unpack() : null, this.bb.createObjList(this.attributes.bind(this), this.attributesLength()), this.bb.createScalarList(this.documentation.bind(this), this.documentationLength()));
+    return new RPCCallT(this.name(), this.request()?.unpack() ?? null, this.response()?.unpack() ?? null, this.bb.createObjList(this.attributes.bind(this), this.attributesLength()), this.bb.createScalarList(this.documentation.bind(this), this.documentationLength()));
   }
   unpackTo(_o) {
     _o.name = this.name();
-    _o.request = this.request() !== null ? this.request().unpack() : null;
-    _o.response = this.response() !== null ? this.response().unpack() : null;
+    _o.request = this.request()?.unpack() ?? null;
+    _o.response = this.response()?.unpack() ?? null;
     _o.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
     _o.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
   }
@@ -1697,10 +1673,10 @@ var RPCCall = class _RPCCall {
       t.name = this.name();
     }
     if (fieldSet.has("request")) {
-      t.request = this.request() !== null ? this.request().unpack() : null;
+      t.request = this.request()?.unpack() ?? null;
     }
     if (fieldSet.has("response")) {
-      t.response = this.response() !== null ? this.response().unpack() : null;
+      t.response = this.response()?.unpack() ?? null;
     }
     if (fieldSet.has("attributes")) {
       t.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
@@ -1720,18 +1696,18 @@ var RPCCallT = class _RPCCallT {
     this.documentation = documentation;
   }
   pack(builder) {
-    if (this.name === null || this.name === void 0) {
+    if (this.name === null) {
       throw new Error('Required field "name" is not set');
     }
-    if (this.request === null || this.request === void 0) {
+    if (this.request === null) {
       throw new Error('Required field "request" is not set');
     }
-    if (this.response === null || this.response === void 0) {
+    if (this.response === null) {
       throw new Error('Required field "response" is not set');
     }
-    const name = this.name !== null ? builder.createString(this.name) : 0;
-    const request = this.request !== null ? this.request.pack(builder) : 0;
-    const response = this.response !== null ? this.response.pack(builder) : 0;
+    const name = builder.createString(this.name);
+    const request = this.request.pack(builder);
+    const response = this.response.pack(builder);
     const attributes = RPCCall.createAttributesVector(builder, builder.createObjectOffsetList(this.attributes));
     const documentation = RPCCall.createDocumentationVector(builder, builder.createObjectOffsetList(this.documentation));
     RPCCall.startRPCCall(builder);
@@ -1769,10 +1745,7 @@ var RPCCallT = class _RPCCallT {
     for (let i = 0; i < this.attributes.length; i++) {
       const a = this.attributes[i];
       const b = other.attributes[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.documentation.length !== other.documentation.length)
@@ -1877,10 +1850,10 @@ var SchemaFileT = class _SchemaFileT {
     this.includedFilenames = includedFilenames;
   }
   pack(builder) {
-    if (this.filename === null || this.filename === void 0) {
+    if (this.filename === null) {
       throw new Error('Required field "filename" is not set');
     }
-    const filename = this.filename !== null ? builder.createString(this.filename) : 0;
+    const filename = builder.createString(this.filename);
     const includedFilenames = SchemaFile.createIncludedFilenamesVector(builder, builder.createObjectOffsetList(this.includedFilenames));
     return SchemaFile.createSchemaFile(builder, filename, includedFilenames);
   }
@@ -2059,10 +2032,10 @@ var ServiceT = class _ServiceT {
     this.declarationFile = declarationFile;
   }
   pack(builder) {
-    if (this.name === null || this.name === void 0) {
+    if (this.name === null) {
       throw new Error('Required field "name" is not set');
     }
-    const name = this.name !== null ? builder.createString(this.name) : 0;
+    const name = builder.createString(this.name);
     const calls = Service.createCallsVector(builder, builder.createObjectOffsetList(this.calls));
     const attributes = Service.createAttributesVector(builder, builder.createObjectOffsetList(this.attributes));
     const documentation = Service.createDocumentationVector(builder, builder.createObjectOffsetList(this.documentation));
@@ -2086,10 +2059,7 @@ var ServiceT = class _ServiceT {
     for (let i = 0; i < this.calls.length; i++) {
       const a = this.calls[i];
       const b = other.calls[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.attributes.length !== other.attributes.length)
@@ -2097,10 +2067,7 @@ var ServiceT = class _ServiceT {
     for (let i = 0; i < this.attributes.length; i++) {
       const a = this.attributes[i];
       const b = other.attributes[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.documentation.length !== other.documentation.length)
@@ -2279,14 +2246,14 @@ var Schema = class _Schema {
     builder.finish(offset, "BFBS", true);
   }
   unpack() {
-    return new SchemaT(this.bb.createObjList(this.objects.bind(this), this.objectsLength()), this.bb.createObjList(this.enums.bind(this), this.enumsLength()), this.fileIdent(), this.fileExt(), this.rootTable() !== null ? this.rootTable().unpack() : null, this.bb.createObjList(this.services.bind(this), this.servicesLength()), this.advancedFeatures(), this.bb.createObjList(this.fbsFiles.bind(this), this.fbsFilesLength()));
+    return new SchemaT(this.bb.createObjList(this.objects.bind(this), this.objectsLength()), this.bb.createObjList(this.enums.bind(this), this.enumsLength()), this.fileIdent(), this.fileExt(), this.rootTable()?.unpack() ?? null, this.bb.createObjList(this.services.bind(this), this.servicesLength()), this.advancedFeatures(), this.bb.createObjList(this.fbsFiles.bind(this), this.fbsFilesLength()));
   }
   unpackTo(_o) {
     _o.objects = this.bb.createObjList(this.objects.bind(this), this.objectsLength());
     _o.enums = this.bb.createObjList(this.enums.bind(this), this.enumsLength());
     _o.fileIdent = this.fileIdent();
     _o.fileExt = this.fileExt();
-    _o.rootTable = this.rootTable() !== null ? this.rootTable().unpack() : null;
+    _o.rootTable = this.rootTable()?.unpack() ?? null;
     _o.services = this.bb.createObjList(this.services.bind(this), this.servicesLength());
     _o.advancedFeatures = this.advancedFeatures();
     _o.fbsFiles = this.bb.createObjList(this.fbsFiles.bind(this), this.fbsFilesLength());
@@ -2307,7 +2274,7 @@ var Schema = class _Schema {
       t.fileExt = this.fileExt();
     }
     if (fieldSet.has("root_table")) {
-      t.rootTable = this.rootTable() !== null ? this.rootTable().unpack() : null;
+      t.rootTable = this.rootTable()?.unpack() ?? null;
     }
     if (fieldSet.has("services")) {
       t.services = this.bb.createObjList(this.services.bind(this), this.servicesLength());
@@ -2333,12 +2300,6 @@ var SchemaT = class _SchemaT {
     this.fbsFiles = fbsFiles;
   }
   pack(builder) {
-    if (this.objects === null || this.objects === void 0) {
-      throw new Error('Required field "objects" is not set');
-    }
-    if (this.enums === null || this.enums === void 0) {
-      throw new Error('Required field "enums" is not set');
-    }
     const objects = Schema.createObjectsVector(builder, builder.createObjectOffsetList(this.objects));
     const enums = Schema.createEnumsVector(builder, builder.createObjectOffsetList(this.enums));
     const fileIdent = this.fileIdent !== null ? builder.createString(this.fileIdent) : 0;
@@ -2375,10 +2336,7 @@ var SchemaT = class _SchemaT {
     for (let i = 0; i < this.objects.length; i++) {
       const a = this.objects[i];
       const b = other.objects[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.enums.length !== other.enums.length)
@@ -2386,10 +2344,7 @@ var SchemaT = class _SchemaT {
     for (let i = 0; i < this.enums.length; i++) {
       const a = this.enums[i];
       const b = other.enums[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.fileIdent !== other.fileIdent)
@@ -2406,10 +2361,7 @@ var SchemaT = class _SchemaT {
     for (let i = 0; i < this.services.length; i++) {
       const a = this.services[i];
       const b = other.services[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.advancedFeatures !== other.advancedFeatures)
@@ -2419,10 +2371,7 @@ var SchemaT = class _SchemaT {
     for (let i = 0; i < this.fbsFiles.length; i++) {
       const a = this.fbsFiles[i];
       const b = other.fbsFiles[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     return true;
@@ -2508,7 +2457,7 @@ var Object_2 = class _Object_ {
   }
   enum_() {
     const offset = this.bb.__offset(this.bb_pos, 10);
-    return offset ? this.bb.readInt32(this.bb_pos + offset) : class_2.new_;
+    return offset ? flatbuffers11.toEnum(class_2, this.bb.readInt32(this.bb_pos + offset)) : class_2.new_;
   }
   mutate_enum(value) {
     const offset = this.bb.__offset(this.bb_pos, 10);
@@ -2520,7 +2469,7 @@ var Object_2 = class _Object_ {
   }
   enum2() {
     const offset = this.bb.__offset(this.bb_pos, 12);
-    return offset ? this.bb.readInt32(this.bb_pos + offset) : class_.arguments_;
+    return offset ? flatbuffers11.toEnum(class_, this.bb.readInt32(this.bb_pos + offset)) : class_.arguments_;
   }
   mutate_enum2(value) {
     const offset = this.bb.__offset(this.bb_pos, 12);
@@ -2532,7 +2481,7 @@ var Object_2 = class _Object_ {
   }
   enum3() {
     const offset = this.bb.__offset(this.bb_pos, 14);
-    return offset ? this.bb.readInt32(this.bb_pos + offset) : Abc.a;
+    return offset ? flatbuffers11.toEnum(Abc, this.bb.readInt32(this.bb_pos + offset)) : Abc.a;
   }
   mutate_enum3(value) {
     const offset = this.bb.__offset(this.bb_pos, 14);
@@ -2578,7 +2527,7 @@ var Object_2 = class _Object_ {
     return offset;
   }
   unpack() {
-    return new Object_T2(this.return_(), this.if_(), this.switch_(), this.enum_(), this.enum2(), this.enum3(), this.reflect() !== null ? this.reflect().unpack() : null);
+    return new Object_T2(this.return_(), this.if_(), this.switch_(), this.enum_(), this.enum2(), this.enum3(), this.reflect()?.unpack() ?? null);
   }
   unpackTo(_o) {
     _o.return_ = this.return_();
@@ -2587,7 +2536,7 @@ var Object_2 = class _Object_ {
     _o.enum_ = this.enum_();
     _o.enum2 = this.enum2();
     _o.enum3 = this.enum3();
-    _o.reflect = this.reflect() !== null ? this.reflect().unpack() : null;
+    _o.reflect = this.reflect()?.unpack() ?? null;
   }
   unpackFields(...fields) {
     const t = new Object_T2();
@@ -2611,7 +2560,7 @@ var Object_2 = class _Object_ {
       t.enum3 = this.enum3();
     }
     if (fieldSet.has("reflect")) {
-      t.reflect = this.reflect() !== null ? this.reflect().unpack() : null;
+      t.reflect = this.reflect()?.unpack() ?? null;
     }
     return t;
   }

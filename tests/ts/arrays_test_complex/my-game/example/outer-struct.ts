@@ -119,9 +119,9 @@ export class OuterStruct implements flatbuffers.IUnpackableObject<OuterStructT> 
     return new OuterStructT(
       this.a(),
       this.b(),
-      this.cUnderscore() !== null ? this.cUnderscore()!.unpack() : null,
+      this.cUnderscore()?.unpack() ?? null,
       this.bb.createObjList<InnerStruct, InnerStructT>(this.d.bind(this), 3),
-      this.e() !== null ? this.e()!.unpack() : null,
+      this.e()?.unpack() ?? null,
       this.bb.createScalarList<number>(this.f.bind(this), 4),
     );
   }
@@ -129,13 +129,12 @@ export class OuterStruct implements flatbuffers.IUnpackableObject<OuterStructT> 
   unpackTo(_o: OuterStructT): void {
     _o.a = this.a();
     _o.b = this.b();
-    _o.cUnderscore =
-      this.cUnderscore() !== null ? this.cUnderscore()!.unpack() : null;
+    _o.cUnderscore = this.cUnderscore()?.unpack() ?? null;
     _o.d = this.bb.createObjList<InnerStruct, InnerStructT>(
       this.d.bind(this),
       3,
     );
-    _o.e = this.e() !== null ? this.e()!.unpack() : null;
+    _o.e = this.e()?.unpack() ?? null;
     _o.f = this.bb.createScalarList<number>(this.f.bind(this), 4);
   }
 }
@@ -173,9 +172,9 @@ export class OuterStructT implements flatbuffers.IGeneratedObject {
     obj.a = this.a;
     obj.b = this.b;
     obj.cUnderscore =
-      this.cUnderscore !== null ? this.cUnderscore!.clone() : null;
+      this.cUnderscore !== null ? this.cUnderscore.clone() : null;
     obj.d = this.d.map((e) => e.clone());
-    obj.e = this.e !== null ? this.e!.clone() : null;
+    obj.e = this.e !== null ? this.e.clone() : null;
     obj.f = [...this.f];
     return obj;
   }
@@ -184,18 +183,16 @@ export class OuterStructT implements flatbuffers.IGeneratedObject {
     if (this.a !== other.a) return false;
     if (!Object.is(this.b, other.b)) return false;
     if (this.cUnderscore !== null && other.cUnderscore !== null) {
-      if (!this.cUnderscore!.equals(other.cUnderscore!)) return false;
+      if (!this.cUnderscore.equals(other.cUnderscore)) return false;
     } else if (this.cUnderscore !== other.cUnderscore) return false;
     if (this.d.length !== other.d.length) return false;
     for (let i = 0; i < this.d.length; i++) {
       const a = this.d[i];
       const b = other.d[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.e !== null && other.e !== null) {
-      if (!this.e!.equals(other.e!)) return false;
+      if (!this.e.equals(other.e)) return false;
     } else if (this.e !== other.e) return false;
     if (this.f.length !== other.f.length) return false;
     for (let i = 0; i < this.f.length; i++) {

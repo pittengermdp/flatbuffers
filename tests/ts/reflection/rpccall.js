@@ -97,12 +97,12 @@ export class RPCCall {
         return offset;
     }
     unpack() {
-        return new RPCCallT(this.name(), (this.request() !== null ? this.request().unpack() : null), (this.response() !== null ? this.response().unpack() : null), this.bb.createObjList(this.attributes.bind(this), this.attributesLength()), this.bb.createScalarList(this.documentation.bind(this), this.documentationLength()));
+        return new RPCCallT(this.name(), this.request()?.unpack() ?? null, this.response()?.unpack() ?? null, this.bb.createObjList(this.attributes.bind(this), this.attributesLength()), this.bb.createScalarList(this.documentation.bind(this), this.documentationLength()));
     }
     unpackTo(_o) {
         _o.name = this.name();
-        _o.request = (this.request() !== null ? this.request().unpack() : null);
-        _o.response = (this.response() !== null ? this.response().unpack() : null);
+        _o.request = this.request()?.unpack() ?? null;
+        _o.response = this.response()?.unpack() ?? null;
         _o.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
         _o.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
     }
@@ -113,10 +113,10 @@ export class RPCCall {
             t.name = this.name();
         }
         if (fieldSet.has('request')) {
-            t.request = (this.request() !== null ? this.request().unpack() : null);
+            t.request = this.request()?.unpack() ?? null;
         }
         if (fieldSet.has('response')) {
-            t.response = (this.response() !== null ? this.response().unpack() : null);
+            t.response = this.response()?.unpack() ?? null;
         }
         if (fieldSet.has('attributes')) {
             t.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
@@ -136,18 +136,18 @@ export class RPCCallT {
         this.documentation = documentation;
     }
     pack(builder) {
-        if (this.name === null || this.name === undefined) {
+        if (this.name === null) {
             throw new Error('Required field "name" is not set');
         }
-        if (this.request === null || this.request === undefined) {
+        if (this.request === null) {
             throw new Error('Required field "request" is not set');
         }
-        if (this.response === null || this.response === undefined) {
+        if (this.response === null) {
             throw new Error('Required field "response" is not set');
         }
-        const name = (this.name !== null ? builder.createString(this.name) : 0);
-        const request = (this.request !== null ? this.request.pack(builder) : 0);
-        const response = (this.response !== null ? this.response.pack(builder) : 0);
+        const name = builder.createString(this.name);
+        const request = this.request.pack(builder);
+        const response = this.response.pack(builder);
         const attributes = RPCCall.createAttributesVector(builder, builder.createObjectOffsetList(this.attributes));
         const documentation = RPCCall.createDocumentationVector(builder, builder.createObjectOffsetList(this.documentation));
         RPCCall.startRPCCall(builder);
@@ -187,11 +187,7 @@ export class RPCCallT {
         for (let i = 0; i < this.attributes.length; i++) {
             const a = this.attributes[i];
             const b = other.attributes[i];
-            if (a !== null && b !== null) {
-                if (!a.equals(b))
-                    return false;
-            }
-            else if (a !== b)
+            if (!a.equals(b))
                 return false;
         }
         if (this.documentation.length !== other.documentation.length)

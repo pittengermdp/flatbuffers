@@ -37,10 +37,10 @@ export class StructOfStructsOfStructs {
         return builder.offset();
     }
     unpack() {
-        return new StructOfStructsOfStructsT((this.a() !== null ? this.a().unpack() : null));
+        return new StructOfStructsOfStructsT(this.a()?.unpack() ?? null);
     }
     unpackTo(_o) {
-        _o.a = (this.a() !== null ? this.a().unpack() : null);
+        _o.a = this.a()?.unpack() ?? null;
     }
 }
 export class StructOfStructsOfStructsT {

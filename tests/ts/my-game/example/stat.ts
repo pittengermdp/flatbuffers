@@ -152,7 +152,7 @@ export class StatT implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
-    const id = this.id !== null ? builder.createString(this.id!) : 0;
+    const id = this.id !== null ? builder.createString(this.id) : 0;
 
     return Stat.createStat(builder, id, this.val, this.count);
   }

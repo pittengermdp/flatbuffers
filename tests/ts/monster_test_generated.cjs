@@ -87,16 +87,16 @@ var TableB = class _TableB {
     return _TableB.getRootAsTableB(new flatbuffers.ByteBuffer(buffer));
   }
   unpack() {
-    return new TableBT(this.a() !== null ? this.a().unpack() : null);
+    return new TableBT(this.a()?.unpack() ?? null);
   }
   unpackTo(_o) {
-    _o.a = this.a() !== null ? this.a().unpack() : null;
+    _o.a = this.a()?.unpack() ?? null;
   }
   unpackFields(...fields) {
     const t = new TableBT();
     const fieldSet = new Set(fields);
     if (fieldSet.has("a")) {
-      t.a = this.a() !== null ? this.a().unpack() : null;
+      t.a = this.a()?.unpack() ?? null;
     }
     return t;
   }
@@ -171,16 +171,16 @@ var TableA = class _TableA {
     return _TableA.getRootAsTableA(new flatbuffers2.ByteBuffer(buffer));
   }
   unpack() {
-    return new TableAT(this.b() !== null ? this.b().unpack() : null);
+    return new TableAT(this.b()?.unpack() ?? null);
   }
   unpackTo(_o) {
-    _o.b = this.b() !== null ? this.b().unpack() : null;
+    _o.b = this.b()?.unpack() ?? null;
   }
   unpackFields(...fields) {
     const t = new TableAT();
     const fieldSet = new Set(fields);
     if (fieldSet.has("b")) {
-      t.b = this.b() !== null ? this.b().unpack() : null;
+      t.b = this.b()?.unpack() ?? null;
     }
     return t;
   }
@@ -505,7 +505,7 @@ var TestSimpleTableWithEnum = class _TestSimpleTableWithEnum {
   }
   color() {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? this.bb.readUint8(this.bb_pos + offset) : Color.Green;
+    return offset ? flatbuffers6.toEnum(Color, this.bb.readUint8(this.bb_pos + offset)) : Color.Green;
   }
   mutate_color(value) {
     const offset = this.bb.__offset(this.bb_pos, 4);
@@ -935,7 +935,7 @@ var Vec3 = class {
     return true;
   }
   test2() {
-    return this.bb.readUint8(this.bb_pos + 24);
+    return flatbuffers10.toEnum(Color, this.bb.readUint8(this.bb_pos + 24));
   }
   mutate_test2(value) {
     this.bb.writeUint8(this.bb_pos + 24, value);
@@ -967,7 +967,7 @@ var Vec3 = class {
     return builder.offset();
   }
   unpack() {
-    return new Vec3T(this.x(), this.y(), this.z(), this.test1(), this.test2(), this.test3() !== null ? this.test3().unpack() : null);
+    return new Vec3T(this.x(), this.y(), this.z(), this.test1(), this.test2(), this.test3()?.unpack() ?? null);
   }
   unpackTo(_o) {
     _o.x = this.x();
@@ -975,7 +975,7 @@ var Vec3 = class {
     _o.z = this.z();
     _o.test1 = this.test1();
     _o.test2 = this.test2();
-    _o.test3 = this.test3() !== null ? this.test3().unpack() : null;
+    _o.test3 = this.test3()?.unpack() ?? null;
   }
 };
 var Vec3T = class _Vec3T {
@@ -1087,7 +1087,7 @@ var Monster2 = class _Monster {
   }
   color() {
     const offset = this.bb.__offset(this.bb_pos, 16);
-    return offset ? this.bb.readUint8(this.bb_pos + offset) : Color.Blue;
+    return offset ? flatbuffers11.toEnum(Color, this.bb.readUint8(this.bb_pos + offset)) : Color.Blue;
   }
   mutate_color(value) {
     const offset = this.bb.__offset(this.bb_pos, 16);
@@ -1099,7 +1099,7 @@ var Monster2 = class _Monster {
   }
   testType() {
     const offset = this.bb.__offset(this.bb_pos, 18);
-    return offset ? this.bb.readUint8(this.bb_pos + offset) : Any.NONE;
+    return offset ? flatbuffers11.toEnum(Any, this.bb.readUint8(this.bb_pos + offset)) : Any.NONE;
   }
   test(obj) {
     const offset = this.bb.__offset(this.bb_pos, 20);
@@ -1447,7 +1447,7 @@ var Monster2 = class _Monster {
   }
   anyUniqueType() {
     const offset = this.bb.__offset(this.bb_pos, 90);
-    return offset ? this.bb.readUint8(this.bb_pos + offset) : AnyUniqueAliases.NONE;
+    return offset ? flatbuffers11.toEnum(AnyUniqueAliases, this.bb.readUint8(this.bb_pos + offset)) : AnyUniqueAliases.NONE;
   }
   anyUnique(obj) {
     const offset = this.bb.__offset(this.bb_pos, 92);
@@ -1455,7 +1455,7 @@ var Monster2 = class _Monster {
   }
   anyAmbiguousType() {
     const offset = this.bb.__offset(this.bb_pos, 94);
-    return offset ? this.bb.readUint8(this.bb_pos + offset) : AnyAmbiguousAliases.NONE;
+    return offset ? flatbuffers11.toEnum(AnyAmbiguousAliases, this.bb.readUint8(this.bb_pos + offset)) : AnyAmbiguousAliases.NONE;
   }
   anyAmbiguous(obj) {
     const offset = this.bb.__offset(this.bb_pos, 96);
@@ -1463,7 +1463,7 @@ var Monster2 = class _Monster {
   }
   vectorOfEnums(index) {
     const offset = this.bb.__offset(this.bb_pos, 98);
-    return offset ? this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index) : null;
+    return offset ? flatbuffers11.toEnum(Color, this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index)) : null;
   }
   vectorOfEnumsLength() {
     const offset = this.bb.__offset(this.bb_pos, 98);
@@ -1475,7 +1475,7 @@ var Monster2 = class _Monster {
   }
   signedEnum() {
     const offset = this.bb.__offset(this.bb_pos, 100);
-    return offset ? this.bb.readInt8(this.bb_pos + offset) : Race.None;
+    return offset ? flatbuffers11.toEnum(Race, this.bb.readInt8(this.bb_pos + offset)) : Race.None;
   }
   mutate_signed_enum(value) {
     const offset = this.bb.__offset(this.bb_pos, 100);
@@ -2015,13 +2015,13 @@ var Monster2 = class _Monster {
     return _Monster.getRootAsMonster(new flatbuffers11.ByteBuffer(buffer));
   }
   unpack() {
-    return new MonsterT2(this.pos() !== null ? this.pos().unpack() : null, this.mana(), this.hp(), this.name(), this.bb.createScalarList(this.inventory.bind(this), this.inventoryLength()), this.color(), this.testType(), (() => {
+    return new MonsterT2(this.pos()?.unpack() ?? null, this.mana(), this.hp(), this.name(), this.bb.createScalarList(this.inventory.bind(this), this.inventoryLength()), this.color(), this.testType(), (() => {
       const temp = unionToAny(this.testType(), this.test.bind(this));
       if (temp === null) {
         return null;
       }
       return temp.unpack();
-    })(), this.bb.createObjList(this.test4.bind(this), this.test4Length()), this.bb.createScalarList(this.testarrayofstring.bind(this), this.testarrayofstringLength()), this.bb.createObjList(this.testarrayoftables.bind(this), this.testarrayoftablesLength()), this.enemy() !== null ? this.enemy().unpack() : null, this.bb.createScalarList(this.testnestedflatbuffer.bind(this), this.testnestedflatbufferLength()), this.testempty() !== null ? this.testempty().unpack() : null, this.testbool(), this.testhashs32Fnv1(), this.testhashu32Fnv1(), this.testhashs64Fnv1(), this.testhashu64Fnv1(), this.testhashs32Fnv1a(), this.testhashu32Fnv1a(), this.testhashs64Fnv1a(), this.testhashu64Fnv1a(), this.bb.createScalarList(this.testarrayofbools.bind(this), this.testarrayofboolsLength()), this.testf(), this.testf2(), this.testf3(), this.bb.createScalarList(this.testarrayofstring2.bind(this), this.testarrayofstring2Length()), this.bb.createObjList(this.testarrayofsortedstruct.bind(this), this.testarrayofsortedstructLength()), this.bb.createScalarList(this.flex.bind(this), this.flexLength()), this.bb.createObjList(this.test5.bind(this), this.test5Length()), this.bb.createScalarList(this.vectorOfLongs.bind(this), this.vectorOfLongsLength()), this.bb.createScalarList(this.vectorOfDoubles.bind(this), this.vectorOfDoublesLength()), this.parentNamespaceTest() !== null ? this.parentNamespaceTest().unpack() : null, this.bb.createObjList(this.vectorOfReferrables.bind(this), this.vectorOfReferrablesLength()), this.singleWeakReference(), this.bb.createScalarList(this.vectorOfWeakReferences.bind(this), this.vectorOfWeakReferencesLength()), this.bb.createObjList(this.vectorOfStrongReferrables.bind(this), this.vectorOfStrongReferrablesLength()), this.coOwningReference(), this.bb.createScalarList(this.vectorOfCoOwningReferences.bind(this), this.vectorOfCoOwningReferencesLength()), this.nonOwningReference(), this.bb.createScalarList(this.vectorOfNonOwningReferences.bind(this), this.vectorOfNonOwningReferencesLength()), this.anyUniqueType(), (() => {
+    })(), this.bb.createObjList(this.test4.bind(this), this.test4Length()), this.bb.createScalarList(this.testarrayofstring.bind(this), this.testarrayofstringLength()), this.bb.createObjList(this.testarrayoftables.bind(this), this.testarrayoftablesLength()), this.enemy()?.unpack() ?? null, this.bb.createScalarList(this.testnestedflatbuffer.bind(this), this.testnestedflatbufferLength()), this.testempty()?.unpack() ?? null, this.testbool(), this.testhashs32Fnv1(), this.testhashu32Fnv1(), this.testhashs64Fnv1(), this.testhashu64Fnv1(), this.testhashs32Fnv1a(), this.testhashu32Fnv1a(), this.testhashs64Fnv1a(), this.testhashu64Fnv1a(), this.bb.createScalarList(this.testarrayofbools.bind(this), this.testarrayofboolsLength()), this.testf(), this.testf2(), this.testf3(), this.bb.createScalarList(this.testarrayofstring2.bind(this), this.testarrayofstring2Length()), this.bb.createObjList(this.testarrayofsortedstruct.bind(this), this.testarrayofsortedstructLength()), this.bb.createScalarList(this.flex.bind(this), this.flexLength()), this.bb.createObjList(this.test5.bind(this), this.test5Length()), this.bb.createScalarList(this.vectorOfLongs.bind(this), this.vectorOfLongsLength()), this.bb.createScalarList(this.vectorOfDoubles.bind(this), this.vectorOfDoublesLength()), this.parentNamespaceTest()?.unpack() ?? null, this.bb.createObjList(this.vectorOfReferrables.bind(this), this.vectorOfReferrablesLength()), this.singleWeakReference(), this.bb.createScalarList(this.vectorOfWeakReferences.bind(this), this.vectorOfWeakReferencesLength()), this.bb.createObjList(this.vectorOfStrongReferrables.bind(this), this.vectorOfStrongReferrablesLength()), this.coOwningReference(), this.bb.createScalarList(this.vectorOfCoOwningReferences.bind(this), this.vectorOfCoOwningReferencesLength()), this.nonOwningReference(), this.bb.createScalarList(this.vectorOfNonOwningReferences.bind(this), this.vectorOfNonOwningReferencesLength()), this.anyUniqueType(), (() => {
       const temp = unionToAnyUniqueAliases(this.anyUniqueType(), this.anyUnique.bind(this));
       if (temp === null) {
         return null;
@@ -2033,10 +2033,10 @@ var Monster2 = class _Monster {
         return null;
       }
       return temp.unpack();
-    })(), this.bb.createScalarList(this.vectorOfEnums.bind(this), this.vectorOfEnumsLength()), this.signedEnum(), this.bb.createScalarList(this.testrequirednestedflatbuffer.bind(this), this.testrequirednestedflatbufferLength()), this.bb.createObjList(this.scalarKeySortedTables.bind(this), this.scalarKeySortedTablesLength()), this.nativeInline() !== null ? this.nativeInline().unpack() : null, this.longEnumNonEnumDefault(), this.longEnumNormalDefault(), this.nanDefault(), this.infDefault(), this.positiveInfDefault(), this.infinityDefault(), this.positiveInfinityDefault(), this.negativeInfDefault(), this.negativeInfinityDefault(), this.doubleInfDefault());
+    })(), this.bb.createScalarList(this.vectorOfEnums.bind(this), this.vectorOfEnumsLength()), this.signedEnum(), this.bb.createScalarList(this.testrequirednestedflatbuffer.bind(this), this.testrequirednestedflatbufferLength()), this.bb.createObjList(this.scalarKeySortedTables.bind(this), this.scalarKeySortedTablesLength()), this.nativeInline()?.unpack() ?? null, this.longEnumNonEnumDefault(), this.longEnumNormalDefault(), this.nanDefault(), this.infDefault(), this.positiveInfDefault(), this.infinityDefault(), this.positiveInfinityDefault(), this.negativeInfDefault(), this.negativeInfinityDefault(), this.doubleInfDefault());
   }
   unpackTo(_o) {
-    _o.pos = this.pos() !== null ? this.pos().unpack() : null;
+    _o.pos = this.pos()?.unpack() ?? null;
     _o.mana = this.mana();
     _o.hp = this.hp();
     _o.name = this.name();
@@ -2053,9 +2053,9 @@ var Monster2 = class _Monster {
     _o.test4 = this.bb.createObjList(this.test4.bind(this), this.test4Length());
     _o.testarrayofstring = this.bb.createScalarList(this.testarrayofstring.bind(this), this.testarrayofstringLength());
     _o.testarrayoftables = this.bb.createObjList(this.testarrayoftables.bind(this), this.testarrayoftablesLength());
-    _o.enemy = this.enemy() !== null ? this.enemy().unpack() : null;
+    _o.enemy = this.enemy()?.unpack() ?? null;
     _o.testnestedflatbuffer = this.bb.createScalarList(this.testnestedflatbuffer.bind(this), this.testnestedflatbufferLength());
-    _o.testempty = this.testempty() !== null ? this.testempty().unpack() : null;
+    _o.testempty = this.testempty()?.unpack() ?? null;
     _o.testbool = this.testbool();
     _o.testhashs32Fnv1 = this.testhashs32Fnv1();
     _o.testhashu32Fnv1 = this.testhashu32Fnv1();
@@ -2075,7 +2075,7 @@ var Monster2 = class _Monster {
     _o.test5 = this.bb.createObjList(this.test5.bind(this), this.test5Length());
     _o.vectorOfLongs = this.bb.createScalarList(this.vectorOfLongs.bind(this), this.vectorOfLongsLength());
     _o.vectorOfDoubles = this.bb.createScalarList(this.vectorOfDoubles.bind(this), this.vectorOfDoublesLength());
-    _o.parentNamespaceTest = this.parentNamespaceTest() !== null ? this.parentNamespaceTest().unpack() : null;
+    _o.parentNamespaceTest = this.parentNamespaceTest()?.unpack() ?? null;
     _o.vectorOfReferrables = this.bb.createObjList(this.vectorOfReferrables.bind(this), this.vectorOfReferrablesLength());
     _o.singleWeakReference = this.singleWeakReference();
     _o.vectorOfWeakReferences = this.bb.createScalarList(this.vectorOfWeakReferences.bind(this), this.vectorOfWeakReferencesLength());
@@ -2104,7 +2104,7 @@ var Monster2 = class _Monster {
     _o.signedEnum = this.signedEnum();
     _o.testrequirednestedflatbuffer = this.bb.createScalarList(this.testrequirednestedflatbuffer.bind(this), this.testrequirednestedflatbufferLength());
     _o.scalarKeySortedTables = this.bb.createObjList(this.scalarKeySortedTables.bind(this), this.scalarKeySortedTablesLength());
-    _o.nativeInline = this.nativeInline() !== null ? this.nativeInline().unpack() : null;
+    _o.nativeInline = this.nativeInline()?.unpack() ?? null;
     _o.longEnumNonEnumDefault = this.longEnumNonEnumDefault();
     _o.longEnumNormalDefault = this.longEnumNormalDefault();
     _o.nanDefault = this.nanDefault();
@@ -2120,7 +2120,7 @@ var Monster2 = class _Monster {
     const t = new MonsterT2();
     const fieldSet = new Set(fields);
     if (fieldSet.has("pos")) {
-      t.pos = this.pos() !== null ? this.pos().unpack() : null;
+      t.pos = this.pos()?.unpack() ?? null;
     }
     if (fieldSet.has("mana")) {
       t.mana = this.mana();
@@ -2159,13 +2159,13 @@ var Monster2 = class _Monster {
       t.testarrayoftables = this.bb.createObjList(this.testarrayoftables.bind(this), this.testarrayoftablesLength());
     }
     if (fieldSet.has("enemy")) {
-      t.enemy = this.enemy() !== null ? this.enemy().unpack() : null;
+      t.enemy = this.enemy()?.unpack() ?? null;
     }
     if (fieldSet.has("testnestedflatbuffer")) {
       t.testnestedflatbuffer = this.bb.createScalarList(this.testnestedflatbuffer.bind(this), this.testnestedflatbufferLength());
     }
     if (fieldSet.has("testempty")) {
-      t.testempty = this.testempty() !== null ? this.testempty().unpack() : null;
+      t.testempty = this.testempty()?.unpack() ?? null;
     }
     if (fieldSet.has("testbool")) {
       t.testbool = this.testbool();
@@ -2225,7 +2225,7 @@ var Monster2 = class _Monster {
       t.vectorOfDoubles = this.bb.createScalarList(this.vectorOfDoubles.bind(this), this.vectorOfDoublesLength());
     }
     if (fieldSet.has("parent_namespace_test")) {
-      t.parentNamespaceTest = this.parentNamespaceTest() !== null ? this.parentNamespaceTest().unpack() : null;
+      t.parentNamespaceTest = this.parentNamespaceTest()?.unpack() ?? null;
     }
     if (fieldSet.has("vector_of_referrables")) {
       t.vectorOfReferrables = this.bb.createObjList(this.vectorOfReferrables.bind(this), this.vectorOfReferrablesLength());
@@ -2288,7 +2288,7 @@ var Monster2 = class _Monster {
       t.scalarKeySortedTables = this.bb.createObjList(this.scalarKeySortedTables.bind(this), this.scalarKeySortedTablesLength());
     }
     if (fieldSet.has("native_inline")) {
-      t.nativeInline = this.nativeInline() !== null ? this.nativeInline().unpack() : null;
+      t.nativeInline = this.nativeInline()?.unpack() ?? null;
     }
     if (fieldSet.has("long_enum_non_enum_default")) {
       t.longEnumNonEnumDefault = this.longEnumNonEnumDefault();
@@ -2388,13 +2388,15 @@ var MonsterT2 = class _MonsterT {
     this.doubleInfDefault = doubleInfDefault;
   }
   pack(builder) {
-    if (this.name === null || this.name === void 0) {
+    if (this.name === null) {
       throw new Error('Required field "name" is not set');
     }
-    const name = this.name !== null ? builder.createString(this.name) : 0;
+    const name = builder.createString(this.name);
     const inventory = Monster2.createInventoryVector(builder, this.inventory);
     const test = builder.createObjectOffset(this.test);
-    const test4 = builder.createStructOffsetList(this.test4, Monster2.startTest4Vector);
+    const test4 = builder.createStructOffsetList(this.test4, (b, n) => {
+      Monster2.startTest4Vector(b, n);
+    });
     const testarrayofstring = Monster2.createTestarrayofstringVector(builder, builder.createObjectOffsetList(this.testarrayofstring));
     const testarrayoftables = Monster2.createTestarrayoftablesVector(builder, builder.createObjectOffsetList(this.testarrayoftables));
     const enemy = this.enemy !== null ? this.enemy.pack(builder) : 0;
@@ -2402,9 +2404,13 @@ var MonsterT2 = class _MonsterT {
     const testempty = this.testempty !== null ? this.testempty.pack(builder) : 0;
     const testarrayofbools = Monster2.createTestarrayofboolsVector(builder, this.testarrayofbools);
     const testarrayofstring2 = Monster2.createTestarrayofstring2Vector(builder, builder.createObjectOffsetList(this.testarrayofstring2));
-    const testarrayofsortedstruct = builder.createStructOffsetList(this.testarrayofsortedstruct, Monster2.startTestarrayofsortedstructVector);
+    const testarrayofsortedstruct = builder.createStructOffsetList(this.testarrayofsortedstruct, (b, n) => {
+      Monster2.startTestarrayofsortedstructVector(b, n);
+    });
     const flex = Monster2.createFlexVector(builder, this.flex);
-    const test5 = builder.createStructOffsetList(this.test5, Monster2.startTest5Vector);
+    const test5 = builder.createStructOffsetList(this.test5, (b, n) => {
+      Monster2.startTest5Vector(b, n);
+    });
     const vectorOfLongs = Monster2.createVectorOfLongsVector(builder, this.vectorOfLongs);
     const vectorOfDoubles = Monster2.createVectorOfDoublesVector(builder, this.vectorOfDoubles);
     const parentNamespaceTest = this.parentNamespaceTest !== null ? this.parentNamespaceTest.pack(builder) : 0;
@@ -2491,7 +2497,7 @@ var MonsterT2 = class _MonsterT {
     obj.inventory = [...this.inventory];
     obj.color = this.color;
     obj.testType = this.testType;
-    obj.test = this.test !== null && typeof this.test.clone === "function" ? this.test.clone() : this.test;
+    obj.test = this.test === null ? this.test : this.test.clone();
     obj.test4 = this.test4.map((e) => e.clone());
     obj.testarrayofstring = [...this.testarrayofstring];
     obj.testarrayoftables = this.testarrayoftables.map((e) => e.clone());
@@ -2527,9 +2533,9 @@ var MonsterT2 = class _MonsterT {
     obj.nonOwningReference = this.nonOwningReference;
     obj.vectorOfNonOwningReferences = [...this.vectorOfNonOwningReferences];
     obj.anyUniqueType = this.anyUniqueType;
-    obj.anyUnique = this.anyUnique !== null && typeof this.anyUnique.clone === "function" ? this.anyUnique.clone() : this.anyUnique;
+    obj.anyUnique = this.anyUnique === null ? this.anyUnique : this.anyUnique.clone();
     obj.anyAmbiguousType = this.anyAmbiguousType;
-    obj.anyAmbiguous = this.anyAmbiguous !== null && typeof this.anyAmbiguous.clone === "function" ? this.anyAmbiguous.clone() : this.anyAmbiguous;
+    obj.anyAmbiguous = this.anyAmbiguous === null ? this.anyAmbiguous : this.anyAmbiguous.clone();
     obj.vectorOfEnums = [...this.vectorOfEnums];
     obj.signedEnum = this.signedEnum;
     obj.testrequirednestedflatbuffer = [...this.testrequirednestedflatbuffer];
@@ -2569,11 +2575,14 @@ var MonsterT2 = class _MonsterT {
       return false;
     if (this.testType !== other.testType)
       return false;
-    if (this.test !== null && other.test !== null) {
-      if (typeof this.test.equals === "function") {
-        if (!this.test.equals(other.test))
-          return false;
-      } else if (this.test !== other.test)
+    if (this.test instanceof _MonsterT) {
+      if (!(other.test instanceof _MonsterT) || !this.test.equals(other.test))
+        return false;
+    } else if (this.test instanceof MonsterT) {
+      if (!(other.test instanceof MonsterT) || !this.test.equals(other.test))
+        return false;
+    } else if (this.test instanceof TestSimpleTableWithEnumT) {
+      if (!(other.test instanceof TestSimpleTableWithEnumT) || !this.test.equals(other.test))
         return false;
     } else if (this.test !== other.test)
       return false;
@@ -2582,10 +2591,7 @@ var MonsterT2 = class _MonsterT {
     for (let i = 0; i < this.test4.length; i++) {
       const a = this.test4[i];
       const b = other.test4[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.testarrayofstring.length !== other.testarrayofstring.length)
@@ -2599,10 +2605,7 @@ var MonsterT2 = class _MonsterT {
     for (let i = 0; i < this.testarrayoftables.length; i++) {
       const a = this.testarrayoftables[i];
       const b = other.testarrayoftables[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.enemy !== null && other.enemy !== null) {
@@ -2662,10 +2665,7 @@ var MonsterT2 = class _MonsterT {
     for (let i = 0; i < this.testarrayofsortedstruct.length; i++) {
       const a = this.testarrayofsortedstruct[i];
       const b = other.testarrayofsortedstruct[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.flex.length !== other.flex.length)
@@ -2679,10 +2679,7 @@ var MonsterT2 = class _MonsterT {
     for (let i = 0; i < this.test5.length; i++) {
       const a = this.test5[i];
       const b = other.test5[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.vectorOfLongs.length !== other.vectorOfLongs.length)
@@ -2707,10 +2704,7 @@ var MonsterT2 = class _MonsterT {
     for (let i = 0; i < this.vectorOfReferrables.length; i++) {
       const a = this.vectorOfReferrables[i];
       const b = other.vectorOfReferrables[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.singleWeakReference !== other.singleWeakReference)
@@ -2726,10 +2720,7 @@ var MonsterT2 = class _MonsterT {
     for (let i = 0; i < this.vectorOfStrongReferrables.length; i++) {
       const a = this.vectorOfStrongReferrables[i];
       const b = other.vectorOfStrongReferrables[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.coOwningReference !== other.coOwningReference)
@@ -2750,21 +2741,21 @@ var MonsterT2 = class _MonsterT {
     }
     if (this.anyUniqueType !== other.anyUniqueType)
       return false;
-    if (this.anyUnique !== null && other.anyUnique !== null) {
-      if (typeof this.anyUnique.equals === "function") {
-        if (!this.anyUnique.equals(other.anyUnique))
-          return false;
-      } else if (this.anyUnique !== other.anyUnique)
+    if (this.anyUnique instanceof _MonsterT) {
+      if (!(other.anyUnique instanceof _MonsterT) || !this.anyUnique.equals(other.anyUnique))
+        return false;
+    } else if (this.anyUnique instanceof MonsterT) {
+      if (!(other.anyUnique instanceof MonsterT) || !this.anyUnique.equals(other.anyUnique))
+        return false;
+    } else if (this.anyUnique instanceof TestSimpleTableWithEnumT) {
+      if (!(other.anyUnique instanceof TestSimpleTableWithEnumT) || !this.anyUnique.equals(other.anyUnique))
         return false;
     } else if (this.anyUnique !== other.anyUnique)
       return false;
     if (this.anyAmbiguousType !== other.anyAmbiguousType)
       return false;
-    if (this.anyAmbiguous !== null && other.anyAmbiguous !== null) {
-      if (typeof this.anyAmbiguous.equals === "function") {
-        if (!this.anyAmbiguous.equals(other.anyAmbiguous))
-          return false;
-      } else if (this.anyAmbiguous !== other.anyAmbiguous)
+    if (this.anyAmbiguous instanceof _MonsterT) {
+      if (!(other.anyAmbiguous instanceof _MonsterT) || !this.anyAmbiguous.equals(other.anyAmbiguous))
         return false;
     } else if (this.anyAmbiguous !== other.anyAmbiguous)
       return false;
@@ -2787,10 +2778,7 @@ var MonsterT2 = class _MonsterT {
     for (let i = 0; i < this.scalarKeySortedTables.length; i++) {
       const a = this.scalarKeySortedTables[i];
       const b = other.scalarKeySortedTables[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.nativeInline !== null && other.nativeInline !== null) {
@@ -2895,12 +2883,12 @@ var StructOfStructs = class {
     return builder.offset();
   }
   unpack() {
-    return new StructOfStructsT(this.a() !== null ? this.a().unpack() : null, this.b() !== null ? this.b().unpack() : null, this.c() !== null ? this.c().unpack() : null);
+    return new StructOfStructsT(this.a()?.unpack() ?? null, this.b()?.unpack() ?? null, this.c()?.unpack() ?? null);
   }
   unpackTo(_o) {
-    _o.a = this.a() !== null ? this.a().unpack() : null;
-    _o.b = this.b() !== null ? this.b().unpack() : null;
-    _o.c = this.c() !== null ? this.c().unpack() : null;
+    _o.a = this.a()?.unpack() ?? null;
+    _o.b = this.b()?.unpack() ?? null;
+    _o.c = this.c()?.unpack() ?? null;
   }
 };
 var StructOfStructsT = class _StructOfStructsT {
@@ -2976,10 +2964,10 @@ var StructOfStructsOfStructs = class {
     return builder.offset();
   }
   unpack() {
-    return new StructOfStructsOfStructsT(this.a() !== null ? this.a().unpack() : null);
+    return new StructOfStructsOfStructsT(this.a()?.unpack() ?? null);
   }
   unpackTo(_o) {
-    _o.a = this.a() !== null ? this.a().unpack() : null;
+    _o.a = this.a()?.unpack() ?? null;
   }
 };
 var StructOfStructsOfStructsT = class _StructOfStructsOfStructsT {

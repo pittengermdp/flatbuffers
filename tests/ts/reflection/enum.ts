@@ -256,7 +256,7 @@ export class Enum implements flatbuffers.IUnpackableObject<EnumT> {
         this.valuesLength(),
       ),
       this.isUnion(),
-      this.underlyingType() !== null ? this.underlyingType()!.unpack() : null,
+      this.underlyingType()?.unpack() ?? null,
       this.bb.createObjList<KeyValue, KeyValueT>(
         this.attributes.bind(this),
         this.attributesLength(),
@@ -276,8 +276,7 @@ export class Enum implements flatbuffers.IUnpackableObject<EnumT> {
       this.valuesLength(),
     );
     _o.isUnion = this.isUnion();
-    _o.underlyingType =
-      this.underlyingType() !== null ? this.underlyingType()!.unpack() : null;
+    _o.underlyingType = this.underlyingType()?.unpack() ?? null;
     _o.attributes = this.bb.createObjList<KeyValue, KeyValueT>(
       this.attributes.bind(this),
       this.attributesLength(),
@@ -305,8 +304,7 @@ export class Enum implements flatbuffers.IUnpackableObject<EnumT> {
       t.isUnion = this.isUnion();
     }
     if (fieldSet.has("underlying_type")) {
-      t.underlyingType =
-        this.underlyingType() !== null ? this.underlyingType()!.unpack() : null;
+      t.underlyingType = this.underlyingType()?.unpack() ?? null;
     }
     if (fieldSet.has("attributes")) {
       t.attributes = this.bb.createObjList<KeyValue, KeyValueT>(
@@ -339,22 +337,18 @@ export class EnumT implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
-    if (this.name === null || this.name === undefined) {
+    if (this.name === null) {
       throw new Error('Required field "name" is not set');
     }
-    if (this.values === null || this.values === undefined) {
-      throw new Error('Required field "values" is not set');
-    }
-    if (this.underlyingType === null || this.underlyingType === undefined) {
+    if (this.underlyingType === null) {
       throw new Error('Required field "underlying_type" is not set');
     }
-    const name = this.name !== null ? builder.createString(this.name!) : 0;
+    const name = builder.createString(this.name);
     const values = Enum.createValuesVector(
       builder,
       builder.createObjectOffsetList(this.values),
     );
-    const underlyingType =
-      this.underlyingType !== null ? this.underlyingType!.pack(builder) : 0;
+    const underlyingType = this.underlyingType.pack(builder);
     const attributes = Enum.createAttributesVector(
       builder,
       builder.createObjectOffsetList(this.attributes),
@@ -365,7 +359,7 @@ export class EnumT implements flatbuffers.IGeneratedObject {
     );
     const declarationFile =
       this.declarationFile !== null
-        ? builder.createString(this.declarationFile!)
+        ? builder.createString(this.declarationFile)
         : 0;
 
     Enum.startEnum(builder);
@@ -386,7 +380,7 @@ export class EnumT implements flatbuffers.IGeneratedObject {
     obj.values = this.values.map((e) => e.clone());
     obj.isUnion = this.isUnion;
     obj.underlyingType =
-      this.underlyingType !== null ? this.underlyingType!.clone() : null;
+      this.underlyingType !== null ? this.underlyingType.clone() : null;
     obj.attributes = this.attributes.map((e) => e.clone());
     obj.documentation = [...this.documentation];
     obj.declarationFile = this.declarationFile;
@@ -399,21 +393,17 @@ export class EnumT implements flatbuffers.IGeneratedObject {
     for (let i = 0; i < this.values.length; i++) {
       const a = this.values[i];
       const b = other.values[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.isUnion !== other.isUnion) return false;
     if (this.underlyingType !== null && other.underlyingType !== null) {
-      if (!this.underlyingType!.equals(other.underlyingType!)) return false;
+      if (!this.underlyingType.equals(other.underlyingType)) return false;
     } else if (this.underlyingType !== other.underlyingType) return false;
     if (this.attributes.length !== other.attributes.length) return false;
     for (let i = 0; i < this.attributes.length; i++) {
       const a = this.attributes[i];
       const b = other.attributes[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.documentation.length !== other.documentation.length) return false;
     for (let i = 0; i < this.documentation.length; i++) {

@@ -130,7 +130,7 @@ export class Object_ {
         return offset;
     }
     unpack() {
-        return new Object_T(this.return_(), this.if_(), this.switch_(), this.enum_(), this.enum2(), this.enum3(), (this.reflect() !== null ? this.reflect().unpack() : null));
+        return new Object_T(this.return_(), this.if_(), this.switch_(), this.enum_(), this.enum2(), this.enum3(), this.reflect()?.unpack() ?? null);
     }
     unpackTo(_o) {
         _o.return_ = this.return_();
@@ -139,7 +139,7 @@ export class Object_ {
         _o.enum_ = this.enum_();
         _o.enum2 = this.enum2();
         _o.enum3 = this.enum3();
-        _o.reflect = (this.reflect() !== null ? this.reflect().unpack() : null);
+        _o.reflect = this.reflect()?.unpack() ?? null;
     }
     unpackFields(...fields) {
         const t = new Object_T();
@@ -163,7 +163,7 @@ export class Object_ {
             t.enum3 = this.enum3();
         }
         if (fieldSet.has('reflect')) {
-            t.reflect = (this.reflect() !== null ? this.reflect().unpack() : null);
+            t.reflect = this.reflect()?.unpack() ?? null;
         }
         return t;
     }
@@ -210,9 +210,9 @@ export class Object_T {
             return false;
         if (this.enum_ !== other.enum_)
             return false;
-        if (this.enum2 !== other.enum2)
+        if (!Object.is(this.enum2, other.enum2))
             return false;
-        if (this.enum3 !== other.enum3)
+        if (!Object.is(this.enum3, other.enum3))
             return false;
         if (this.reflect !== null && other.reflect !== null) {
             if (!this.reflect.equals(other.reflect))

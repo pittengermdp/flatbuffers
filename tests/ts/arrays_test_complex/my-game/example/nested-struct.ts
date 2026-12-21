@@ -176,9 +176,7 @@ export class NestedStructT implements flatbuffers.IGeneratedObject {
     for (let i = 0; i < this.dOuter.length; i++) {
       const a = this.dOuter[i];
       const b = other.dOuter[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.e.length !== other.e.length) return false;
     for (let i = 0; i < this.e.length; i++) {

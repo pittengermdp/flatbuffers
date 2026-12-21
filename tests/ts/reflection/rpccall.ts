@@ -185,8 +185,8 @@ export class RPCCall implements flatbuffers.IUnpackableObject<RPCCallT> {
   unpack(): RPCCallT {
     return new RPCCallT(
       this.name(),
-      this.request() !== null ? this.request()!.unpack() : null,
-      this.response() !== null ? this.response()!.unpack() : null,
+      this.request()?.unpack() ?? null,
+      this.response()?.unpack() ?? null,
       this.bb.createObjList<KeyValue, KeyValueT>(
         this.attributes.bind(this),
         this.attributesLength(),
@@ -200,8 +200,8 @@ export class RPCCall implements flatbuffers.IUnpackableObject<RPCCallT> {
 
   unpackTo(_o: RPCCallT): void {
     _o.name = this.name();
-    _o.request = this.request() !== null ? this.request()!.unpack() : null;
-    _o.response = this.response() !== null ? this.response()!.unpack() : null;
+    _o.request = this.request()?.unpack() ?? null;
+    _o.response = this.response()?.unpack() ?? null;
     _o.attributes = this.bb.createObjList<KeyValue, KeyValueT>(
       this.attributes.bind(this),
       this.attributesLength(),
@@ -219,10 +219,10 @@ export class RPCCall implements flatbuffers.IUnpackableObject<RPCCallT> {
       t.name = this.name();
     }
     if (fieldSet.has("request")) {
-      t.request = this.request() !== null ? this.request()!.unpack() : null;
+      t.request = this.request()?.unpack() ?? null;
     }
     if (fieldSet.has("response")) {
-      t.response = this.response() !== null ? this.response()!.unpack() : null;
+      t.response = this.response()?.unpack() ?? null;
     }
     if (fieldSet.has("attributes")) {
       t.attributes = this.bb.createObjList<KeyValue, KeyValueT>(
@@ -250,18 +250,18 @@ export class RPCCallT implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
-    if (this.name === null || this.name === undefined) {
+    if (this.name === null) {
       throw new Error('Required field "name" is not set');
     }
-    if (this.request === null || this.request === undefined) {
+    if (this.request === null) {
       throw new Error('Required field "request" is not set');
     }
-    if (this.response === null || this.response === undefined) {
+    if (this.response === null) {
       throw new Error('Required field "response" is not set');
     }
-    const name = this.name !== null ? builder.createString(this.name!) : 0;
-    const request = this.request !== null ? this.request!.pack(builder) : 0;
-    const response = this.response !== null ? this.response!.pack(builder) : 0;
+    const name = builder.createString(this.name);
+    const request = this.request.pack(builder);
+    const response = this.response.pack(builder);
     const attributes = RPCCall.createAttributesVector(
       builder,
       builder.createObjectOffsetList(this.attributes),
@@ -284,8 +284,8 @@ export class RPCCallT implements flatbuffers.IGeneratedObject {
   clone(): RPCCallT {
     const obj = new RPCCallT();
     obj.name = this.name;
-    obj.request = this.request !== null ? this.request!.clone() : null;
-    obj.response = this.response !== null ? this.response!.clone() : null;
+    obj.request = this.request !== null ? this.request.clone() : null;
+    obj.response = this.response !== null ? this.response.clone() : null;
     obj.attributes = this.attributes.map((e) => e.clone());
     obj.documentation = [...this.documentation];
     return obj;
@@ -294,18 +294,16 @@ export class RPCCallT implements flatbuffers.IGeneratedObject {
   equals(other: RPCCallT): boolean {
     if (this.name !== other.name) return false;
     if (this.request !== null && other.request !== null) {
-      if (!this.request!.equals(other.request!)) return false;
+      if (!this.request.equals(other.request)) return false;
     } else if (this.request !== other.request) return false;
     if (this.response !== null && other.response !== null) {
-      if (!this.response!.equals(other.response!)) return false;
+      if (!this.response.equals(other.response)) return false;
     } else if (this.response !== other.response) return false;
     if (this.attributes.length !== other.attributes.length) return false;
     for (let i = 0; i < this.attributes.length; i++) {
       const a = this.attributes[i];
       const b = other.attributes[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.documentation.length !== other.documentation.length) return false;
     for (let i = 0; i < this.documentation.length; i++) {

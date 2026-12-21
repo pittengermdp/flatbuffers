@@ -315,7 +315,7 @@ export class Schema implements flatbuffers.IUnpackableObject<SchemaT> {
       ),
       this.fileIdent(),
       this.fileExt(),
-      this.rootTable() !== null ? this.rootTable()!.unpack() : null,
+      this.rootTable()?.unpack() ?? null,
       this.bb.createObjList<Service, ServiceT>(
         this.services.bind(this),
         this.servicesLength(),
@@ -339,8 +339,7 @@ export class Schema implements flatbuffers.IUnpackableObject<SchemaT> {
     );
     _o.fileIdent = this.fileIdent();
     _o.fileExt = this.fileExt();
-    _o.rootTable =
-      this.rootTable() !== null ? this.rootTable()!.unpack() : null;
+    _o.rootTable = this.rootTable()?.unpack() ?? null;
     _o.services = this.bb.createObjList<Service, ServiceT>(
       this.services.bind(this),
       this.servicesLength(),
@@ -374,8 +373,7 @@ export class Schema implements flatbuffers.IUnpackableObject<SchemaT> {
       t.fileExt = this.fileExt();
     }
     if (fieldSet.has("root_table")) {
-      t.rootTable =
-        this.rootTable() !== null ? this.rootTable()!.unpack() : null;
+      t.rootTable = this.rootTable()?.unpack() ?? null;
     }
     if (fieldSet.has("services")) {
       t.services = this.bb.createObjList<Service, ServiceT>(
@@ -409,12 +407,6 @@ export class SchemaT implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
-    if (this.objects === null || this.objects === undefined) {
-      throw new Error('Required field "objects" is not set');
-    }
-    if (this.enums === null || this.enums === undefined) {
-      throw new Error('Required field "enums" is not set');
-    }
     const objects = Schema.createObjectsVector(
       builder,
       builder.createObjectOffsetList(this.objects),
@@ -424,11 +416,11 @@ export class SchemaT implements flatbuffers.IGeneratedObject {
       builder.createObjectOffsetList(this.enums),
     );
     const fileIdent =
-      this.fileIdent !== null ? builder.createString(this.fileIdent!) : 0;
+      this.fileIdent !== null ? builder.createString(this.fileIdent) : 0;
     const fileExt =
-      this.fileExt !== null ? builder.createString(this.fileExt!) : 0;
+      this.fileExt !== null ? builder.createString(this.fileExt) : 0;
     const rootTable =
-      this.rootTable !== null ? this.rootTable!.pack(builder) : 0;
+      this.rootTable !== null ? this.rootTable.pack(builder) : 0;
     const services = Schema.createServicesVector(
       builder,
       builder.createObjectOffsetList(this.services),
@@ -457,7 +449,7 @@ export class SchemaT implements flatbuffers.IGeneratedObject {
     obj.enums = this.enums.map((e) => e.clone());
     obj.fileIdent = this.fileIdent;
     obj.fileExt = this.fileExt;
-    obj.rootTable = this.rootTable !== null ? this.rootTable!.clone() : null;
+    obj.rootTable = this.rootTable !== null ? this.rootTable.clone() : null;
     obj.services = this.services.map((e) => e.clone());
     obj.advancedFeatures = this.advancedFeatures;
     obj.fbsFiles = this.fbsFiles.map((e) => e.clone());
@@ -469,39 +461,31 @@ export class SchemaT implements flatbuffers.IGeneratedObject {
     for (let i = 0; i < this.objects.length; i++) {
       const a = this.objects[i];
       const b = other.objects[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.enums.length !== other.enums.length) return false;
     for (let i = 0; i < this.enums.length; i++) {
       const a = this.enums[i];
       const b = other.enums[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.fileIdent !== other.fileIdent) return false;
     if (this.fileExt !== other.fileExt) return false;
     if (this.rootTable !== null && other.rootTable !== null) {
-      if (!this.rootTable!.equals(other.rootTable!)) return false;
+      if (!this.rootTable.equals(other.rootTable)) return false;
     } else if (this.rootTable !== other.rootTable) return false;
     if (this.services.length !== other.services.length) return false;
     for (let i = 0; i < this.services.length; i++) {
       const a = this.services[i];
       const b = other.services[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.advancedFeatures !== other.advancedFeatures) return false;
     if (this.fbsFiles.length !== other.fbsFiles.length) return false;
     for (let i = 0; i < this.fbsFiles.length; i++) {
       const a = this.fbsFiles[i];
       const b = other.fbsFiles[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     return true;
   }

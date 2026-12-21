@@ -187,7 +187,7 @@ export class EnumVal implements flatbuffers.IUnpackableObject<EnumValT> {
     return new EnumValT(
       this.name(),
       this.value(),
-      this.unionType() !== null ? this.unionType()!.unpack() : null,
+      this.unionType()?.unpack() ?? null,
       this.bb.createScalarList<string>(
         this.documentation.bind(this),
         this.documentationLength(),
@@ -202,8 +202,7 @@ export class EnumVal implements flatbuffers.IUnpackableObject<EnumValT> {
   unpackTo(_o: EnumValT): void {
     _o.name = this.name();
     _o.value = this.value();
-    _o.unionType =
-      this.unionType() !== null ? this.unionType()!.unpack() : null;
+    _o.unionType = this.unionType()?.unpack() ?? null;
     _o.documentation = this.bb.createScalarList<string>(
       this.documentation.bind(this),
       this.documentationLength(),
@@ -224,8 +223,7 @@ export class EnumVal implements flatbuffers.IUnpackableObject<EnumValT> {
       t.value = this.value();
     }
     if (fieldSet.has("union_type")) {
-      t.unionType =
-        this.unionType() !== null ? this.unionType()!.unpack() : null;
+      t.unionType = this.unionType()?.unpack() ?? null;
     }
     if (fieldSet.has("documentation")) {
       t.documentation = this.bb.createScalarList<string>(
@@ -253,12 +251,12 @@ export class EnumValT implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
-    if (this.name === null || this.name === undefined) {
+    if (this.name === null) {
       throw new Error('Required field "name" is not set');
     }
-    const name = this.name !== null ? builder.createString(this.name!) : 0;
+    const name = builder.createString(this.name);
     const unionType =
-      this.unionType !== null ? this.unionType!.pack(builder) : 0;
+      this.unionType !== null ? this.unionType.pack(builder) : 0;
     const documentation = EnumVal.createDocumentationVector(
       builder,
       builder.createObjectOffsetList(this.documentation),
@@ -282,7 +280,7 @@ export class EnumValT implements flatbuffers.IGeneratedObject {
     const obj = new EnumValT();
     obj.name = this.name;
     obj.value = this.value;
-    obj.unionType = this.unionType !== null ? this.unionType!.clone() : null;
+    obj.unionType = this.unionType !== null ? this.unionType.clone() : null;
     obj.documentation = [...this.documentation];
     obj.attributes = this.attributes.map((e) => e.clone());
     return obj;
@@ -292,7 +290,7 @@ export class EnumValT implements flatbuffers.IGeneratedObject {
     if (this.name !== other.name) return false;
     if (this.value !== other.value) return false;
     if (this.unionType !== null && other.unionType !== null) {
-      if (!this.unionType!.equals(other.unionType!)) return false;
+      if (!this.unionType.equals(other.unionType)) return false;
     } else if (this.unionType !== other.unionType) return false;
     if (this.documentation.length !== other.documentation.length) return false;
     for (let i = 0; i < this.documentation.length; i++) {
@@ -302,9 +300,7 @@ export class EnumValT implements flatbuffers.IGeneratedObject {
     for (let i = 0; i < this.attributes.length; i++) {
       const a = this.attributes[i];
       const b = other.attributes[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     return true;
   }

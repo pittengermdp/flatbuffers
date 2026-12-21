@@ -106,7 +106,7 @@ export class Vec3 implements flatbuffers.IUnpackableObject<Vec3T> {
       this.z(),
       this.test1(),
       this.test2(),
-      this.test3() !== null ? this.test3()!.unpack() : null,
+      this.test3()?.unpack() ?? null,
     );
   }
 
@@ -116,7 +116,7 @@ export class Vec3 implements flatbuffers.IUnpackableObject<Vec3T> {
     _o.z = this.z();
     _o.test1 = this.test1();
     _o.test2 = this.test2();
-    _o.test3 = this.test3() !== null ? this.test3()!.unpack() : null;
+    _o.test3 = this.test3()?.unpack() ?? null;
   }
 }
 
@@ -150,7 +150,7 @@ export class Vec3T implements flatbuffers.IGeneratedObject {
     obj.z = this.z;
     obj.test1 = this.test1;
     obj.test2 = this.test2;
-    obj.test3 = this.test3 !== null ? this.test3!.clone() : null;
+    obj.test3 = this.test3 !== null ? this.test3.clone() : null;
     return obj;
   }
 
@@ -161,7 +161,7 @@ export class Vec3T implements flatbuffers.IGeneratedObject {
     if (!Object.is(this.test1, other.test1)) return false;
     if (this.test2 !== other.test2) return false;
     if (this.test3 !== null && other.test3 !== null) {
-      if (!this.test3!.equals(other.test3!)) return false;
+      if (!this.test3.equals(other.test3)) return false;
     } else if (this.test3 !== other.test3) return false;
     return true;
   }

@@ -115,11 +115,11 @@ export class KeyValueT implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
-    if (this.key === null || this.key === undefined) {
+    if (this.key === null) {
       throw new Error('Required field "key" is not set');
     }
-    const key = this.key !== null ? builder.createString(this.key!) : 0;
-    const value = this.value !== null ? builder.createString(this.value!) : 0;
+    const key = builder.createString(this.key);
+    const value = this.value !== null ? builder.createString(this.value) : 0;
 
     return KeyValue.createKeyValue(builder, key, value);
   }

@@ -53,11 +53,11 @@ export class ArrayTable {
         builder.finish(offset, 'RHUB', true);
     }
     unpack() {
-        return new ArrayTableT(this.a(), (this.cUnderscore() !== null ? this.cUnderscore().unpack() : null));
+        return new ArrayTableT(this.a(), this.cUnderscore()?.unpack() ?? null);
     }
     unpackTo(_o) {
         _o.a = this.a();
-        _o.cUnderscore = (this.cUnderscore() !== null ? this.cUnderscore().unpack() : null);
+        _o.cUnderscore = this.cUnderscore()?.unpack() ?? null;
     }
     unpackFields(...fields) {
         const t = new ArrayTableT();
@@ -66,7 +66,7 @@ export class ArrayTable {
             t.a = this.a();
         }
         if (fieldSet.has('c_underscore')) {
-            t.cUnderscore = (this.cUnderscore() !== null ? this.cUnderscore().unpack() : null);
+            t.cUnderscore = this.cUnderscore()?.unpack() ?? null;
         }
         return t;
     }

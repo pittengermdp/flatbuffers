@@ -373,7 +373,7 @@ export class Field implements flatbuffers.IUnpackableObject<FieldT> {
   unpack(): FieldT {
     return new FieldT(
       this.name(),
-      this.type() !== null ? this.type()!.unpack() : null,
+      this.type()?.unpack() ?? null,
       this.id(),
       this.offset(),
       this.defaultInteger(),
@@ -397,7 +397,7 @@ export class Field implements flatbuffers.IUnpackableObject<FieldT> {
 
   unpackTo(_o: FieldT): void {
     _o.name = this.name();
-    _o.type = this.type() !== null ? this.type()!.unpack() : null;
+    _o.type = this.type()?.unpack() ?? null;
     _o.id = this.id();
     _o.offset = this.offset();
     _o.defaultInteger = this.defaultInteger();
@@ -425,7 +425,7 @@ export class Field implements flatbuffers.IUnpackableObject<FieldT> {
       t.name = this.name();
     }
     if (fieldSet.has("type")) {
-      t.type = this.type() !== null ? this.type()!.unpack() : null;
+      t.type = this.type()?.unpack() ?? null;
     }
     if (fieldSet.has("id")) {
       t.id = this.id();
@@ -492,14 +492,14 @@ export class FieldT implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
-    if (this.name === null || this.name === undefined) {
+    if (this.name === null) {
       throw new Error('Required field "name" is not set');
     }
-    if (this.type === null || this.type === undefined) {
+    if (this.type === null) {
       throw new Error('Required field "type" is not set');
     }
-    const name = this.name !== null ? builder.createString(this.name!) : 0;
-    const type = this.type !== null ? this.type!.pack(builder) : 0;
+    const name = builder.createString(this.name);
+    const type = this.type.pack(builder);
     const attributes = Field.createAttributesVector(
       builder,
       builder.createObjectOffsetList(this.attributes),
@@ -531,7 +531,7 @@ export class FieldT implements flatbuffers.IGeneratedObject {
   clone(): FieldT {
     const obj = new FieldT();
     obj.name = this.name;
-    obj.type = this.type !== null ? this.type!.clone() : null;
+    obj.type = this.type !== null ? this.type.clone() : null;
     obj.id = this.id;
     obj.offset = this.offset;
     obj.defaultInteger = this.defaultInteger;
@@ -550,7 +550,7 @@ export class FieldT implements flatbuffers.IGeneratedObject {
   equals(other: FieldT): boolean {
     if (this.name !== other.name) return false;
     if (this.type !== null && other.type !== null) {
-      if (!this.type!.equals(other.type!)) return false;
+      if (!this.type.equals(other.type)) return false;
     } else if (this.type !== other.type) return false;
     if (this.id !== other.id) return false;
     if (this.offset !== other.offset) return false;
@@ -563,9 +563,7 @@ export class FieldT implements flatbuffers.IGeneratedObject {
     for (let i = 0; i < this.attributes.length; i++) {
       const a = this.attributes[i];
       const b = other.attributes[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.documentation.length !== other.documentation.length) return false;
     for (let i = 0; i < this.documentation.length; i++) {

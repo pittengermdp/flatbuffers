@@ -95,16 +95,12 @@ export class ArrayTable implements flatbuffers.IUnpackableObject<ArrayTableT> {
   }
 
   unpack(): ArrayTableT {
-    return new ArrayTableT(
-      this.a(),
-      this.cUnderscore() !== null ? this.cUnderscore()!.unpack() : null,
-    );
+    return new ArrayTableT(this.a(), this.cUnderscore()?.unpack() ?? null);
   }
 
   unpackTo(_o: ArrayTableT): void {
     _o.a = this.a();
-    _o.cUnderscore =
-      this.cUnderscore() !== null ? this.cUnderscore()!.unpack() : null;
+    _o.cUnderscore = this.cUnderscore()?.unpack() ?? null;
   }
 
   unpackFields(...fields: string[]): ArrayTableT {
@@ -114,8 +110,7 @@ export class ArrayTable implements flatbuffers.IUnpackableObject<ArrayTableT> {
       t.a = this.a();
     }
     if (fieldSet.has("c_underscore")) {
-      t.cUnderscore =
-        this.cUnderscore() !== null ? this.cUnderscore()!.unpack() : null;
+      t.cUnderscore = this.cUnderscore()?.unpack() ?? null;
     }
     return t;
   }
@@ -128,13 +123,13 @@ export class ArrayTableT implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
-    const a = this.a !== null ? builder.createString(this.a!) : 0;
+    const a = this.a !== null ? builder.createString(this.a) : 0;
 
     ArrayTable.startArrayTable(builder);
     ArrayTable.addA(builder, a);
     ArrayTable.addCUnderscore(
       builder,
-      this.cUnderscore !== null ? this.cUnderscore!.pack(builder) : 0,
+      this.cUnderscore !== null ? this.cUnderscore.pack(builder) : 0,
     );
 
     return ArrayTable.endArrayTable(builder);
@@ -144,14 +139,14 @@ export class ArrayTableT implements flatbuffers.IGeneratedObject {
     const obj = new ArrayTableT();
     obj.a = this.a;
     obj.cUnderscore =
-      this.cUnderscore !== null ? this.cUnderscore!.clone() : null;
+      this.cUnderscore !== null ? this.cUnderscore.clone() : null;
     return obj;
   }
 
   equals(other: ArrayTableT): boolean {
     if (this.a !== other.a) return false;
     if (this.cUnderscore !== null && other.cUnderscore !== null) {
-      if (!this.cUnderscore!.equals(other.cUnderscore!)) return false;
+      if (!this.cUnderscore.equals(other.cUnderscore)) return false;
     } else if (this.cUnderscore !== other.cUnderscore) return false;
     return true;
   }

@@ -221,13 +221,10 @@ export class Object_T {
         this.declarationFile = declarationFile;
     }
     pack(builder) {
-        if (this.name === null || this.name === undefined) {
+        if (this.name === null) {
             throw new Error('Required field "name" is not set');
         }
-        if (this.fields === null || this.fields === undefined) {
-            throw new Error('Required field "fields" is not set');
-        }
-        const name = (this.name !== null ? builder.createString(this.name) : 0);
+        const name = builder.createString(this.name);
         const fields = Object_.createFieldsVector(builder, builder.createObjectOffsetList(this.fields));
         const attributes = Object_.createAttributesVector(builder, builder.createObjectOffsetList(this.attributes));
         const documentation = Object_.createDocumentationVector(builder, builder.createObjectOffsetList(this.documentation));
@@ -254,11 +251,7 @@ export class Object_T {
         for (let i = 0; i < this.fields.length; i++) {
             const a = this.fields[i];
             const b = other.fields[i];
-            if (a !== null && b !== null) {
-                if (!a.equals(b))
-                    return false;
-            }
-            else if (a !== b)
+            if (!a.equals(b))
                 return false;
         }
         if (this.isStruct !== other.isStruct)
@@ -272,11 +265,7 @@ export class Object_T {
         for (let i = 0; i < this.attributes.length; i++) {
             const a = this.attributes[i];
             const b = other.attributes[i];
-            if (a !== null && b !== null) {
-                if (!a.equals(b))
-                    return false;
-            }
-            else if (a !== b)
+            if (!a.equals(b))
                 return false;
         }
         if (this.documentation.length !== other.documentation.length)

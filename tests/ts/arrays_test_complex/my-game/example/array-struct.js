@@ -124,11 +124,7 @@ export class ArrayStructT {
         for (let i = 0; i < this.d.length; i++) {
             const a = this.d[i];
             const b = other.d[i];
-            if (a !== null && b !== null) {
-                if (!a.equals(b))
-                    return false;
-            }
-            else if (a !== b)
+            if (!a.equals(b))
                 return false;
         }
         if (this.e !== other.e)
@@ -138,11 +134,7 @@ export class ArrayStructT {
         for (let i = 0; i < this.f.length; i++) {
             const a = this.f[i];
             const b = other.f[i];
-            if (a !== null && b !== null) {
-                if (!a.equals(b))
-                    return false;
-            }
-            else if (a !== b)
+            if (!a.equals(b))
                 return false;
         }
         if (this.g.length !== other.g.length)

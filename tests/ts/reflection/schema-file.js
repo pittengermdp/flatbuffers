@@ -93,10 +93,10 @@ export class SchemaFileT {
         this.includedFilenames = includedFilenames;
     }
     pack(builder) {
-        if (this.filename === null || this.filename === undefined) {
+        if (this.filename === null) {
             throw new Error('Required field "filename" is not set');
         }
-        const filename = (this.filename !== null ? builder.createString(this.filename) : 0);
+        const filename = builder.createString(this.filename);
         const includedFilenames = SchemaFile.createIncludedFilenamesVector(builder, builder.createObjectOffsetList(this.includedFilenames));
         return SchemaFile.createSchemaFile(builder, filename, includedFilenames);
     }

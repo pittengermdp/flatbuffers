@@ -74,7 +74,7 @@ export class Vec3 {
         return builder.offset();
     }
     unpack() {
-        return new Vec3T(this.x(), this.y(), this.z(), this.test1(), this.test2(), (this.test3() !== null ? this.test3().unpack() : null));
+        return new Vec3T(this.x(), this.y(), this.z(), this.test1(), this.test2(), this.test3()?.unpack() ?? null);
     }
     unpackTo(_o) {
         _o.x = this.x();
@@ -82,7 +82,7 @@ export class Vec3 {
         _o.z = this.z();
         _o.test1 = this.test1();
         _o.test2 = this.test2();
-        _o.test3 = (this.test3() !== null ? this.test3().unpack() : null);
+        _o.test3 = this.test3()?.unpack() ?? null;
     }
 }
 export class Vec3T {

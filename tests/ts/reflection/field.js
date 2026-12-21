@@ -245,11 +245,11 @@ export class Field {
         return offset;
     }
     unpack() {
-        return new FieldT(this.name(), (this.type() !== null ? this.type().unpack() : null), this.id(), this.offset(), this.defaultInteger(), this.defaultReal(), this.deprecated(), this.required(), this.key(), this.bb.createObjList(this.attributes.bind(this), this.attributesLength()), this.bb.createScalarList(this.documentation.bind(this), this.documentationLength()), this.optional(), this.padding(), this.offset64());
+        return new FieldT(this.name(), this.type()?.unpack() ?? null, this.id(), this.offset(), this.defaultInteger(), this.defaultReal(), this.deprecated(), this.required(), this.key(), this.bb.createObjList(this.attributes.bind(this), this.attributesLength()), this.bb.createScalarList(this.documentation.bind(this), this.documentationLength()), this.optional(), this.padding(), this.offset64());
     }
     unpackTo(_o) {
         _o.name = this.name();
-        _o.type = (this.type() !== null ? this.type().unpack() : null);
+        _o.type = this.type()?.unpack() ?? null;
         _o.id = this.id();
         _o.offset = this.offset();
         _o.defaultInteger = this.defaultInteger();
@@ -270,7 +270,7 @@ export class Field {
             t.name = this.name();
         }
         if (fieldSet.has('type')) {
-            t.type = (this.type() !== null ? this.type().unpack() : null);
+            t.type = this.type()?.unpack() ?? null;
         }
         if (fieldSet.has('id')) {
             t.id = this.id();
@@ -329,14 +329,14 @@ export class FieldT {
         this.offset64 = offset64;
     }
     pack(builder) {
-        if (this.name === null || this.name === undefined) {
+        if (this.name === null) {
             throw new Error('Required field "name" is not set');
         }
-        if (this.type === null || this.type === undefined) {
+        if (this.type === null) {
             throw new Error('Required field "type" is not set');
         }
-        const name = (this.name !== null ? builder.createString(this.name) : 0);
-        const type = (this.type !== null ? this.type.pack(builder) : 0);
+        const name = builder.createString(this.name);
+        const type = this.type.pack(builder);
         const attributes = Field.createAttributesVector(builder, builder.createObjectOffsetList(this.attributes));
         const documentation = Field.createDocumentationVector(builder, builder.createObjectOffsetList(this.documentation));
         Field.startField(builder);
@@ -402,11 +402,7 @@ export class FieldT {
         for (let i = 0; i < this.attributes.length; i++) {
             const a = this.attributes[i];
             const b = other.attributes[i];
-            if (a !== null && b !== null) {
-                if (!a.equals(b))
-                    return false;
-            }
-            else if (a !== b)
+            if (!a.equals(b))
                 return false;
         }
         if (this.documentation.length !== other.documentation.length)

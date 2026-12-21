@@ -465,7 +465,7 @@ var Movie = class _Movie {
   }
   mainCharacterType() {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? this.bb.readUint8(this.bb_pos + offset) : Character.NONE;
+    return offset ? flatbuffers6.toEnum(Character, this.bb.readUint8(this.bb_pos + offset)) : Character.NONE;
   }
   mainCharacter(obj) {
     const offset = this.bb.__offset(this.bb_pos, 6);
@@ -473,7 +473,7 @@ var Movie = class _Movie {
   }
   charactersType(index) {
     const offset = this.bb.__offset(this.bb_pos, 8);
-    return offset ? this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index) : null;
+    return offset ? flatbuffers6.toEnum(Character, this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index)) : null;
   }
   charactersTypeLength() {
     const offset = this.bb.__offset(this.bb_pos, 8);
@@ -671,7 +671,7 @@ var MovieT = class _MovieT {
   clone() {
     const obj = new _MovieT();
     obj.mainCharacterType = this.mainCharacterType;
-    obj.mainCharacter = this.mainCharacter !== null && typeof this.mainCharacter.clone === "function" ? this.mainCharacter.clone() : this.mainCharacter;
+    obj.mainCharacter = this.mainCharacter === null || typeof this.mainCharacter === "string" ? this.mainCharacter : this.mainCharacter.clone();
     obj.charactersType = [...this.charactersType];
     obj.characters = [...this.characters];
     return obj;
@@ -679,11 +679,14 @@ var MovieT = class _MovieT {
   equals(other) {
     if (this.mainCharacterType !== other.mainCharacterType)
       return false;
-    if (this.mainCharacter !== null && other.mainCharacter !== null) {
-      if (typeof this.mainCharacter.equals === "function") {
-        if (!this.mainCharacter.equals(other.mainCharacter))
-          return false;
-      } else if (this.mainCharacter !== other.mainCharacter)
+    if (this.mainCharacter instanceof AttackerT) {
+      if (!(other.mainCharacter instanceof AttackerT) || !this.mainCharacter.equals(other.mainCharacter))
+        return false;
+    } else if (this.mainCharacter instanceof BookReaderT) {
+      if (!(other.mainCharacter instanceof BookReaderT) || !this.mainCharacter.equals(other.mainCharacter))
+        return false;
+    } else if (this.mainCharacter instanceof RapunzelT) {
+      if (!(other.mainCharacter instanceof RapunzelT) || !this.mainCharacter.equals(other.mainCharacter))
         return false;
     } else if (this.mainCharacter !== other.mainCharacter)
       return false;

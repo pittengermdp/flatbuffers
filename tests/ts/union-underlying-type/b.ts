@@ -85,7 +85,7 @@ export class BT implements flatbuffers.IGeneratedObject {
   constructor(public b: string | Uint8Array | null = null) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
-    const b = this.b !== null ? builder.createString(this.b!) : 0;
+    const b = this.b !== null ? builder.createString(this.b) : 0;
 
     return B.createB(builder, b);
   }

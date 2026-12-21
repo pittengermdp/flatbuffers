@@ -1757,7 +1757,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
 
   unpack(): MonsterT {
     return new MonsterT(
-      this.pos() !== null ? this.pos()!.unpack() : null,
+      this.pos()?.unpack() ?? null,
       this.mana(),
       this.hp(),
       this.name(),
@@ -1786,12 +1786,12 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
         this.testarrayoftables.bind(this),
         this.testarrayoftablesLength(),
       ),
-      this.enemy() !== null ? this.enemy()!.unpack() : null,
+      this.enemy()?.unpack() ?? null,
       this.bb.createScalarList<number>(
         this.testnestedflatbuffer.bind(this),
         this.testnestedflatbufferLength(),
       ),
-      this.testempty() !== null ? this.testempty()!.unpack() : null,
+      this.testempty()?.unpack() ?? null,
       this.testbool(),
       this.testhashs32Fnv1(),
       this.testhashu32Fnv1(),
@@ -1829,9 +1829,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
         this.vectorOfDoubles.bind(this),
         this.vectorOfDoublesLength(),
       ),
-      this.parentNamespaceTest() !== null
-        ? this.parentNamespaceTest()!.unpack()
-        : null,
+      this.parentNamespaceTest()?.unpack() ?? null,
       this.bb.createObjList<Referrable, ReferrableT>(
         this.vectorOfReferrables.bind(this),
         this.vectorOfReferrablesLength(),
@@ -1890,7 +1888,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
         this.scalarKeySortedTables.bind(this),
         this.scalarKeySortedTablesLength(),
       ),
-      this.nativeInline() !== null ? this.nativeInline()!.unpack() : null,
+      this.nativeInline()?.unpack() ?? null,
       this.longEnumNonEnumDefault(),
       this.longEnumNormalDefault(),
       this.nanDefault(),
@@ -1905,7 +1903,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
   }
 
   unpackTo(_o: MonsterT): void {
-    _o.pos = this.pos() !== null ? this.pos()!.unpack() : null;
+    _o.pos = this.pos()?.unpack() ?? null;
     _o.mana = this.mana();
     _o.hp = this.hp();
     _o.name = this.name();
@@ -1934,13 +1932,12 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       this.testarrayoftables.bind(this),
       this.testarrayoftablesLength(),
     );
-    _o.enemy = this.enemy() !== null ? this.enemy()!.unpack() : null;
+    _o.enemy = this.enemy()?.unpack() ?? null;
     _o.testnestedflatbuffer = this.bb.createScalarList<number>(
       this.testnestedflatbuffer.bind(this),
       this.testnestedflatbufferLength(),
     );
-    _o.testempty =
-      this.testempty() !== null ? this.testempty()!.unpack() : null;
+    _o.testempty = this.testempty()?.unpack() ?? null;
     _o.testbool = this.testbool();
     _o.testhashs32Fnv1 = this.testhashs32Fnv1();
     _o.testhashu32Fnv1 = this.testhashu32Fnv1();
@@ -1981,10 +1978,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       this.vectorOfDoubles.bind(this),
       this.vectorOfDoublesLength(),
     );
-    _o.parentNamespaceTest =
-      this.parentNamespaceTest() !== null
-        ? this.parentNamespaceTest()!.unpack()
-        : null;
+    _o.parentNamespaceTest = this.parentNamespaceTest()?.unpack() ?? null;
     _o.vectorOfReferrables = this.bb.createObjList<Referrable, ReferrableT>(
       this.vectorOfReferrables.bind(this),
       this.vectorOfReferrablesLength(),
@@ -2046,8 +2040,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       this.scalarKeySortedTables.bind(this),
       this.scalarKeySortedTablesLength(),
     );
-    _o.nativeInline =
-      this.nativeInline() !== null ? this.nativeInline()!.unpack() : null;
+    _o.nativeInline = this.nativeInline()?.unpack() ?? null;
     _o.longEnumNonEnumDefault = this.longEnumNonEnumDefault();
     _o.longEnumNormalDefault = this.longEnumNormalDefault();
     _o.nanDefault = this.nanDefault();
@@ -2064,7 +2057,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
     const t = new MonsterT();
     const fieldSet = new Set(fields);
     if (fieldSet.has("pos")) {
-      t.pos = this.pos() !== null ? this.pos()!.unpack() : null;
+      t.pos = this.pos()?.unpack() ?? null;
     }
     if (fieldSet.has("mana")) {
       t.mana = this.mana();
@@ -2115,7 +2108,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       );
     }
     if (fieldSet.has("enemy")) {
-      t.enemy = this.enemy() !== null ? this.enemy()!.unpack() : null;
+      t.enemy = this.enemy()?.unpack() ?? null;
     }
     if (fieldSet.has("testnestedflatbuffer")) {
       t.testnestedflatbuffer = this.bb.createScalarList<number>(
@@ -2124,8 +2117,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       );
     }
     if (fieldSet.has("testempty")) {
-      t.testempty =
-        this.testempty() !== null ? this.testempty()!.unpack() : null;
+      t.testempty = this.testempty()?.unpack() ?? null;
     }
     if (fieldSet.has("testbool")) {
       t.testbool = this.testbool();
@@ -2206,10 +2198,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       );
     }
     if (fieldSet.has("parent_namespace_test")) {
-      t.parentNamespaceTest =
-        this.parentNamespaceTest() !== null
-          ? this.parentNamespaceTest()!.unpack()
-          : null;
+      t.parentNamespaceTest = this.parentNamespaceTest()?.unpack() ?? null;
     }
     if (fieldSet.has("vector_of_referrables")) {
       t.vectorOfReferrables = this.bb.createObjList<Referrable, ReferrableT>(
@@ -2305,8 +2294,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       );
     }
     if (fieldSet.has("native_inline")) {
-      t.nativeInline =
-        this.nativeInline() !== null ? this.nativeInline()!.unpack() : null;
+      t.nativeInline = this.nativeInline()?.unpack() ?? null;
     }
     if (fieldSet.has("long_enum_non_enum_default")) {
       t.longEnumNonEnumDefault = this.longEnumNonEnumDefault();
@@ -2416,16 +2404,15 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
-    if (this.name === null || this.name === undefined) {
+    if (this.name === null) {
       throw new Error('Required field "name" is not set');
     }
-    const name = this.name !== null ? builder.createString(this.name!) : 0;
+    const name = builder.createString(this.name);
     const inventory = Monster.createInventoryVector(builder, this.inventory);
     const test = builder.createObjectOffset(this.test);
-    const test4 = builder.createStructOffsetList(
-      this.test4,
-      Monster.startTest4Vector,
-    );
+    const test4 = builder.createStructOffsetList(this.test4, (b, n) => {
+      Monster.startTest4Vector(b, n);
+    });
     const testarrayofstring = Monster.createTestarrayofstringVector(
       builder,
       builder.createObjectOffsetList(this.testarrayofstring),
@@ -2434,13 +2421,13 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
       builder,
       builder.createObjectOffsetList(this.testarrayoftables),
     );
-    const enemy = this.enemy !== null ? this.enemy!.pack(builder) : 0;
+    const enemy = this.enemy !== null ? this.enemy.pack(builder) : 0;
     const testnestedflatbuffer = Monster.createTestnestedflatbufferVector(
       builder,
       this.testnestedflatbuffer,
     );
     const testempty =
-      this.testempty !== null ? this.testempty!.pack(builder) : 0;
+      this.testempty !== null ? this.testempty.pack(builder) : 0;
     const testarrayofbools = Monster.createTestarrayofboolsVector(
       builder,
       this.testarrayofbools,
@@ -2451,13 +2438,14 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
     );
     const testarrayofsortedstruct = builder.createStructOffsetList(
       this.testarrayofsortedstruct,
-      Monster.startTestarrayofsortedstructVector,
+      (b, n) => {
+        Monster.startTestarrayofsortedstructVector(b, n);
+      },
     );
     const flex = Monster.createFlexVector(builder, this.flex);
-    const test5 = builder.createStructOffsetList(
-      this.test5,
-      Monster.startTest5Vector,
-    );
+    const test5 = builder.createStructOffsetList(this.test5, (b, n) => {
+      Monster.startTest5Vector(b, n);
+    });
     const vectorOfLongs = Monster.createVectorOfLongsVector(
       builder,
       this.vectorOfLongs,
@@ -2468,7 +2456,7 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
     );
     const parentNamespaceTest =
       this.parentNamespaceTest !== null
-        ? this.parentNamespaceTest!.pack(builder)
+        ? this.parentNamespaceTest.pack(builder)
         : 0;
     const vectorOfReferrables = Monster.createVectorOfReferrablesVector(
       builder,
@@ -2510,7 +2498,7 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
     );
 
     Monster.startMonster(builder);
-    Monster.addPos(builder, this.pos !== null ? this.pos!.pack(builder) : 0);
+    Monster.addPos(builder, this.pos !== null ? this.pos.pack(builder) : 0);
     Monster.addMana(builder, this.mana);
     Monster.addHp(builder, this.hp);
     Monster.addName(builder, name);
@@ -2568,7 +2556,7 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
     Monster.addScalarKeySortedTables(builder, scalarKeySortedTables);
     Monster.addNativeInline(
       builder,
-      this.nativeInline !== null ? this.nativeInline!.pack(builder) : 0,
+      this.nativeInline !== null ? this.nativeInline.pack(builder) : 0,
     );
     Monster.addLongEnumNonEnumDefault(builder, this.longEnumNonEnumDefault);
     Monster.addLongEnumNormalDefault(builder, this.longEnumNormalDefault);
@@ -2586,23 +2574,20 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
 
   clone(): MonsterT {
     const obj = new MonsterT();
-    obj.pos = this.pos !== null ? this.pos!.clone() : null;
+    obj.pos = this.pos !== null ? this.pos.clone() : null;
     obj.mana = this.mana;
     obj.hp = this.hp;
     obj.name = this.name;
     obj.inventory = [...this.inventory];
     obj.color = this.color;
     obj.testType = this.testType;
-    obj.test =
-      this.test !== null && typeof (this.test as any).clone === "function"
-        ? (this.test as any).clone()
-        : this.test;
+    obj.test = this.test === null ? this.test : this.test.clone();
     obj.test4 = this.test4.map((e) => e.clone());
     obj.testarrayofstring = [...this.testarrayofstring];
     obj.testarrayoftables = this.testarrayoftables.map((e) => e.clone());
-    obj.enemy = this.enemy !== null ? this.enemy!.clone() : null;
+    obj.enemy = this.enemy !== null ? this.enemy.clone() : null;
     obj.testnestedflatbuffer = [...this.testnestedflatbuffer];
-    obj.testempty = this.testempty !== null ? this.testempty!.clone() : null;
+    obj.testempty = this.testempty !== null ? this.testempty.clone() : null;
     obj.testbool = this.testbool;
     obj.testhashs32Fnv1 = this.testhashs32Fnv1;
     obj.testhashu32Fnv1 = this.testhashu32Fnv1;
@@ -2626,7 +2611,7 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
     obj.vectorOfDoubles = [...this.vectorOfDoubles];
     obj.parentNamespaceTest =
       this.parentNamespaceTest !== null
-        ? this.parentNamespaceTest!.clone()
+        ? this.parentNamespaceTest.clone()
         : null;
     obj.vectorOfReferrables = this.vectorOfReferrables.map((e) => e.clone());
     obj.singleWeakReference = this.singleWeakReference;
@@ -2640,16 +2625,12 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
     obj.vectorOfNonOwningReferences = [...this.vectorOfNonOwningReferences];
     obj.anyUniqueType = this.anyUniqueType;
     obj.anyUnique =
-      this.anyUnique !== null &&
-      typeof (this.anyUnique as any).clone === "function"
-        ? (this.anyUnique as any).clone()
-        : this.anyUnique;
+      this.anyUnique === null ? this.anyUnique : this.anyUnique.clone();
     obj.anyAmbiguousType = this.anyAmbiguousType;
     obj.anyAmbiguous =
-      this.anyAmbiguous !== null &&
-      typeof (this.anyAmbiguous as any).clone === "function"
-        ? (this.anyAmbiguous as any).clone()
-        : this.anyAmbiguous;
+      this.anyAmbiguous === null
+        ? this.anyAmbiguous
+        : this.anyAmbiguous.clone();
     obj.vectorOfEnums = [...this.vectorOfEnums];
     obj.signedEnum = this.signedEnum;
     obj.testrequirednestedflatbuffer = [...this.testrequirednestedflatbuffer];
@@ -2657,7 +2638,7 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
       e.clone(),
     );
     obj.nativeInline =
-      this.nativeInline !== null ? this.nativeInline!.clone() : null;
+      this.nativeInline !== null ? this.nativeInline.clone() : null;
     obj.longEnumNonEnumDefault = this.longEnumNonEnumDefault;
     obj.longEnumNormalDefault = this.longEnumNormalDefault;
     obj.nanDefault = this.nanDefault;
@@ -2673,7 +2654,7 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
 
   equals(other: MonsterT): boolean {
     if (this.pos !== null && other.pos !== null) {
-      if (!this.pos!.equals(other.pos!)) return false;
+      if (!this.pos.equals(other.pos)) return false;
     } else if (this.pos !== other.pos) return false;
     if (this.mana !== other.mana) return false;
     if (this.hp !== other.hp) return false;
@@ -2684,18 +2665,27 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
     }
     if (this.color !== other.color) return false;
     if (this.testType !== other.testType) return false;
-    if (this.test !== null && other.test !== null) {
-      if (typeof (this.test as any).equals === "function") {
-        if (!(this.test as any).equals(other.test)) return false;
-      } else if (this.test !== other.test) return false;
+    if (this.test instanceof MonsterT) {
+      if (!(other.test instanceof MonsterT) || !this.test.equals(other.test))
+        return false;
+    } else if (this.test instanceof MyGame_Example2_MonsterT) {
+      if (
+        !(other.test instanceof MyGame_Example2_MonsterT) ||
+        !this.test.equals(other.test)
+      )
+        return false;
+    } else if (this.test instanceof TestSimpleTableWithEnumT) {
+      if (
+        !(other.test instanceof TestSimpleTableWithEnumT) ||
+        !this.test.equals(other.test)
+      )
+        return false;
     } else if (this.test !== other.test) return false;
     if (this.test4.length !== other.test4.length) return false;
     for (let i = 0; i < this.test4.length; i++) {
       const a = this.test4[i];
       const b = other.test4[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.testarrayofstring.length !== other.testarrayofstring.length)
       return false;
@@ -2708,12 +2698,10 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
     for (let i = 0; i < this.testarrayoftables.length; i++) {
       const a = this.testarrayoftables[i];
       const b = other.testarrayoftables[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.enemy !== null && other.enemy !== null) {
-      if (!this.enemy!.equals(other.enemy!)) return false;
+      if (!this.enemy.equals(other.enemy)) return false;
     } else if (this.enemy !== other.enemy) return false;
     if (this.testnestedflatbuffer.length !== other.testnestedflatbuffer.length)
       return false;
@@ -2722,7 +2710,7 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
         return false;
     }
     if (this.testempty !== null && other.testempty !== null) {
-      if (!this.testempty!.equals(other.testempty!)) return false;
+      if (!this.testempty.equals(other.testempty)) return false;
     } else if (this.testempty !== other.testempty) return false;
     if (this.testbool !== other.testbool) return false;
     if (this.testhashs32Fnv1 !== other.testhashs32Fnv1) return false;
@@ -2755,9 +2743,7 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
     for (let i = 0; i < this.testarrayofsortedstruct.length; i++) {
       const a = this.testarrayofsortedstruct[i];
       const b = other.testarrayofsortedstruct[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.flex.length !== other.flex.length) return false;
     for (let i = 0; i < this.flex.length; i++) {
@@ -2767,9 +2753,7 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
     for (let i = 0; i < this.test5.length; i++) {
       const a = this.test5[i];
       const b = other.test5[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.vectorOfLongs.length !== other.vectorOfLongs.length) return false;
     for (let i = 0; i < this.vectorOfLongs.length; i++) {
@@ -2784,7 +2768,7 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
       this.parentNamespaceTest !== null &&
       other.parentNamespaceTest !== null
     ) {
-      if (!this.parentNamespaceTest!.equals(other.parentNamespaceTest!))
+      if (!this.parentNamespaceTest.equals(other.parentNamespaceTest))
         return false;
     } else if (this.parentNamespaceTest !== other.parentNamespaceTest)
       return false;
@@ -2793,9 +2777,7 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
     for (let i = 0; i < this.vectorOfReferrables.length; i++) {
       const a = this.vectorOfReferrables[i];
       const b = other.vectorOfReferrables[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.singleWeakReference !== other.singleWeakReference) return false;
     if (
@@ -2814,9 +2796,7 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
     for (let i = 0; i < this.vectorOfStrongReferrables.length; i++) {
       const a = this.vectorOfStrongReferrables[i];
       const b = other.vectorOfStrongReferrables[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.coOwningReference !== other.coOwningReference) return false;
     if (
@@ -2845,17 +2825,32 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
         return false;
     }
     if (this.anyUniqueType !== other.anyUniqueType) return false;
-    if (this.anyUnique !== null && other.anyUnique !== null) {
-      if (typeof (this.anyUnique as any).equals === "function") {
-        if (!(this.anyUnique as any).equals(other.anyUnique)) return false;
-      } else if (this.anyUnique !== other.anyUnique) return false;
+    if (this.anyUnique instanceof MonsterT) {
+      if (
+        !(other.anyUnique instanceof MonsterT) ||
+        !this.anyUnique.equals(other.anyUnique)
+      )
+        return false;
+    } else if (this.anyUnique instanceof MyGame_Example2_MonsterT) {
+      if (
+        !(other.anyUnique instanceof MyGame_Example2_MonsterT) ||
+        !this.anyUnique.equals(other.anyUnique)
+      )
+        return false;
+    } else if (this.anyUnique instanceof TestSimpleTableWithEnumT) {
+      if (
+        !(other.anyUnique instanceof TestSimpleTableWithEnumT) ||
+        !this.anyUnique.equals(other.anyUnique)
+      )
+        return false;
     } else if (this.anyUnique !== other.anyUnique) return false;
     if (this.anyAmbiguousType !== other.anyAmbiguousType) return false;
-    if (this.anyAmbiguous !== null && other.anyAmbiguous !== null) {
-      if (typeof (this.anyAmbiguous as any).equals === "function") {
-        if (!(this.anyAmbiguous as any).equals(other.anyAmbiguous))
-          return false;
-      } else if (this.anyAmbiguous !== other.anyAmbiguous) return false;
+    if (this.anyAmbiguous instanceof MonsterT) {
+      if (
+        !(other.anyAmbiguous instanceof MonsterT) ||
+        !this.anyAmbiguous.equals(other.anyAmbiguous)
+      )
+        return false;
     } else if (this.anyAmbiguous !== other.anyAmbiguous) return false;
     if (this.vectorOfEnums.length !== other.vectorOfEnums.length) return false;
     for (let i = 0; i < this.vectorOfEnums.length; i++) {
@@ -2881,12 +2876,10 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
     for (let i = 0; i < this.scalarKeySortedTables.length; i++) {
       const a = this.scalarKeySortedTables[i];
       const b = other.scalarKeySortedTables[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.nativeInline !== null && other.nativeInline !== null) {
-      if (!this.nativeInline!.equals(other.nativeInline!)) return false;
+      if (!this.nativeInline.equals(other.nativeInline)) return false;
     } else if (this.nativeInline !== other.nativeInline) return false;
     if (this.longEnumNonEnumDefault !== other.longEnumNonEnumDefault)
       return false;

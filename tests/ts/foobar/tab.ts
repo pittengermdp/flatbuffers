@@ -148,7 +148,7 @@ export class TabT implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
-    const name = this.name !== null ? builder.createString(this.name!) : 0;
+    const name = this.name !== null ? builder.createString(this.name) : 0;
 
     return Tab.createTab(builder, this.abc, this.arg, name);
   }
@@ -162,8 +162,8 @@ export class TabT implements flatbuffers.IGeneratedObject {
   }
 
   equals(other: TabT): boolean {
-    if (this.abc !== other.abc) return false;
-    if (this.arg !== other.arg) return false;
+    if (!Object.is(this.abc, other.abc)) return false;
+    if (!Object.is(this.arg, other.arg)) return false;
     if (this.name !== other.name) return false;
     return true;
   }

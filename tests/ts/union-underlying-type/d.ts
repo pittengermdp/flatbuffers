@@ -344,10 +344,7 @@ export class DT implements flatbuffers.IGeneratedObject {
     const obj = new DT();
     obj.testUnionType = this.testUnionType;
     obj.testUnion =
-      this.testUnion !== null &&
-      typeof (this.testUnion as any).clone === "function"
-        ? (this.testUnion as any).clone()
-        : this.testUnion;
+      this.testUnion === null ? this.testUnion : this.testUnion.clone();
     obj.testVectorOfUnionType = [...this.testVectorOfUnionType];
     obj.testVectorOfUnion = [...this.testVectorOfUnion];
     return obj;
@@ -355,10 +352,24 @@ export class DT implements flatbuffers.IGeneratedObject {
 
   equals(other: DT): boolean {
     if (this.testUnionType !== other.testUnionType) return false;
-    if (this.testUnion !== null && other.testUnion !== null) {
-      if (typeof (this.testUnion as any).equals === "function") {
-        if (!(this.testUnion as any).equals(other.testUnion)) return false;
-      } else if (this.testUnion !== other.testUnion) return false;
+    if (this.testUnion instanceof AT) {
+      if (
+        !(other.testUnion instanceof AT) ||
+        !this.testUnion.equals(other.testUnion)
+      )
+        return false;
+    } else if (this.testUnion instanceof BT) {
+      if (
+        !(other.testUnion instanceof BT) ||
+        !this.testUnion.equals(other.testUnion)
+      )
+        return false;
+    } else if (this.testUnion instanceof CT) {
+      if (
+        !(other.testUnion instanceof CT) ||
+        !this.testUnion.equals(other.testUnion)
+      )
+        return false;
     } else if (this.testUnion !== other.testUnion) return false;
     if (
       this.testVectorOfUnionType.length !== other.testVectorOfUnionType.length

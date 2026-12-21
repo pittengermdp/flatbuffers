@@ -302,10 +302,10 @@ export class ServiceT implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
-    if (this.name === null || this.name === undefined) {
+    if (this.name === null) {
       throw new Error('Required field "name" is not set');
     }
-    const name = this.name !== null ? builder.createString(this.name!) : 0;
+    const name = builder.createString(this.name);
     const calls = Service.createCallsVector(
       builder,
       builder.createObjectOffsetList(this.calls),
@@ -320,7 +320,7 @@ export class ServiceT implements flatbuffers.IGeneratedObject {
     );
     const declarationFile =
       this.declarationFile !== null
-        ? builder.createString(this.declarationFile!)
+        ? builder.createString(this.declarationFile)
         : 0;
 
     return Service.createService(
@@ -349,17 +349,13 @@ export class ServiceT implements flatbuffers.IGeneratedObject {
     for (let i = 0; i < this.calls.length; i++) {
       const a = this.calls[i];
       const b = other.calls[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.attributes.length !== other.attributes.length) return false;
     for (let i = 0; i < this.attributes.length; i++) {
       const a = this.attributes[i];
       const b = other.attributes[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.documentation.length !== other.documentation.length) return false;
     for (let i = 0; i < this.documentation.length; i++) {

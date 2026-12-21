@@ -387,13 +387,10 @@ export class Object_T implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
-    if (this.name === null || this.name === undefined) {
+    if (this.name === null) {
       throw new Error('Required field "name" is not set');
     }
-    if (this.fields === null || this.fields === undefined) {
-      throw new Error('Required field "fields" is not set');
-    }
-    const name = this.name !== null ? builder.createString(this.name!) : 0;
+    const name = builder.createString(this.name);
     const fields = Object_.createFieldsVector(
       builder,
       builder.createObjectOffsetList(this.fields),
@@ -408,7 +405,7 @@ export class Object_T implements flatbuffers.IGeneratedObject {
     );
     const declarationFile =
       this.declarationFile !== null
-        ? builder.createString(this.declarationFile!)
+        ? builder.createString(this.declarationFile)
         : 0;
 
     return Object_.createObject(
@@ -443,9 +440,7 @@ export class Object_T implements flatbuffers.IGeneratedObject {
     for (let i = 0; i < this.fields.length; i++) {
       const a = this.fields[i];
       const b = other.fields[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.isStruct !== other.isStruct) return false;
     if (this.minalign !== other.minalign) return false;
@@ -454,9 +449,7 @@ export class Object_T implements flatbuffers.IGeneratedObject {
     for (let i = 0; i < this.attributes.length; i++) {
       const a = this.attributes[i];
       const b = other.attributes[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b)) return false;
-      } else if (a !== b) return false;
+      if (!a.equals(b)) return false;
     }
     if (this.documentation.length !== other.documentation.length) return false;
     for (let i = 0; i < this.documentation.length; i++) {

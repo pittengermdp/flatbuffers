@@ -71,14 +71,14 @@ export class OuterStruct {
         return builder.offset();
     }
     unpack() {
-        return new OuterStructT(this.a(), this.b(), (this.cUnderscore() !== null ? this.cUnderscore().unpack() : null), this.bb.createObjList(this.d.bind(this), 3), (this.e() !== null ? this.e().unpack() : null), this.bb.createScalarList(this.f.bind(this), 4));
+        return new OuterStructT(this.a(), this.b(), this.cUnderscore()?.unpack() ?? null, this.bb.createObjList(this.d.bind(this), 3), this.e()?.unpack() ?? null, this.bb.createScalarList(this.f.bind(this), 4));
     }
     unpackTo(_o) {
         _o.a = this.a();
         _o.b = this.b();
-        _o.cUnderscore = (this.cUnderscore() !== null ? this.cUnderscore().unpack() : null);
+        _o.cUnderscore = this.cUnderscore()?.unpack() ?? null;
         _o.d = this.bb.createObjList(this.d.bind(this), 3);
-        _o.e = (this.e() !== null ? this.e().unpack() : null);
+        _o.e = this.e()?.unpack() ?? null;
         _o.f = this.bb.createScalarList(this.f.bind(this), 4);
     }
 }
@@ -120,11 +120,7 @@ export class OuterStructT {
         for (let i = 0; i < this.d.length; i++) {
             const a = this.d[i];
             const b = other.d[i];
-            if (a !== null && b !== null) {
-                if (!a.equals(b))
-                    return false;
-            }
-            else if (a !== b)
+            if (!a.equals(b))
                 return false;
         }
         if (this.e !== null && other.e !== null) {

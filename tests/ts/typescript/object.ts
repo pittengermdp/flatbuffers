@@ -203,7 +203,7 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
       this.enum_(),
       this.enum2(),
       this.enum3(),
-      this.reflect() !== null ? this.reflect()!.unpack() : null,
+      this.reflect()?.unpack() ?? null,
     );
   }
 
@@ -214,7 +214,7 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
     _o.enum_ = this.enum_();
     _o.enum2 = this.enum2();
     _o.enum3 = this.enum3();
-    _o.reflect = this.reflect() !== null ? this.reflect()!.unpack() : null;
+    _o.reflect = this.reflect()?.unpack() ?? null;
   }
 
   unpackFields(...fields: string[]): Object_T {
@@ -239,7 +239,7 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
       t.enum3 = this.enum3();
     }
     if (fieldSet.has("reflect")) {
-      t.reflect = this.reflect() !== null ? this.reflect()!.unpack() : null;
+      t.reflect = this.reflect()?.unpack() ?? null;
     }
     return t;
   }
@@ -257,7 +257,7 @@ export class Object_T implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
-    const reflect = this.reflect !== null ? this.reflect!.pack(builder) : 0;
+    const reflect = this.reflect !== null ? this.reflect.pack(builder) : 0;
 
     Object_.startObject(builder);
     Object_.addReturn(builder, this.return_);
@@ -279,7 +279,7 @@ export class Object_T implements flatbuffers.IGeneratedObject {
     obj.enum_ = this.enum_;
     obj.enum2 = this.enum2;
     obj.enum3 = this.enum3;
-    obj.reflect = this.reflect !== null ? this.reflect!.clone() : null;
+    obj.reflect = this.reflect !== null ? this.reflect.clone() : null;
     return obj;
   }
 
@@ -288,10 +288,10 @@ export class Object_T implements flatbuffers.IGeneratedObject {
     if (this.if_ !== other.if_) return false;
     if (this.switch_ !== other.switch_) return false;
     if (this.enum_ !== other.enum_) return false;
-    if (this.enum2 !== other.enum2) return false;
-    if (this.enum3 !== other.enum3) return false;
+    if (!Object.is(this.enum2, other.enum2)) return false;
+    if (!Object.is(this.enum3, other.enum3)) return false;
     if (this.reflect !== null && other.reflect !== null) {
-      if (!this.reflect!.equals(other.reflect!)) return false;
+      if (!this.reflect.equals(other.reflect)) return false;
     } else if (this.reflect !== other.reflect) return false;
     return true;
   }

@@ -43,12 +43,12 @@ export class StructOfStructs {
         return builder.offset();
     }
     unpack() {
-        return new StructOfStructsT((this.a() !== null ? this.a().unpack() : null), (this.b() !== null ? this.b().unpack() : null), (this.c() !== null ? this.c().unpack() : null));
+        return new StructOfStructsT(this.a()?.unpack() ?? null, this.b()?.unpack() ?? null, this.c()?.unpack() ?? null);
     }
     unpackTo(_o) {
-        _o.a = (this.a() !== null ? this.a().unpack() : null);
-        _o.b = (this.b() !== null ? this.b().unpack() : null);
-        _o.c = (this.c() !== null ? this.c().unpack() : null);
+        _o.a = this.a()?.unpack() ?? null;
+        _o.b = this.b()?.unpack() ?? null;
+        _o.c = this.c()?.unpack() ?? null;
     }
 }
 export class StructOfStructsT {

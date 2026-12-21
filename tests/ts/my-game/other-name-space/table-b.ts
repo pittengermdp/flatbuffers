@@ -78,18 +78,18 @@ export class TableB implements flatbuffers.IUnpackableObject<TableBT> {
   }
 
   unpack(): TableBT {
-    return new TableBT(this.a() !== null ? this.a()!.unpack() : null);
+    return new TableBT(this.a()?.unpack() ?? null);
   }
 
   unpackTo(_o: TableBT): void {
-    _o.a = this.a() !== null ? this.a()!.unpack() : null;
+    _o.a = this.a()?.unpack() ?? null;
   }
 
   unpackFields(...fields: string[]): TableBT {
     const t = new TableBT();
     const fieldSet = new Set(fields);
     if (fieldSet.has("a")) {
-      t.a = this.a() !== null ? this.a()!.unpack() : null;
+      t.a = this.a()?.unpack() ?? null;
     }
     return t;
   }
@@ -99,20 +99,20 @@ export class TableBT implements flatbuffers.IGeneratedObject {
   constructor(public a: TableAT | null = null) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
-    const a = this.a !== null ? this.a!.pack(builder) : 0;
+    const a = this.a !== null ? this.a.pack(builder) : 0;
 
     return TableB.createTableB(builder, a);
   }
 
   clone(): TableBT {
     const obj = new TableBT();
-    obj.a = this.a !== null ? this.a!.clone() : null;
+    obj.a = this.a !== null ? this.a.clone() : null;
     return obj;
   }
 
   equals(other: TableBT): boolean {
     if (this.a !== null && other.a !== null) {
-      if (!this.a!.equals(other.a!)) return false;
+      if (!this.a.equals(other.a)) return false;
     } else if (this.a !== other.a) return false;
     return true;
   }

@@ -168,14 +168,14 @@ export class Schema {
         builder.finish(offset, 'BFBS', true);
     }
     unpack() {
-        return new SchemaT(this.bb.createObjList(this.objects.bind(this), this.objectsLength()), this.bb.createObjList(this.enums.bind(this), this.enumsLength()), this.fileIdent(), this.fileExt(), (this.rootTable() !== null ? this.rootTable().unpack() : null), this.bb.createObjList(this.services.bind(this), this.servicesLength()), this.advancedFeatures(), this.bb.createObjList(this.fbsFiles.bind(this), this.fbsFilesLength()));
+        return new SchemaT(this.bb.createObjList(this.objects.bind(this), this.objectsLength()), this.bb.createObjList(this.enums.bind(this), this.enumsLength()), this.fileIdent(), this.fileExt(), this.rootTable()?.unpack() ?? null, this.bb.createObjList(this.services.bind(this), this.servicesLength()), this.advancedFeatures(), this.bb.createObjList(this.fbsFiles.bind(this), this.fbsFilesLength()));
     }
     unpackTo(_o) {
         _o.objects = this.bb.createObjList(this.objects.bind(this), this.objectsLength());
         _o.enums = this.bb.createObjList(this.enums.bind(this), this.enumsLength());
         _o.fileIdent = this.fileIdent();
         _o.fileExt = this.fileExt();
-        _o.rootTable = (this.rootTable() !== null ? this.rootTable().unpack() : null);
+        _o.rootTable = this.rootTable()?.unpack() ?? null;
         _o.services = this.bb.createObjList(this.services.bind(this), this.servicesLength());
         _o.advancedFeatures = this.advancedFeatures();
         _o.fbsFiles = this.bb.createObjList(this.fbsFiles.bind(this), this.fbsFilesLength());
@@ -196,7 +196,7 @@ export class Schema {
             t.fileExt = this.fileExt();
         }
         if (fieldSet.has('root_table')) {
-            t.rootTable = (this.rootTable() !== null ? this.rootTable().unpack() : null);
+            t.rootTable = this.rootTable()?.unpack() ?? null;
         }
         if (fieldSet.has('services')) {
             t.services = this.bb.createObjList(this.services.bind(this), this.servicesLength());
@@ -222,12 +222,6 @@ export class SchemaT {
         this.fbsFiles = fbsFiles;
     }
     pack(builder) {
-        if (this.objects === null || this.objects === undefined) {
-            throw new Error('Required field "objects" is not set');
-        }
-        if (this.enums === null || this.enums === undefined) {
-            throw new Error('Required field "enums" is not set');
-        }
         const objects = Schema.createObjectsVector(builder, builder.createObjectOffsetList(this.objects));
         const enums = Schema.createEnumsVector(builder, builder.createObjectOffsetList(this.enums));
         const fileIdent = (this.fileIdent !== null ? builder.createString(this.fileIdent) : 0);
@@ -264,11 +258,7 @@ export class SchemaT {
         for (let i = 0; i < this.objects.length; i++) {
             const a = this.objects[i];
             const b = other.objects[i];
-            if (a !== null && b !== null) {
-                if (!a.equals(b))
-                    return false;
-            }
-            else if (a !== b)
+            if (!a.equals(b))
                 return false;
         }
         if (this.enums.length !== other.enums.length)
@@ -276,11 +266,7 @@ export class SchemaT {
         for (let i = 0; i < this.enums.length; i++) {
             const a = this.enums[i];
             const b = other.enums[i];
-            if (a !== null && b !== null) {
-                if (!a.equals(b))
-                    return false;
-            }
-            else if (a !== b)
+            if (!a.equals(b))
                 return false;
         }
         if (this.fileIdent !== other.fileIdent)
@@ -298,11 +284,7 @@ export class SchemaT {
         for (let i = 0; i < this.services.length; i++) {
             const a = this.services[i];
             const b = other.services[i];
-            if (a !== null && b !== null) {
-                if (!a.equals(b))
-                    return false;
-            }
-            else if (a !== b)
+            if (!a.equals(b))
                 return false;
         }
         if (this.advancedFeatures !== other.advancedFeatures)
@@ -312,11 +294,7 @@ export class SchemaT {
         for (let i = 0; i < this.fbsFiles.length; i++) {
             const a = this.fbsFiles[i];
             const b = other.fbsFiles[i];
-            if (a !== null && b !== null) {
-                if (!a.equals(b))
-                    return false;
-            }
-            else if (a !== b)
+            if (!a.equals(b))
                 return false;
         }
         return true;

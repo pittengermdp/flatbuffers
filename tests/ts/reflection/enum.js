@@ -134,13 +134,13 @@ export class Enum {
         return offset;
     }
     unpack() {
-        return new EnumT(this.name(), this.bb.createObjList(this.values.bind(this), this.valuesLength()), this.isUnion(), (this.underlyingType() !== null ? this.underlyingType().unpack() : null), this.bb.createObjList(this.attributes.bind(this), this.attributesLength()), this.bb.createScalarList(this.documentation.bind(this), this.documentationLength()), this.declarationFile());
+        return new EnumT(this.name(), this.bb.createObjList(this.values.bind(this), this.valuesLength()), this.isUnion(), this.underlyingType()?.unpack() ?? null, this.bb.createObjList(this.attributes.bind(this), this.attributesLength()), this.bb.createScalarList(this.documentation.bind(this), this.documentationLength()), this.declarationFile());
     }
     unpackTo(_o) {
         _o.name = this.name();
         _o.values = this.bb.createObjList(this.values.bind(this), this.valuesLength());
         _o.isUnion = this.isUnion();
-        _o.underlyingType = (this.underlyingType() !== null ? this.underlyingType().unpack() : null);
+        _o.underlyingType = this.underlyingType()?.unpack() ?? null;
         _o.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
         _o.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
         _o.declarationFile = this.declarationFile();
@@ -158,7 +158,7 @@ export class Enum {
             t.isUnion = this.isUnion();
         }
         if (fieldSet.has('underlying_type')) {
-            t.underlyingType = (this.underlyingType() !== null ? this.underlyingType().unpack() : null);
+            t.underlyingType = this.underlyingType()?.unpack() ?? null;
         }
         if (fieldSet.has('attributes')) {
             t.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
@@ -183,18 +183,15 @@ export class EnumT {
         this.declarationFile = declarationFile;
     }
     pack(builder) {
-        if (this.name === null || this.name === undefined) {
+        if (this.name === null) {
             throw new Error('Required field "name" is not set');
         }
-        if (this.values === null || this.values === undefined) {
-            throw new Error('Required field "values" is not set');
-        }
-        if (this.underlyingType === null || this.underlyingType === undefined) {
+        if (this.underlyingType === null) {
             throw new Error('Required field "underlying_type" is not set');
         }
-        const name = (this.name !== null ? builder.createString(this.name) : 0);
+        const name = builder.createString(this.name);
         const values = Enum.createValuesVector(builder, builder.createObjectOffsetList(this.values));
-        const underlyingType = (this.underlyingType !== null ? this.underlyingType.pack(builder) : 0);
+        const underlyingType = this.underlyingType.pack(builder);
         const attributes = Enum.createAttributesVector(builder, builder.createObjectOffsetList(this.attributes));
         const documentation = Enum.createDocumentationVector(builder, builder.createObjectOffsetList(this.documentation));
         const declarationFile = (this.declarationFile !== null ? builder.createString(this.declarationFile) : 0);
@@ -227,11 +224,7 @@ export class EnumT {
         for (let i = 0; i < this.values.length; i++) {
             const a = this.values[i];
             const b = other.values[i];
-            if (a !== null && b !== null) {
-                if (!a.equals(b))
-                    return false;
-            }
-            else if (a !== b)
+            if (!a.equals(b))
                 return false;
         }
         if (this.isUnion !== other.isUnion)
@@ -247,11 +240,7 @@ export class EnumT {
         for (let i = 0; i < this.attributes.length; i++) {
             const a = this.attributes[i];
             const b = other.attributes[i];
-            if (a !== null && b !== null) {
-                if (!a.equals(b))
-                    return false;
-            }
-            else if (a !== b)
+            if (!a.equals(b))
                 return false;
         }
         if (this.documentation.length !== other.documentation.length)

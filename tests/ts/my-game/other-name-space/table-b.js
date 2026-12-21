@@ -48,16 +48,16 @@ export class TableB {
         return TableB.getRootAsTableB(new flatbuffers.ByteBuffer(buffer));
     }
     unpack() {
-        return new TableBT((this.a() !== null ? this.a().unpack() : null));
+        return new TableBT(this.a()?.unpack() ?? null);
     }
     unpackTo(_o) {
-        _o.a = (this.a() !== null ? this.a().unpack() : null);
+        _o.a = this.a()?.unpack() ?? null;
     }
     unpackFields(...fields) {
         const t = new TableBT();
         const fieldSet = new Set(fields);
         if (fieldSet.has('a')) {
-            t.a = (this.a() !== null ? this.a().unpack() : null);
+            t.a = this.a()?.unpack() ?? null;
         }
         return t;
     }

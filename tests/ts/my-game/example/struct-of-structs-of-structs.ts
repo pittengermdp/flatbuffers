@@ -52,13 +52,11 @@ export class StructOfStructsOfStructs implements flatbuffers.IUnpackableObject<S
   }
 
   unpack(): StructOfStructsOfStructsT {
-    return new StructOfStructsOfStructsT(
-      this.a() !== null ? this.a()!.unpack() : null,
-    );
+    return new StructOfStructsOfStructsT(this.a()?.unpack() ?? null);
   }
 
   unpackTo(_o: StructOfStructsOfStructsT): void {
-    _o.a = this.a() !== null ? this.a()!.unpack() : null;
+    _o.a = this.a()?.unpack() ?? null;
   }
 }
 
@@ -79,13 +77,13 @@ export class StructOfStructsOfStructsT implements flatbuffers.IGeneratedObject {
 
   clone(): StructOfStructsOfStructsT {
     const obj = new StructOfStructsOfStructsT();
-    obj.a = this.a !== null ? this.a!.clone() : null;
+    obj.a = this.a !== null ? this.a.clone() : null;
     return obj;
   }
 
   equals(other: StructOfStructsOfStructsT): boolean {
     if (this.a !== null && other.a !== null) {
-      if (!this.a!.equals(other.a!)) return false;
+      if (!this.a.equals(other.a)) return false;
     } else if (this.a !== other.a) return false;
     return true;
   }

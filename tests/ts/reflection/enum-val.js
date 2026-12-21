@@ -103,12 +103,12 @@ export class EnumVal {
         return offset;
     }
     unpack() {
-        return new EnumValT(this.name(), this.value(), (this.unionType() !== null ? this.unionType().unpack() : null), this.bb.createScalarList(this.documentation.bind(this), this.documentationLength()), this.bb.createObjList(this.attributes.bind(this), this.attributesLength()));
+        return new EnumValT(this.name(), this.value(), this.unionType()?.unpack() ?? null, this.bb.createScalarList(this.documentation.bind(this), this.documentationLength()), this.bb.createObjList(this.attributes.bind(this), this.attributesLength()));
     }
     unpackTo(_o) {
         _o.name = this.name();
         _o.value = this.value();
-        _o.unionType = (this.unionType() !== null ? this.unionType().unpack() : null);
+        _o.unionType = this.unionType()?.unpack() ?? null;
         _o.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
         _o.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
     }
@@ -122,7 +122,7 @@ export class EnumVal {
             t.value = this.value();
         }
         if (fieldSet.has('union_type')) {
-            t.unionType = (this.unionType() !== null ? this.unionType().unpack() : null);
+            t.unionType = this.unionType()?.unpack() ?? null;
         }
         if (fieldSet.has('documentation')) {
             t.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
@@ -142,10 +142,10 @@ export class EnumValT {
         this.attributes = attributes;
     }
     pack(builder) {
-        if (this.name === null || this.name === undefined) {
+        if (this.name === null) {
             throw new Error('Required field "name" is not set');
         }
-        const name = (this.name !== null ? builder.createString(this.name) : 0);
+        const name = builder.createString(this.name);
         const unionType = (this.unionType !== null ? this.unionType.pack(builder) : 0);
         const documentation = EnumVal.createDocumentationVector(builder, builder.createObjectOffsetList(this.documentation));
         const attributes = EnumVal.createAttributesVector(builder, builder.createObjectOffsetList(this.attributes));
@@ -188,11 +188,7 @@ export class EnumValT {
         for (let i = 0; i < this.attributes.length; i++) {
             const a = this.attributes[i];
             const b = other.attributes[i];
-            if (a !== null && b !== null) {
-                if (!a.equals(b))
-                    return false;
-            }
-            else if (a !== b)
+            if (!a.equals(b))
                 return false;
         }
         return true;

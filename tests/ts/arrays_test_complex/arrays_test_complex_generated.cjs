@@ -209,14 +209,14 @@ var OuterStruct = class {
     return builder.offset();
   }
   unpack() {
-    return new OuterStructT(this.a(), this.b(), this.cUnderscore() !== null ? this.cUnderscore().unpack() : null, this.bb.createObjList(this.d.bind(this), 3), this.e() !== null ? this.e().unpack() : null, this.bb.createScalarList(this.f.bind(this), 4));
+    return new OuterStructT(this.a(), this.b(), this.cUnderscore()?.unpack() ?? null, this.bb.createObjList(this.d.bind(this), 3), this.e()?.unpack() ?? null, this.bb.createScalarList(this.f.bind(this), 4));
   }
   unpackTo(_o) {
     _o.a = this.a();
     _o.b = this.b();
-    _o.cUnderscore = this.cUnderscore() !== null ? this.cUnderscore().unpack() : null;
+    _o.cUnderscore = this.cUnderscore()?.unpack() ?? null;
     _o.d = this.bb.createObjList(this.d.bind(this), 3);
-    _o.e = this.e() !== null ? this.e().unpack() : null;
+    _o.e = this.e()?.unpack() ?? null;
     _o.f = this.bb.createScalarList(this.f.bind(this), 4);
   }
 };
@@ -257,10 +257,7 @@ var OuterStructT = class _OuterStructT {
     for (let i = 0; i < this.d.length; i++) {
       const a = this.d[i];
       const b = other.d[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.e !== null && other.e !== null) {
@@ -301,10 +298,10 @@ var NestedStruct = class {
     return this.bb.readInt32(this.bb_pos + 0 + index * 4);
   }
   b() {
-    return this.bb.readInt8(this.bb_pos + 8);
+    return flatbuffers3.toEnum(TestEnum, this.bb.readInt8(this.bb_pos + 8));
   }
   cUnderscore(index) {
-    return this.bb.readInt8(this.bb_pos + 9 + index);
+    return flatbuffers3.toEnum(TestEnum, this.bb.readInt8(this.bb_pos + 9 + index));
   }
   dOuter(index, obj) {
     return (obj ?? new OuterStruct()).__init(this.bb_pos + 16 + index * 208, this.bb);
@@ -392,10 +389,7 @@ var NestedStructT = class _NestedStructT {
     for (let i = 0; i < this.dOuter.length; i++) {
       const a = this.dOuter[i];
       const b = other.dOuter[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.e.length !== other.e.length)
@@ -530,10 +524,7 @@ var ArrayStructT = class _ArrayStructT {
     for (let i = 0; i < this.d.length; i++) {
       const a = this.d[i];
       const b = other.d[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.e !== other.e)
@@ -543,10 +534,7 @@ var ArrayStructT = class _ArrayStructT {
     for (let i = 0; i < this.f.length; i++) {
       const a = this.f[i];
       const b = other.f[i];
-      if (a !== null && b !== null) {
-        if (!a.equals(b))
-          return false;
-      } else if (a !== b)
+      if (!a.equals(b))
         return false;
     }
     if (this.g.length !== other.g.length)
@@ -612,11 +600,11 @@ var ArrayTable = class _ArrayTable {
     builder.finish(offset, "RHUB", true);
   }
   unpack() {
-    return new ArrayTableT(this.a(), this.cUnderscore() !== null ? this.cUnderscore().unpack() : null);
+    return new ArrayTableT(this.a(), this.cUnderscore()?.unpack() ?? null);
   }
   unpackTo(_o) {
     _o.a = this.a();
-    _o.cUnderscore = this.cUnderscore() !== null ? this.cUnderscore().unpack() : null;
+    _o.cUnderscore = this.cUnderscore()?.unpack() ?? null;
   }
   unpackFields(...fields) {
     const t = new ArrayTableT();
@@ -625,7 +613,7 @@ var ArrayTable = class _ArrayTable {
       t.a = this.a();
     }
     if (fieldSet.has("c_underscore")) {
-      t.cUnderscore = this.cUnderscore() !== null ? this.cUnderscore().unpack() : null;
+      t.cUnderscore = this.cUnderscore()?.unpack() ?? null;
     }
     return t;
   }
