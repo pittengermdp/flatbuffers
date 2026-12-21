@@ -175,6 +175,16 @@ linters:
 
   exclusions:
     generated: disable
+    rules:
+      # The one place the runtime uses unsafe: byteSliceToString gives Table.String a
+      # zero-copy view of the buffer (no allocation per string read). gosec flags both
+      # unsafe.Pointer and unsafe.String, and string(b) would copy and allocate, so
+      # there is no lint-clean form. Scoped to this file and this rule so any other
+      # use of unsafe is still reported.
+      - path: ^go/sizes\.go$
+        linters:
+          - gosec
+        text: G103
 
 formatters:
   enable:
