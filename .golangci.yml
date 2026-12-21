@@ -192,6 +192,9 @@ linters:
 formatters:
   enable:
     - gci # Strictly enforces import ordering
+  exclusions:
+    # Format-check the generated code too; by default formatters skip it.
+    generated: disable
   settings:
     gci:
       sections:
