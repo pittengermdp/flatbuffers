@@ -5,6 +5,19 @@ import (
 	"testing"
 )
 
+// asVerificationError fails the test unless err is (or wraps) a
+// *VerificationError, and returns it.
+func asVerificationError(t *testing.T, err error) *VerificationError {
+	t.Helper()
+
+	var verr *VerificationError
+	if !errors.As(err, &verr) {
+		t.Fatalf("expected *VerificationError, got %T: %v", err, err)
+	}
+
+	return verr
+}
+
 // Helper to build a minimal valid-looking FlatBuffer with a root table.
 // The root UOffsetT at pos 0 points to a table at pos 8.
 // The table has a vtable at pos 4 with vtable size=4, table size=4.
@@ -49,11 +62,7 @@ func TestVerifierCheckUOffsetT_OutOfBounds(t *testing.T) {
 		t.Fatal("Expected error for out-of-bounds offset")
 	}
 
-	verr := &VerificationError{}
-	ok := errors.As(err, &verr)
-	if !ok {
-		t.Fatalf("Expected *VerificationError, got %T", err)
-	}
+	verr := asVerificationError(t, err)
 
 	if verr.Kind != ErrRangeOutOfBounds {
 		t.Errorf("Kind = %v, want ErrRangeOutOfBounds", verr.Kind)
@@ -88,11 +97,7 @@ func TestVerifierCheckRange_OutOfBounds(t *testing.T) {
 		t.Fatal("Expected error for out-of-bounds range")
 	}
 
-	verr := func() *VerificationError {
-		target := &VerificationError{}
-		_ = errors.As(err, &target)
-		return target
-	}()
+	verr := asVerificationError(t, err)
 	if verr.Kind != ErrRangeOutOfBounds {
 		t.Errorf("Kind = %v, want ErrRangeOutOfBounds", verr.Kind)
 	}
@@ -108,11 +113,7 @@ func TestVerifierCheckRange_ApparentSizeTooLarge(t *testing.T) {
 		t.Fatal("Expected error for apparent size exceeded")
 	}
 
-	verr := func() *VerificationError {
-		target := &VerificationError{}
-		_ = errors.As(err, &target)
-		return target
-	}()
+	verr := asVerificationError(t, err)
 	if verr.Kind != ErrApparentSizeTooLarge {
 		t.Errorf("Kind = %v, want ErrApparentSizeTooLarge", verr.Kind)
 	}
@@ -131,11 +132,7 @@ func TestVerifierCheckAlignment(t *testing.T) {
 	if err := v.CheckAlignment(3, 4); err == nil {
 		t.Error("CheckAlignment(3, 4) should fail")
 	} else {
-		verr := func() *VerificationError {
-			target := &VerificationError{}
-			_ = errors.As(err, &target)
-			return target
-		}()
+		verr := asVerificationError(t, err)
 		if verr.Kind != ErrUnaligned {
 			t.Errorf("Kind = %v, want ErrUnaligned", verr.Kind)
 		}
@@ -158,11 +155,7 @@ func TestVerifierDepthLimit(t *testing.T) {
 	if err := v.PushDepth(); err == nil {
 		t.Fatal("Expected depth limit error")
 	} else {
-		verr := func() *VerificationError {
-			target := &VerificationError{}
-			_ = errors.As(err, &target)
-			return target
-		}()
+		verr := asVerificationError(t, err)
 		if verr.Kind != ErrDepthLimitReached {
 			t.Errorf("Kind = %v, want ErrDepthLimitReached", verr.Kind)
 		}
@@ -190,11 +183,7 @@ func TestVerifierTableLimit(t *testing.T) {
 	if err := v.CountTable(); err == nil {
 		t.Fatal("Expected too many tables error")
 	} else {
-		verr := func() *VerificationError {
-			target := &VerificationError{}
-			_ = errors.As(err, &target)
-			return target
-		}()
+		verr := asVerificationError(t, err)
 		if verr.Kind != ErrTooManyTables {
 			t.Errorf("Kind = %v, want ErrTooManyTables", verr.Kind)
 		}
@@ -272,11 +261,7 @@ func TestVerifierCheckString_InvalidUTF8(t *testing.T) {
 		t.Fatal("Expected error for invalid UTF-8")
 	}
 
-	verr := func() *VerificationError {
-		target := &VerificationError{}
-		_ = errors.As(err, &target)
-		return target
-	}()
+	verr := asVerificationError(t, err)
 	if verr.Kind != ErrUtf8Error {
 		t.Errorf("Kind = %v, want ErrUtf8Error", verr.Kind)
 	}
@@ -300,11 +285,7 @@ func TestVerifierCheckString_MissingNullTerminator(t *testing.T) {
 		t.Fatal("Expected error for missing null terminator")
 	}
 
-	verr := func() *VerificationError {
-		target := &VerificationError{}
-		_ = errors.As(err, &target)
-		return target
-	}()
+	verr := asVerificationError(t, err)
 	if verr.Kind != ErrMissingNullTerminator {
 		t.Errorf("Kind = %v, want ErrMissingNullTerminator", verr.Kind)
 	}
@@ -358,11 +339,7 @@ func TestVerifierCheckRequiredField_Present(t *testing.T) {
 		t.Fatal("Expected error for missing required field")
 	}
 
-	verr := func() *VerificationError {
-		target := &VerificationError{}
-		_ = errors.As(err, &target)
-		return target
-	}()
+	verr := asVerificationError(t, err)
 	if verr.Kind != ErrMissingRequiredField {
 		t.Errorf("Kind = %v, want ErrMissingRequiredField", verr.Kind)
 	}
@@ -383,32 +360,16 @@ func TestVerificationError_ErrorInterface(t *testing.T) {
 }
 
 func TestVerificationError_ErrorsAs(t *testing.T) {
-	var (
-		err error = &VerificationError{
-			Kind:   ErrDepthLimitReached,
-			Offset: 100,
-			Trace:  []TraceDetail{{Kind: TraceTableField, Name: "monster", Position: 50}},
-		}
-		verr *VerificationError
-	)
-	if ok := isVerificationError(err, &verr); !ok {
-		t.Fatal("errors.As should work with *VerificationError")
+	var err error = &VerificationError{
+		Kind:   ErrDepthLimitReached,
+		Offset: 100,
+		Trace:  []TraceDetail{{Kind: TraceTableField, Name: "monster", Position: 50}},
 	}
 
+	verr := asVerificationError(t, err)
 	if verr.Kind != ErrDepthLimitReached {
 		t.Errorf("Kind = %v, want ErrDepthLimitReached", verr.Kind)
 	}
-}
-
-// Helper since errors.As requires import
-func isVerificationError(err error, target **VerificationError) bool {
-	verr := &VerificationError{}
-	ok := errors.As(err, &verr)
-	if ok {
-		*target = verr
-	}
-
-	return ok
 }
 
 // --- CheckUnionConsistency tests ---
@@ -486,11 +447,7 @@ func TestCheckUnionConsistency_TypePresentValueAbsent(t *testing.T) {
 		t.Fatal("expected ErrInconsistentUnion for type-present/value-absent")
 	}
 
-	verr := func() *VerificationError {
-		target := &VerificationError{}
-		_ = errors.As(err, &target)
-		return target
-	}()
+	verr := asVerificationError(t, err)
 	if verr.Kind != ErrInconsistentUnion {
 		t.Errorf("Kind = %v, want ErrInconsistentUnion", verr.Kind)
 	}
@@ -510,11 +467,7 @@ func TestCheckUnionConsistency_TypeAbsentValuePresent(t *testing.T) {
 		t.Fatal("expected ErrInconsistentUnion for type-absent/value-present")
 	}
 
-	verr := func() *VerificationError {
-		target := &VerificationError{}
-		_ = errors.As(err, &target)
-		return target
-	}()
+	verr := asVerificationError(t, err)
 	if verr.Kind != ErrInconsistentUnion {
 		t.Errorf("Kind = %v, want ErrInconsistentUnion", verr.Kind)
 	}

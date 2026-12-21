@@ -40,7 +40,7 @@ func FuzzVerifier(f *testing.F) {
 		}
 	}
 
-	f.Fuzz(func(t *testing.T, data []byte) {
+	f.Fuzz(func(_ *testing.T, data []byte) {
 		opts := &VerifierOptions{
 			MaxDepth:        64,
 			MaxTables:       1000,

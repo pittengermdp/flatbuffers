@@ -13,7 +13,11 @@ func TestPrependFloatSlotNaNDefault(t *testing.T) {
 		prepend func(b *Builder)
 		present bool
 	}{
-		{"float32 NaN, NaN default", func(b *Builder) { b.PrependFloat32Slot(0, float32(math.NaN()), float32(math.NaN())) }, false},
+		{
+			"float32 NaN, NaN default",
+			func(b *Builder) { b.PrependFloat32Slot(0, float32(math.NaN()), float32(math.NaN())) },
+			false,
+		},
 		{"float64 NaN, NaN default", func(b *Builder) { b.PrependFloat64Slot(0, math.NaN(), math.NaN()) }, false},
 		{"float32 NaN, zero default", func(b *Builder) { b.PrependFloat32Slot(0, float32(math.NaN()), 0) }, true},
 		{"float64 1, NaN default", func(b *Builder) { b.PrependFloat64Slot(0, 1, math.NaN()) }, true},
