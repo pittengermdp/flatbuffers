@@ -50,7 +50,7 @@ func (rcv_ *TableInNestedNS) UnpackFields(fields_ ...string) *TableInNestedNST {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["foo"] {
+	if fieldSet_[TableInNestedNSFieldFoo] {
 		t_.Foo = rcv_.Foo()
 	}
 

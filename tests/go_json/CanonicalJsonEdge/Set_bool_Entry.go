@@ -50,7 +50,7 @@ func (rcv_ *__Set_bool_Entry) UnpackFields(fields_ ...string) *__Set_bool_EntryT
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["key"] {
+	if fieldSet_[__Set_bool_EntryFieldKey] {
 		t_.Key = rcv_.Key()
 	}
 
@@ -60,7 +60,8 @@ func (rcv_ *__Set_bool_Entry) UnpackFields(fields_ ...string) *__Set_bool_EntryT
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for __Set_bool_Entry: its file, and its name there.
 func (*__Set_bool_EntryT) FlatJSONSchema() (string, string) {
-	return "canonical_json_edge.schema.json", "CanonicalJsonEdge___Set_bool_Entry"
+	const file_ = "canonical_json_edge.schema.json"
+	return file_, "CanonicalJsonEdge___Set_bool_Entry"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.

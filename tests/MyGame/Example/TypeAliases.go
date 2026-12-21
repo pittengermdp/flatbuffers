@@ -81,14 +81,14 @@ func (rcv_ *TypeAliases) UnPackTo(t_ *TypeAliasesT) {
 	v8Length_ := rcv_.V8Length()
 	t_.V8 = make([]int8, v8Length_)
 
-	for j_ := 0; j_ < v8Length_; j_++ {
+	for j_ := range v8Length_ {
 		t_.V8[j_] = rcv_.V8(j_)
 	}
 
 	vf64Length_ := rcv_.Vf64Length()
 	t_.Vf64 = make([]float64, vf64Length_)
 
-	for j_ := 0; j_ < vf64Length_; j_++ {
+	for j_ := range vf64Length_ {
 		t_.Vf64[j_] = rcv_.Vf64(j_)
 	}
 }
@@ -131,60 +131,60 @@ func (rcv_ *TypeAliases) UnpackFields(fields_ ...string) *TypeAliasesT {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["i8"] {
+	if fieldSet_[TypeAliasesFieldI8] {
 		t_.I8 = rcv_.I8()
 	}
 
-	if fieldSet_["u8"] {
+	if fieldSet_[TypeAliasesFieldU8] {
 		t_.U8 = rcv_.U8()
 	}
 
-	if fieldSet_["i16"] {
+	if fieldSet_[TypeAliasesFieldI16] {
 		t_.I16 = rcv_.I16()
 	}
 
-	if fieldSet_["u16"] {
+	if fieldSet_[TypeAliasesFieldU16] {
 		t_.U16 = rcv_.U16()
 	}
 
-	if fieldSet_["i32"] {
+	if fieldSet_[TypeAliasesFieldI32] {
 		t_.I32 = rcv_.I32()
 	}
 
-	if fieldSet_["u32"] {
+	if fieldSet_[TypeAliasesFieldU32] {
 		t_.U32 = rcv_.U32()
 	}
 
-	if fieldSet_["i64"] {
+	if fieldSet_[TypeAliasesFieldI64] {
 		t_.I64 = rcv_.I64()
 	}
 
-	if fieldSet_["u64"] {
+	if fieldSet_[TypeAliasesFieldU64] {
 		t_.U64 = rcv_.U64()
 	}
 
-	if fieldSet_["f32"] {
+	if fieldSet_[TypeAliasesFieldF32] {
 		t_.F32 = rcv_.F32()
 	}
 
-	if fieldSet_["f64"] {
+	if fieldSet_[TypeAliasesFieldF64] {
 		t_.F64 = rcv_.F64()
 	}
 
-	if fieldSet_["v8"] {
+	if fieldSet_[TypeAliasesFieldV8] {
 		v8Length_ := rcv_.V8Length()
 		t_.V8 = make([]int8, v8Length_)
 
-		for j_ := 0; j_ < v8Length_; j_++ {
+		for j_ := range v8Length_ {
 			t_.V8[j_] = rcv_.V8(j_)
 		}
 	}
 
-	if fieldSet_["vf64"] {
+	if fieldSet_[TypeAliasesFieldVf64] {
 		vf64Length_ := rcv_.Vf64Length()
 		t_.Vf64 = make([]float64, vf64Length_)
 
-		for j_ := 0; j_ < vf64Length_; j_++ {
+		for j_ := range vf64Length_ {
 			t_.Vf64[j_] = rcv_.Vf64(j_)
 		}
 	}
@@ -570,13 +570,13 @@ func TypeAliasesAddF64(builder_ *flatbuffers.Builder, f64Arg_ float64) {
 	builder_.PrependFloat64Slot(slotTypeAliasesF64, f64Arg_, 0.0)
 }
 func TypeAliasesAddV8(builder_ *flatbuffers.Builder, v8Arg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotTypeAliasesV8, flatbuffers.UOffsetT(v8Arg_), 0)
+	builder_.PrependUOffsetTSlot(slotTypeAliasesV8, v8Arg_, 0)
 }
 func TypeAliasesStartV8Vector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
 	return builder_.StartVector(flatbuffers.SizeInt8, numElems_, flatbuffers.SizeInt8)
 }
 func TypeAliasesAddVf64(builder_ *flatbuffers.Builder, vf64Arg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotTypeAliasesVf64, flatbuffers.UOffsetT(vf64Arg_), 0)
+	builder_.PrependUOffsetTSlot(slotTypeAliasesVf64, vf64Arg_, 0)
 }
 func TypeAliasesStartVf64Vector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
 	return builder_.StartVector(flatbuffers.SizeFloat64, numElems_, flatbuffers.SizeFloat64)

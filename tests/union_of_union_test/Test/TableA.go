@@ -50,7 +50,7 @@ func (rcv_ *TableA) UnpackFields(fields_ ...string) *TableAT {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["x"] {
+	if fieldSet_[TableAFieldX] {
 		t_.X = rcv_.X()
 	}
 

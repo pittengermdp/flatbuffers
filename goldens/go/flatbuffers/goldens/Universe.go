@@ -139,7 +139,7 @@ func UniverseAddAge(builder_ *flatbuffers.Builder, ageArg_ float64) {
 	builder_.PrependFloat64Slot(slotUniverseAge, ageArg_, 0.0)
 }
 func UniverseAddGalaxies(builder_ *flatbuffers.Builder, galaxiesArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotUniverseGalaxies, flatbuffers.UOffsetT(galaxiesArg_), 0)
+	builder_.PrependUOffsetTSlot(slotUniverseGalaxies, galaxiesArg_, 0)
 }
 func UniverseStartGalaxiesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
 	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)

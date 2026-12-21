@@ -59,11 +59,11 @@ func (rcv_ *TableInC) UnpackFields(fields_ ...string) *TableInCT {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["refer_to_a1"] {
+	if fieldSet_[TableInCFieldReferToA1] {
 		t_.ReferToA1 = rcv_.ReferToA1(nil).UnPack()
 	}
 
-	if fieldSet_["refer_to_a2"] {
+	if fieldSet_[TableInCFieldReferToA2] {
 		t_.ReferToA2 = rcv_.ReferToA2(nil).UnPack()
 	}
 
@@ -204,10 +204,10 @@ func TableInCStart(builder_ *flatbuffers.Builder) {
 	builder_.StartObject(numFieldsTableInC)
 }
 func TableInCAddReferToA1(builder_ *flatbuffers.Builder, referToA1Arg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotTableInCReferToA1, flatbuffers.UOffsetT(referToA1Arg_), 0)
+	builder_.PrependUOffsetTSlot(slotTableInCReferToA1, referToA1Arg_, 0)
 }
 func TableInCAddReferToA2(builder_ *flatbuffers.Builder, referToA2Arg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotTableInCReferToA2, flatbuffers.UOffsetT(referToA2Arg_), 0)
+	builder_.PrependUOffsetTSlot(slotTableInCReferToA2, referToA2Arg_, 0)
 }
 func TableInCEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

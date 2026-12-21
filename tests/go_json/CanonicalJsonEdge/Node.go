@@ -56,11 +56,11 @@ func (rcv_ *Node) UnpackFields(fields_ ...string) *NodeT {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["left"] {
+	if fieldSet_[NodeFieldLeft] {
 		t_.Left = rcv_.Left(nil).UnPack()
 	}
 
-	if fieldSet_["right"] {
+	if fieldSet_[NodeFieldRight] {
 		t_.Right = rcv_.Right(nil).UnPack()
 	}
 
@@ -70,7 +70,8 @@ func (rcv_ *Node) UnpackFields(fields_ ...string) *NodeT {
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for Node: its file, and its name there.
 func (*NodeT) FlatJSONSchema() (string, string) {
-	return "canonical_json_edge.schema.json", "CanonicalJsonEdge_Node"
+	const file_ = "canonical_json_edge.schema.json"
+	return file_, "CanonicalJsonEdge_Node"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.
@@ -281,10 +282,10 @@ func NodeStart(builder_ *flatbuffers.Builder) {
 	builder_.StartObject(numFieldsNode)
 }
 func NodeAddLeft(builder_ *flatbuffers.Builder, leftArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotNodeLeft, flatbuffers.UOffsetT(leftArg_), 0)
+	builder_.PrependUOffsetTSlot(slotNodeLeft, leftArg_, 0)
 }
 func NodeAddRight(builder_ *flatbuffers.Builder, rightArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotNodeRight, flatbuffers.UOffsetT(rightArg_), 0)
+	builder_.PrependUOffsetTSlot(slotNodeRight, rightArg_, 0)
 }
 func NodeEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

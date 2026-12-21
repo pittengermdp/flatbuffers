@@ -238,147 +238,147 @@ func (rcv_ *ScalarStuff) UnpackFields(fields_ ...string) *ScalarStuffT {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["just_i8"] {
+	if fieldSet_[ScalarStuffFieldJustI8] {
 		t_.JustI8 = rcv_.JustI8()
 	}
 
-	if fieldSet_["maybe_i8"] {
+	if fieldSet_[ScalarStuffFieldMaybeI8] {
 		t_.MaybeI8 = rcv_.MaybeI8()
 	}
 
-	if fieldSet_["default_i8"] {
+	if fieldSet_[ScalarStuffFieldDefaultI8] {
 		t_.DefaultI8 = rcv_.DefaultI8()
 	}
 
-	if fieldSet_["just_u8"] {
+	if fieldSet_[ScalarStuffFieldJustU8] {
 		t_.JustU8 = rcv_.JustU8()
 	}
 
-	if fieldSet_["maybe_u8"] {
+	if fieldSet_[ScalarStuffFieldMaybeU8] {
 		t_.MaybeU8 = rcv_.MaybeU8()
 	}
 
-	if fieldSet_["default_u8"] {
+	if fieldSet_[ScalarStuffFieldDefaultU8] {
 		t_.DefaultU8 = rcv_.DefaultU8()
 	}
 
-	if fieldSet_["just_i16"] {
+	if fieldSet_[ScalarStuffFieldJustI16] {
 		t_.JustI16 = rcv_.JustI16()
 	}
 
-	if fieldSet_["maybe_i16"] {
+	if fieldSet_[ScalarStuffFieldMaybeI16] {
 		t_.MaybeI16 = rcv_.MaybeI16()
 	}
 
-	if fieldSet_["default_i16"] {
+	if fieldSet_[ScalarStuffFieldDefaultI16] {
 		t_.DefaultI16 = rcv_.DefaultI16()
 	}
 
-	if fieldSet_["just_u16"] {
+	if fieldSet_[ScalarStuffFieldJustU16] {
 		t_.JustU16 = rcv_.JustU16()
 	}
 
-	if fieldSet_["maybe_u16"] {
+	if fieldSet_[ScalarStuffFieldMaybeU16] {
 		t_.MaybeU16 = rcv_.MaybeU16()
 	}
 
-	if fieldSet_["default_u16"] {
+	if fieldSet_[ScalarStuffFieldDefaultU16] {
 		t_.DefaultU16 = rcv_.DefaultU16()
 	}
 
-	if fieldSet_["just_i32"] {
+	if fieldSet_[ScalarStuffFieldJustI32] {
 		t_.JustI32 = rcv_.JustI32()
 	}
 
-	if fieldSet_["maybe_i32"] {
+	if fieldSet_[ScalarStuffFieldMaybeI32] {
 		t_.MaybeI32 = rcv_.MaybeI32()
 	}
 
-	if fieldSet_["default_i32"] {
+	if fieldSet_[ScalarStuffFieldDefaultI32] {
 		t_.DefaultI32 = rcv_.DefaultI32()
 	}
 
-	if fieldSet_["just_u32"] {
+	if fieldSet_[ScalarStuffFieldJustU32] {
 		t_.JustU32 = rcv_.JustU32()
 	}
 
-	if fieldSet_["maybe_u32"] {
+	if fieldSet_[ScalarStuffFieldMaybeU32] {
 		t_.MaybeU32 = rcv_.MaybeU32()
 	}
 
-	if fieldSet_["default_u32"] {
+	if fieldSet_[ScalarStuffFieldDefaultU32] {
 		t_.DefaultU32 = rcv_.DefaultU32()
 	}
 
-	if fieldSet_["just_i64"] {
+	if fieldSet_[ScalarStuffFieldJustI64] {
 		t_.JustI64 = rcv_.JustI64()
 	}
 
-	if fieldSet_["maybe_i64"] {
+	if fieldSet_[ScalarStuffFieldMaybeI64] {
 		t_.MaybeI64 = rcv_.MaybeI64()
 	}
 
-	if fieldSet_["default_i64"] {
+	if fieldSet_[ScalarStuffFieldDefaultI64] {
 		t_.DefaultI64 = rcv_.DefaultI64()
 	}
 
-	if fieldSet_["just_u64"] {
+	if fieldSet_[ScalarStuffFieldJustU64] {
 		t_.JustU64 = rcv_.JustU64()
 	}
 
-	if fieldSet_["maybe_u64"] {
+	if fieldSet_[ScalarStuffFieldMaybeU64] {
 		t_.MaybeU64 = rcv_.MaybeU64()
 	}
 
-	if fieldSet_["default_u64"] {
+	if fieldSet_[ScalarStuffFieldDefaultU64] {
 		t_.DefaultU64 = rcv_.DefaultU64()
 	}
 
-	if fieldSet_["just_f32"] {
+	if fieldSet_[ScalarStuffFieldJustF32] {
 		t_.JustF32 = rcv_.JustF32()
 	}
 
-	if fieldSet_["maybe_f32"] {
+	if fieldSet_[ScalarStuffFieldMaybeF32] {
 		t_.MaybeF32 = rcv_.MaybeF32()
 	}
 
-	if fieldSet_["default_f32"] {
+	if fieldSet_[ScalarStuffFieldDefaultF32] {
 		t_.DefaultF32 = rcv_.DefaultF32()
 	}
 
-	if fieldSet_["just_f64"] {
+	if fieldSet_[ScalarStuffFieldJustF64] {
 		t_.JustF64 = rcv_.JustF64()
 	}
 
-	if fieldSet_["maybe_f64"] {
+	if fieldSet_[ScalarStuffFieldMaybeF64] {
 		t_.MaybeF64 = rcv_.MaybeF64()
 	}
 
-	if fieldSet_["default_f64"] {
+	if fieldSet_[ScalarStuffFieldDefaultF64] {
 		t_.DefaultF64 = rcv_.DefaultF64()
 	}
 
-	if fieldSet_["just_bool"] {
+	if fieldSet_[ScalarStuffFieldJustBool] {
 		t_.JustBool = rcv_.JustBool()
 	}
 
-	if fieldSet_["maybe_bool"] {
+	if fieldSet_[ScalarStuffFieldMaybeBool] {
 		t_.MaybeBool = rcv_.MaybeBool()
 	}
 
-	if fieldSet_["default_bool"] {
+	if fieldSet_[ScalarStuffFieldDefaultBool] {
 		t_.DefaultBool = rcv_.DefaultBool()
 	}
 
-	if fieldSet_["just_enum"] {
+	if fieldSet_[ScalarStuffFieldJustEnum] {
 		t_.JustEnum = rcv_.JustEnum()
 	}
 
-	if fieldSet_["maybe_enum"] {
+	if fieldSet_[ScalarStuffFieldMaybeEnum] {
 		t_.MaybeEnum = rcv_.MaybeEnum()
 	}
 
-	if fieldSet_["default_enum"] {
+	if fieldSet_[ScalarStuffFieldDefaultEnum] {
 		t_.DefaultEnum = rcv_.DefaultEnum()
 	}
 

@@ -974,6 +974,11 @@ class GoGenerator : public BaseGenerator {
     code += ")\n\n";
   }
 
+  // The unexported constant holding a variant's name (see GenEnum).
+  std::string EnumNameConst(const EnumDef& enum_def, const EnumVal& ev) {
+    return "name" + namer_.EnumVariant(enum_def, ev);
+  }
+
   // Begin enum name map.
   void BeginEnumNames(const EnumDef& enum_def, std::string* code_ptr) {
     std::string& code = *code_ptr;
@@ -984,15 +989,10 @@ class GoGenerator : public BaseGenerator {
 
   // A single enum name member.
   void EnumNameMember(const EnumDef& enum_def, const EnumVal& ev,
-                      size_t max_name_length, std::string* code_ptr) {
+                      std::string* code_ptr) {
     std::string& code = *code_ptr;
-    code += "\t";
-    code += namer_.EnumVariant(enum_def, ev);
-    code += ": ";
-    code += std::string(max_name_length - ev.name.length(), ' ');
-    code += "\"";
-    code += ev.name;
-    code += "\",\n";
+    code += "\t" + namer_.EnumVariant(enum_def, ev) + ": " +
+            EnumNameConst(enum_def, ev) + ",\n";
   }
 
   // End enum name map.
@@ -1024,14 +1024,10 @@ class GoGenerator : public BaseGenerator {
 
   // A single enum value member.
   void EnumValueMember(const EnumDef& enum_def, const EnumVal& ev,
-                       size_t max_name_length, std::string* code_ptr) {
+                       std::string* code_ptr) {
     std::string& code = *code_ptr;
-    code += "\t\"";
-    code += ev.name;
-    code += "\": ";
-    code += std::string(max_name_length - ev.name.length(), ' ');
-    code += namer_.EnumVariant(enum_def, ev);
-    code += ",\n";
+    code += "\t" + EnumNameConst(enum_def, ev) + ": " +
+            namer_.EnumVariant(enum_def, ev) + ",\n";
   }
 
   // End enum value map.
@@ -1436,7 +1432,7 @@ class GoGenerator : public BaseGenerator {
     code += ") {\n";
     const std::string value =
         !IsScalar(field.value.type.base_type) && !struct_def.fixed
-            ? "flatbuffers.UOffsetT(" + field_var + ")"
+            ? field_var
             : CastToBaseType(field.value.type, field_var);
     if (field.IsScalarOptional()) {
       code += "\tbuilder_.Prepend" + GenMethod(field) + "(" + value + ")\n";
@@ -2076,7 +2072,7 @@ class GoGenerator : public BaseGenerator {
     std::string& code = *code_ptr;
     code += "type " + NativeName(enum_def) + " struct {\n";
     code += "\tType " + namer_.Type(enum_def) + "\n";
-    code += "\tValue interface{}\n";
+    code += "\tValue any\n";
     code += "}\n\n";
   }
 
@@ -2285,7 +2281,6 @@ class GoGenerator : public BaseGenerator {
         code += "\t}\n";
       } else if (IsVector(field.value.type) && IsSetField(field)) {
         // Pack a map[K]struct{} field as a sorted vector of entry structs.
-        needs_sort_import_ = true;
         const auto& entry = *field.value.type.struct_def;
         const auto *kf = GetEntryKeyField(entry);
         const std::string entry_type =
@@ -2304,10 +2299,18 @@ class GoGenerator : public BaseGenerator {
         code += "\t\tfor k_ := range t_." + field_field + " {\n";
         code += "\t\t\t" + keys_var + " = append(" + keys_var + ", k_)\n";
         code += "\t\t}\n";
-        code += "\t\tsort.Slice(" + keys_var +
-                ", func(i_, j_ int) bool { return " +
-                GoKeyLess(kf->value.type, keys_var + "[i_]", keys_var + "[j_]") +
-                " })\n";
+        if (kf->value.type.base_type == BASE_TYPE_BOOL) {
+          // bool is not ordered in Go: false sorts first.
+          needs_sort_import_ = true;
+          code +=
+              "\t\tsort.Slice(" + keys_var +
+              ", func(i_, j_ int) bool { return " +
+              GoKeyLess(kf->value.type, keys_var + "[i_]", keys_var + "[j_]") +
+              " })\n";
+        } else {
+          needs_slices_import_ = true;
+          code += "\t\tslices.Sort(" + keys_var + ")\n";
+        }
         code += "\t\t" + length + " := len(" + keys_var + ")\n";
         code += "\t\t" + offsets + " := make([]flatbuffers.UOffsetT, " + length +
                 ")\n";
@@ -2341,7 +2344,7 @@ class GoGenerator : public BaseGenerator {
         if (field.value.type.element == BASE_TYPE_STRING) {
           code += "\t\t" + offsets + " := make([]flatbuffers.UOffsetT, " +
                   length + ")\n";
-          code += "\t\tfor j_ := 0; j_ < " + length + "; j_++ {\n";
+          code += "\t\tfor j_ := range " + length + " {\n";
           code += "\t\t\t" + offsets + "[j_] = builder_.CreateString(t_." +
                   field_field + "[j_])\n";
           code += "\t\t}\n";
@@ -2349,7 +2352,7 @@ class GoGenerator : public BaseGenerator {
                    !field.value.type.struct_def->fixed) {
           code += "\t\t" + offsets + " := make([]flatbuffers.UOffsetT, " +
                   length + ")\n";
-          code += "\t\tfor j_ := 0; j_ < " + length + "; j_++ {\n";
+          code += "\t\tfor j_ := range " + length + " {\n";
           code += "\t\t\t" + offsets + "[j_] = t_." + field_field +
                   "[j_].Pack(builder_)\n";
           code += "\t\t}\n";
@@ -2462,7 +2465,7 @@ class GoGenerator : public BaseGenerator {
         code += "\t" + length + " := rcv_." + field_field + "Length()\n";
         code += "\tt_." + field_field + " = make(map[" + key_go + "]" + val_go +
                 ", " + length + ")\n";
-        code += "\tfor j_ := 0; j_ < " + length + "; j_++ {\n";
+        code += "\tfor j_ := range " + length + " {\n";
         code += "\t\tx_ := " + entry_type + "{}\n";
         code += "\t\trcv_." + field_field + "(&x_, j_)\n";
         // Key extraction — string keys need a cast.
@@ -2493,7 +2496,7 @@ class GoGenerator : public BaseGenerator {
         code += "\t" + length + " := rcv_." + field_field + "Length()\n";
         code += "\tt_." + field_field + " = make(map[" + key_go +
                 "]struct{}, " + length + ")\n";
-        code += "\tfor j_ := 0; j_ < " + length + "; j_++ {\n";
+        code += "\tfor j_ := range " + length + " {\n";
         code += "\t\tx_ := " + entry_type + "{}\n";
         code += "\t\trcv_." + field_field + "(&x_, j_)\n";
         const std::string key_expr =
@@ -2505,7 +2508,7 @@ class GoGenerator : public BaseGenerator {
         code += "\t" + length + " := rcv_." + field_field + "Length()\n";
         code += "\tt_." + field_field + " = make(" +
                 NativeType(field.value.type) + ", " + length + ")\n";
-        code += "\tfor j_ := 0; j_ < " + length + "; j_++ {\n";
+        code += "\tfor j_ := range " + length + " {\n";
         if (field.value.type.element == BASE_TYPE_STRUCT) {
           code += "\t\tx_ := " +
                   WrapInNameSpaceAndTrack(field.value.type.struct_def,
@@ -2606,7 +2609,8 @@ class GoGenerator : public BaseGenerator {
       const std::string field_var = namer_.Variable(field);
       const std::string length = field_var + "Length_";
 
-      code += "\tif fieldSet_[\"" + field.name + "\"] {\n";
+      code += "\tif fieldSet_[" + struct_type + "Field" + namer_.Field(field) +
+              "] {\n";
 
       if (IsScalar(field.value.type.base_type)) {
         code += "\t\tt_." + field_field + " = rcv_." + field_field + "()\n";
@@ -2630,7 +2634,7 @@ class GoGenerator : public BaseGenerator {
         code += "\t\t" + length + " := rcv_." + field_field + "Length()\n";
         code += "\t\tt_." + field_field + " = make(map[" + key_go + "]" +
                 val_go + ", " + length + ")\n";
-        code += "\t\tfor j_ := 0; j_ < " + length + "; j_++ {\n";
+        code += "\t\tfor j_ := range " + length + " {\n";
         code += "\t\t\tx_ := " + entry_type + "{}\n";
         code += "\t\t\trcv_." + field_field + "(&x_, j_)\n";
         const std::string key_expr =
@@ -2659,7 +2663,7 @@ class GoGenerator : public BaseGenerator {
         code += "\t\t" + length + " := rcv_." + field_field + "Length()\n";
         code += "\t\tt_." + field_field + " = make(map[" + key_go +
                 "]struct{}, " + length + ")\n";
-        code += "\t\tfor j_ := 0; j_ < " + length + "; j_++ {\n";
+        code += "\t\tfor j_ := range " + length + " {\n";
         code += "\t\t\tx_ := " + entry_type + "{}\n";
         code += "\t\t\trcv_." + field_field + "(&x_, j_)\n";
         const std::string key_expr =
@@ -2671,7 +2675,7 @@ class GoGenerator : public BaseGenerator {
         code += "\t\t" + length + " := rcv_." + field_field + "Length()\n";
         code += "\t\tt_." + field_field + " = make(" +
                 NativeType(field.value.type) + ", " + length + ")\n";
-        code += "\t\tfor j_ := 0; j_ < " + length + "; j_++ {\n";
+        code += "\t\tfor j_ := range " + length + " {\n";
         if (field.value.type.element == BASE_TYPE_STRUCT) {
           code += "\t\t\tx_ := " +
                   WrapInNameSpaceAndTrack(field.value.type.struct_def,
@@ -2814,17 +2818,30 @@ class GoGenerator : public BaseGenerator {
     }
     EndEnum(code_ptr);
 
+    // The variant names, used by both maps, are constants: goconst reports
+    // a string literal repeated across a package's enums.
+    {
+      std::string& code = *code_ptr;
+      code += "const (\n";
+      for (const EnumVal* ev : enum_def.Vals()) {
+        ClaimName(enum_def, EnumNameConst(enum_def, *ev));
+        code +=
+            "\t" + EnumNameConst(enum_def, *ev) + " = \"" + ev->name + "\"\n";
+      }
+      code += ")\n\n";
+    }
+
     BeginEnumNames(enum_def, code_ptr);
     for (auto it = enum_def.Vals().begin(); it != enum_def.Vals().end(); ++it) {
       const EnumVal& ev = **it;
-      EnumNameMember(enum_def, ev, max_name_length, code_ptr);
+      EnumNameMember(enum_def, ev, code_ptr);
     }
     EndEnumNames(code_ptr);
 
     BeginEnumValues(enum_def, code_ptr);
     for (auto it = enum_def.Vals().begin(); it != enum_def.Vals().end(); ++it) {
       auto& ev = **it;
-      EnumValueMember(enum_def, ev, max_name_length, code_ptr);
+      EnumValueMember(enum_def, ev, code_ptr);
     }
     EndEnumValues(code_ptr);
 
@@ -3288,8 +3305,9 @@ class GoGenerator : public BaseGenerator {
     code += "// FlatJSONSchema names the JSON Schema definition flatc --jsonschema\n";
     code += "// generates for " + struct_def.name + ": its file, and its name there.\n";
     code += "func (*" + native + ") FlatJSONSchema() (string, string) {\n";
-    code += "\treturn \"" + StripExtension(StripPath(struct_def.file)) +
-            ".schema.json\", \"" + JSONSchemaDefinition(struct_def) + "\"\n";
+    code += "\tconst file_ = \"" + StripExtension(StripPath(struct_def.file)) +
+            ".schema.json\"\n";
+    code += "\treturn file_, \"" + JSONSchemaDefinition(struct_def) + "\"\n";
     code += "}\n\n";
 
     code += "// MarshalFlatJSON returns t as canonical FlatBuffers JSON.\n";

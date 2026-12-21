@@ -103,7 +103,7 @@ func HelloReplyStart(builder_ *flatbuffers.Builder) {
 	builder_.StartObject(numFieldsHelloReply)
 }
 func HelloReplyAddMessage(builder_ *flatbuffers.Builder, messageArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotHelloReplyMessage, flatbuffers.UOffsetT(messageArg_), 0)
+	builder_.PrependUOffsetTSlot(slotHelloReplyMessage, messageArg_, 0)
 }
 func HelloReplyEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

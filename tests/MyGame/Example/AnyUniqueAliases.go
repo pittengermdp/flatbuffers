@@ -18,18 +18,25 @@ const (
 	AnyUniqueAliasesM2   AnyUniqueAliases = 3
 )
 
+const (
+	nameAnyUniqueAliasesNONE = "NONE"
+	nameAnyUniqueAliasesM    = "M"
+	nameAnyUniqueAliasesTS   = "TS"
+	nameAnyUniqueAliasesM2   = "M2"
+)
+
 var EnumNamesAnyUniqueAliases = map[AnyUniqueAliases]string{
-	AnyUniqueAliasesNONE: "NONE",
-	AnyUniqueAliasesM:    "M",
-	AnyUniqueAliasesTS:   "TS",
-	AnyUniqueAliasesM2:   "M2",
+	AnyUniqueAliasesNONE: nameAnyUniqueAliasesNONE,
+	AnyUniqueAliasesM:    nameAnyUniqueAliasesM,
+	AnyUniqueAliasesTS:   nameAnyUniqueAliasesTS,
+	AnyUniqueAliasesM2:   nameAnyUniqueAliasesM2,
 }
 
 var EnumValuesAnyUniqueAliases = map[string]AnyUniqueAliases{
-	"NONE": AnyUniqueAliasesNONE,
-	"M":    AnyUniqueAliasesM,
-	"TS":   AnyUniqueAliasesTS,
-	"M2":   AnyUniqueAliasesM2,
+	nameAnyUniqueAliasesNONE: AnyUniqueAliasesNONE,
+	nameAnyUniqueAliasesM:    AnyUniqueAliasesM,
+	nameAnyUniqueAliasesTS:   AnyUniqueAliasesTS,
+	nameAnyUniqueAliasesM2:   AnyUniqueAliasesM2,
 }
 
 func (v_ AnyUniqueAliases) String() string {
@@ -42,7 +49,7 @@ func (v_ AnyUniqueAliases) String() string {
 
 type AnyUniqueAliasesT struct {
 	Type  AnyUniqueAliases
-	Value interface{}
+	Value any
 }
 
 func (t_ *AnyUniqueAliasesT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {

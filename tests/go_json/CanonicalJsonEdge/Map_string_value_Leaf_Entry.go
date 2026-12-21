@@ -61,11 +61,11 @@ func (rcv_ *__Map_string_value_Leaf_Entry) UnpackFields(fields_ ...string) *__Ma
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["key"] {
+	if fieldSet_[__Map_string_value_Leaf_EntryFieldKey] {
 		t_.Key = string(rcv_.Key())
 	}
 
-	if fieldSet_["value"] {
+	if fieldSet_[__Map_string_value_Leaf_EntryFieldValue] {
 		t_.Value = rcv_.Value(nil).UnPack()
 	}
 
@@ -75,7 +75,8 @@ func (rcv_ *__Map_string_value_Leaf_Entry) UnpackFields(fields_ ...string) *__Ma
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for __Map_string_value_Leaf_Entry: its file, and its name there.
 func (*__Map_string_value_Leaf_EntryT) FlatJSONSchema() (string, string) {
-	return "canonical_json_edge.schema.json", "CanonicalJsonEdge___Map_string_value_Leaf_Entry"
+	const file_ = "canonical_json_edge.schema.json"
+	return file_, "CanonicalJsonEdge___Map_string_value_Leaf_Entry"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.
@@ -316,10 +317,10 @@ func __Map_string_value_Leaf_EntryStart(builder_ *flatbuffers.Builder) {
 	builder_.StartObject(numFields__Map_string_value_Leaf_Entry)
 }
 func __Map_string_value_Leaf_EntryAddKey(builder_ *flatbuffers.Builder, keyArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slot__Map_string_value_Leaf_EntryKey, flatbuffers.UOffsetT(keyArg_), 0)
+	builder_.PrependUOffsetTSlot(slot__Map_string_value_Leaf_EntryKey, keyArg_, 0)
 }
 func __Map_string_value_Leaf_EntryAddValue(builder_ *flatbuffers.Builder, valueArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slot__Map_string_value_Leaf_EntryValue, flatbuffers.UOffsetT(valueArg_), 0)
+	builder_.PrependUOffsetTSlot(slot__Map_string_value_Leaf_EntryValue, valueArg_, 0)
 }
 func __Map_string_value_Leaf_EntryEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

@@ -17,18 +17,25 @@ const (
 	AnyAmbiguousAliasesM3   AnyAmbiguousAliases = 3
 )
 
+const (
+	nameAnyAmbiguousAliasesNONE = "NONE"
+	nameAnyAmbiguousAliasesM1   = "M1"
+	nameAnyAmbiguousAliasesM2   = "M2"
+	nameAnyAmbiguousAliasesM3   = "M3"
+)
+
 var EnumNamesAnyAmbiguousAliases = map[AnyAmbiguousAliases]string{
-	AnyAmbiguousAliasesNONE: "NONE",
-	AnyAmbiguousAliasesM1:   "M1",
-	AnyAmbiguousAliasesM2:   "M2",
-	AnyAmbiguousAliasesM3:   "M3",
+	AnyAmbiguousAliasesNONE: nameAnyAmbiguousAliasesNONE,
+	AnyAmbiguousAliasesM1:   nameAnyAmbiguousAliasesM1,
+	AnyAmbiguousAliasesM2:   nameAnyAmbiguousAliasesM2,
+	AnyAmbiguousAliasesM3:   nameAnyAmbiguousAliasesM3,
 }
 
 var EnumValuesAnyAmbiguousAliases = map[string]AnyAmbiguousAliases{
-	"NONE": AnyAmbiguousAliasesNONE,
-	"M1":   AnyAmbiguousAliasesM1,
-	"M2":   AnyAmbiguousAliasesM2,
-	"M3":   AnyAmbiguousAliasesM3,
+	nameAnyAmbiguousAliasesNONE: AnyAmbiguousAliasesNONE,
+	nameAnyAmbiguousAliasesM1:   AnyAmbiguousAliasesM1,
+	nameAnyAmbiguousAliasesM2:   AnyAmbiguousAliasesM2,
+	nameAnyAmbiguousAliasesM3:   AnyAmbiguousAliasesM3,
 }
 
 func (v_ AnyAmbiguousAliases) String() string {
@@ -41,7 +48,7 @@ func (v_ AnyAmbiguousAliases) String() string {
 
 type AnyAmbiguousAliasesT struct {
 	Type  AnyAmbiguousAliases
-	Value interface{}
+	Value any
 }
 
 func (t_ *AnyAmbiguousAliasesT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {

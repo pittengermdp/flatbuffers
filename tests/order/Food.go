@@ -59,11 +59,11 @@ func (rcv_ *Food) UnpackFields(fields_ ...string) *FoodT {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["pizza"] {
+	if fieldSet_[FoodFieldPizza] {
 		t_.Pizza = rcv_.Pizza(nil).UnPack()
 	}
 
-	if fieldSet_["pizza_test"] {
+	if fieldSet_[FoodFieldPizzaTest] {
 		t_.PizzaTest = rcv_.PizzaTest(nil).UnPack()
 	}
 
@@ -204,10 +204,10 @@ func FoodStart(builder_ *flatbuffers.Builder) {
 	builder_.StartObject(numFieldsFood)
 }
 func FoodAddPizza(builder_ *flatbuffers.Builder, pizzaArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotFoodPizza, flatbuffers.UOffsetT(pizzaArg_), 0)
+	builder_.PrependUOffsetTSlot(slotFoodPizza, pizzaArg_, 0)
 }
 func FoodAddPizzaTest(builder_ *flatbuffers.Builder, pizzaTestArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotFoodPizzaTest, flatbuffers.UOffsetT(pizzaTestArg_), 0)
+	builder_.PrependUOffsetTSlot(slotFoodPizzaTest, pizzaTestArg_, 0)
 }
 func FoodEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

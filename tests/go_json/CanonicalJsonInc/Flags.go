@@ -12,16 +12,22 @@ const (
 	FlagsC Flags = 4
 )
 
+const (
+	nameFlagsA = "A"
+	nameFlagsB = "B"
+	nameFlagsC = "C"
+)
+
 var EnumNamesFlags = map[Flags]string{
-	FlagsA: "A",
-	FlagsB: "B",
-	FlagsC: "C",
+	FlagsA: nameFlagsA,
+	FlagsB: nameFlagsB,
+	FlagsC: nameFlagsC,
 }
 
 var EnumValuesFlags = map[string]Flags{
-	"A": FlagsA,
-	"B": FlagsB,
-	"C": FlagsC,
+	nameFlagsA: FlagsA,
+	nameFlagsB: FlagsB,
+	nameFlagsC: FlagsC,
 }
 
 func (v_ Flags) String() string {

@@ -63,11 +63,11 @@ func (rcv_ *__Map_CanonicalJsonInc_Mode_string_Entry) UnpackFields(fields_ ...st
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["key"] {
+	if fieldSet_[__Map_CanonicalJsonInc_Mode_string_EntryFieldKey] {
 		t_.Key = rcv_.Key()
 	}
 
-	if fieldSet_["value"] {
+	if fieldSet_[__Map_CanonicalJsonInc_Mode_string_EntryFieldValue] {
 		t_.Value = string(rcv_.Value())
 	}
 
@@ -77,7 +77,8 @@ func (rcv_ *__Map_CanonicalJsonInc_Mode_string_Entry) UnpackFields(fields_ ...st
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for __Map_CanonicalJsonInc_Mode_string_Entry: its file, and its name there.
 func (*__Map_CanonicalJsonInc_Mode_string_EntryT) FlatJSONSchema() (string, string) {
-	return "canonical_json_test.schema.json", "CanonicalJson___Map_CanonicalJsonInc_Mode_string_Entry"
+	const file_ = "canonical_json_test.schema.json"
+	return file_, "CanonicalJson___Map_CanonicalJsonInc_Mode_string_Entry"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.
@@ -312,7 +313,7 @@ func __Map_CanonicalJsonInc_Mode_string_EntryAddKey(builder_ *flatbuffers.Builde
 	builder_.PrependInt16Slot(slot__Map_CanonicalJsonInc_Mode_string_EntryKey, int16(keyArg_), 0)
 }
 func __Map_CanonicalJsonInc_Mode_string_EntryAddValue(builder_ *flatbuffers.Builder, valueArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slot__Map_CanonicalJsonInc_Mode_string_EntryValue, flatbuffers.UOffsetT(valueArg_), 0)
+	builder_.PrependUOffsetTSlot(slot__Map_CanonicalJsonInc_Mode_string_EntryValue, valueArg_, 0)
 }
 func __Map_CanonicalJsonInc_Mode_string_EntryEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

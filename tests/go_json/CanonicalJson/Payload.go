@@ -16,14 +16,19 @@ const (
 	PayloadCanonicalJsonInc_Leaf Payload = 1
 )
 
+const (
+	namePayloadNONE                  = "NONE"
+	namePayloadCanonicalJsonInc_Leaf = "CanonicalJsonInc_Leaf"
+)
+
 var EnumNamesPayload = map[Payload]string{
-	PayloadNONE:                  "NONE",
-	PayloadCanonicalJsonInc_Leaf: "CanonicalJsonInc_Leaf",
+	PayloadNONE:                  namePayloadNONE,
+	PayloadCanonicalJsonInc_Leaf: namePayloadCanonicalJsonInc_Leaf,
 }
 
 var EnumValuesPayload = map[string]Payload{
-	"NONE":                  PayloadNONE,
-	"CanonicalJsonInc_Leaf": PayloadCanonicalJsonInc_Leaf,
+	namePayloadNONE:                  PayloadNONE,
+	namePayloadCanonicalJsonInc_Leaf: PayloadCanonicalJsonInc_Leaf,
 }
 
 func (v_ Payload) String() string {
@@ -36,7 +41,7 @@ func (v_ Payload) String() string {
 
 type PayloadT struct {
 	Type  Payload
-	Value interface{}
+	Value any
 }
 
 func (t_ *PayloadT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {

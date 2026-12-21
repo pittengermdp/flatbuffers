@@ -60,11 +60,11 @@ func (rcv_ *Leaf) UnpackFields(fields_ ...string) *LeafT {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["id"] {
+	if fieldSet_[LeafFieldId] {
 		t_.Id = rcv_.Id()
 	}
 
-	if fieldSet_["note"] {
+	if fieldSet_[LeafFieldNote] {
 		t_.Note = string(rcv_.Note())
 	}
 
@@ -74,7 +74,8 @@ func (rcv_ *Leaf) UnpackFields(fields_ ...string) *LeafT {
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for Leaf: its file, and its name there.
 func (*LeafT) FlatJSONSchema() (string, string) {
-	return "canonical_json_include.schema.json", "CanonicalJsonInc_Leaf"
+	const file_ = "canonical_json_include.schema.json"
+	return file_, "CanonicalJsonInc_Leaf"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.
@@ -270,7 +271,7 @@ func LeafAddId(builder_ *flatbuffers.Builder, idArg_ uint64) {
 	builder_.PrependUint64Slot(slotLeafId, idArg_, 0)
 }
 func LeafAddNote(builder_ *flatbuffers.Builder, noteArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotLeafNote, flatbuffers.UOffsetT(noteArg_), 0)
+	builder_.PrependUOffsetTSlot(slotLeafNote, noteArg_, 0)
 }
 func LeafEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

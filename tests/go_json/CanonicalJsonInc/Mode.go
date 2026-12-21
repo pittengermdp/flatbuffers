@@ -11,14 +11,19 @@ const (
 	ModeOn  Mode = 7
 )
 
+const (
+	nameModeOff = "Off"
+	nameModeOn  = "On"
+)
+
 var EnumNamesMode = map[Mode]string{
-	ModeOff: "Off",
-	ModeOn:  "On",
+	ModeOff: nameModeOff,
+	ModeOn:  nameModeOn,
 }
 
 var EnumValuesMode = map[string]Mode{
-	"Off": ModeOff,
-	"On":  ModeOn,
+	nameModeOff: ModeOff,
+	nameModeOn:  ModeOn,
 }
 
 func (v_ Mode) String() string {

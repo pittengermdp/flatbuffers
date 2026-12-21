@@ -79,22 +79,22 @@ func (rcv_ *TableInFirstNS) UnpackFields(fields_ ...string) *TableInFirstNST {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["foo_table"] {
+	if fieldSet_[TableInFirstNSFieldFooTable] {
 		t_.FooTable = rcv_.FooTable(nil).UnPack()
 	}
 
-	if fieldSet_["foo_enum"] {
+	if fieldSet_[TableInFirstNSFieldFooEnum] {
 		t_.FooEnum = rcv_.FooEnum()
 	}
 
-	if fieldSet_["foo_union"] {
+	if fieldSet_[TableInFirstNSFieldFooUnion] {
 		fooUnionTable_ := flatbuffers.Table{}
 		if rcv_.FooUnion(&fooUnionTable_) {
 			t_.FooUnion = rcv_.FooUnionType().UnPack(fooUnionTable_)
 		}
 	}
 
-	if fieldSet_["foo_struct"] {
+	if fieldSet_[TableInFirstNSFieldFooStruct] {
 		t_.FooStruct = rcv_.FooStruct(nil).UnPack()
 	}
 
@@ -307,7 +307,7 @@ func TableInFirstNSStart(builder_ *flatbuffers.Builder) {
 	builder_.StartObject(numFieldsTableInFirstNS)
 }
 func TableInFirstNSAddFooTable(builder_ *flatbuffers.Builder, fooTableArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotTableInFirstNSFooTable, flatbuffers.UOffsetT(fooTableArg_), 0)
+	builder_.PrependUOffsetTSlot(slotTableInFirstNSFooTable, fooTableArg_, 0)
 }
 func TableInFirstNSAddFooEnum(builder_ *flatbuffers.Builder, fooEnumArg_ NamespaceA__NamespaceB.EnumInNestedNS) {
 	builder_.PrependInt8Slot(slotTableInFirstNSFooEnum, int8(fooEnumArg_), 0)
@@ -316,10 +316,10 @@ func TableInFirstNSAddFooUnionType(builder_ *flatbuffers.Builder, fooUnionTypeAr
 	builder_.PrependByteSlot(slotTableInFirstNSFooUnionType, byte(fooUnionTypeArg_), 0)
 }
 func TableInFirstNSAddFooUnion(builder_ *flatbuffers.Builder, fooUnionArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotTableInFirstNSFooUnion, flatbuffers.UOffsetT(fooUnionArg_), 0)
+	builder_.PrependUOffsetTSlot(slotTableInFirstNSFooUnion, fooUnionArg_, 0)
 }
 func TableInFirstNSAddFooStruct(builder_ *flatbuffers.Builder, fooStructArg_ flatbuffers.UOffsetT) {
-	builder_.PrependStructSlot(slotTableInFirstNSFooStruct, flatbuffers.UOffsetT(fooStructArg_), 0)
+	builder_.PrependStructSlot(slotTableInFirstNSFooStruct, fooStructArg_, 0)
 }
 func TableInFirstNSEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

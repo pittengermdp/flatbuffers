@@ -55,7 +55,7 @@ func (rcv_ *Response) UnpackFields(fields_ ...string) *ResponseT {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["player"] {
+	if fieldSet_[ResponseFieldPlayer] {
 		t_.Player = rcv_.Player(nil).UnPack()
 	}
 
@@ -169,7 +169,7 @@ func ResponseStart(builder_ *flatbuffers.Builder) {
 	builder_.StartObject(numFieldsResponse)
 }
 func ResponseAddPlayer(builder_ *flatbuffers.Builder, playerArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotResponsePlayer, flatbuffers.UOffsetT(playerArg_), 0)
+	builder_.PrependUOffsetTSlot(slotResponsePlayer, playerArg_, 0)
 }
 func ResponseEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

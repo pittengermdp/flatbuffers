@@ -50,7 +50,7 @@ func (rcv_ *Referrable) UnpackFields(fields_ ...string) *ReferrableT {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["id"] {
+	if fieldSet_[ReferrableFieldId] {
 		t_.Id = rcv_.Id()
 	}
 

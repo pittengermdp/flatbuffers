@@ -35,7 +35,8 @@ func (rcv_ *Pair) UnPack() *PairT {
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for Pair: its file, and its name there.
 func (*PairT) FlatJSONSchema() (string, string) {
-	return "canonical_json_edge.schema.json", "CanonicalJsonEdge_Pair"
+	const file_ = "canonical_json_edge.schema.json"
+	return file_, "CanonicalJsonEdge_Pair"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.

@@ -50,7 +50,7 @@ func (rcv_ *TestSimpleTableWithEnum) UnpackFields(fields_ ...string) *TestSimple
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["color"] {
+	if fieldSet_[TestSimpleTableWithEnumFieldColor] {
 		t_.Color = rcv_.Color()
 	}
 

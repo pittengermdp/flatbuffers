@@ -103,7 +103,7 @@ func HelloRequestStart(builder_ *flatbuffers.Builder) {
 	builder_.StartObject(numFieldsHelloRequest)
 }
 func HelloRequestAddName(builder_ *flatbuffers.Builder, nameArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotHelloRequestName, flatbuffers.UOffsetT(nameArg_), 0)
+	builder_.PrependUOffsetTSlot(slotHelloRequestName, nameArg_, 0)
 }
 func HelloRequestEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

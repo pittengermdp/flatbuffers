@@ -54,11 +54,11 @@ func (rcv_ *__Map_Bits_int_Entry) UnpackFields(fields_ ...string) *__Map_Bits_in
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["key"] {
+	if fieldSet_[__Map_Bits_int_EntryFieldKey] {
 		t_.Key = rcv_.Key()
 	}
 
-	if fieldSet_["value"] {
+	if fieldSet_[__Map_Bits_int_EntryFieldValue] {
 		t_.Value = rcv_.Value()
 	}
 
@@ -68,7 +68,8 @@ func (rcv_ *__Map_Bits_int_Entry) UnpackFields(fields_ ...string) *__Map_Bits_in
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for __Map_Bits_int_Entry: its file, and its name there.
 func (*__Map_Bits_int_EntryT) FlatJSONSchema() (string, string) {
-	return "canonical_json_edge.schema.json", "CanonicalJsonEdge___Map_Bits_int_Entry"
+	const file_ = "canonical_json_edge.schema.json"
+	return file_, "CanonicalJsonEdge___Map_Bits_int_Entry"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.

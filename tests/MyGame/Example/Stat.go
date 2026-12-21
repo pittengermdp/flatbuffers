@@ -64,15 +64,15 @@ func (rcv_ *Stat) UnpackFields(fields_ ...string) *StatT {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["id"] {
+	if fieldSet_[StatFieldId] {
 		t_.Id = string(rcv_.Id())
 	}
 
-	if fieldSet_["val"] {
+	if fieldSet_[StatFieldVal] {
 		t_.Val = rcv_.Val()
 	}
 
-	if fieldSet_["count"] {
+	if fieldSet_[StatFieldCount] {
 		t_.Count = rcv_.Count()
 	}
 
@@ -251,7 +251,7 @@ func StatStart(builder_ *flatbuffers.Builder) {
 	builder_.StartObject(numFieldsStat)
 }
 func StatAddId(builder_ *flatbuffers.Builder, idArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotStatId, flatbuffers.UOffsetT(idArg_), 0)
+	builder_.PrependUOffsetTSlot(slotStatId, idArg_, 0)
 }
 func StatAddVal(builder_ *flatbuffers.Builder, valArg_ int64) {
 	builder_.PrependInt64Slot(slotStatVal, valArg_, 0)

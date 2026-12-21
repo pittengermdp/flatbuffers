@@ -15,14 +15,19 @@ const (
 	UnionInNestedNSTableInNestedNS UnionInNestedNS = 1
 )
 
+const (
+	nameUnionInNestedNSNONE            = "NONE"
+	nameUnionInNestedNSTableInNestedNS = "TableInNestedNS"
+)
+
 var EnumNamesUnionInNestedNS = map[UnionInNestedNS]string{
-	UnionInNestedNSNONE:            "NONE",
-	UnionInNestedNSTableInNestedNS: "TableInNestedNS",
+	UnionInNestedNSNONE:            nameUnionInNestedNSNONE,
+	UnionInNestedNSTableInNestedNS: nameUnionInNestedNSTableInNestedNS,
 }
 
 var EnumValuesUnionInNestedNS = map[string]UnionInNestedNS{
-	"NONE":            UnionInNestedNSNONE,
-	"TableInNestedNS": UnionInNestedNSTableInNestedNS,
+	nameUnionInNestedNSNONE:            UnionInNestedNSNONE,
+	nameUnionInNestedNSTableInNestedNS: UnionInNestedNSTableInNestedNS,
 }
 
 func (v_ UnionInNestedNS) String() string {
@@ -35,7 +40,7 @@ func (v_ UnionInNestedNS) String() string {
 
 type UnionInNestedNST struct {
 	Type  UnionInNestedNS
-	Value interface{}
+	Value any
 }
 
 func (t_ *UnionInNestedNST) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {

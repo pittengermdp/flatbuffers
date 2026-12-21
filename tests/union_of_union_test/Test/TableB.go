@@ -56,7 +56,7 @@ func (rcv_ *TableB) UnpackFields(fields_ ...string) *TableBT {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["y"] {
+	if fieldSet_[TableBFieldY] {
 		t_.Y = string(rcv_.Y())
 	}
 
@@ -162,7 +162,7 @@ func TableBStart(builder_ *flatbuffers.Builder) {
 	builder_.StartObject(numFieldsTableB)
 }
 func TableBAddY(builder_ *flatbuffers.Builder, yArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotTableBY, flatbuffers.UOffsetT(yArg_), 0)
+	builder_.PrependUOffsetTSlot(slotTableBY, yArg_, 0)
 }
 func TableBEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

@@ -60,7 +60,7 @@ func (rcv_ *Root) UnpackFields(fields_ ...string) *RootT {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["content"] {
+	if fieldSet_[RootFieldContent] {
 		contentTable_ := flatbuffers.Table{}
 		if rcv_.Content(&contentTable_) {
 			t_.Content = rcv_.ContentType().UnPack(contentTable_)
@@ -212,7 +212,7 @@ func RootAddContentType(builder_ *flatbuffers.Builder, contentTypeArg_ Outer) {
 	builder_.PrependByteSlot(slotRootContentType, byte(contentTypeArg_), 0)
 }
 func RootAddContent(builder_ *flatbuffers.Builder, contentArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotRootContent, flatbuffers.UOffsetT(contentArg_), 0)
+	builder_.PrependUOffsetTSlot(slotRootContent, contentArg_, 0)
 }
 func RootEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

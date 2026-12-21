@@ -50,7 +50,7 @@ func (rcv_ *__Set_ulong_Entry) UnpackFields(fields_ ...string) *__Set_ulong_Entr
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["key"] {
+	if fieldSet_[__Set_ulong_EntryFieldKey] {
 		t_.Key = rcv_.Key()
 	}
 
@@ -60,7 +60,8 @@ func (rcv_ *__Set_ulong_Entry) UnpackFields(fields_ ...string) *__Set_ulong_Entr
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for __Set_ulong_Entry: its file, and its name there.
 func (*__Set_ulong_EntryT) FlatJSONSchema() (string, string) {
-	return "canonical_json_test.schema.json", "CanonicalJson___Set_ulong_Entry"
+	const file_ = "canonical_json_test.schema.json"
+	return file_, "CanonicalJson___Set_ulong_Entry"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.

@@ -35,7 +35,8 @@ func (rcv_ *Pt) UnPack() *PtT {
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for Pt: its file, and its name there.
 func (*PtT) FlatJSONSchema() (string, string) {
-	return "canonical_json_include.schema.json", "CanonicalJsonInc_Pt"
+	const file_ = "canonical_json_include.schema.json"
+	return file_, "CanonicalJsonInc_Pt"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.

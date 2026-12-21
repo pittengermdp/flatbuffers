@@ -14,12 +14,16 @@ const (
 	EmptyNONE Empty = 0
 )
 
+const (
+	nameEmptyNONE = "NONE"
+)
+
 var EnumNamesEmpty = map[Empty]string{
-	EmptyNONE: "NONE",
+	EmptyNONE: nameEmptyNONE,
 }
 
 var EnumValuesEmpty = map[string]Empty{
-	"NONE": EmptyNONE,
+	nameEmptyNONE: EmptyNONE,
 }
 
 func (v_ Empty) String() string {
@@ -32,7 +36,7 @@ func (v_ Empty) String() string {
 
 type EmptyT struct {
 	Type  Empty
-	Value interface{}
+	Value any
 }
 
 func (t_ *EmptyT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {

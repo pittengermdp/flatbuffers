@@ -18,18 +18,25 @@ const (
 	AnyMyGame_Example2_Monster Any = 3
 )
 
+const (
+	nameAnyNONE                    = "NONE"
+	nameAnyMonster                 = "Monster"
+	nameAnyTestSimpleTableWithEnum = "TestSimpleTableWithEnum"
+	nameAnyMyGame_Example2_Monster = "MyGame_Example2_Monster"
+)
+
 var EnumNamesAny = map[Any]string{
-	AnyNONE:                    "NONE",
-	AnyMonster:                 "Monster",
-	AnyTestSimpleTableWithEnum: "TestSimpleTableWithEnum",
-	AnyMyGame_Example2_Monster: "MyGame_Example2_Monster",
+	AnyNONE:                    nameAnyNONE,
+	AnyMonster:                 nameAnyMonster,
+	AnyTestSimpleTableWithEnum: nameAnyTestSimpleTableWithEnum,
+	AnyMyGame_Example2_Monster: nameAnyMyGame_Example2_Monster,
 }
 
 var EnumValuesAny = map[string]Any{
-	"NONE":                    AnyNONE,
-	"Monster":                 AnyMonster,
-	"TestSimpleTableWithEnum": AnyTestSimpleTableWithEnum,
-	"MyGame_Example2_Monster": AnyMyGame_Example2_Monster,
+	nameAnyNONE:                    AnyNONE,
+	nameAnyMonster:                 AnyMonster,
+	nameAnyTestSimpleTableWithEnum: AnyTestSimpleTableWithEnum,
+	nameAnyMyGame_Example2_Monster: AnyMyGame_Example2_Monster,
 }
 
 func (v_ Any) String() string {
@@ -42,7 +49,7 @@ func (v_ Any) String() string {
 
 type AnyT struct {
 	Type  Any
-	Value interface{}
+	Value any
 }
 
 func (t_ *AnyT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {

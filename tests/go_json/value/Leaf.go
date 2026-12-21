@@ -50,7 +50,7 @@ func (rcv_ *Leaf) UnpackFields(fields_ ...string) *LeafT {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["id"] {
+	if fieldSet_[LeafFieldId] {
 		t_.Id = rcv_.Id()
 	}
 
@@ -60,7 +60,8 @@ func (rcv_ *Leaf) UnpackFields(fields_ ...string) *LeafT {
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for Leaf: its file, and its name there.
 func (*LeafT) FlatJSONSchema() (string, string) {
-	return "canonical_json_edge_value.schema.json", "value_Leaf"
+	const file_ = "canonical_json_edge_value.schema.json"
+	return file_, "value_Leaf"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.

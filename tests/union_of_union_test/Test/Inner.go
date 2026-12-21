@@ -16,16 +16,22 @@ const (
 	InnerTableB Inner = 2
 )
 
+const (
+	nameInnerNONE   = "NONE"
+	nameInnerTableA = "TableA"
+	nameInnerTableB = "TableB"
+)
+
 var EnumNamesInner = map[Inner]string{
-	InnerNONE:   "NONE",
-	InnerTableA: "TableA",
-	InnerTableB: "TableB",
+	InnerNONE:   nameInnerNONE,
+	InnerTableA: nameInnerTableA,
+	InnerTableB: nameInnerTableB,
 }
 
 var EnumValuesInner = map[string]Inner{
-	"NONE":   InnerNONE,
-	"TableA": InnerTableA,
-	"TableB": InnerTableB,
+	nameInnerNONE:   InnerNONE,
+	nameInnerTableA: InnerTableA,
+	nameInnerTableB: InnerTableB,
 }
 
 func (v_ Inner) String() string {
@@ -38,7 +44,7 @@ func (v_ Inner) String() string {
 
 type InnerT struct {
 	Type  Inner
-	Value interface{}
+	Value any
 }
 
 func (t_ *InnerT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {

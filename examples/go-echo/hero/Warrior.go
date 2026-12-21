@@ -60,11 +60,11 @@ func (rcv_ *Warrior) UnpackFields(fields_ ...string) *WarriorT {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["name"] {
+	if fieldSet_[WarriorFieldName] {
 		t_.Name = string(rcv_.Name())
 	}
 
-	if fieldSet_["hp"] {
+	if fieldSet_[WarriorFieldHp] {
 		t_.Hp = rcv_.Hp()
 	}
 
@@ -189,7 +189,7 @@ func WarriorStart(builder_ *flatbuffers.Builder) {
 	builder_.StartObject(numFieldsWarrior)
 }
 func WarriorAddName(builder_ *flatbuffers.Builder, nameArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotWarriorName, flatbuffers.UOffsetT(nameArg_), 0)
+	builder_.PrependUOffsetTSlot(slotWarriorName, nameArg_, 0)
 }
 func WarriorAddHp(builder_ *flatbuffers.Builder, hpArg_ uint32) {
 	builder_.PrependUint32Slot(slotWarriorHp, hpArg_, 0)

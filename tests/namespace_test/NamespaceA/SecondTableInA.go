@@ -54,7 +54,7 @@ func (rcv_ *SecondTableInA) UnpackFields(fields_ ...string) *SecondTableInAT {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["refer_to_c"] {
+	if fieldSet_[SecondTableInAFieldReferToC] {
 		t_.ReferToC = rcv_.ReferToC(nil).UnPack()
 	}
 
@@ -168,7 +168,7 @@ func SecondTableInAStart(builder_ *flatbuffers.Builder) {
 	builder_.StartObject(numFieldsSecondTableInA)
 }
 func SecondTableInAAddReferToC(builder_ *flatbuffers.Builder, referToCArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(slotSecondTableInAReferToC, flatbuffers.UOffsetT(referToCArg_), 0)
+	builder_.PrependUOffsetTSlot(slotSecondTableInAReferToC, referToCArg_, 0)
 }
 func SecondTableInAEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

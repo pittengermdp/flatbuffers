@@ -50,7 +50,7 @@ func (rcv_ *Pizza) UnpackFields(fields_ ...string) *PizzaT {
 		fieldSet_[f_] = true
 	}
 
-	if fieldSet_["size"] {
+	if fieldSet_[PizzaFieldSize] {
 		t_.Size = rcv_.Size()
 	}
 

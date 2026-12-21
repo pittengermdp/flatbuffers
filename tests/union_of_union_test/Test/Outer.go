@@ -17,18 +17,25 @@ const (
 	OuterTableC Outer = 3
 )
 
+const (
+	nameOuterNONE   = "NONE"
+	nameOuterTableA = "TableA"
+	nameOuterTableB = "TableB"
+	nameOuterTableC = "TableC"
+)
+
 var EnumNamesOuter = map[Outer]string{
-	OuterNONE:   "NONE",
-	OuterTableA: "TableA",
-	OuterTableB: "TableB",
-	OuterTableC: "TableC",
+	OuterNONE:   nameOuterNONE,
+	OuterTableA: nameOuterTableA,
+	OuterTableB: nameOuterTableB,
+	OuterTableC: nameOuterTableC,
 }
 
 var EnumValuesOuter = map[string]Outer{
-	"NONE":   OuterNONE,
-	"TableA": OuterTableA,
-	"TableB": OuterTableB,
-	"TableC": OuterTableC,
+	nameOuterNONE:   OuterNONE,
+	nameOuterTableA: OuterTableA,
+	nameOuterTableB: OuterTableB,
+	nameOuterTableC: OuterTableC,
 }
 
 func (v_ Outer) String() string {
@@ -41,7 +48,7 @@ func (v_ Outer) String() string {
 
 type OuterT struct {
 	Type  Outer
-	Value interface{}
+	Value any
 }
 
 func (t_ *OuterT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
