@@ -846,8 +846,9 @@ class GoGenerator : public BaseGenerator {
   // Splits `frags`, the statements of one function whose own other
   // statements cost `reserved`, into methods until what is left fits that
   // function: runs of fragments, in order, each within GoChunkBudget(),
-  // become methods <prefix><N> of `owner`, written to `methods` by
-  // define(name, body), and are replaced by the fragment call(name). When
+  // become methods <prefix><N> of `owner` (or functions, if not
+  // `is_method`), written to `methods` by
+  // define(name, body), and are replaced by the fragment call(name, body). When
   // the calls are too many themselves they are split again, so the methods
   // form a tree. Fragments that already fit are returned unchanged, so a
   // small table keeps one function.
@@ -856,8 +857,9 @@ class GoGenerator : public BaseGenerator {
       const std::string& prefix,
       const std::function<std::string(const std::string&, const std::string&)>&
           define,
-      const std::function<std::string(const std::string&)>& call,
-      std::string* methods) {
+      const std::function<std::string(const std::string&, const std::string&)>&
+          call,
+      std::string* methods, bool is_method = true) {
     const GoCost budget = GoChunkBudget();
     GoCost inline_budget = budget;
     inline_budget.decisions -= reserved.decisions;
@@ -870,9 +872,14 @@ class GoGenerator : public BaseGenerator {
       const auto flush = [&]() {
         if (group.empty()) return;
         const std::string name = prefix + NumToString(next++);
-        ClaimMethod(owner, name);
-        *methods += define(name, JoinFragments(group));
-        calls.push_back(call(name));
+        if (is_method) {
+          ClaimMethod(owner, name);
+        } else {
+          ClaimName(owner, name);
+        }
+        const std::string body = JoinFragments(group);
+        *methods += define(name, body);
+        calls.push_back(call(name, body));
         group.clear();
       };
       for (const std::string& frag : frags) {
@@ -2066,7 +2073,7 @@ class GoGenerator : public BaseGenerator {
                  "(v_ *flatbuffers.Verifier, tablePos_ int) error {\n" + body +
                  epilogue + "}\n\n";
         },
-        [&](const std::string& name) {
+        [&](const std::string& name, const std::string&) {
           return "\tif err_ := (" + struct_type + "{})." + name +
                  "(v_, tablePos_); err_ != nil {\n\t\treturn err_\n\t}\n";
         },
@@ -2131,12 +2138,30 @@ class GoGenerator : public BaseGenerator {
                                  : "uType_, err_ := v_.ReadFieldByte(",
                    {"tablePos_", type_voffset}, ")");
     code += "\tif err_ != nil {\n\t\t" + fail + "\n\t}\n\n";
-    if (!frags.empty()) {
-      code += "\ttype_ := " + GetEnumTypeName(union_enum) + "(uType_)\n";
-    }
+    const std::string enum_type = GetEnumTypeName(union_enum);
+    if (!frags.empty()) code += "\ttype_ := " + enum_type + "(uType_)\n";
+    // Many variants are checked in chunks, each returning the error of the
+    // variant type_ names if it has it.
+    const std::string struct_type = namer_.Type(struct_def);
+    std::string methods;
+    frags = ChunkFragments(
+        frags, CostOf(code + "\treturn nil\n}\n"), struct_def, method + "Chunk",
+        [&](const std::string& name, const std::string& body) {
+          return GoFill("", "func (" + struct_type + ") " + name + "(",
+                        {"v_ *flatbuffers.Verifier", "type_ " + enum_type,
+                         "pos_ int"},
+                        ") error {") +
+                 body + "\treturn nil\n}\n\n";
+        },
+        [&](const std::string& name, const std::string&) {
+          return GoWrap("\t", "if err_ := (" + struct_type + "{})." + name + "(",
+                        {"v_", "type_", "pos_"}, "); err_ != nil {") +
+                 "\t\treturn err_\n\t}\n";
+        },
+        &methods);
     code += JoinFragments(frags);
     code += "\treturn nil\n}\n\n";
-    return code;
+    return code + methods;
   }
 
   // Generate table constructors, conditioned on its members' types.
@@ -2429,9 +2454,28 @@ class GoGenerator : public BaseGenerator {
                       ev->name + ": Value is not " + native +
                       "\")\n\t\t}\n\n\t\treturn v_.Pack(builder_)\n\t}\n");
     }
+    // A chunk returns the offset of the variant it packed, or 0 if it has
+    // not the Type's variant (or the Value is a nil pointer, which packs as
+    // 0 too, and no later chunk has the Type's variant either).
+    std::string methods;
+    frags = ChunkFragments(
+        frags, CostOf(std::string("\tif t_ == nil {\n\t\treturn 0\n\t}\n") +
+                      "\treturn 0\n"),
+        enum_def, "packChunk",
+        [&](const std::string& name, const std::string& body) {
+          return "func (t_ *" + NativeName(enum_def) + ") " + name +
+                 "(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {\n" +
+                 body + "\treturn 0\n}\n\n";
+        },
+        [&](const std::string& name, const std::string&) {
+          return "\tif off_ := t_." + name +
+                 "(builder_); off_ != 0 {\n\t\treturn off_\n\t}\n";
+        },
+        &methods);
     code += JoinFragments(frags);
     code += "\treturn 0\n";
     code += "}\n\n";
+    code += methods;
   }
 
   void GenNativeUnionUnPack(const EnumDef& enum_def, std::string* code_ptr) {
@@ -2458,9 +2502,26 @@ class GoGenerator : public BaseGenerator {
                  {"Type: " + variant, "Value: x_.UnPack()"}, "}") +
           "\t}\n");
     }
+    // A chunk returns the variant it unpacked, or nil.
+    std::string methods;
+    const std::string native =
+        WrapInNameSpaceAndTrack(&enum_def, NativeName(enum_def));
+    frags = ChunkFragments(
+        frags, CostOf(std::string("\treturn nil\n")), enum_def, "unPackChunk",
+        [&](const std::string& name, const std::string& body) {
+          return "func (rcv_ " + namer_.Type(enum_def) + ") " + name +
+                 "(table_ flatbuffers.Table) *" + native + " {\n" + body +
+                 "\treturn nil\n}\n\n";
+        },
+        [&](const std::string& name, const std::string&) {
+          return "\tif t_ := rcv_." + name +
+                 "(table_); t_ != nil {\n\t\treturn t_\n\t}\n";
+        },
+        &methods);
     code += JoinFragments(frags);
     code += "\treturn nil\n";
     code += "}\n\n";
+    code += methods;
   }
 
   void GenUnionMatch(const EnumDef& enum_def, std::string* code_ptr) {
@@ -2472,16 +2533,18 @@ class GoGenerator : public BaseGenerator {
     code += "// Match dispatches to the appropriate callback based on the union variant.\n";
     code += "// Each callback receives the correctly typed value. If the variant is NONE\n";
     code += "// or unrecognized, no callback is invoked.\n";
-    code += "func (t_ *" + native_name + ") Match(\n";
-    for (auto it2 = enum_def.Vals().begin(); it2 != enum_def.Vals().end();
-         ++it2) {
-      const EnumVal& ev = **it2;
-      if (ev.IsZero()) continue;
-      code += "\ton" + namer_.Variant(ev) + "_ func(" +
-              NativeType(ev.union_type) + "),\n";
+    // The callbacks, one per variant, fill their lines: funlen counts the
+    // lines of the signature.
+    std::vector<std::pair<std::string, std::string>> callbacks;
+    std::vector<std::string> params;
+    for (const EnumVal* ev : enum_def.Vals()) {
+      if (ev->IsZero()) continue;
+      callbacks.emplace_back("on" + namer_.Variant(*ev) + "_",
+                             "func(" + NativeType(ev->union_type) + ")");
+      params.push_back(callbacks.back().first + " " + callbacks.back().second);
     }
-    code += ") {\n";
-    code += "\tif t_ == nil {\n\t\treturn\n\t}\n";
+    const std::string signature =
+        GoFill("", "func (t_ *" + native_name + ") Match(", params, ") {");
     GoFragments frags;
     for (const EnumVal* ev : enum_def.Vals()) {
       if (ev->IsZero()) continue;
@@ -2496,8 +2559,44 @@ class GoGenerator : public BaseGenerator {
                                                : "\t" + guard + "\n\t\t" + test) +
           "\t\ton" + namer_.Variant(*ev) + "_(v_)\n\t}\n");
     }
+    // A chunk takes the callbacks of its variants.
+    const auto used = [&](const std::string& body) {
+      std::vector<std::pair<std::string, std::string>> in_body;
+      for (const auto& callback : callbacks) {
+        for (const char* next : {"(", ",", ")"}) {
+          if (body.find(callback.first + next) != std::string::npos) {
+            in_body.push_back(callback);
+            break;
+          }
+        }
+      }
+      return in_body;
+    };
+    std::string methods;
+    frags = ChunkFragments(
+        frags,
+        CostOf(signature + "\tif t_ == nil {\n\t\treturn\n\t}\n}\n"),
+        enum_def, "matchChunk",
+        [&](const std::string& name, const std::string& body) {
+          std::vector<std::string> chunk_params;
+          for (const auto& callback : used(body)) {
+            chunk_params.push_back(callback.first + " " + callback.second);
+          }
+          return GoFill("", "func (t_ *" + native_name + ") " + name + "(",
+                        chunk_params, ") {") +
+                 body + "}\n\n";
+        },
+        [&](const std::string& name, const std::string& body) {
+          std::vector<std::string> args;
+          for (const auto& callback : used(body)) args.push_back(callback.first);
+          return GoFill("\t", "t_." + name + "(", args, ")");
+        },
+        &methods);
+    code += signature;
+    code += "\tif t_ == nil {\n\t\treturn\n\t}\n";
     code += JoinFragments(frags);
     code += "}\n\n";
+    code += methods;
   }
 
   // The method packField<F> of a table's Object API type, which packs the
@@ -2804,7 +2903,7 @@ class GoGenerator : public BaseGenerator {
           return "func (t_ *" + native_type + ") " + name + "(" + params +
                  ") {\n" + body + "}\n\n";
         },
-        [&](const std::string& name) {
+        [&](const std::string& name, const std::string&) {
           return "\tt_." + name + "(builder_" +
                  std::string(has_offsets ? ", o_" : "") + ")\n";
         },
@@ -2948,7 +3047,7 @@ class GoGenerator : public BaseGenerator {
           return method + " " + name + "(t_ *" + native_type + ") {\n" + body +
                  "}\n\n";
         },
-        [&](const std::string& name) {
+        [&](const std::string& name, const std::string&) {
           return "\trcv_." + name + "(t_)\n";
         },
         &chunk_methods);
@@ -2997,7 +3096,7 @@ class GoGenerator : public BaseGenerator {
           return method + " " + name + "(t_ *" + native_type +
                  ", fieldSet_ map[string]bool) {\n" + body + "}\n\n";
         },
-        [&](const std::string& name) {
+        [&](const std::string& name, const std::string&) {
           return "\trcv_." + name + "(t_, fieldSet_)\n";
         },
         &chunk_methods);
@@ -3698,7 +3797,7 @@ class GoGenerator : public BaseGenerator {
           return "func (t_ *" + native + ") " + name +
                  "(w_ *flatbuffers.JSONWriter) {\n" + body + "}\n\n";
         },
-        [&](const std::string& name) {
+        [&](const std::string& name, const std::string&) {
           return "\tt_." + name + "(w_)\n";
         },
         &methods);
@@ -3752,7 +3851,7 @@ class GoGenerator : public BaseGenerator {
                  (assigns ? "\tvar err_ error\n\n" : "") + body +
                  "\n\treturn nil\n}\n\n";
         },
-        [&](const std::string& name) {
+        [&](const std::string& name, const std::string&) {
           return "\tif err_ := t_." + name +
                  "(m_, pointer_); err_ != nil {\n\t\treturn err_\n\t}\n";
         },
@@ -3796,9 +3895,44 @@ class GoGenerator : public BaseGenerator {
       writes.push_back("\tif v_, ok_ := t_.Value.(" + variant +
                        "); ok_ {\n\t\tv_.WriteFlatJSON(w_)\n\n\t\treturn\n\t}\n");
     }
-    code += JoinFragments(writes);
-    code += "\tw_.Fail(flatbuffers.JSONErrorf(\"\", \"union " + enum_def.name +
-            " holds %T\", t_.Value))\n}\n\n";
+    const std::string fail_write = "\tw_.Fail(flatbuffers.JSONErrorf(\"\", \"union " +
+                                   enum_def.name + " holds %T\", t_.Value))\n";
+    GoCost write_cost = CostOf(writes);
+    write_cost += CostOf(fail_write);
+    if (GoCostFits(write_cost, GoChunkBudget())) {
+      code += JoinFragments(writes) + fail_write + "}\n\n";
+    } else {
+      // Too many variants for one function: an unexported method writes
+      // the value and says whether it did, through chunks that each say
+      // the same.
+      for (std::string& write : writes) {
+        const std::string bare = "\t\treturn\n";
+        write.replace(write.rfind(bare), bare.size(), "\t\treturn true\n");
+      }
+      std::string methods;
+      const std::string writer = "writeFlatJSONValue";
+      ClaimMethod(enum_def, writer);
+      writes = ChunkFragments(
+          writes, CostOf(std::string("\treturn false\n")), enum_def,
+          "writeJSONValueChunk",
+          [&](const std::string& name, const std::string& body) {
+            return "func (t_ *" + native + ") " + name +
+                   "(w_ *flatbuffers.JSONWriter) bool {\n" + body +
+                   "\treturn false\n}\n\n";
+          },
+          [&](const std::string& name, const std::string&) {
+            return "\tif t_." + name + "(w_) {\n\t\treturn true\n\t}\n";
+          },
+          &methods);
+      code += "\tif !t_." + writer + "(w_) {\n\t" + fail_write + "\t}\n}\n\n";
+      code += "// " + writer +
+              " writes the union's value and reports whether its type is one\n";
+      code += "// a variant holds.\n";
+      code += "func (t_ *" + native + ") " + writer +
+              "(w_ *flatbuffers.JSONWriter) bool {\n" + JoinFragments(writes) +
+              "\treturn false\n}\n\n";
+      code += methods;
+    }
 
     // The exported reader returns (nil, nil) for no union, as it always has;
     // the unexported one it calls says so with an explicit flag, so no
@@ -3860,12 +3994,33 @@ class GoGenerator : public BaseGenerator {
           fail + "\n\t\t}\n\n\t\treturn &" + native +
           "{Type: typ_, Value: x_}, true, nil\n\t}\n");
     }
-    code += JoinFragments(reads);
-    code +=
+    // A chunk reads the variant typ_ names, if it has it: it returns the
+    // union and true, or an error; otherwise nil, false and no error.
+    std::string chunks;
+    const std::string tail =
         "\terr_ = flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, "
         "typeKey_), \"%d is not a variant of " +
-        enum_def.name + "\", typ_)\n";
-    code += "\n\t" + fail + "\n}\n\n";
+        enum_def.name + "\", typ_)\n\n\t" + fail + "\n";
+    const size_t prelude_at = code.rfind("func " + reader + "(");
+    reads = ChunkFragments(
+        reads, CostOf(code.substr(prelude_at) + tail), enum_def,
+        reader + "Chunk",
+        [&](const std::string& name, const std::string& body) {
+          return GoFill("",
+                        "func " + name + "(",
+                        {"typ_ " + type_name, "value_ any", "vp_ string"},
+                        ") (*" + native + ", bool, error) {") +
+                 body + "\treturn nil, false, nil\n}\n\n";
+        },
+        [&](const std::string& name, const std::string&) {
+          return "\tif u_, ok_, err_ := " + name +
+                 "(typ_, value_, vp_); ok_ || err_ != nil {\n\t\treturn u_, "
+                 "ok_, err_\n\t}\n";
+        },
+        &chunks, false);
+    code += JoinFragments(reads);
+    code += tail + "}\n\n";
+    code += chunks;
   }
 
   std::string GenConstant(const FieldDef& field) {

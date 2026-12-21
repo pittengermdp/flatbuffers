@@ -116,8 +116,7 @@ func (rcv_ Any) UnPack(table_ flatbuffers.Table) *AnyT {
 // Each callback receives the correctly typed value. If the variant is NONE
 // or unrecognized, no callback is invoked.
 func (t_ *AnyT) Match(
-	onMonster_ func(*MonsterT),
-	onTestSimpleTableWithEnum_ func(*TestSimpleTableWithEnumT),
+	onMonster_ func(*MonsterT), onTestSimpleTableWithEnum_ func(*TestSimpleTableWithEnumT),
 	onMyGame_Example2_Monster_ func(*MyGame__Example2.MonsterT),
 ) {
 	if t_ == nil {

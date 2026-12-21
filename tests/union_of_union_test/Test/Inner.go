@@ -94,10 +94,7 @@ func (rcv_ Inner) UnPack(table_ flatbuffers.Table) *InnerT {
 // Match dispatches to the appropriate callback based on the union variant.
 // Each callback receives the correctly typed value. If the variant is NONE
 // or unrecognized, no callback is invoked.
-func (t_ *InnerT) Match(
-	onTableA_ func(*TableAT),
-	onTableB_ func(*TableBT),
-) {
+func (t_ *InnerT) Match(onTableA_ func(*TableAT), onTableB_ func(*TableBT)) {
 	if t_ == nil {
 		return
 	}

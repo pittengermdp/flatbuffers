@@ -1370,6 +1370,15 @@ func (Monster) verifyFieldTest(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 
 	type_ := Any(uType_)
+
+	if err_ := (Monster{}).verifyFieldTestChunk0(v_, type_, pos_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (Monster) verifyFieldTestChunk0(v_ *flatbuffers.Verifier, type_ Any, pos_ int) error {
 	if type_ == AnyMonster {
 		if err_ := verifyMonster(v_, pos_); err_ != nil {
 			return fmt.Errorf("verify Monster.test: %w", err_)
@@ -1411,6 +1420,15 @@ func (Monster) verifyFieldAnyUnique(v_ *flatbuffers.Verifier, tablePos_ int) err
 	}
 
 	type_ := AnyUniqueAliases(uType_)
+
+	if err_ := (Monster{}).verifyFieldAnyUniqueChunk0(v_, type_, pos_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (Monster) verifyFieldAnyUniqueChunk0(v_ *flatbuffers.Verifier, type_ AnyUniqueAliases, pos_ int) error {
 	if type_ == AnyUniqueAliasesM {
 		if err_ := verifyMonster(v_, pos_); err_ != nil {
 			return fmt.Errorf("verify Monster.any_unique: %w", err_)
@@ -1457,6 +1475,15 @@ func (Monster) verifyFieldAnyAmbiguous(v_ *flatbuffers.Verifier, tablePos_ int) 
 	}
 
 	type_ := AnyAmbiguousAliases(uType_)
+
+	if err_ := (Monster{}).verifyFieldAnyAmbiguousChunk0(v_, type_, pos_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (Monster) verifyFieldAnyAmbiguousChunk0(v_ *flatbuffers.Verifier, type_ AnyAmbiguousAliases, pos_ int) error {
 	if type_ == AnyAmbiguousAliasesM1 {
 		if err_ := verifyMonster(v_, pos_); err_ != nil {
 			return fmt.Errorf("verify Monster.any_ambiguous: %w", err_)

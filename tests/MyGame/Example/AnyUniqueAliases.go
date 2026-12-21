@@ -116,9 +116,7 @@ func (rcv_ AnyUniqueAliases) UnPack(table_ flatbuffers.Table) *AnyUniqueAliasesT
 // Each callback receives the correctly typed value. If the variant is NONE
 // or unrecognized, no callback is invoked.
 func (t_ *AnyUniqueAliasesT) Match(
-	onM_ func(*MonsterT),
-	onTS_ func(*TestSimpleTableWithEnumT),
-	onM2_ func(*MyGame__Example2.MonsterT),
+	onM_ func(*MonsterT), onTS_ func(*TestSimpleTableWithEnumT), onM2_ func(*MyGame__Example2.MonsterT),
 ) {
 	if t_ == nil {
 		return

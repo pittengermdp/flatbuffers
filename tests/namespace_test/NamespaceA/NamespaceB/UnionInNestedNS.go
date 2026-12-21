@@ -74,9 +74,7 @@ func (rcv_ UnionInNestedNS) UnPack(table_ flatbuffers.Table) *UnionInNestedNST {
 // Match dispatches to the appropriate callback based on the union variant.
 // Each callback receives the correctly typed value. If the variant is NONE
 // or unrecognized, no callback is invoked.
-func (t_ *UnionInNestedNST) Match(
-	onTableInNestedNS_ func(*TableInNestedNST),
-) {
+func (t_ *UnionInNestedNST) Match(onTableInNestedNS_ func(*TableInNestedNST)) {
 	if t_ == nil {
 		return
 	}

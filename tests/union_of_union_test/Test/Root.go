@@ -173,6 +173,15 @@ func (Root) verifyFieldContent(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 
 	type_ := Outer(uType_)
+
+	if err_ := (Root{}).verifyFieldContentChunk0(v_, type_, pos_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (Root) verifyFieldContentChunk0(v_ *flatbuffers.Verifier, type_ Outer, pos_ int) error {
 	if type_ == OuterTableA {
 		if err_ := verifyTableA(v_, pos_); err_ != nil {
 			return fmt.Errorf("verify Root.content: %w", err_)

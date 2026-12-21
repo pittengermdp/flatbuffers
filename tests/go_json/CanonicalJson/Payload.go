@@ -76,9 +76,7 @@ func (rcv_ Payload) UnPack(table_ flatbuffers.Table) *PayloadT {
 // Match dispatches to the appropriate callback based on the union variant.
 // Each callback receives the correctly typed value. If the variant is NONE
 // or unrecognized, no callback is invoked.
-func (t_ *PayloadT) Match(
-	onCanonicalJsonInc_Leaf_ func(*CanonicalJsonInc.LeafT),
-) {
+func (t_ *PayloadT) Match(onCanonicalJsonInc_Leaf_ func(*CanonicalJsonInc.LeafT)) {
 	if t_ == nil {
 		return
 	}

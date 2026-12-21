@@ -114,11 +114,7 @@ func (rcv_ AnyAmbiguousAliases) UnPack(table_ flatbuffers.Table) *AnyAmbiguousAl
 // Match dispatches to the appropriate callback based on the union variant.
 // Each callback receives the correctly typed value. If the variant is NONE
 // or unrecognized, no callback is invoked.
-func (t_ *AnyAmbiguousAliasesT) Match(
-	onM1_ func(*MonsterT),
-	onM2_ func(*MonsterT),
-	onM3_ func(*MonsterT),
-) {
+func (t_ *AnyAmbiguousAliasesT) Match(onM1_ func(*MonsterT), onM2_ func(*MonsterT), onM3_ func(*MonsterT)) {
 	if t_ == nil {
 		return
 	}
