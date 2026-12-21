@@ -22,6 +22,7 @@
 #include "flatbuffers/flatbuffers.h"
 #include "flatbuffers/idl.h"
 #include "flatbuffers/util.h"
+#include "idl_gen_go.h"
 #include "src/compiler/cpp_generator.h"
 #include "src/compiler/go_generator.h"
 #include "src/compiler/java_generator.h"
@@ -327,8 +328,23 @@ class GoGRPCGenerator : public flatbuffers::BaseGenerator {
       p.package_name = LastNamespacePart(*(def->defined_namespace));
       p.service_prefix =
           def->defined_namespace->GetFullyQualifiedName("");  // file.package();
-      std::string output =
+      // The gRPC printer indents the blank lines it prints inside a block,
+      // which gofmt would strip; then the blank lines between statements
+      // that the Go generator's other output has too (wsl_v5).
+      std::string source =
           grpc_go_generator::GenerateServiceSource(&file, service.get(), &p);
+      std::string trimmed;
+      trimmed.reserve(source.size());
+      for (const char c : source) {
+        if (c == '\n') {
+          while (!trimmed.empty() &&
+                 (trimmed.back() == '\t' || trimmed.back() == ' ')) {
+            trimmed.pop_back();
+          }
+        }
+        trimmed += c;
+      }
+      std::string output = go::GoLintLayout(trimmed);
       std::string filename =
           NamespaceDir(*def->defined_namespace) + def->name + "_grpc.go";
       if (!parser_.opts.file_saver->SaveFile(filename.c_str(), output, false))
