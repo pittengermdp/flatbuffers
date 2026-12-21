@@ -19,12 +19,12 @@ var (
 type FlatbuffersCodec struct{}
 
 // Marshal returns the wire format of v.
-func (FlatbuffersCodec) Marshal(v interface{}) ([]byte, error) {
+func (FlatbuffersCodec) Marshal(v any) ([]byte, error) {
 	return v.(*Builder).FinishedBytes(), nil
 }
 
 // Unmarshal parses the wire format into v.
-func (FlatbuffersCodec) Unmarshal(data []byte, v interface{}) error {
+func (FlatbuffersCodec) Unmarshal(data []byte, v any) error {
 	// Need at least 4 bytes to read the root table offset (UOffsetT).
 	// Vtable soffset_t and metadata are read later during field access.
 	if len(data) < SizeUOffsetT {
@@ -40,6 +40,7 @@ func (FlatbuffersCodec) Unmarshal(data []byte, v interface{}) error {
 	}
 
 	v.(flatbuffersInit).Init(data, off)
+
 	return nil
 }
 

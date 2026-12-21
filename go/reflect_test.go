@@ -8,30 +8,38 @@ import (
 
 func loadTestBfbs(t *testing.T) []byte {
 	t.Helper()
+
 	path := filepath.Join("..", "tests", "monster_test.bfbs")
+
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Skipf("Binary schema not found: %v", err)
 	}
+
 	return data
 }
 
 func loadTestData(t *testing.T) []byte {
 	t.Helper()
+
 	path := filepath.Join("..", "tests", "monsterdata_go_wire.mon")
+
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Skipf("Binary wire data not found: %v", err)
 	}
+
 	return data
 }
 
 func TestLoadReflectionSchema(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema failed: %v", err)
 	}
+
 	if schema == nil {
 		t.Fatal("Schema is nil")
 	}
@@ -39,6 +47,7 @@ func TestLoadReflectionSchema(t *testing.T) {
 
 func TestSchemaRootTable(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema failed: %v", err)
@@ -57,6 +66,7 @@ func TestSchemaRootTable(t *testing.T) {
 
 func TestSchemaObjectByName(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema failed: %v", err)
@@ -66,6 +76,7 @@ func TestSchemaObjectByName(t *testing.T) {
 	if obj == nil {
 		t.Fatal("ObjectByName returned nil for MyGame.Example.Monster")
 	}
+
 	if obj.Name() != "MyGame.Example.Monster" {
 		t.Errorf("Name = %q, want %q", obj.Name(), "MyGame.Example.Monster")
 	}
@@ -78,6 +89,7 @@ func TestSchemaObjectByName(t *testing.T) {
 
 func TestSchemaFieldByName(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema failed: %v", err)
@@ -92,9 +104,11 @@ func TestSchemaFieldByName(t *testing.T) {
 	if nameField == nil {
 		t.Fatal("FieldByName returned nil for 'name'")
 	}
+
 	if nameField.Name() != "name" {
 		t.Errorf("Field name = %q, want %q", nameField.Name(), "name")
 	}
+
 	if nameField.Type().BaseType() != ReflectionBaseTypeString {
 		t.Errorf("Field base type = %d, want String (%d)",
 			nameField.Type().BaseType(), ReflectionBaseTypeString)
@@ -104,6 +118,7 @@ func TestSchemaFieldByName(t *testing.T) {
 	if hpField == nil {
 		t.Fatal("FieldByName returned nil for 'hp'")
 	}
+
 	if hpField.Type().BaseType() != ReflectionBaseTypeShort {
 		t.Errorf("hp base type = %d, want Short (%d)",
 			hpField.Type().BaseType(), ReflectionBaseTypeShort)
@@ -117,6 +132,7 @@ func TestSchemaFieldByName(t *testing.T) {
 
 func TestSchemaObjectIsStruct(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema failed: %v", err)
@@ -126,6 +142,7 @@ func TestSchemaObjectIsStruct(t *testing.T) {
 	if monster == nil {
 		t.Fatal("Monster not found")
 	}
+
 	if monster.IsStruct() {
 		t.Error("Monster should not be a struct")
 	}
@@ -135,6 +152,7 @@ func TestSchemaObjectIsStruct(t *testing.T) {
 	if vec3 == nil {
 		t.Skip("Vec3 not found in schema — may not be included")
 	}
+
 	if !vec3.IsStruct() {
 		t.Error("Vec3 should be a struct")
 	}
@@ -142,6 +160,7 @@ func TestSchemaObjectIsStruct(t *testing.T) {
 
 func TestSchemaObjects(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema failed: %v", err)
@@ -154,12 +173,14 @@ func TestSchemaObjects(t *testing.T) {
 
 	// monster_test.fbs has several types
 	foundMonster := false
+
 	for _, obj := range objects {
 		if obj.Name() == "MyGame.Example.Monster" {
 			foundMonster = true
 			break
 		}
 	}
+
 	if !foundMonster {
 		t.Error("Monster not found in objects list")
 	}
@@ -167,6 +188,7 @@ func TestSchemaObjects(t *testing.T) {
 
 func TestGetFieldStringFromBuffer(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema failed: %v", err)
@@ -191,6 +213,7 @@ func TestGetFieldStringFromBuffer(t *testing.T) {
 	if err != nil {
 		t.Fatalf("GetFieldString failed: %v", err)
 	}
+
 	if val != "MyMonster" {
 		t.Errorf("name = %q, want %q", val, "MyMonster")
 	}
@@ -198,6 +221,7 @@ func TestGetFieldStringFromBuffer(t *testing.T) {
 
 func TestGetFieldIntFromBuffer(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema failed: %v", err)

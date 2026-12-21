@@ -19,6 +19,7 @@ package flatbuffers
 
 import (
 	"os"
+	"slices"
 	"testing"
 )
 
@@ -59,6 +60,7 @@ func buildMonsterBuf(name string, hp, mana int16) []byte {
 
 	monsterOff := b.EndObject()
 	b.Finish(monsterOff)
+
 	return b.FinishedBytes()
 }
 
@@ -72,9 +74,11 @@ func buildMonsterBufWithInventory(name string, hp int16, inventory []byte) []byt
 
 	// Create inventory vector.
 	b.StartVector(1, len(inventory), 1)
-	for i := len(inventory) - 1; i >= 0; i-- {
-		b.PrependByte(inventory[i])
+
+	for _, i := range slices.Backward(inventory) {
+		b.PrependByte(i)
 	}
+
 	invOff := b.EndVector(len(inventory))
 
 	const numFields = 16
@@ -84,22 +88,26 @@ func buildMonsterBufWithInventory(name string, hp int16, inventory []byte) []byt
 	b.PrependUOffsetTSlot(5, invOff, 0) // inventory is field id 5 in monster_test.fbs
 	monsterOff := b.EndObject()
 	b.Finish(monsterOff)
+
 	return b.FinishedBytes()
 }
 
 // TestDiffBuffersIdentical verifies that identical buffers produce no deltas.
 func TestDiffBuffersIdentical(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
 	buf := buildMonsterBuf("TestMonster", 80, 150)
+
 	deltas, err := DiffBuffers(schema, "MyGame.Example.Monster", buf, buf)
 	if err != nil {
 		t.Fatalf("DiffBuffers: %v", err)
 	}
+
 	if len(deltas) != 0 {
 		t.Errorf("expected 0 deltas for identical buffers, got %d: %v", len(deltas), deltas)
 	}
@@ -108,6 +116,7 @@ func TestDiffBuffersIdentical(t *testing.T) {
 // TestDiffBuffersNameChanged verifies that a changed name string is detected.
 func TestDiffBuffersNameChanged(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -122,17 +131,21 @@ func TestDiffBuffersNameChanged(t *testing.T) {
 	}
 
 	found := false
+
 	for _, d := range deltas {
 		if d.Path == "name" && d.Kind == DeltaChanged {
 			if d.OldValue != "OldMonster" {
 				t.Errorf("OldValue = %q, want %q", d.OldValue, "OldMonster")
 			}
+
 			if d.NewValue != "NewMonster" {
 				t.Errorf("NewValue = %q, want %q", d.NewValue, "NewMonster")
 			}
+
 			found = true
 		}
 	}
+
 	if !found {
 		t.Errorf("expected delta for 'name' (Changed), got: %v", deltas)
 	}
@@ -141,6 +154,7 @@ func TestDiffBuffersNameChanged(t *testing.T) {
 // TestDiffBuffersHPChanged verifies that a changed hp integer field is detected.
 func TestDiffBuffersHPChanged(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -155,17 +169,21 @@ func TestDiffBuffersHPChanged(t *testing.T) {
 	}
 
 	found := false
+
 	for _, d := range deltas {
 		if d.Path == "hp" && d.Kind == DeltaChanged {
 			if d.OldValue != int64(80) {
 				t.Errorf("OldValue = %v (%T), want int64(80)", d.OldValue, d.OldValue)
 			}
+
 			if d.NewValue != int64(200) {
 				t.Errorf("NewValue = %v (%T), want int64(200)", d.NewValue, d.NewValue)
 			}
+
 			found = true
 		}
 	}
+
 	if !found {
 		t.Errorf("expected delta for 'hp' (Changed), got: %v", deltas)
 	}
@@ -175,6 +193,7 @@ func TestDiffBuffersHPChanged(t *testing.T) {
 // default are not reported when present in only one buffer.
 func TestDiffBuffersManaDefault(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -201,6 +220,7 @@ func TestDiffBuffersManaDefault(t *testing.T) {
 // non-default values that differ.
 func TestDiffBuffersManaChanged(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -215,11 +235,13 @@ func TestDiffBuffersManaChanged(t *testing.T) {
 	}
 
 	found := false
+
 	for _, d := range deltas {
 		if d.Path == "mana" && d.Kind == DeltaChanged {
 			found = true
 		}
 	}
+
 	if !found {
 		t.Errorf("expected delta for 'mana', got: %v", deltas)
 	}
@@ -229,6 +251,7 @@ func TestDiffBuffersManaChanged(t *testing.T) {
 // reported.
 func TestDiffBuffersMultipleChanges(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -250,9 +273,11 @@ func TestDiffBuffersMultipleChanges(t *testing.T) {
 	if _, ok := deltasByPath["name"]; !ok {
 		t.Error("expected delta for 'name'")
 	}
+
 	if _, ok := deltasByPath["hp"]; !ok {
 		t.Error("expected delta for 'hp'")
 	}
+
 	if _, ok := deltasByPath["mana"]; !ok {
 		t.Error("expected delta for 'mana'")
 	}
@@ -262,12 +287,14 @@ func TestDiffBuffersMultipleChanges(t *testing.T) {
 // unknown type name.
 func TestDiffBuffersUnknownType(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
 	buf := buildMonsterBuf("Monster", 100, 150)
+
 	_, err = DiffBuffers(schema, "NoSuchType", buf, buf)
 	if err == nil {
 		t.Fatal("expected error for unknown type, got nil")
@@ -278,10 +305,12 @@ func TestDiffBuffersUnknownType(t *testing.T) {
 // example_test.go.  Skips the test if the file is not present.
 func loadGoWireData(t *testing.T) []byte {
 	t.Helper()
+
 	data, err := readFile("../tests/monsterdata_go_wire.mon")
 	if err != nil {
 		t.Skipf("monsterdata_go_wire.mon not found: %v", err)
 	}
+
 	return data
 }
 
@@ -296,6 +325,7 @@ func readFile(path string) ([]byte, error) {
 // binary monster buffer vs itself (should produce no deltas).
 func TestDiffBuffersWireData(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -307,6 +337,7 @@ func TestDiffBuffersWireData(t *testing.T) {
 	if err != nil {
 		t.Fatalf("DiffBuffers: %v", err)
 	}
+
 	if len(deltas) != 0 {
 		t.Errorf("expected 0 deltas when diffing wire data against itself, got %d: %v",
 			len(deltas), deltas)
@@ -317,6 +348,7 @@ func TestDiffBuffersWireData(t *testing.T) {
 // shrinks, Added/Removed deltas are emitted for the extra elements.
 func TestDiffBuffersVectorLengthChange(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -331,11 +363,13 @@ func TestDiffBuffersVectorLengthChange(t *testing.T) {
 	}
 
 	addedCount := 0
+
 	for _, d := range deltas {
 		if d.Kind == DeltaAdded {
 			addedCount++
 		}
 	}
+
 	if addedCount != 2 {
 		t.Errorf("expected 2 Added deltas (inventory[3] and inventory[4]), got %d: %v",
 			addedCount, deltas)
@@ -346,6 +380,7 @@ func TestDiffBuffersVectorLengthChange(t *testing.T) {
 // reported.
 func TestDiffBuffersVectorElementChange(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -360,12 +395,14 @@ func TestDiffBuffersVectorElementChange(t *testing.T) {
 	}
 
 	found := false
+
 	for _, d := range deltas {
 		if d.Kind == DeltaChanged {
 			found = true
 			break
 		}
 	}
+
 	if !found {
 		t.Errorf("expected Changed delta for modified inventory element, got: %v", deltas)
 	}

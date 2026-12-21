@@ -23,6 +23,7 @@ func ExampleNewVerifier() {
 		fmt.Println("unexpected error:", err)
 		return
 	}
+
 	fmt.Println("ok")
 	// Output: ok
 }
@@ -55,6 +56,7 @@ func ExampleVerifier_CheckTable() {
 		fmt.Println("unexpected error:", err)
 		return
 	}
+
 	fmt.Println("ok")
 	// Output: ok
 }
@@ -97,6 +99,7 @@ func ExampleVerifier_CheckAlignment() {
 		fmt.Println("unexpected:", err)
 		return
 	}
+
 	fmt.Println("aligned: ok")
 
 	// Position 3 is not 4-byte aligned.
@@ -159,6 +162,7 @@ func ExampleLoadReflectionSchema() {
 		fmt.Println("no root table")
 		return
 	}
+
 	fmt.Println(root.Name())
 	// Output: MyGame.Example.Monster
 }
@@ -180,6 +184,7 @@ func ExampleGetFieldString() {
 	if err != nil {
 		return
 	}
+
 	data, err := os.ReadFile(filepath.Join("..", "tests", "monsterdata_test.mon"))
 	if err != nil {
 		return
@@ -206,11 +211,13 @@ func ExampleGetFieldString() {
 	// Locate the root table: the first 4 bytes of a FlatBuffer are a
 	// UOffsetT pointing to the root table relative to byte 0.
 	rootPos := int(GetUOffsetT(data))
+
 	name, err := GetFieldString(data, rootPos, field)
 	if err != nil {
 		fmt.Println("read error:", err)
 		return
 	}
+
 	fmt.Println(name)
 	// Output: MyMonster
 }

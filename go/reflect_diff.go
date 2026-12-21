@@ -73,16 +73,21 @@ func DiffBuffers(schema *ReflectionSchema, typeName string, bufA, bufB []byte) (
 	if obj == nil {
 		return nil, fmt.Errorf("flatbuffers: type %q not found in schema", typeName)
 	}
+
 	if len(bufA) < SizeUOffsetT {
 		return nil, fmt.Errorf("flatbuffers: bufA too short (%d bytes)", len(bufA))
 	}
+
 	if len(bufB) < SizeUOffsetT {
 		return nil, fmt.Errorf("flatbuffers: bufB too short (%d bytes)", len(bufB))
 	}
+
 	rootPosA := int(GetUOffsetT(bufA))
 	rootPosB := int(GetUOffsetT(bufB))
+
 	var deltas []FieldDelta
 	diffTable(bufA, rootPosA, bufB, rootPosB, obj, schema, "", &deltas)
+
 	return deltas, nil
 }
 
@@ -100,6 +105,7 @@ func diffTable(
 ) {
 	for _, field := range obj.Fields() {
 		fieldName := field.Name()
+
 		path := fieldName
 		if prefix != "" {
 			path = prefix + "." + fieldName
@@ -169,6 +175,7 @@ func diffBoolField(
 		if err != nil {
 			return
 		}
+
 		if valB != defaultVal {
 			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaAdded, OldValue: nil, NewValue: valB})
 		}
@@ -177,15 +184,18 @@ func diffBoolField(
 		if err != nil {
 			return
 		}
+
 		if valA != defaultVal {
 			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaRemoved, OldValue: valA, NewValue: nil})
 		}
 	default:
 		valA, errA := GetFieldBool(bufA, tablePosA, field)
+
 		valB, errB := GetFieldBool(bufB, tablePosB, field)
 		if errA != nil || errB != nil {
 			return
 		}
+
 		if valA != valB {
 			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
 		}
@@ -212,6 +222,7 @@ func diffIntField(
 		if err != nil {
 			return
 		}
+
 		if valB != defaultVal {
 			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaAdded, OldValue: nil, NewValue: valB})
 		}
@@ -220,15 +231,18 @@ func diffIntField(
 		if err != nil {
 			return
 		}
+
 		if valA != defaultVal {
 			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaRemoved, OldValue: valA, NewValue: nil})
 		}
 	default:
 		valA, errA := GetFieldInt(bufA, tablePosA, field)
+
 		valB, errB := GetFieldInt(bufB, tablePosB, field)
 		if errA != nil || errB != nil {
 			return
 		}
+
 		if valA != valB {
 			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
 		}
@@ -257,6 +271,7 @@ func diffFloatField(
 		if err != nil {
 			return
 		}
+
 		if valB != defaultVal && !(math.IsNaN(valB) && math.IsNaN(defaultVal)) {
 			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaAdded, OldValue: nil, NewValue: valB})
 		}
@@ -265,11 +280,13 @@ func diffFloatField(
 		if err != nil {
 			return
 		}
+
 		if valA != defaultVal && !(math.IsNaN(valA) && math.IsNaN(defaultVal)) {
 			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaRemoved, OldValue: valA, NewValue: nil})
 		}
 	default:
 		valA, errA := GetFieldFloat(bufA, tablePosA, field)
+
 		valB, errB := GetFieldFloat(bufB, tablePosB, field)
 		if errA != nil || errB != nil {
 			return
@@ -300,6 +317,7 @@ func diffStringField(
 		if err != nil {
 			return
 		}
+
 		if valB != "" {
 			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaAdded, OldValue: nil, NewValue: valB})
 		}
@@ -308,15 +326,18 @@ func diffStringField(
 		if err != nil {
 			return
 		}
+
 		if valA != "" {
 			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaRemoved, OldValue: valA, NewValue: nil})
 		}
 	default:
 		valA, errA := GetFieldString(bufA, tablePosA, field)
+
 		valB, errB := GetFieldString(bufB, tablePosB, field)
 		if errA != nil || errB != nil {
 			return
 		}
+
 		if valA != valB {
 			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
 		}
@@ -339,10 +360,12 @@ func diffObjField(
 	if idx < 0 {
 		return
 	}
+
 	objects := schema.Objects()
 	if int(idx) >= len(objects) {
 		return
 	}
+
 	nested := objects[idx]
 
 	absentA := fieldAbsent(bufA, tablePosA, field)
@@ -363,12 +386,14 @@ func diffObjField(
 			} else {
 				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaRemoved, OldValue: "<struct>", NewValue: nil})
 			}
+
 			return
 		}
 		// Both present: compare inline struct fields.
 		absA := int(resolveVtableEntry(bufA, tablePosA, field.Offset()))
 		absB := int(resolveVtableEntry(bufB, tablePosB, field.Offset()))
 		diffStructInline(bufA, absA, bufB, absB, nested, path, deltas)
+
 		return
 	}
 
@@ -377,6 +402,7 @@ func diffObjField(
 		*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaAdded, OldValue: nil, NewValue: "<table>"})
 		return
 	}
+
 	if absentB {
 		*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaRemoved, OldValue: "<table>", NewValue: nil})
 		return
@@ -387,12 +413,14 @@ func diffObjField(
 	if int(absA)+SizeUOffsetT > len(bufA) {
 		return
 	}
+
 	childPosA := int(UOffsetT(absA) + GetUOffsetT(bufA[absA:]))
 
 	absB := resolveVtableEntry(bufB, tablePosB, field.Offset())
 	if int(absB)+SizeUOffsetT > len(bufB) {
 		return
 	}
+
 	childPosB := int(UOffsetT(absB) + GetUOffsetT(bufB[absB:]))
 
 	// Bounds-check child positions before recursing.
@@ -429,11 +457,14 @@ func diffStructInline(
 		if ft == nil {
 			continue
 		}
+
 		fieldOffset := int(field.Offset())
 		if fieldOffset == 0 {
 			continue
 		}
+
 		fieldName := field.Name()
+
 		path := fieldName
 		if prefix != "" {
 			path = prefix + "." + fieldName
@@ -447,7 +478,9 @@ func diffStructInline(
 			if absA >= len(bufA) || absB >= len(bufB) {
 				continue
 			}
+
 			valA := GetBool(bufA[absA:])
+
 			valB := GetBool(bufB[absB:])
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
@@ -456,7 +489,9 @@ func diffStructInline(
 			if absA >= len(bufA) || absB >= len(bufB) {
 				continue
 			}
+
 			valA := GetInt8(bufA[absA:])
+
 			valB := GetInt8(bufB[absB:])
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: int64(valA), NewValue: int64(valB)})
@@ -465,7 +500,9 @@ func diffStructInline(
 			if absA >= len(bufA) || absB >= len(bufB) {
 				continue
 			}
+
 			valA := GetUint8(bufA[absA:])
+
 			valB := GetUint8(bufB[absB:])
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: int64(valA), NewValue: int64(valB)})
@@ -474,7 +511,9 @@ func diffStructInline(
 			if absA+SizeInt16 > len(bufA) || absB+SizeInt16 > len(bufB) {
 				continue
 			}
+
 			valA := GetInt16(bufA[absA:])
+
 			valB := GetInt16(bufB[absB:])
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: int64(valA), NewValue: int64(valB)})
@@ -483,7 +522,9 @@ func diffStructInline(
 			if absA+SizeUint16 > len(bufA) || absB+SizeUint16 > len(bufB) {
 				continue
 			}
+
 			valA := GetUint16(bufA[absA:])
+
 			valB := GetUint16(bufB[absB:])
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: int64(valA), NewValue: int64(valB)})
@@ -492,7 +533,9 @@ func diffStructInline(
 			if absA+SizeInt32 > len(bufA) || absB+SizeInt32 > len(bufB) {
 				continue
 			}
+
 			valA := GetInt32(bufA[absA:])
+
 			valB := GetInt32(bufB[absB:])
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: int64(valA), NewValue: int64(valB)})
@@ -501,7 +544,9 @@ func diffStructInline(
 			if absA+SizeUint32 > len(bufA) || absB+SizeUint32 > len(bufB) {
 				continue
 			}
+
 			valA := GetUint32(bufA[absA:])
+
 			valB := GetUint32(bufB[absB:])
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: int64(valA), NewValue: int64(valB)})
@@ -510,7 +555,9 @@ func diffStructInline(
 			if absA+SizeInt64 > len(bufA) || absB+SizeInt64 > len(bufB) {
 				continue
 			}
+
 			valA := GetInt64(bufA[absA:])
+
 			valB := GetInt64(bufB[absB:])
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
@@ -519,7 +566,9 @@ func diffStructInline(
 			if absA+SizeUint64 > len(bufA) || absB+SizeUint64 > len(bufB) {
 				continue
 			}
+
 			valA := GetUint64(bufA[absA:])
+
 			valB := GetUint64(bufB[absB:])
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: int64(valA), NewValue: int64(valB)})
@@ -528,8 +577,10 @@ func diffStructInline(
 			if absA+SizeFloat32 > len(bufA) || absB+SizeFloat32 > len(bufB) {
 				continue
 			}
+
 			valA := GetFloat32(bufA[absA:])
 			valB := GetFloat32(bufB[absB:])
+
 			fa, fb := float64(valA), float64(valB)
 			if fa != fb && !(math.IsNaN(fa) && math.IsNaN(fb)) {
 				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: fa, NewValue: fb})
@@ -538,7 +589,9 @@ func diffStructInline(
 			if absA+SizeFloat64 > len(bufA) || absB+SizeFloat64 > len(bufB) {
 				continue
 			}
+
 			valA := GetFloat64(bufA[absA:])
+
 			valB := GetFloat64(bufB[absB:])
 			if valA != valB && !(math.IsNaN(valA) && math.IsNaN(valB)) {
 				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
@@ -573,18 +626,23 @@ func diffVectorField(
 		if int(abs)+SizeUOffsetT > len(buf) {
 			return 0, 0, false
 		}
+
 		vecBase := UOffsetT(abs) + GetUOffsetT(buf[abs:])
 		if int(vecBase)+SizeUOffsetT > len(buf) {
 			return 0, 0, false
 		}
+
 		count := int(GetUOffsetT(buf[vecBase:]))
 		dataStart := vecBase + UOffsetT(SizeUOffsetT)
+
 		return count, dataStart, true
 	}
 
-	var lenA, lenB int
-	var dataA, dataB UOffsetT
-	var ok bool
+	var (
+		lenA, lenB   int
+		dataA, dataB UOffsetT
+		ok           bool
+	)
 
 	if !absentA {
 		lenA, dataA, ok = readVecMeta(bufA, tablePosA)
@@ -592,6 +650,7 @@ func diffVectorField(
 			return
 		}
 	}
+
 	if !absentB {
 		lenB, dataB, ok = readVecMeta(bufB, tablePosB)
 		if !ok {
@@ -600,20 +659,21 @@ func diffVectorField(
 	}
 
 	elemType := ft.Element()
-	minLen := lenA
-	if lenB < minLen {
-		minLen = lenB
-	}
+
+	minLen := min(lenB, lenA)
 
 	// Compare element-by-element up to min length.
 	for i := range minLen {
 		elemPath := fmt.Sprintf("%s[%d]", path, i)
+
 		switch elemType {
 		case ReflectionBaseTypeBool:
 			if int(dataA)+i >= len(bufA) || int(dataB)+i >= len(bufB) {
 				continue
 			}
+
 			valA := GetBool(bufA[dataA+UOffsetT(i):])
+
 			valB := GetBool(bufB[dataB+UOffsetT(i):])
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
@@ -622,7 +682,9 @@ func diffVectorField(
 			if int(dataA)+i >= len(bufA) || int(dataB)+i >= len(bufB) {
 				continue
 			}
+
 			valA := int64(GetInt8(bufA[dataA+UOffsetT(i):]))
+
 			valB := int64(GetInt8(bufB[dataB+UOffsetT(i):]))
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
@@ -631,95 +693,121 @@ func diffVectorField(
 			if int(dataA)+i >= len(bufA) || int(dataB)+i >= len(bufB) {
 				continue
 			}
+
 			valA := int64(GetUint8(bufA[dataA+UOffsetT(i):]))
+
 			valB := int64(GetUint8(bufB[dataB+UOffsetT(i):]))
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
 			}
 		case ReflectionBaseTypeShort:
 			posA := int(dataA) + i*SizeInt16
+
 			posB := int(dataB) + i*SizeInt16
 			if posA+SizeInt16 > len(bufA) || posB+SizeInt16 > len(bufB) {
 				continue
 			}
+
 			valA := int64(GetInt16(bufA[posA:]))
+
 			valB := int64(GetInt16(bufB[posB:]))
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
 			}
 		case ReflectionBaseTypeUShort:
 			posA := int(dataA) + i*SizeUint16
+
 			posB := int(dataB) + i*SizeUint16
 			if posA+SizeUint16 > len(bufA) || posB+SizeUint16 > len(bufB) {
 				continue
 			}
+
 			valA := int64(GetUint16(bufA[posA:]))
+
 			valB := int64(GetUint16(bufB[posB:]))
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
 			}
 		case ReflectionBaseTypeInt:
 			posA := int(dataA) + i*SizeInt32
+
 			posB := int(dataB) + i*SizeInt32
 			if posA+SizeInt32 > len(bufA) || posB+SizeInt32 > len(bufB) {
 				continue
 			}
+
 			valA := int64(GetInt32(bufA[posA:]))
+
 			valB := int64(GetInt32(bufB[posB:]))
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
 			}
 		case ReflectionBaseTypeUInt:
 			posA := int(dataA) + i*SizeUint32
+
 			posB := int(dataB) + i*SizeUint32
 			if posA+SizeUint32 > len(bufA) || posB+SizeUint32 > len(bufB) {
 				continue
 			}
+
 			valA := int64(GetUint32(bufA[posA:]))
+
 			valB := int64(GetUint32(bufB[posB:]))
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
 			}
 		case ReflectionBaseTypeLong:
 			posA := int(dataA) + i*SizeInt64
+
 			posB := int(dataB) + i*SizeInt64
 			if posA+SizeInt64 > len(bufA) || posB+SizeInt64 > len(bufB) {
 				continue
 			}
+
 			valA := GetInt64(bufA[posA:])
+
 			valB := GetInt64(bufB[posB:])
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
 			}
 		case ReflectionBaseTypeULong:
 			posA := int(dataA) + i*SizeUint64
+
 			posB := int(dataB) + i*SizeUint64
 			if posA+SizeUint64 > len(bufA) || posB+SizeUint64 > len(bufB) {
 				continue
 			}
+
 			valA := int64(GetUint64(bufA[posA:]))
+
 			valB := int64(GetUint64(bufB[posB:]))
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
 			}
 		case ReflectionBaseTypeFloat:
 			posA := int(dataA) + i*SizeFloat32
+
 			posB := int(dataB) + i*SizeFloat32
 			if posA+SizeFloat32 > len(bufA) || posB+SizeFloat32 > len(bufB) {
 				continue
 			}
+
 			fa := float64(GetFloat32(bufA[posA:]))
+
 			fb := float64(GetFloat32(bufB[posB:]))
 			if fa != fb && !(math.IsNaN(fa) && math.IsNaN(fb)) {
 				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: fa, NewValue: fb})
 			}
 		case ReflectionBaseTypeDouble:
 			posA := int(dataA) + i*SizeFloat64
+
 			posB := int(dataB) + i*SizeFloat64
 			if posA+SizeFloat64 > len(bufA) || posB+SizeFloat64 > len(bufB) {
 				continue
 			}
+
 			fa := GetFloat64(bufA[posA:])
+
 			fb := GetFloat64(bufB[posB:])
 			if fa != fb && !(math.IsNaN(fa) && math.IsNaN(fb)) {
 				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: fa, NewValue: fb})
@@ -727,15 +815,18 @@ func diffVectorField(
 		case ReflectionBaseTypeString:
 			// Each element is a UOffset to a string.
 			posA := int(dataA) + i*SizeUOffsetT
+
 			posB := int(dataB) + i*SizeUOffsetT
 			if posA+SizeUOffsetT > len(bufA) || posB+SizeUOffsetT > len(bufB) {
 				continue
 			}
+
 			tabA := Table{Bytes: bufA, Pos: UOffsetT(posA)}
 			tabB := Table{Bytes: bufB, Pos: UOffsetT(posB)}
 			strOffA := UOffsetT(posA)
 			strOffB := UOffsetT(posB)
 			valA := tabA.String(strOffA)
+
 			valB := tabB.String(strOffB)
 			if valA != valB {
 				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
@@ -747,22 +838,27 @@ func diffVectorField(
 			if idx < 0 {
 				continue
 			}
+
 			objects := schema.Objects()
 			if int(idx) >= len(objects) {
 				continue
 			}
+
 			nested := objects[idx]
 			posA := int(dataA) + i*SizeUOffsetT
+
 			posB := int(dataB) + i*SizeUOffsetT
 			if posA+SizeUOffsetT > len(bufA) || posB+SizeUOffsetT > len(bufB) {
 				continue
 			}
+
 			childPosA := posA + int(GetUOffsetT(bufA[posA:]))
 			childPosB := posB + int(GetUOffsetT(bufB[posB:]))
 			// Bounds-check: child table must lie within the buffer.
 			if childPosA < 0 || childPosA >= len(bufA) || childPosB < 0 || childPosB >= len(bufB) {
 				continue
 			}
+
 			diffTable(bufA, childPosA, bufB, childPosB, nested, schema, elemPath, deltas)
 		}
 	}
@@ -772,6 +868,7 @@ func diffVectorField(
 		elemPath := fmt.Sprintf("%s[%d]", path, i)
 		*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaRemoved, OldValue: "<element>", NewValue: nil})
 	}
+
 	for i := minLen; i < lenB; i++ {
 		elemPath := fmt.Sprintf("%s[%d]", path, i)
 		*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaAdded, OldValue: nil, NewValue: "<element>"})

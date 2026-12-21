@@ -519,7 +519,7 @@ func BitFlagsJSONText[E JSONInteger](v E, names map[E]string) (string, bool) {
 		flags = append(flags, flag)
 	}
 
-	sort.Slice(flags, func(i, j int) bool { return flags[i] < flags[j] })
+	slices.Sort(flags)
 
 	var (
 		parts []string
@@ -685,15 +685,7 @@ func JSONCheckMembers(m map[string]any, pointer string, known ...string) error {
 	var unknown []string
 
 	for key := range m {
-		found := false
-
-		for _, k := range known {
-			if k == key {
-				found = true
-
-				break
-			}
-		}
+		found := slices.Contains(known, key)
 
 		if !found {
 			unknown = append(unknown, key)
@@ -861,7 +853,7 @@ func JSONBitFlags[E JSONInteger](v any, pointer string, values map[string]E) (E,
 
 	var flags E
 
-	for _, word := range strings.Split(s, " ") {
+	for word := range strings.SplitSeq(s, " ") {
 		value, found := values[word]
 		if !found {
 			return 0, JSONErrorf(pointer, "%q is not a variant of this enum", jsonClip(word))

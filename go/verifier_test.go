@@ -1,6 +1,7 @@
 package flatbuffers
 
 import (
+	"errors"
 	"testing"
 )
 
@@ -21,16 +22,19 @@ func minimalValidBuffer() []byte {
 	buf[9] = 0
 	buf[10] = 0
 	buf[11] = 0
+
 	return buf
 }
 
 func TestVerifierCheckUOffsetT_ValidRoot(t *testing.T) {
 	buf := minimalValidBuffer()
 	v := NewVerifier(buf, nil)
+
 	pos, err := v.CheckUOffsetT(0)
 	if err != nil {
 		t.Fatalf("CheckUOffsetT failed: %v", err)
 	}
+
 	if pos != 8 {
 		t.Errorf("pos = %d, want 8", pos)
 	}
@@ -39,14 +43,18 @@ func TestVerifierCheckUOffsetT_ValidRoot(t *testing.T) {
 func TestVerifierCheckUOffsetT_OutOfBounds(t *testing.T) {
 	buf := []byte{0xFF, 0xFF, 0xFF, 0xFF} // points past buffer
 	v := NewVerifier(buf, nil)
+
 	_, err := v.CheckUOffsetT(0)
 	if err == nil {
 		t.Fatal("Expected error for out-of-bounds offset")
 	}
-	verr, ok := err.(*VerificationError)
+
+	verr := &VerificationError{}
+	ok := errors.As(err, &verr)
 	if !ok {
 		t.Fatalf("Expected *VerificationError, got %T", err)
 	}
+
 	if verr.Kind != ErrRangeOutOfBounds {
 		t.Errorf("Kind = %v, want ErrRangeOutOfBounds", verr.Kind)
 	}
@@ -54,6 +62,7 @@ func TestVerifierCheckUOffsetT_OutOfBounds(t *testing.T) {
 
 func TestVerifierCheckUOffsetT_EmptyBuffer(t *testing.T) {
 	v := NewVerifier([]byte{}, nil)
+
 	_, err := v.CheckUOffsetT(0)
 	if err == nil {
 		t.Fatal("Expected error for empty buffer")
@@ -63,6 +72,7 @@ func TestVerifierCheckUOffsetT_EmptyBuffer(t *testing.T) {
 func TestVerifierCheckRange_WithinBounds(t *testing.T) {
 	buf := make([]byte, 100)
 	v := NewVerifier(buf, nil)
+
 	err := v.CheckRange(0, 100)
 	if err != nil {
 		t.Fatalf("CheckRange failed: %v", err)
@@ -72,11 +82,17 @@ func TestVerifierCheckRange_WithinBounds(t *testing.T) {
 func TestVerifierCheckRange_OutOfBounds(t *testing.T) {
 	buf := make([]byte, 10)
 	v := NewVerifier(buf, nil)
+
 	err := v.CheckRange(0, 20)
 	if err == nil {
 		t.Fatal("Expected error for out-of-bounds range")
 	}
-	verr := err.(*VerificationError)
+
+	verr := func() *VerificationError {
+		target := &VerificationError{}
+		_ = errors.As(err, &target)
+		return target
+	}()
 	if verr.Kind != ErrRangeOutOfBounds {
 		t.Errorf("Kind = %v, want ErrRangeOutOfBounds", verr.Kind)
 	}
@@ -86,11 +102,17 @@ func TestVerifierCheckRange_ApparentSizeTooLarge(t *testing.T) {
 	buf := make([]byte, 100)
 	opts := &VerifierOptions{MaxApparentSize: 50}
 	v := NewVerifier(buf, opts)
+
 	err := v.CheckRange(0, 60)
 	if err == nil {
 		t.Fatal("Expected error for apparent size exceeded")
 	}
-	verr := err.(*VerificationError)
+
+	verr := func() *VerificationError {
+		target := &VerificationError{}
+		_ = errors.As(err, &target)
+		return target
+	}()
 	if verr.Kind != ErrApparentSizeTooLarge {
 		t.Errorf("Kind = %v, want ErrApparentSizeTooLarge", verr.Kind)
 	}
@@ -109,7 +131,11 @@ func TestVerifierCheckAlignment(t *testing.T) {
 	if err := v.CheckAlignment(3, 4); err == nil {
 		t.Error("CheckAlignment(3, 4) should fail")
 	} else {
-		verr := err.(*VerificationError)
+		verr := func() *VerificationError {
+			target := &VerificationError{}
+			_ = errors.As(err, &target)
+			return target
+		}()
 		if verr.Kind != ErrUnaligned {
 			t.Errorf("Kind = %v, want ErrUnaligned", verr.Kind)
 		}
@@ -122,7 +148,7 @@ func TestVerifierDepthLimit(t *testing.T) {
 	v := NewVerifier(buf, opts)
 
 	// Should succeed 3 times
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if err := v.PushDepth(); err != nil {
 			t.Fatalf("PushDepth %d failed: %v", i, err)
 		}
@@ -132,7 +158,11 @@ func TestVerifierDepthLimit(t *testing.T) {
 	if err := v.PushDepth(); err == nil {
 		t.Fatal("Expected depth limit error")
 	} else {
-		verr := err.(*VerificationError)
+		verr := func() *VerificationError {
+			target := &VerificationError{}
+			_ = errors.As(err, &target)
+			return target
+		}()
 		if verr.Kind != ErrDepthLimitReached {
 			t.Errorf("Kind = %v, want ErrDepthLimitReached", verr.Kind)
 		}
@@ -140,6 +170,7 @@ func TestVerifierDepthLimit(t *testing.T) {
 
 	// Pop and push should succeed again
 	v.PopDepth()
+
 	if err := v.PushDepth(); err != nil {
 		t.Fatalf("PushDepth after PopDepth failed: %v", err)
 	}
@@ -150,7 +181,7 @@ func TestVerifierTableLimit(t *testing.T) {
 	opts := &VerifierOptions{MaxTables: 3}
 	v := NewVerifier(buf, opts)
 
-	for i := 0; i < 3; i++ {
+	for i := range 3 {
 		if err := v.CountTable(); err != nil {
 			t.Fatalf("CountTable %d failed: %v", i, err)
 		}
@@ -159,7 +190,11 @@ func TestVerifierTableLimit(t *testing.T) {
 	if err := v.CountTable(); err == nil {
 		t.Fatal("Expected too many tables error")
 	} else {
-		verr := err.(*VerificationError)
+		verr := func() *VerificationError {
+			target := &VerificationError{}
+			_ = errors.As(err, &target)
+			return target
+		}()
 		if verr.Kind != ErrTooManyTables {
 			t.Errorf("Kind = %v, want ErrTooManyTables", verr.Kind)
 		}
@@ -169,6 +204,7 @@ func TestVerifierTableLimit(t *testing.T) {
 func TestVerifierCheckTable_Valid(t *testing.T) {
 	buf := minimalValidBuffer()
 	v := NewVerifier(buf, nil)
+
 	err := v.CheckTable(8)
 	if err != nil {
 		t.Fatalf("CheckTable failed: %v", err)
@@ -183,6 +219,7 @@ func TestVerifierCheckTable_InvalidVtable(t *testing.T) {
 	buf[10] = 0xFF
 	buf[11] = 0x7F // Large positive SOffsetT pointing backwards past buffer
 	v := NewVerifier(buf, nil)
+
 	err := v.CheckTable(8)
 	if err == nil {
 		t.Fatal("Expected error for invalid vtable")
@@ -207,6 +244,7 @@ func TestVerifierCheckString_Valid(t *testing.T) {
 	buf[13] = 0 // null terminator
 
 	v := NewVerifier(buf, nil)
+
 	err := v.CheckString(4)
 	if err != nil {
 		t.Fatalf("CheckString failed: %v", err)
@@ -228,11 +266,17 @@ func TestVerifierCheckString_InvalidUTF8(t *testing.T) {
 	buf[10] = 0   // null terminator
 
 	v := NewVerifier(buf, nil)
+
 	err := v.CheckString(4)
 	if err == nil {
 		t.Fatal("Expected error for invalid UTF-8")
 	}
-	verr := err.(*VerificationError)
+
+	verr := func() *VerificationError {
+		target := &VerificationError{}
+		_ = errors.As(err, &target)
+		return target
+	}()
 	if verr.Kind != ErrUtf8Error {
 		t.Errorf("Kind = %v, want ErrUtf8Error", verr.Kind)
 	}
@@ -250,11 +294,17 @@ func TestVerifierCheckString_MissingNullTerminator(t *testing.T) {
 	buf[7] = 'X' // not null
 
 	v := NewVerifier(buf, nil)
+
 	err := v.CheckString(0)
 	if err == nil {
 		t.Fatal("Expected error for missing null terminator")
 	}
-	verr := err.(*VerificationError)
+
+	verr := func() *VerificationError {
+		target := &VerificationError{}
+		_ = errors.As(err, &target)
+		return target
+	}()
 	if verr.Kind != ErrMissingNullTerminator {
 		t.Errorf("Kind = %v, want ErrMissingNullTerminator", verr.Kind)
 	}
@@ -269,10 +319,12 @@ func TestVerifierCheckVector_Valid(t *testing.T) {
 	buf[3] = 0
 
 	v := NewVerifier(buf, nil)
+
 	n, err := v.CheckVector(0, 4)
 	if err != nil {
 		t.Fatalf("CheckVector failed: %v", err)
 	}
+
 	if n != 3 {
 		t.Errorf("length = %d, want 3", n)
 	}
@@ -287,6 +339,7 @@ func TestVerifierCheckVector_LengthOverflow(t *testing.T) {
 	buf[3] = 0xFF
 
 	v := NewVerifier(buf, nil)
+
 	_, err := v.CheckVector(0, 4)
 	if err == nil {
 		t.Fatal("Expected error for vector length overflow")
@@ -304,7 +357,12 @@ func TestVerifierCheckRequiredField_Present(t *testing.T) {
 	if err == nil {
 		t.Fatal("Expected error for missing required field")
 	}
-	verr := err.(*VerificationError)
+
+	verr := func() *VerificationError {
+		target := &VerificationError{}
+		_ = errors.As(err, &target)
+		return target
+	}()
 	if verr.Kind != ErrMissingRequiredField {
 		t.Errorf("Kind = %v, want ErrMissingRequiredField", verr.Kind)
 	}
@@ -317,6 +375,7 @@ func TestVerificationError_ErrorInterface(t *testing.T) {
 	}
 	// Must implement error interface
 	var e error = err
+
 	msg := e.Error()
 	if msg == "" {
 		t.Error("Error() returned empty string")
@@ -324,15 +383,18 @@ func TestVerificationError_ErrorInterface(t *testing.T) {
 }
 
 func TestVerificationError_ErrorsAs(t *testing.T) {
-	var err error = &VerificationError{
-		Kind:   ErrDepthLimitReached,
-		Offset: 100,
-		Trace:  []TraceDetail{{Kind: TraceTableField, Name: "monster", Position: 50}},
-	}
-	var verr *VerificationError
+	var (
+		err error = &VerificationError{
+			Kind:   ErrDepthLimitReached,
+			Offset: 100,
+			Trace:  []TraceDetail{{Kind: TraceTableField, Name: "monster", Position: 50}},
+		}
+		verr *VerificationError
+	)
 	if ok := isVerificationError(err, &verr); !ok {
 		t.Fatal("errors.As should work with *VerificationError")
 	}
+
 	if verr.Kind != ErrDepthLimitReached {
 		t.Errorf("Kind = %v, want ErrDepthLimitReached", verr.Kind)
 	}
@@ -340,10 +402,12 @@ func TestVerificationError_ErrorsAs(t *testing.T) {
 
 // Helper since errors.As requires import
 func isVerificationError(err error, target **VerificationError) bool {
-	verr, ok := err.(*VerificationError)
+	verr := &VerificationError{}
+	ok := errors.As(err, &verr)
 	if ok {
 		*target = verr
 	}
+
 	return ok
 }
 
@@ -365,6 +429,7 @@ func bufferWithVtableSlots(fieldOffsets ...uint16) []byte {
 	buf[vtablePos] = byte(vtableSize)
 	buf[vtablePos+1] = byte(vtableSize >> 8)
 	buf[vtablePos+2] = byte(tableSize)
+
 	buf[vtablePos+3] = byte(tableSize >> 8)
 	for i, off := range fieldOffsets {
 		pos := vtablePos + 4 + 2*i
@@ -392,6 +457,7 @@ func TestCheckUnionConsistency_BothPresent(t *testing.T) {
 	buf := bufferWithVtableSlots(4, 8) // field0 at offset 4, field1 at offset 8
 	v := NewVerifier(buf, nil)
 	tp := tablePosForSlots(4, 8)
+
 	err := v.CheckUnionConsistency(tp, 4, 6, "test_union")
 	if err != nil {
 		t.Fatalf("expected nil for both-present, got: %v", err)
@@ -403,6 +469,7 @@ func TestCheckUnionConsistency_BothAbsent(t *testing.T) {
 	buf := bufferWithVtableSlots(0, 0)
 	v := NewVerifier(buf, nil)
 	tp := tablePosForSlots(0, 0)
+
 	err := v.CheckUnionConsistency(tp, 4, 6, "test_union")
 	if err != nil {
 		t.Fatalf("expected nil for both-absent, got: %v", err)
@@ -413,14 +480,21 @@ func TestCheckUnionConsistency_TypePresentValueAbsent(t *testing.T) {
 	buf := bufferWithVtableSlots(4, 0) // type present, value absent
 	v := NewVerifier(buf, nil)
 	tp := tablePosForSlots(4, 0)
+
 	err := v.CheckUnionConsistency(tp, 4, 6, "test_union")
 	if err == nil {
 		t.Fatal("expected ErrInconsistentUnion for type-present/value-absent")
 	}
-	verr := err.(*VerificationError)
+
+	verr := func() *VerificationError {
+		target := &VerificationError{}
+		_ = errors.As(err, &target)
+		return target
+	}()
 	if verr.Kind != ErrInconsistentUnion {
 		t.Errorf("Kind = %v, want ErrInconsistentUnion", verr.Kind)
 	}
+
 	if verr.Field != "test_union" {
 		t.Errorf("Field = %q, want %q", verr.Field, "test_union")
 	}
@@ -430,11 +504,17 @@ func TestCheckUnionConsistency_TypeAbsentValuePresent(t *testing.T) {
 	buf := bufferWithVtableSlots(0, 8) // type absent, value present
 	v := NewVerifier(buf, nil)
 	tp := tablePosForSlots(0, 8)
+
 	err := v.CheckUnionConsistency(tp, 4, 6, "test_union")
 	if err == nil {
 		t.Fatal("expected ErrInconsistentUnion for type-absent/value-present")
 	}
-	verr := err.(*VerificationError)
+
+	verr := func() *VerificationError {
+		target := &VerificationError{}
+		_ = errors.As(err, &target)
+		return target
+	}()
 	if verr.Kind != ErrInconsistentUnion {
 		t.Errorf("Kind = %v, want ErrInconsistentUnion", verr.Kind)
 	}
@@ -448,11 +528,14 @@ func TestReadFieldByte_Present(t *testing.T) {
 	if tp+4 < len(buf) {
 		buf[tp+4] = 0x2A
 	}
+
 	v := NewVerifier(buf, nil)
+
 	b, err := v.ReadFieldByte(tp, 4)
 	if err != nil {
 		t.Fatalf("ReadFieldByte failed: %v", err)
 	}
+
 	if b != 0x2A {
 		t.Errorf("byte = 0x%02X, want 0x2A", b)
 	}
@@ -463,10 +546,12 @@ func TestReadFieldByte_Absent(t *testing.T) {
 	buf := bufferWithVtableSlots(0)
 	tp := tablePosForSlots(0)
 	v := NewVerifier(buf, nil)
+
 	b, err := v.ReadFieldByte(tp, 4)
 	if err != nil {
 		t.Fatalf("ReadFieldByte failed: %v", err)
 	}
+
 	if b != 0 {
 		t.Errorf("byte = 0x%02X, want 0x00 for absent field", b)
 	}
@@ -478,11 +563,12 @@ func TestVerifierDefaultOptions(t *testing.T) {
 
 	// Should use defaults — verify by exceeding them
 	// Default MaxDepth = 64, try pushing 65 times
-	for i := 0; i < 64; i++ {
+	for i := range 64 {
 		if err := v.PushDepth(); err != nil {
 			t.Fatalf("PushDepth %d with default opts failed: %v", i, err)
 		}
 	}
+
 	if err := v.PushDepth(); err == nil {
 		t.Fatal("Expected depth limit at 65 with default opts")
 	}

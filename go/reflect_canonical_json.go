@@ -19,6 +19,7 @@ import (
 	"encoding/binary"
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -913,7 +914,7 @@ func enumFromJSON(v any, e *canonicalEnum, bt ReflectionBaseType, pointer string
 
 	// Split on single spaces, as JSONBitFlags does: a doubled or trailing
 	// space leaves an empty word, which names no variant.
-	for _, word := range strings.Split(s, " ") {
+	for word := range strings.SplitSeq(s, " ") {
 		flag, ok := e.values[word]
 		if !ok {
 			return 0, JSONErrorf(pointer, "%q is not a variant of this enum", jsonClip(word))
@@ -1017,8 +1018,8 @@ func (c *canonicalCodec) newStructImage(obj *ReflectionObject, v any, pointer st
 func placeStruct(b *Builder, obj *ReflectionObject, img []byte) UOffsetT {
 	b.Prep(obj.MinAlign(), len(img))
 
-	for i := len(img) - 1; i >= 0; i-- {
-		b.PlaceByte(img[i])
+	for _, i := range slices.Backward(img) {
+		b.PlaceByte(i)
 	}
 
 	return b.Offset()
@@ -1300,8 +1301,8 @@ func (c *canonicalCodec) buildVector(b *Builder, f *ReflectionField, x any, poin
 		for i := n - 1; i >= 0; i-- {
 			b.Prep(entry.MinAlign(), entry.ByteSize())
 
-			for j := len(images[i]) - 1; j >= 0; j-- {
-				b.PlaceByte(images[i][j])
+			for _, v := range slices.Backward(images[i]) {
+				b.PlaceByte(v)
 			}
 		}
 
@@ -1429,8 +1430,8 @@ func (c *canonicalCodec) finishEntries(b *Builder, entry *ReflectionObject, entr
 
 	b.StartVector(SizeUOffsetT, len(offsets), SizeUOffsetT)
 
-	for i := len(offsets) - 1; i >= 0; i-- {
-		b.PrependUOffsetT(offsets[i])
+	for _, offset := range slices.Backward(offsets) {
+		b.PrependUOffsetT(offset)
 	}
 
 	return b.EndVector(len(offsets)), nil

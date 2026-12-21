@@ -22,6 +22,7 @@ import (
 func BenchmarkLoadReflectionSchema(b *testing.B) {
 	bfbs := benchLoadBfbs(b)
 	b.ResetTimer()
+
 	for range b.N {
 		_, err := LoadReflectionSchema(bfbs)
 		if err != nil {
@@ -35,6 +36,7 @@ func BenchmarkLoadReflectionSchema(b *testing.B) {
 func BenchmarkObjectByName(b *testing.B) {
 	schema := benchLoadSchema(b)
 	b.ResetTimer()
+
 	for range b.N {
 		obj := schema.ObjectByName("MyGame.Example.Monster")
 		if obj == nil {
@@ -48,11 +50,14 @@ func BenchmarkObjectByName(b *testing.B) {
 // are done once outside the timed loop.
 func BenchmarkFieldByName(b *testing.B) {
 	schema := benchLoadSchema(b)
+
 	obj := schema.ObjectByName("MyGame.Example.Monster")
 	if obj == nil {
 		b.Fatal("Monster not found")
 	}
+
 	b.ResetTimer()
+
 	for range b.N {
 		f := obj.FieldByName("name")
 		if f == nil {
@@ -73,12 +78,14 @@ func BenchmarkGetFieldString(b *testing.B) {
 	if obj == nil {
 		b.Fatal("Monster not found")
 	}
+
 	nameField := obj.FieldByName("name")
 	if nameField == nil {
 		b.Fatal("name field not found")
 	}
 
 	b.ResetTimer()
+
 	for range b.N {
 		_, err := GetFieldString(data, rootPos, nameField)
 		if err != nil {
@@ -98,12 +105,14 @@ func BenchmarkGetFieldInt(b *testing.B) {
 	if obj == nil {
 		b.Fatal("Monster not found")
 	}
+
 	hpField := obj.FieldByName("hp")
 	if hpField == nil {
 		b.Fatal("hp field not found")
 	}
 
 	b.ResetTimer()
+
 	for range b.N {
 		_, err := GetFieldInt(data, rootPos, hpField)
 		if err != nil {
@@ -117,6 +126,7 @@ func BenchmarkGetFieldInt(b *testing.B) {
 func BenchmarkEnumByName(b *testing.B) {
 	schema := benchLoadSchema(b)
 	b.ResetTimer()
+
 	for range b.N {
 		e := schema.EnumByName("MyGame.Example.Color")
 		if e == nil {
@@ -129,11 +139,14 @@ func BenchmarkEnumByName(b *testing.B) {
 // within an already-resolved ReflectionEnum using a linear scan.
 func BenchmarkEnumValueByName(b *testing.B) {
 	schema := benchLoadSchema(b)
+
 	color := schema.EnumByName("MyGame.Example.Color")
 	if color == nil {
 		b.Fatal("Color enum not found")
 	}
+
 	b.ResetTimer()
+
 	for range b.N {
 		v := color.ValueByName("Blue")
 		if v == nil {
@@ -148,6 +161,7 @@ func BenchmarkEnumValueByName(b *testing.B) {
 func BenchmarkFullSchemaWalk(b *testing.B) {
 	schema := benchLoadSchema(b)
 	b.ResetTimer()
+
 	for range b.N {
 		for _, obj := range schema.Objects() {
 			_ = obj.Name()
@@ -156,6 +170,7 @@ func BenchmarkFullSchemaWalk(b *testing.B) {
 				_ = f.Type()
 			}
 		}
+
 		for _, e := range schema.Enums() {
 			_ = e.Name()
 			for _, v := range e.Values() {
@@ -172,11 +187,14 @@ func BenchmarkFullSchemaWalk(b *testing.B) {
 // b.Fatal if the file cannot be read.
 func benchLoadBfbs(b *testing.B) []byte {
 	b.Helper()
+
 	path := filepath.Join("..", "tests", "monster_test.bfbs")
+
 	data, err := os.ReadFile(path)
 	if err != nil {
 		b.Skipf("monster_test.bfbs not found: %v", err)
 	}
+
 	return data
 }
 
@@ -184,20 +202,25 @@ func benchLoadBfbs(b *testing.B) []byte {
 func benchLoadSchema(b *testing.B) *ReflectionSchema {
 	b.Helper()
 	bfbs := benchLoadBfbs(b)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		b.Fatalf("LoadReflectionSchema: %v", err)
 	}
+
 	return schema
 }
 
 // benchLoadData loads the binary Go wire data buffer for benchmarks.
 func benchLoadData(b *testing.B) []byte {
 	b.Helper()
+
 	path := filepath.Join("..", "tests", "monsterdata_go_wire.mon")
+
 	data, err := os.ReadFile(path)
 	if err != nil {
 		b.Skipf("monsterdata_go_wire.mon not found: %v", err)
 	}
+
 	return data
 }

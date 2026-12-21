@@ -26,6 +26,7 @@ import (
 // a corrupt or incomplete schema buffer.
 func TestProperty_AllObjectsHaveNames(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -35,6 +36,7 @@ func TestProperty_AllObjectsHaveNames(t *testing.T) {
 	if len(objects) == 0 {
 		t.Fatal("schema has no objects")
 	}
+
 	for i, obj := range objects {
 		if obj.Name() == "" {
 			t.Errorf("Objects()[%d].Name() is empty", i)
@@ -47,6 +49,7 @@ func TestProperty_AllObjectsHaveNames(t *testing.T) {
 // accessor (GetFieldString, GetFieldInt, etc.) from working correctly.
 func TestProperty_AllFieldsHaveTypes(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -66,6 +69,7 @@ func TestProperty_AllFieldsHaveTypes(t *testing.T) {
 // to the FlatBuffers specification and would make enum lookup impossible.
 func TestProperty_AllEnumsHaveValues(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -75,6 +79,7 @@ func TestProperty_AllEnumsHaveValues(t *testing.T) {
 	if len(enums) == 0 {
 		t.Fatal("schema has no enums")
 	}
+
 	for _, e := range enums {
 		vals := e.Values()
 		if len(vals) == 0 {
@@ -89,6 +94,7 @@ func TestProperty_AllEnumsHaveValues(t *testing.T) {
 // output, so any violation indicates schema corruption.
 func TestProperty_EnumValuesAreSorted(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -96,10 +102,12 @@ func TestProperty_EnumValuesAreSorted(t *testing.T) {
 
 	for _, e := range schema.Enums() {
 		vals := e.Values()
+
 		numeric := make([]int64, len(vals))
 		for i, v := range vals {
 			numeric[i] = v.Value()
 		}
+
 		if !sort.SliceIsSorted(numeric, func(i, j int) bool {
 			return numeric[i] <= numeric[j]
 		}) {
@@ -115,6 +123,7 @@ func TestProperty_EnumValuesAreSorted(t *testing.T) {
 // first to serve as the "no value" sentinel.
 func TestProperty_UnionFirstValueIsNone(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -124,15 +133,18 @@ func TestProperty_UnionFirstValueIsNone(t *testing.T) {
 		if !e.IsUnion() {
 			continue
 		}
+
 		vals := e.Values()
 		if len(vals) == 0 {
 			t.Errorf("Union %q has no values", e.Name())
 			continue
 		}
+
 		if vals[0].Name() != "NONE" {
 			t.Errorf("Union %q first value name = %q, want %q",
 				e.Name(), vals[0].Name(), "NONE")
 		}
+
 		if vals[0].Value() != 0 {
 			t.Errorf("Union %q first value discriminant = %d, want 0",
 				e.Name(), vals[0].Value())
@@ -148,6 +160,7 @@ func TestProperty_UnionFirstValueIsNone(t *testing.T) {
 // (natural alignment) but may be 0 for the first field.
 func TestProperty_FieldOffsetsAreEven(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -164,16 +177,19 @@ func TestProperty_FieldOffsetsAreEven(t *testing.T) {
 					t.Errorf("Struct %q field %q: Offset %d is odd; struct offsets must be even",
 						obj.Name(), f.Name(), off)
 				}
+
 				continue
 			}
 			// Table fields: skip 0 (absent vtable slot for deprecated fields).
 			if off == 0 {
 				continue
 			}
+
 			if off < 4 {
 				t.Errorf("Table %q field %q: Offset %d < 4 (minimum vtable slot offset)",
 					obj.Name(), f.Name(), off)
 			}
+
 			if off%2 != 0 {
 				t.Errorf("Table %q field %q: Offset %d is odd; vtable offsets must be even",
 					obj.Name(), f.Name(), off)
@@ -188,6 +204,7 @@ func TestProperty_FieldOffsetsAreEven(t *testing.T) {
 // objects vector rather than an out-of-band location.
 func TestProperty_RootTableIsInObjectsList(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -197,15 +214,18 @@ func TestProperty_RootTableIsInObjectsList(t *testing.T) {
 	if root == nil {
 		t.Fatal("RootTable() returned nil")
 	}
+
 	rootName := root.Name()
 
 	found := false
+
 	for _, obj := range schema.Objects() {
 		if obj.Name() == rootName {
 			found = true
 			break
 		}
 	}
+
 	if !found {
 		t.Errorf("RootTable name %q not found in Objects() list", rootName)
 	}
@@ -216,17 +236,20 @@ func TestProperty_RootTableIsInObjectsList(t *testing.T) {
 // EnumByName non-deterministic.
 func TestProperty_EnumNamesAreUnique(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
 	seen := make(map[string]bool)
+
 	for i, e := range schema.Enums() {
 		name := e.Name()
 		if seen[name] {
 			t.Errorf("Enums()[%d] name %q already seen (duplicate)", i, name)
 		}
+
 		seen[name] = true
 	}
 }
@@ -236,17 +259,20 @@ func TestProperty_EnumNamesAreUnique(t *testing.T) {
 // ObjectByName non-deterministic.
 func TestProperty_ObjectNamesAreUnique(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
 	seen := make(map[string]bool)
+
 	for i, obj := range schema.Objects() {
 		name := obj.Name()
 		if seen[name] {
 			t.Errorf("Objects()[%d] name %q already seen (duplicate)", i, name)
 		}
+
 		seen[name] = true
 	}
 }
@@ -257,6 +283,7 @@ func TestProperty_ObjectNamesAreUnique(t *testing.T) {
 // union dispatch from working.
 func TestProperty_UnionVariantsHaveNonNilUnionType(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -266,11 +293,13 @@ func TestProperty_UnionVariantsHaveNonNilUnionType(t *testing.T) {
 		if !e.IsUnion() {
 			continue
 		}
+
 		for _, v := range e.Values() {
 			if v.Value() == 0 {
 				// NONE — UnionType may legitimately be nil.
 				continue
 			}
+
 			if v.UnionType() == nil {
 				t.Errorf("Union %q variant %q (value=%d) has nil UnionType()",
 					e.Name(), v.Name(), v.Value())

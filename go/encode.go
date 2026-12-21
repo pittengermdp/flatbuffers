@@ -39,6 +39,7 @@ func GetUint16(buf []byte) (n uint16) {
 	_ = buf[1] // Force one bounds check. See: golang.org/issue/14808
 	n |= uint16(buf[0])
 	n |= uint16(buf[1]) << 8
+
 	return
 }
 
@@ -49,6 +50,7 @@ func GetUint32(buf []byte) (n uint32) {
 	n |= uint32(buf[1]) << 8
 	n |= uint32(buf[2]) << 16
 	n |= uint32(buf[3]) << 24
+
 	return
 }
 
@@ -63,6 +65,7 @@ func GetUint64(buf []byte) (n uint64) {
 	n |= uint64(buf[5]) << 40
 	n |= uint64(buf[6]) << 48
 	n |= uint64(buf[7]) << 56
+
 	return
 }
 
@@ -77,6 +80,7 @@ func GetInt16(buf []byte) (n int16) {
 	_ = buf[1] // Force one bounds check. See: golang.org/issue/14808
 	n |= int16(buf[0])
 	n |= int16(buf[1]) << 8
+
 	return
 }
 
@@ -87,6 +91,7 @@ func GetInt32(buf []byte) (n int32) {
 	n |= int32(buf[1]) << 8
 	n |= int32(buf[2]) << 16
 	n |= int32(buf[3]) << 24
+
 	return
 }
 
@@ -101,6 +106,7 @@ func GetInt64(buf []byte) (n int64) {
 	n |= int64(buf[5]) << 40
 	n |= int64(buf[6]) << 48
 	n |= int64(buf[7]) << 56
+
 	return
 }
 

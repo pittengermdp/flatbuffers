@@ -23,11 +23,14 @@ import (
 // reads via GetFieldString / GetFieldInt / GetFieldFloat.
 func loadGoWireDataIntegration(t *testing.T) []byte {
 	t.Helper()
+
 	path := filepath.Join("..", "tests", "monsterdata_go_wire.mon")
+
 	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Skipf("monsterdata_go_wire.mon not found: %v", err)
 	}
+
 	return data
 }
 
@@ -38,6 +41,7 @@ func loadGoWireDataIntegration(t *testing.T) []byte {
 // well-typed error.
 func TestIntegration_LoadSchemaAndReadAllFields(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -64,6 +68,7 @@ func TestIntegration_LoadSchemaAndReadAllFields(t *testing.T) {
 			t.Errorf("Field %q has nil Type()", f.Name())
 			continue
 		}
+
 		switch ft.BaseType() {
 		case ReflectionBaseTypeString:
 			_, _ = GetFieldString(data, rootPos, f)
@@ -85,6 +90,7 @@ func TestIntegration_LoadSchemaAndReadAllFields(t *testing.T) {
 // and resolves its numeric value to the enum name.
 func TestIntegration_EnumLookupAndFieldRead(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -95,6 +101,7 @@ func TestIntegration_EnumLookupAndFieldRead(t *testing.T) {
 	if color == nil {
 		t.Fatal("MyGame.Example.Color enum not found")
 	}
+
 	if color.IsUnion() {
 		t.Error("Color.IsUnion = true, want false")
 	}
@@ -108,6 +115,7 @@ func TestIntegration_EnumLookupAndFieldRead(t *testing.T) {
 			t.Errorf("Color.ValueByName(%q) returned nil", name)
 			continue
 		}
+
 		if v.Value() != wantVal {
 			t.Errorf("Color.%s.Value = %d, want %d", name, v.Value(), wantVal)
 		}
@@ -121,10 +129,12 @@ func TestIntegration_EnumLookupAndFieldRead(t *testing.T) {
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}
+
 	colorField := obj.FieldByName("color")
 	if colorField == nil {
 		t.Skip("color field not found in Monster — skipping field read")
 	}
+
 	rawVal, err := GetFieldInt(data, rootPos, colorField)
 	if err != nil {
 		t.Fatalf("GetFieldInt(color): %v", err)
@@ -144,6 +154,7 @@ func TestIntegration_EnumLookupAndFieldRead(t *testing.T) {
 // non-nil UnionType pointing to a real schema object.
 func TestIntegration_UnionVariantResolution(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -153,6 +164,7 @@ func TestIntegration_UnionVariantResolution(t *testing.T) {
 	if any == nil {
 		t.Fatal("MyGame.Example.Any union not found")
 	}
+
 	if !any.IsUnion() {
 		t.Fatal("Any.IsUnion = false, want true")
 	}
@@ -166,12 +178,14 @@ func TestIntegration_UnionVariantResolution(t *testing.T) {
 	if vals[0].Name() != "NONE" {
 		t.Errorf("Any.Values()[0].Name = %q, want %q", vals[0].Name(), "NONE")
 	}
+
 	if vals[0].Value() != 0 {
 		t.Errorf("Any.Values()[0].Value = %d, want 0", vals[0].Value())
 	}
 
 	// Variant names and indices must be internally consistent.
 	objects := schema.Objects()
+
 	for i, v := range vals[1:] {
 		ut := v.UnionType()
 		if ut == nil {
@@ -183,6 +197,7 @@ func TestIntegration_UnionVariantResolution(t *testing.T) {
 			t.Errorf("Any variant %q UnionType.BaseType = %d, want Obj (%d)",
 				v.Name(), ut.BaseType(), ReflectionBaseTypeObj)
 		}
+
 		idx := int(ut.Index())
 		if idx < 0 || idx >= len(objects) {
 			t.Errorf("Any variant %q UnionType.Index = %d out of objects range [0,%d)",
@@ -197,6 +212,7 @@ func TestIntegration_UnionVariantResolution(t *testing.T) {
 // structural integrity.
 func TestIntegration_FullSchemaWalk(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -207,10 +223,12 @@ func TestIntegration_FullSchemaWalk(t *testing.T) {
 		if obj.Name() == "" {
 			t.Error("Object has empty name")
 		}
+
 		for _, f := range obj.Fields() {
 			if f.Name() == "" {
 				t.Errorf("Object %q has a field with empty name", obj.Name())
 			}
+
 			if f.Type() == nil {
 				t.Errorf("Object %q field %q has nil Type()", obj.Name(), f.Name())
 			}
@@ -222,9 +240,11 @@ func TestIntegration_FullSchemaWalk(t *testing.T) {
 		if e.Name() == "" {
 			t.Error("Enum has empty name")
 		}
+
 		if e.UnderlyingType() == nil {
 			t.Errorf("Enum %q has nil UnderlyingType()", e.Name())
 		}
+
 		for _, v := range e.Values() {
 			if v.Name() == "" {
 				t.Errorf("Enum %q has value with empty name", e.Name())
@@ -242,6 +262,7 @@ func TestIntegration_FullSchemaWalk(t *testing.T) {
 // values are consistent with the monster fixture.
 func TestIntegration_GoWireDataRead(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
@@ -259,26 +280,32 @@ func TestIntegration_GoWireDataRead(t *testing.T) {
 	if nameField == nil {
 		t.Fatal("name field not found")
 	}
+
 	name, err := GetFieldString(data, rootPos, nameField)
 	if err != nil {
 		t.Fatalf("GetFieldString(name): %v", err)
 	}
+
 	if name == "" {
 		t.Error("Monster name is empty in Go wire buffer")
 	}
+
 	t.Logf("Monster name (go wire) = %q", name)
 
 	hpField := obj.FieldByName("hp")
 	if hpField == nil {
 		t.Fatal("hp field not found")
 	}
+
 	hp, err := GetFieldInt(data, rootPos, hpField)
 	if err != nil {
 		t.Fatalf("GetFieldInt(hp): %v", err)
 	}
+
 	if hp <= 0 {
 		t.Errorf("hp = %d, want > 0", hp)
 	}
+
 	t.Logf("Monster hp (go wire) = %d", hp)
 }
 
@@ -288,6 +315,7 @@ func TestIntegration_GoWireDataRead(t *testing.T) {
 // unknown enum names gracefully.
 func TestIntegration_EnumValueNameConvenienceHelper(t *testing.T) {
 	bfbs := loadTestBfbs(t)
+
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)

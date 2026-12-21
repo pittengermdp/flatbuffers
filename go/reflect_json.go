@@ -385,7 +385,7 @@ func unpackVectorIntegers(buf []byte, dataStart, count int, elem ReflectionBaseT
 
 	case ReflectionBaseTypeByte:
 		for index := range count {
-			result = append(result, int64(int8(buf[dataStart+index]))) //nolint:gosec // deliberate narrowing
+			result = append(result, int64(int8(buf[dataStart+index])))
 		}
 
 	case ReflectionBaseTypeUByte:
@@ -420,7 +420,7 @@ func unpackVectorIntegers(buf []byte, dataStart, count int, elem ReflectionBaseT
 
 	case ReflectionBaseTypeULong:
 		for index := range count {
-			result = append(result, int64(GetUint64(buf[dataStart+index*8:]))) //nolint:gosec // deliberate narrowing
+			result = append(result, int64(GetUint64(buf[dataStart+index*8:])))
 		}
 
 	case ReflectionBaseTypeNone, ReflectionBaseTypeUType, ReflectionBaseTypeFloat,
@@ -522,7 +522,7 @@ func readScalarInt(buf []byte, abs UOffsetT, baseType ReflectionBaseType) (int64
 	case ReflectionBaseTypeLong:
 		return GetInt64(buf[abs:]), nil
 	case ReflectionBaseTypeULong:
-		return int64(GetUint64(buf[abs:])), nil //nolint:gosec // deliberate widening; ULong > MaxInt64 wraps
+		return int64(GetUint64(buf[abs:])), nil
 	case ReflectionBaseTypeNone, ReflectionBaseTypeUType, ReflectionBaseTypeBool,
 		ReflectionBaseTypeFloat, ReflectionBaseTypeDouble, ReflectionBaseTypeString,
 		ReflectionBaseTypeVector, ReflectionBaseTypeObj, ReflectionBaseTypeUnion,
@@ -911,7 +911,7 @@ func packInt8Slot(builder *Builder, inputMap map[string]any, name string, slot i
 		return err
 	}
 
-	builder.PrependInt8Slot(slot, int8(intVal), 0) //nolint:gosec // deliberate narrowing
+	builder.PrependInt8Slot(slot, int8(intVal), 0)
 
 	return nil
 }
@@ -927,7 +927,7 @@ func packUint8Slot(builder *Builder, inputMap map[string]any, name string, slot 
 		return err
 	}
 
-	builder.PrependUint8Slot(slot, uint8(intVal), 0) //nolint:gosec // deliberate narrowing
+	builder.PrependUint8Slot(slot, uint8(intVal), 0)
 
 	return nil
 }
@@ -943,7 +943,7 @@ func packInt16Slot(builder *Builder, inputMap map[string]any, name string, slot 
 		return err
 	}
 
-	builder.PrependInt16Slot(slot, int16(intVal), 0) //nolint:gosec // deliberate narrowing
+	builder.PrependInt16Slot(slot, int16(intVal), 0)
 
 	return nil
 }
@@ -959,7 +959,7 @@ func packUint16Slot(builder *Builder, inputMap map[string]any, name string, slot
 		return err
 	}
 
-	builder.PrependUint16Slot(slot, uint16(intVal), 0) //nolint:gosec // deliberate narrowing
+	builder.PrependUint16Slot(slot, uint16(intVal), 0)
 
 	return nil
 }
@@ -975,7 +975,7 @@ func packInt32Slot(builder *Builder, inputMap map[string]any, name string, slot 
 		return err
 	}
 
-	builder.PrependInt32Slot(slot, int32(intVal), 0) //nolint:gosec // deliberate narrowing
+	builder.PrependInt32Slot(slot, int32(intVal), 0)
 
 	return nil
 }
@@ -991,7 +991,7 @@ func packUint32Slot(builder *Builder, inputMap map[string]any, name string, slot
 		return err
 	}
 
-	builder.PrependUint32Slot(slot, uint32(intVal), 0) //nolint:gosec // deliberate narrowing
+	builder.PrependUint32Slot(slot, uint32(intVal), 0)
 
 	return nil
 }
@@ -1023,7 +1023,7 @@ func packUint64Slot(builder *Builder, inputMap map[string]any, name string, slot
 		return err
 	}
 
-	builder.PrependUint64Slot(slot, uint64(intVal), 0) //nolint:gosec // deliberate narrowing
+	builder.PrependUint64Slot(slot, uint64(intVal), 0)
 
 	return nil
 }
@@ -1099,7 +1099,7 @@ func packUTypeField(
 	}
 
 	discriminant := resolveUnionDiscriminant(schema, uft.Index(), variantName)
-	builder.PrependUint8Slot(slot, uint8(discriminant), 0) //nolint:gosec // discriminant <= 255 by spec
+	builder.PrependUint8Slot(slot, uint8(discriminant), 0)
 
 	return nil
 }
@@ -1243,7 +1243,7 @@ func packVectorByte(builder *Builder, elems []any, count int) (UOffsetT, error) 
 			return 0, fmt.Errorf("vector element %d: %w", index, err)
 		}
 
-		builder.PrependByte(byte(intVal)) //nolint:gosec // deliberate narrowing
+		builder.PrependByte(byte(intVal))
 	}
 
 	return builder.EndVector(count), nil
@@ -1258,7 +1258,7 @@ func packVectorShort(builder *Builder, elems []any, count int) (UOffsetT, error)
 			return 0, fmt.Errorf("vector element %d: %w", index, err)
 		}
 
-		builder.PrependUint16(uint16(intVal)) //nolint:gosec // deliberate narrowing
+		builder.PrependUint16(uint16(intVal))
 	}
 
 	return builder.EndVector(count), nil
@@ -1273,7 +1273,7 @@ func packVectorInt(builder *Builder, elems []any, count int) (UOffsetT, error) {
 			return 0, fmt.Errorf("vector element %d: %w", index, err)
 		}
 
-		builder.PrependUint32(uint32(intVal)) //nolint:gosec // deliberate narrowing
+		builder.PrependUint32(uint32(intVal))
 	}
 
 	return builder.EndVector(count), nil
@@ -1288,7 +1288,7 @@ func packVectorLong(builder *Builder, elems []any, count int) (UOffsetT, error) 
 			return 0, fmt.Errorf("vector element %d: %w", index, err)
 		}
 
-		builder.PrependUint64(uint64(intVal)) //nolint:gosec // deliberate narrowing
+		builder.PrependUint64(uint64(intVal))
 	}
 
 	return builder.EndVector(count), nil

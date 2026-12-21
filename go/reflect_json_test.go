@@ -13,7 +13,7 @@ func loadGoWireDataForJSON(t *testing.T) []byte {
 
 	path := filepath.Join("..", "tests", "monsterdata_go_wire.mon")
 
-	data, err := os.ReadFile(path) //nolint:gosec // path is a known test fixture path, not user input
+	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Skipf("monsterdata_go_wire.mon not found: %v", err)
 	}

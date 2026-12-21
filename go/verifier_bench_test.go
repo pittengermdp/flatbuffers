@@ -8,11 +8,14 @@ import (
 
 func loadGoldenBuffer(b *testing.B) []byte {
 	b.Helper()
+
 	path := filepath.Join("..", "tests", "monsterdata_test.golden")
+
 	data, err := os.ReadFile(path)
 	if err != nil {
 		b.Skipf("Golden buffer not found: %v", err)
 	}
+
 	return data
 }
 
@@ -22,12 +25,15 @@ func BenchmarkVerifierValidBuffer(b *testing.B) {
 
 	b.ResetTimer()
 	b.ReportAllocs()
+
 	for b.Loop() {
 		v := NewVerifier(buf, opts)
+
 		tablePos, err := v.CheckUOffsetT(0)
 		if err != nil {
 			b.Fatal(err)
 		}
+
 		if err := v.CheckTable(int(tablePos)); err != nil {
 			b.Fatal(err)
 		}
@@ -40,6 +46,7 @@ func BenchmarkVerifierInvalidImmediate(b *testing.B) {
 
 	b.ResetTimer()
 	b.ReportAllocs()
+
 	for b.Loop() {
 		v := NewVerifier(buf, opts)
 		_, _ = v.CheckUOffsetT(0)
