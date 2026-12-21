@@ -1031,120 +1031,8 @@ func verifyRoot(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootName); err_ != nil {
-		return fmt.Errorf("verify Root.name: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := v_.CheckString(pos_); err_ != nil {
-			return fmt.Errorf("verify Root.name: string: %w", err_)
-		}
-	}
-
-	if err_ := v_.CheckRequiredField(tablePos_, vtRootName, "name"); err_ != nil {
-		return fmt.Errorf("verify Root.name: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtRootFlags, flatbuffers.SizeByte); err_ != nil {
-		return fmt.Errorf("verify Root.flags: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtRootMode, flatbuffers.SizeInt16); err_ != nil {
-		return fmt.Errorf("verify Root.mode: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtRootCars, flatbuffers.SizeByte); err_ != nil {
-		return fmt.Errorf("verify Root.cars: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtRootRatio, flatbuffers.SizeFloat64); err_ != nil {
-		return fmt.Errorf("verify Root.ratio: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtRootBig, flatbuffers.SizeUint64); err_ != nil {
-		return fmt.Errorf("verify Root.big: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtRootNeg, flatbuffers.SizeInt64); err_ != nil {
-		return fmt.Errorf("verify Root.neg: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtRootMaybeBig, flatbuffers.SizeInt64); err_ != nil {
-		return fmt.Errorf("verify Root.maybe_big: %w", err_)
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootBigs); err_ != nil {
-		return fmt.Errorf("verify Root.bigs: %w", err_)
-	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeInt64); err_ != nil {
-			return fmt.Errorf("verify Root.bigs: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootTags); err_ != nil {
-		return fmt.Errorf("verify Root.tags: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := v_.CheckVectorOfStrings(pos_); err_ != nil {
-			return fmt.Errorf("verify Root.tags: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootScores); err_ != nil {
-		return fmt.Errorf("verify Root.scores: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_string_long_Entry); err_ != nil {
-			return fmt.Errorf("verify Root.scores: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootByMode); err_ != nil {
-		return fmt.Errorf("verify Root.by_mode: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_CanonicalJsonInc_Mode_string_Entry); err_ != nil {
-			return fmt.Errorf("verify Root.by_mode: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootSeen); err_ != nil {
-		return fmt.Errorf("verify Root.seen: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := v_.CheckVectorOfTables(pos_, verify__Set_ulong_Entry); err_ != nil {
-			return fmt.Errorf("verify Root.seen: %w", err_)
-		}
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtRootPt, structSizeRootPt); err_ != nil {
-		return fmt.Errorf("verify Root.pt: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtRootPayloadType, flatbuffers.SizeByte); err_ != nil {
-		return fmt.Errorf("verify Root.payload_type: %w", err_)
-	}
-
-	if err_ := (Root{}).verifyFieldPayload(v_, tablePos_); err_ != nil {
+	if err_ := (Root{}).verifyChunk6(v_, tablePos_); err_ != nil {
 		return err_
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootLeaf); err_ != nil {
-		return fmt.Errorf("verify Root.leaf: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := CanonicalJsonInc.VerifyLeaf(v_, pos_); err_ != nil {
-			return fmt.Errorf("verify Root.leaf: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootLeaves); err_ != nil {
-		return fmt.Errorf("verify Root.leaves: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := v_.CheckVectorOfTables(pos_, CanonicalJsonInc.VerifyLeaf); err_ != nil {
-			return fmt.Errorf("verify Root.leaves: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootPts); err_ != nil {
-		return fmt.Errorf("verify Root.pts: %w", err_)
-	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, elemSizeRootPts); err_ != nil {
-			return fmt.Errorf("verify Root.pts: %w", err_)
-		}
 	}
 
 	return nil
@@ -1174,6 +1062,174 @@ func (Root) verifyFieldPayload(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		if err_ := CanonicalJsonInc.VerifyLeaf(v_, pos_); err_ != nil {
 			return fmt.Errorf("verify Root.payload: %w", err_)
 		}
+	}
+
+	return nil
+}
+
+func (Root) verifyChunk0(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootName); err_ != nil {
+		return fmt.Errorf("verify Root.name: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := v_.CheckString(pos_); err_ != nil {
+			return fmt.Errorf("verify Root.name: string: %w", err_)
+		}
+	}
+
+	if err_ := v_.CheckRequiredField(tablePos_, vtRootName, "name"); err_ != nil {
+		return fmt.Errorf("verify Root.name: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtRootFlags, flatbuffers.SizeByte); err_ != nil {
+		return fmt.Errorf("verify Root.flags: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtRootMode, flatbuffers.SizeInt16); err_ != nil {
+		return fmt.Errorf("verify Root.mode: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtRootCars, flatbuffers.SizeByte); err_ != nil {
+		return fmt.Errorf("verify Root.cars: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtRootRatio, flatbuffers.SizeFloat64); err_ != nil {
+		return fmt.Errorf("verify Root.ratio: %w", err_)
+	}
+
+	return nil
+}
+
+func (Root) verifyChunk1(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := v_.CheckScalarField(tablePos_, vtRootBig, flatbuffers.SizeUint64); err_ != nil {
+		return fmt.Errorf("verify Root.big: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtRootNeg, flatbuffers.SizeInt64); err_ != nil {
+		return fmt.Errorf("verify Root.neg: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtRootMaybeBig, flatbuffers.SizeInt64); err_ != nil {
+		return fmt.Errorf("verify Root.maybe_big: %w", err_)
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootBigs); err_ != nil {
+		return fmt.Errorf("verify Root.bigs: %w", err_)
+	} else if pos_ != 0 {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeInt64); err_ != nil {
+			return fmt.Errorf("verify Root.bigs: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (Root) verifyChunk2(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootTags); err_ != nil {
+		return fmt.Errorf("verify Root.tags: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := v_.CheckVectorOfStrings(pos_); err_ != nil {
+			return fmt.Errorf("verify Root.tags: %w", err_)
+		}
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootScores); err_ != nil {
+		return fmt.Errorf("verify Root.scores: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_string_long_Entry); err_ != nil {
+			return fmt.Errorf("verify Root.scores: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (Root) verifyChunk3(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootByMode); err_ != nil {
+		return fmt.Errorf("verify Root.by_mode: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_CanonicalJsonInc_Mode_string_Entry); err_ != nil {
+			return fmt.Errorf("verify Root.by_mode: %w", err_)
+		}
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootSeen); err_ != nil {
+		return fmt.Errorf("verify Root.seen: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := v_.CheckVectorOfTables(pos_, verify__Set_ulong_Entry); err_ != nil {
+			return fmt.Errorf("verify Root.seen: %w", err_)
+		}
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtRootPt, structSizeRootPt); err_ != nil {
+		return fmt.Errorf("verify Root.pt: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtRootPayloadType, flatbuffers.SizeByte); err_ != nil {
+		return fmt.Errorf("verify Root.payload_type: %w", err_)
+	}
+
+	return nil
+}
+
+func (Root) verifyChunk4(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := (Root{}).verifyFieldPayload(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootLeaf); err_ != nil {
+		return fmt.Errorf("verify Root.leaf: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := CanonicalJsonInc.VerifyLeaf(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Root.leaf: %w", err_)
+		}
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootLeaves); err_ != nil {
+		return fmt.Errorf("verify Root.leaves: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := v_.CheckVectorOfTables(pos_, CanonicalJsonInc.VerifyLeaf); err_ != nil {
+			return fmt.Errorf("verify Root.leaves: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (Root) verifyChunk5(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootPts); err_ != nil {
+		return fmt.Errorf("verify Root.pts: %w", err_)
+	} else if pos_ != 0 {
+		if _, err_ := v_.CheckVector(pos_, elemSizeRootPts); err_ != nil {
+			return fmt.Errorf("verify Root.pts: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (Root) verifyChunk6(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := (Root{}).verifyChunk0(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Root{}).verifyChunk1(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Root{}).verifyChunk2(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Root{}).verifyChunk3(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Root{}).verifyChunk4(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Root{}).verifyChunk5(v_, tablePos_); err_ != nil {
+		return err_
 	}
 
 	return nil

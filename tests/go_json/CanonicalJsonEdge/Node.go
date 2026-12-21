@@ -225,6 +225,14 @@ func verifyNode(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
+	if err_ := (Node{}).verifyChunk0(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (Node) verifyChunk0(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtNodeLeft); err_ != nil {
 		return fmt.Errorf("verify Node.left: %w", err_)
 	} else if pos_ != 0 {

@@ -140,6 +140,14 @@ func verifyFood(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
+	if err_ := (Food{}).verifyChunk0(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (Food) verifyChunk0(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtFoodPizza); err_ != nil {
 		return fmt.Errorf("verify Food.pizza: %w", err_)
 	} else if pos_ != 0 {

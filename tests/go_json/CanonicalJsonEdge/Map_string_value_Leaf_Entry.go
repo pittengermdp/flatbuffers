@@ -231,6 +231,14 @@ func verify__Map_string_value_Leaf_Entry(v_ *flatbuffers.Verifier, tablePos_ int
 	}
 	defer v_.PopDepth()
 
+	if err_ := (__Map_string_value_Leaf_Entry{}).verifyChunk0(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (__Map_string_value_Leaf_Entry) verifyChunk0(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vt__Map_string_value_Leaf_EntryKey); err_ != nil {
 		return fmt.Errorf("verify __Map_string_value_Leaf_Entry.key: %w", err_)
 	} else if pos_ != 0 {

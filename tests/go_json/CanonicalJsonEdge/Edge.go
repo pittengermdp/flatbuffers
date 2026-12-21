@@ -994,6 +994,36 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
+	if err_ := (Edge{}).verifyChunk6(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (Edge) verifyFieldNothing(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := v_.CheckUnionConsistency(tablePos_, vtEdgeNothingType, vtEdgeNothing, "nothing"); err_ != nil {
+		return fmt.Errorf("verify Edge.nothing: %w", err_)
+	}
+
+	pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeNothing)
+	if err_ != nil {
+		return fmt.Errorf("verify Edge.nothing: %w", err_)
+	}
+
+	if pos_ == 0 {
+		return nil
+	}
+
+	_, err_ = v_.ReadFieldByte(tablePos_, vtEdgeNothingType)
+	if err_ != nil {
+		return fmt.Errorf("verify Edge.nothing: %w", err_)
+	}
+
+	return nil
+}
+
+func (Edge) verifyChunk0(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeMust); err_ != nil {
 		return fmt.Errorf("verify Edge.must: %w", err_)
 	} else if pos_ != 0 {
@@ -1022,6 +1052,10 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		return fmt.Errorf("verify Edge.top: %w", err_)
 	}
 
+	return nil
+}
+
+func (Edge) verifyChunk1(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, vtEdgeFlag, flatbuffers.SizeBool); err_ != nil {
 		return fmt.Errorf("verify Edge.flag: %w", err_)
 	}
@@ -1042,6 +1076,10 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
+	return nil
+}
+
+func (Edge) verifyChunk2(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgePairs); err_ != nil {
 		return fmt.Errorf("verify Edge.pairs: %w", err_)
 	} else if pos_ != 0 {
@@ -1058,6 +1096,10 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
+	return nil
+}
+
+func (Edge) verifyChunk3(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeBools); err_ != nil {
 		return fmt.Errorf("verify Edge.bools: %w", err_)
 	} else if pos_ != 0 {
@@ -1074,6 +1116,10 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
+	return nil
+}
+
+func (Edge) verifyChunk4(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeReq); err_ != nil {
 		return fmt.Errorf("verify Edge.req: %w", err_)
 	} else if pos_ != 0 {
@@ -1094,6 +1140,10 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		return err_
 	}
 
+	return nil
+}
+
+func (Edge) verifyChunk5(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeNode); err_ != nil {
 		return fmt.Errorf("verify Edge.node: %w", err_)
 	} else if pos_ != 0 {
@@ -1105,23 +1155,29 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	return nil
 }
 
-func (Edge) verifyFieldNothing(v_ *flatbuffers.Verifier, tablePos_ int) error {
-	if err_ := v_.CheckUnionConsistency(tablePos_, vtEdgeNothingType, vtEdgeNothing, "nothing"); err_ != nil {
-		return fmt.Errorf("verify Edge.nothing: %w", err_)
+func (Edge) verifyChunk6(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := (Edge{}).verifyChunk0(v_, tablePos_); err_ != nil {
+		return err_
 	}
 
-	pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeNothing)
-	if err_ != nil {
-		return fmt.Errorf("verify Edge.nothing: %w", err_)
+	if err_ := (Edge{}).verifyChunk1(v_, tablePos_); err_ != nil {
+		return err_
 	}
 
-	if pos_ == 0 {
-		return nil
+	if err_ := (Edge{}).verifyChunk2(v_, tablePos_); err_ != nil {
+		return err_
 	}
 
-	_, err_ = v_.ReadFieldByte(tablePos_, vtEdgeNothingType)
-	if err_ != nil {
-		return fmt.Errorf("verify Edge.nothing: %w", err_)
+	if err_ := (Edge{}).verifyChunk3(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Edge{}).verifyChunk4(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Edge{}).verifyChunk5(v_, tablePos_); err_ != nil {
+		return err_
 	}
 
 	return nil

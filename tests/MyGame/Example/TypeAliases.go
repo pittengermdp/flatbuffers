@@ -284,6 +284,18 @@ func verifyTypeAliases(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
+	if err_ := (TypeAliases{}).verifyChunk0(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (TypeAliases{}).verifyChunk1(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (TypeAliases) verifyChunk0(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, vtTypeAliasesI8, flatbuffers.SizeInt8); err_ != nil {
 		return fmt.Errorf("verify TypeAliases.i8: %w", err_)
 	}
@@ -316,6 +328,10 @@ func verifyTypeAliases(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		return fmt.Errorf("verify TypeAliases.u64: %w", err_)
 	}
 
+	return nil
+}
+
+func (TypeAliases) verifyChunk1(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, vtTypeAliasesF32, flatbuffers.SizeFloat32); err_ != nil {
 		return fmt.Errorf("verify TypeAliases.f32: %w", err_)
 	}

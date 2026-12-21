@@ -178,28 +178,8 @@ func verifyTableInFirstNS(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTableInFirstNSFooTable); err_ != nil {
-		return fmt.Errorf("verify TableInFirstNS.foo_table: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := NamespaceA__NamespaceB.VerifyTableInNestedNS(v_, pos_); err_ != nil {
-			return fmt.Errorf("verify TableInFirstNS.foo_table: %w", err_)
-		}
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtTableInFirstNSFooEnum, flatbuffers.SizeInt8); err_ != nil {
-		return fmt.Errorf("verify TableInFirstNS.foo_enum: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtTableInFirstNSFooUnionType, flatbuffers.SizeByte); err_ != nil {
-		return fmt.Errorf("verify TableInFirstNS.foo_union_type: %w", err_)
-	}
-
-	if err_ := (TableInFirstNS{}).verifyFieldFooUnion(v_, tablePos_); err_ != nil {
+	if err_ := (TableInFirstNS{}).verifyChunk0(v_, tablePos_); err_ != nil {
 		return err_
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtTableInFirstNSFooStruct, structSizeTableInFirstNSFooStruct); err_ != nil {
-		return fmt.Errorf("verify TableInFirstNS.foo_struct: %w", err_)
 	}
 
 	return nil
@@ -234,6 +214,34 @@ func (TableInFirstNS) verifyFieldFooUnion(v_ *flatbuffers.Verifier, tablePos_ in
 		if err_ := NamespaceA__NamespaceB.VerifyTableInNestedNS(v_, pos_); err_ != nil {
 			return fmt.Errorf("verify TableInFirstNS.foo_union: %w", err_)
 		}
+	}
+
+	return nil
+}
+
+func (TableInFirstNS) verifyChunk0(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTableInFirstNSFooTable); err_ != nil {
+		return fmt.Errorf("verify TableInFirstNS.foo_table: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := NamespaceA__NamespaceB.VerifyTableInNestedNS(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify TableInFirstNS.foo_table: %w", err_)
+		}
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtTableInFirstNSFooEnum, flatbuffers.SizeInt8); err_ != nil {
+		return fmt.Errorf("verify TableInFirstNS.foo_enum: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtTableInFirstNSFooUnionType, flatbuffers.SizeByte); err_ != nil {
+		return fmt.Errorf("verify TableInFirstNS.foo_union_type: %w", err_)
+	}
+
+	if err_ := (TableInFirstNS{}).verifyFieldFooUnion(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtTableInFirstNSFooStruct, structSizeTableInFirstNSFooStruct); err_ != nil {
+		return fmt.Errorf("verify TableInFirstNS.foo_struct: %w", err_)
 	}
 
 	return nil

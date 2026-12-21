@@ -140,6 +140,14 @@ func verifyTableInC(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
+	if err_ := (TableInC{}).verifyChunk0(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (TableInC) verifyChunk0(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTableInCReferToA1); err_ != nil {
 		return fmt.Errorf("verify TableInC.refer_to_a1: %w", err_)
 	} else if pos_ != 0 {

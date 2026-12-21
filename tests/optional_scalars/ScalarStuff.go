@@ -547,6 +547,30 @@ func verifyScalarStuff(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
+	if err_ := (ScalarStuff{}).verifyChunk0(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (ScalarStuff{}).verifyChunk1(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (ScalarStuff{}).verifyChunk2(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (ScalarStuff{}).verifyChunk3(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (ScalarStuff{}).verifyChunk4(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (ScalarStuff) verifyChunk0(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffJustI8, flatbuffers.SizeInt8); err_ != nil {
 		return fmt.Errorf("verify ScalarStuff.just_i8: %w", err_)
 	}
@@ -579,6 +603,10 @@ func verifyScalarStuff(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		return fmt.Errorf("verify ScalarStuff.maybe_i16: %w", err_)
 	}
 
+	return nil
+}
+
+func (ScalarStuff) verifyChunk1(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffDefaultI16, flatbuffers.SizeInt16); err_ != nil {
 		return fmt.Errorf("verify ScalarStuff.default_i16: %w", err_)
 	}
@@ -611,6 +639,10 @@ func verifyScalarStuff(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		return fmt.Errorf("verify ScalarStuff.just_u32: %w", err_)
 	}
 
+	return nil
+}
+
+func (ScalarStuff) verifyChunk2(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffMaybeU32, flatbuffers.SizeUint32); err_ != nil {
 		return fmt.Errorf("verify ScalarStuff.maybe_u32: %w", err_)
 	}
@@ -643,6 +675,10 @@ func verifyScalarStuff(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		return fmt.Errorf("verify ScalarStuff.default_u64: %w", err_)
 	}
 
+	return nil
+}
+
+func (ScalarStuff) verifyChunk3(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffJustF32, flatbuffers.SizeFloat32); err_ != nil {
 		return fmt.Errorf("verify ScalarStuff.just_f32: %w", err_)
 	}
@@ -675,6 +711,10 @@ func verifyScalarStuff(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		return fmt.Errorf("verify ScalarStuff.maybe_bool: %w", err_)
 	}
 
+	return nil
+}
+
+func (ScalarStuff) verifyChunk4(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffDefaultBool, flatbuffers.SizeBool); err_ != nil {
 		return fmt.Errorf("verify ScalarStuff.default_bool: %w", err_)
 	}

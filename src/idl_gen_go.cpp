@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <functional>
 #include <iostream>
 #include <map>
 #include <set>
@@ -555,6 +556,10 @@ class GoGenerator : public BaseGenerator {
       std::cerr << "error: " << json_error_ << "\n";
       return false;
     }
+    if (!layout_error_.empty()) {
+      std::cerr << "error: " << layout_error_ << "\n";
+      return false;
+    }
     if (!name_error_.empty()) {
       std::cerr << "error: " << name_error_ << "\n";
       return false;
@@ -751,6 +756,180 @@ class GoGenerator : public BaseGenerator {
     std::string code;
     for (const std::string& frag : frags) code += frag;
     return code;
+  }
+
+  // What a run of fragments adds to a function, as the linters measure it:
+  // decisions (if, for, case, && and ||: each is one for cyclop, and at most
+  // two for gocognit at the nesting fragments have), lines (funlen counts
+  // the blank lines GoLintLayout adds, so a blank line is counted after each
+  // fragment) and statements (an upper bound for funlen: every line that
+  // does not close a block).
+  struct GoCost {
+    int decisions = 0;
+    int lines = 0;
+    int stmts = 0;
+    size_t depth = 0;  // the deepest indentation, in tabs
+
+    GoCost& operator+=(const GoCost& other) {
+      decisions += other.decisions;
+      lines += other.lines;
+      stmts += other.stmts;
+      depth = (std::max)(depth, other.depth);
+      return *this;
+    }
+  };
+
+  // A function body holding at most this much stays inside every limit of
+  // the linter configuration: cyclop 10 (one more than the decisions),
+  // gocognit 30, funlen 60 lines and 40 statements, nestif 5. Lines and
+  // statements keep a margin for the function's signature, its last
+  // statement and the blank lines GoLintLayout adds inside a fragment.
+  static GoCost GoChunkBudget() {
+    GoCost budget;
+    budget.decisions = 8;
+    budget.lines = 40;
+    budget.stmts = 30;
+    return budget;
+  }
+
+  static bool GoCostFits(const GoCost& cost, const GoCost& budget) {
+    return cost.decisions <= budget.decisions && cost.lines <= budget.lines &&
+           cost.stmts <= budget.stmts;
+  }
+
+  static size_t CountText(const std::string& text, const std::string& what) {
+    size_t count = 0;
+    for (size_t pos = text.find(what); pos != std::string::npos;
+         pos = text.find(what, pos + what.size())) {
+      ++count;
+    }
+    return count;
+  }
+
+  // The cost of `code`, one or more fragments or a function's own
+  // statements. Fragments have a few fixed shapes (a statement, or an if,
+  // for or if-else holding statements, at most two blocks deep), so the
+  // count is exact for decisions and lines and an upper bound for
+  // statements; ChunkFragments reports a template that strays from them.
+  static GoCost CostOf(const std::string& code) {
+    GoCost cost;
+    std::stringstream lines(code);
+    std::string line;
+    while (std::getline(lines, line)) {
+      ++cost.lines;
+      size_t indent = 0;
+      while (indent < line.size() && line[indent] == '\t') ++indent;
+      const std::string text = line.substr(indent);
+      if (!text.empty()) cost.depth = (std::max)(cost.depth, indent);
+      if (text.empty() || text[0] == '}' || text[0] == ')') continue;
+      ++cost.stmts;
+      if (StartsWithText(text, "if ") || StartsWithText(text, "for ") ||
+          StartsWithText(text, "case ")) {
+        ++cost.decisions;
+      }
+    }
+    for (const char* op : {"} else if ", "&&", "||"}) {
+      cost.decisions += static_cast<int>(CountText(code, op));
+    }
+    return cost;
+  }
+
+  static GoCost CostOf(const GoFragments& frags) {
+    GoCost cost;
+    for (const std::string& frag : frags) {
+      cost += CostOf(frag);
+      ++cost.lines;  // the blank line after the fragment
+    }
+    return cost;
+  }
+
+  // Splits `frags`, the statements of one function whose own other
+  // statements cost `reserved`, into methods until what is left fits that
+  // function: runs of fragments, in order, each within GoChunkBudget(),
+  // become methods <prefix><N> of `owner`, written to `methods` by
+  // define(name, body), and are replaced by the fragment call(name). When
+  // the calls are too many themselves they are split again, so the methods
+  // form a tree. Fragments that already fit are returned unchanged, so a
+  // small table keeps one function.
+  GoFragments ChunkFragments(
+      GoFragments frags, const GoCost& reserved, const Definition& owner,
+      const std::string& prefix,
+      const std::function<std::string(const std::string&, const std::string&)>&
+          define,
+      const std::function<std::string(const std::string&)>& call,
+      std::string* methods) {
+    const GoCost budget = GoChunkBudget();
+    GoCost inline_budget = budget;
+    inline_budget.decisions -= reserved.decisions;
+    inline_budget.lines -= reserved.lines;
+    inline_budget.stmts -= reserved.stmts;
+    int next = 0;
+    while (!GoCostFits(CostOf(frags), inline_budget)) {
+      GoFragments calls;
+      GoFragments group;
+      const auto flush = [&]() {
+        if (group.empty()) return;
+        const std::string name = prefix + NumToString(next++);
+        ClaimMethod(owner, name);
+        *methods += define(name, JoinFragments(group));
+        calls.push_back(call(name));
+        group.clear();
+      };
+      for (const std::string& frag : frags) {
+        // Every fragment fits a method of its own, at most three blocks
+        // deep (nestif); a bigger one is a template that should have been
+        // a method itself.
+        const GoCost cost = CostOf(GoFragments{frag});
+        if ((!GoCostFits(cost, budget) || cost.depth > 4) &&
+            layout_error_.empty()) {
+          layout_error_ = "internal error: a fragment of " + prefix +
+                          " for " + owner.name +
+                          " is larger than one Go function may be:\n" + frag;
+        }
+        GoFragments grown = group;
+        grown.push_back(frag);
+        if (!GoCostFits(CostOf(grown), budget)) flush();
+        group.push_back(frag);
+      }
+      flush();
+      // Each level at least halves the cost, as a call is never dearer
+      // than the fragments it replaces; stop rather than loop if not.
+      if (calls.size() >= frags.size()) {
+        if (layout_error_.empty()) {
+          layout_error_ = "internal error: " + prefix + " for " + owner.name +
+                          " cannot be split into functions small enough";
+        }
+        return calls;
+      }
+      frags = calls;
+    }
+    return frags;
+  }
+
+  // `head` + `items` joined by ", " + `tail` at `indent`, ending in a
+  // newline: one line if it fits in lll's 120 columns, otherwise as many
+  // items on each line, one tab deeper, as fit, each with a trailing comma,
+  // and `tail` on a line of its own. A long list then takes few lines,
+  // which funlen counts.
+  static std::string GoFill(const std::string& indent, const std::string& head,
+                            const std::vector<std::string>& items,
+                            const std::string& tail) {
+    const std::string one = GoWrap(indent, head, items, tail);
+    if (one.find('\n') == one.size() - 1) return one;
+    std::string code = indent + head + "\n";
+    std::string line;
+    for (const std::string& item : items) {
+      const std::string next =
+          line.empty() ? indent + "\t" + item + "," : line + " " + item + ",";
+      if (!line.empty() && next.size() > kGoMaxLineLength) {
+        code += line + "\n";
+        line = indent + "\t" + item + ",";
+      } else {
+        line = next;
+      }
+    }
+    if (!line.empty()) code += line + "\n";
+    return code + indent + tail + "\n";
   }
 
   // A sort.Slice call ordering `slice` by `less` (over i_ and j_), with the
@@ -1731,25 +1910,30 @@ class GoGenerator : public BaseGenerator {
     code += "\treturn verify" + struct_type + "(v_, tablePos_)\n";
     code += "}\n\n";
 
-    // Unexported per-table verifier: verify{Type}
-    code += "func verify" + struct_type +
-            "(v_ *flatbuffers.Verifier, tablePos_ int) error {\n";
-    code += "\tif err_ := v_.CheckTable(tablePos_); err_ != nil {\n";
-    code += "\t\t" + GoWrapErr(context + ": table") + "\n";
-    code += "\t}\n";
-    code += "\tif err_ := v_.CountTable(); err_ != nil {\n";
-    code += "\t\t" + GoWrapErr(context + ": count") + "\n";
-    code += "\t}\n";
-    code += "\tif err_ := v_.PushDepth(); err_ != nil {\n";
-    code += "\t\t" + GoWrapErr(context + ": depth") + "\n";
-    code += "\t}\n";
-    code += "\tdefer v_.PopDepth()\n\n";
+    // Unexported per-table verifier: verify{Type}. A field's checks are
+    // one fragment, and its required check another.
+    const std::string signature =
+        "func verify" + struct_type +
+        "(v_ *flatbuffers.Verifier, tablePos_ int) error {\n";
+    std::string prelude;
+    prelude += "\tif err_ := v_.CheckTable(tablePos_); err_ != nil {\n";
+    prelude += "\t\t" + GoWrapErr(context + ": table") + "\n";
+    prelude += "\t}\n";
+    prelude += "\tif err_ := v_.CountTable(); err_ != nil {\n";
+    prelude += "\t\t" + GoWrapErr(context + ": count") + "\n";
+    prelude += "\t}\n";
+    prelude += "\tif err_ := v_.PushDepth(); err_ != nil {\n";
+    prelude += "\t\t" + GoWrapErr(context + ": depth") + "\n";
+    prelude += "\t}\n";
+    prelude += "\tdefer v_.PopDepth()\n\n";
 
+    GoFragments frags;
     for (auto it = struct_def.fields.vec.begin();
          it != struct_def.fields.vec.end(); ++it) {
       const FieldDef& field = **it;
       if (field.deprecated) continue;
 
+      std::string frag;
       const std::string voffset = VtConst(struct_def, field);
       const std::string fail = GoWrapErr(context + "." + field.name);
       const std::string check_offset =
@@ -1760,21 +1944,21 @@ class GoGenerator : public BaseGenerator {
         // Scalar field (includes union type discriminant enum fields).
         const std::string scalar_size =
             "flatbuffers.Size" + namer_.Method(GenTypeBasic(field.value.type));
-        code += GoWrap("\t", "if err_ := v_.CheckScalarField(",
+        frag += GoWrap("\t", "if err_ := v_.CheckScalarField(",
                        {"tablePos_", voffset, scalar_size}, "); err_ != nil {");
-        code += "\t\t" + fail + "\n";
-        code += "\t}\n";
+        frag += "\t\t" + fail + "\n";
+        frag += "\t}\n";
       } else {
         switch (field.value.type.base_type) {
           case BASE_TYPE_STRING: {
-            code += check_offset;
-            code += "\t\t" + fail + "\n";
-            code += "\t} else if pos_ != 0 {\n";
-            code += "\t\tif err_ := v_.CheckString(pos_); err_ != nil {\n";
-            code += "\t\t\t" +
+            frag += check_offset;
+            frag += "\t\t" + fail + "\n";
+            frag += "\t} else if pos_ != 0 {\n";
+            frag += "\t\tif err_ := v_.CheckString(pos_); err_ != nil {\n";
+            frag += "\t\t\t" +
                     GoWrapErr(context + "." + field.name + ": string") + "\n";
-            code += "\t\t}\n";
-            code += "\t}\n";
+            frag += "\t\t}\n";
+            frag += "\t}\n";
             break;
           }
           case BASE_TYPE_STRUCT: {
@@ -1782,70 +1966,70 @@ class GoGenerator : public BaseGenerator {
               // Inline fixed struct — treat like a scalar block.
               const std::string struct_size =
                   StructSizeConst(struct_def, field);
-              code += GoWrap("\t", "if err_ := v_.CheckScalarField(",
+              frag += GoWrap("\t", "if err_ := v_.CheckScalarField(",
                              {"tablePos_", voffset, struct_size},
                              "); err_ != nil {");
-              code += "\t\t" + fail + "\n";
-              code += "\t}\n";
+              frag += "\t\t" + fail + "\n";
+              frag += "\t}\n";
             } else {
               // Nested table.
               const std::string verify_call =
                   VerifyFuncForTable(field.value.type.struct_def);
-              code += check_offset;
-              code += "\t\t" + fail + "\n";
-              code += "\t} else if pos_ != 0 {\n";
-              code += "\t\tif err_ := " + verify_call +
+              frag += check_offset;
+              frag += "\t\t" + fail + "\n";
+              frag += "\t} else if pos_ != 0 {\n";
+              frag += "\t\tif err_ := " + verify_call +
                       "(v_, pos_); err_ != nil {\n";
-              code += "\t\t\t" + fail + "\n";
-              code += "\t\t}\n";
-              code += "\t}\n";
+              frag += "\t\t\t" + fail + "\n";
+              frag += "\t\t}\n";
+              frag += "\t}\n";
             }
             break;
           }
           case BASE_TYPE_VECTOR: {
             const Type vector_type = field.value.type.VectorType();
-            code += check_offset;
-            code += "\t\t" + fail + "\n";
-            code += "\t} else if pos_ != 0 {\n";
+            frag += check_offset;
+            frag += "\t\t" + fail + "\n";
+            frag += "\t} else if pos_ != 0 {\n";
             if (IsScalar(vector_type.base_type)) {
               const std::string elem_size = ElemSizeExpr(struct_def, field);
-              code += "\t\tif _, err_ := v_.CheckVector(pos_, " + elem_size +
+              frag += "\t\tif _, err_ := v_.CheckVector(pos_, " + elem_size +
                       "); err_ != nil {\n";
-              code += "\t\t\t" + fail + "\n";
-              code += "\t\t}\n";
+              frag += "\t\t\t" + fail + "\n";
+              frag += "\t\t}\n";
             } else if (vector_type.base_type == BASE_TYPE_STRING) {
               // Vector of strings: verify vector bounds AND each string.
-              code +=
+              frag +=
                   "\t\tif err_ := v_.CheckVectorOfStrings(pos_); err_ != nil "
                   "{\n";
-              code += "\t\t\t" + fail + "\n";
-              code += "\t\t}\n";
+              frag += "\t\t\t" + fail + "\n";
+              frag += "\t\t}\n";
             } else if (vector_type.base_type == BASE_TYPE_STRUCT) {
               if (vector_type.struct_def->fixed) {
                 // Vector of fixed structs — inline, each element has known
                 // size.
                 const std::string elem_size = ElemSizeExpr(struct_def, field);
-                code += "\t\tif _, err_ := v_.CheckVector(pos_, " + elem_size +
+                frag += "\t\tif _, err_ := v_.CheckVector(pos_, " + elem_size +
                         "); err_ != nil {\n";
-                code += "\t\t\t" + fail + "\n";
-                code += "\t\t}\n";
+                frag += "\t\t\t" + fail + "\n";
+                frag += "\t\t}\n";
               } else {
                 // Vector of tables.
                 const std::string verify_call =
                     VerifyFuncForTable(vector_type.struct_def);
-                code += "\t\tif err_ := v_.CheckVectorOfTables(pos_, " +
+                frag += "\t\tif err_ := v_.CheckVectorOfTables(pos_, " +
                         verify_call + "); err_ != nil {\n";
-                code += "\t\t\t" + fail + "\n";
-                code += "\t\t}\n";
+                frag += "\t\t\t" + fail + "\n";
+                frag += "\t\t}\n";
               }
             } else {
               // Fallback: treat as opaque scalar elements of size 1.
-              code +=
+              frag +=
                   "\t\tif _, err_ := v_.CheckVector(pos_, 1); err_ != nil {\n";
-              code += "\t\t\t" + fail + "\n";
-              code += "\t\t}\n";
+              frag += "\t\t\t" + fail + "\n";
+              frag += "\t\t}\n";
             }
-            code += "\t}\n";
+            frag += "\t}\n";
             break;
           }
           case BASE_TYPE_UNION: {
@@ -1853,7 +2037,7 @@ class GoGenerator : public BaseGenerator {
             // early instead of nesting.
             const std::string method = "verifyField" + namer_.Field(field);
             ClaimMethod(struct_def, method);
-            code += "\tif err_ := (" + struct_type + "{})." + method +
+            frag += "\tif err_ := (" + struct_type + "{})." + method +
                     "(v_, tablePos_); err_ != nil {\n\t\treturn err_\n\t}\n";
             methods += GenUnionVerifier(struct_def, field, method);
             break;
@@ -1863,17 +2047,31 @@ class GoGenerator : public BaseGenerator {
         }
       }
 
+      if (!frag.empty()) frags.push_back(frag);
       // Required field check (emitted after the content check for the field).
       if (field.IsRequired()) {
-        code += GoWrap("\t", "if err_ := v_.CheckRequiredField(",
-                       {"tablePos_", voffset, "\"" + field.name + "\""},
-                       "); err_ != nil {");
-        code += "\t\t" + fail + "\n";
-        code += "\t}\n";
+        frags.push_back(
+            GoWrap("\t", "if err_ := v_.CheckRequiredField(",
+                   {"tablePos_", voffset, "\"" + field.name + "\""},
+                   "); err_ != nil {") +
+            "\t\t" + fail + "\n\t}\n");
       }
     }
 
-    code += "\treturn nil\n";
+    const std::string epilogue = "\treturn nil\n";
+    frags = ChunkFragments(
+        frags, CostOf(prelude + epilogue), struct_def, "verifyChunk",
+        [&](const std::string& name, const std::string& body) {
+          return "func (" + struct_type + ") " + name +
+                 "(v_ *flatbuffers.Verifier, tablePos_ int) error {\n" + body +
+                 epilogue + "}\n\n";
+        },
+        [&](const std::string& name) {
+          return "\tif err_ := (" + struct_type + "{})." + name +
+                 "(v_, tablePos_); err_ != nil {\n\t\treturn err_\n\t}\n";
+        },
+        &methods);
+    code += signature + prelude + JoinFragments(frags) + epilogue;
     code += "}\n\n";
     code += methods;
   }
@@ -3081,6 +3279,8 @@ class GoGenerator : public BaseGenerator {
   // directory), with the definition each was generated for. See ClaimName.
   std::map<std::string, std::map<std::string, std::string>> claimed_names_;
   std::string name_error_;
+  // Set when a generated function cannot be kept inside the lint limits.
+  std::string layout_error_;
 
   void JSONUnsupported(const StructDef& struct_def, const FieldDef& field,
                        const std::string& what) {

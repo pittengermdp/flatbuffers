@@ -1256,348 +1256,16 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterPos, structSizeMonsterPos); err_ != nil {
-		return fmt.Errorf("verify Monster.pos: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterMana, flatbuffers.SizeInt16); err_ != nil {
-		return fmt.Errorf("verify Monster.mana: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterHp, flatbuffers.SizeInt16); err_ != nil {
-		return fmt.Errorf("verify Monster.hp: %w", err_)
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterName); err_ != nil {
-		return fmt.Errorf("verify Monster.name: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := v_.CheckString(pos_); err_ != nil {
-			return fmt.Errorf("verify Monster.name: string: %w", err_)
-		}
-	}
-
-	if err_ := v_.CheckRequiredField(tablePos_, vtMonsterName, "name"); err_ != nil {
-		return fmt.Errorf("verify Monster.name: %w", err_)
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterInventory); err_ != nil {
-		return fmt.Errorf("verify Monster.inventory: %w", err_)
-	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeByte); err_ != nil {
-			return fmt.Errorf("verify Monster.inventory: %w", err_)
-		}
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterColor, flatbuffers.SizeByte); err_ != nil {
-		return fmt.Errorf("verify Monster.color: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTestType, flatbuffers.SizeByte); err_ != nil {
-		return fmt.Errorf("verify Monster.test_type: %w", err_)
-	}
-
-	if err_ := (Monster{}).verifyFieldTest(v_, tablePos_); err_ != nil {
+	if err_ := (Monster{}).verifyChunk17(v_, tablePos_); err_ != nil {
 		return err_
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTest4); err_ != nil {
-		return fmt.Errorf("verify Monster.test4: %w", err_)
-	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, elemSizeMonsterTest4); err_ != nil {
-			return fmt.Errorf("verify Monster.test4: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestarrayofstring); err_ != nil {
-		return fmt.Errorf("verify Monster.testarrayofstring: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := v_.CheckVectorOfStrings(pos_); err_ != nil {
-			return fmt.Errorf("verify Monster.testarrayofstring: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestarrayoftables); err_ != nil {
-		return fmt.Errorf("verify Monster.testarrayoftables: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := v_.CheckVectorOfTables(pos_, verifyMonster); err_ != nil {
-			return fmt.Errorf("verify Monster.testarrayoftables: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterEnemy); err_ != nil {
-		return fmt.Errorf("verify Monster.enemy: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := verifyMonster(v_, pos_); err_ != nil {
-			return fmt.Errorf("verify Monster.enemy: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestnestedflatbuffer); err_ != nil {
-		return fmt.Errorf("verify Monster.testnestedflatbuffer: %w", err_)
-	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeByte); err_ != nil {
-			return fmt.Errorf("verify Monster.testnestedflatbuffer: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestempty); err_ != nil {
-		return fmt.Errorf("verify Monster.testempty: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := verifyStat(v_, pos_); err_ != nil {
-			return fmt.Errorf("verify Monster.testempty: %w", err_)
-		}
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTestbool, flatbuffers.SizeBool); err_ != nil {
-		return fmt.Errorf("verify Monster.testbool: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTesthashs32Fnv1, flatbuffers.SizeInt32); err_ != nil {
-		return fmt.Errorf("verify Monster.testhashs32_fnv1: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTesthashu32Fnv1, flatbuffers.SizeUint32); err_ != nil {
-		return fmt.Errorf("verify Monster.testhashu32_fnv1: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTesthashs64Fnv1, flatbuffers.SizeInt64); err_ != nil {
-		return fmt.Errorf("verify Monster.testhashs64_fnv1: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTesthashu64Fnv1, flatbuffers.SizeUint64); err_ != nil {
-		return fmt.Errorf("verify Monster.testhashu64_fnv1: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTesthashs32Fnv1a, flatbuffers.SizeInt32); err_ != nil {
-		return fmt.Errorf("verify Monster.testhashs32_fnv1a: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTesthashu32Fnv1a, flatbuffers.SizeUint32); err_ != nil {
-		return fmt.Errorf("verify Monster.testhashu32_fnv1a: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTesthashs64Fnv1a, flatbuffers.SizeInt64); err_ != nil {
-		return fmt.Errorf("verify Monster.testhashs64_fnv1a: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTesthashu64Fnv1a, flatbuffers.SizeUint64); err_ != nil {
-		return fmt.Errorf("verify Monster.testhashu64_fnv1a: %w", err_)
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestarrayofbools); err_ != nil {
-		return fmt.Errorf("verify Monster.testarrayofbools: %w", err_)
-	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeBool); err_ != nil {
-			return fmt.Errorf("verify Monster.testarrayofbools: %w", err_)
-		}
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTestf, flatbuffers.SizeFloat32); err_ != nil {
-		return fmt.Errorf("verify Monster.testf: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTestf2, flatbuffers.SizeFloat32); err_ != nil {
-		return fmt.Errorf("verify Monster.testf2: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTestf3, flatbuffers.SizeFloat32); err_ != nil {
-		return fmt.Errorf("verify Monster.testf3: %w", err_)
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestarrayofstring2); err_ != nil {
-		return fmt.Errorf("verify Monster.testarrayofstring2: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := v_.CheckVectorOfStrings(pos_); err_ != nil {
-			return fmt.Errorf("verify Monster.testarrayofstring2: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestarrayofsortedstruct); err_ != nil {
-		return fmt.Errorf("verify Monster.testarrayofsortedstruct: %w", err_)
-	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, elemSizeMonsterTestarrayofsortedstruct); err_ != nil {
-			return fmt.Errorf("verify Monster.testarrayofsortedstruct: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterFlex); err_ != nil {
-		return fmt.Errorf("verify Monster.flex: %w", err_)
-	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeByte); err_ != nil {
-			return fmt.Errorf("verify Monster.flex: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTest5); err_ != nil {
-		return fmt.Errorf("verify Monster.test5: %w", err_)
-	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, elemSizeMonsterTest5); err_ != nil {
-			return fmt.Errorf("verify Monster.test5: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfLongs); err_ != nil {
-		return fmt.Errorf("verify Monster.vector_of_longs: %w", err_)
-	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeInt64); err_ != nil {
-			return fmt.Errorf("verify Monster.vector_of_longs: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfDoubles); err_ != nil {
-		return fmt.Errorf("verify Monster.vector_of_doubles: %w", err_)
-	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeFloat64); err_ != nil {
-			return fmt.Errorf("verify Monster.vector_of_doubles: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterParentNamespaceTest); err_ != nil {
-		return fmt.Errorf("verify Monster.parent_namespace_test: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := MyGame.VerifyInParentNamespace(v_, pos_); err_ != nil {
-			return fmt.Errorf("verify Monster.parent_namespace_test: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfReferrables); err_ != nil {
-		return fmt.Errorf("verify Monster.vector_of_referrables: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := v_.CheckVectorOfTables(pos_, verifyReferrable); err_ != nil {
-			return fmt.Errorf("verify Monster.vector_of_referrables: %w", err_)
-		}
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterSingleWeakReference, flatbuffers.SizeUint64); err_ != nil {
-		return fmt.Errorf("verify Monster.single_weak_reference: %w", err_)
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfWeakReferences); err_ != nil {
-		return fmt.Errorf("verify Monster.vector_of_weak_references: %w", err_)
-	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeUint64); err_ != nil {
-			return fmt.Errorf("verify Monster.vector_of_weak_references: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfStrongReferrables); err_ != nil {
-		return fmt.Errorf("verify Monster.vector_of_strong_referrables: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := v_.CheckVectorOfTables(pos_, verifyReferrable); err_ != nil {
-			return fmt.Errorf("verify Monster.vector_of_strong_referrables: %w", err_)
-		}
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterCoOwningReference, flatbuffers.SizeUint64); err_ != nil {
-		return fmt.Errorf("verify Monster.co_owning_reference: %w", err_)
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfCoOwningReferences); err_ != nil {
-		return fmt.Errorf("verify Monster.vector_of_co_owning_references: %w", err_)
-	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeUint64); err_ != nil {
-			return fmt.Errorf("verify Monster.vector_of_co_owning_references: %w", err_)
-		}
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterNonOwningReference, flatbuffers.SizeUint64); err_ != nil {
-		return fmt.Errorf("verify Monster.non_owning_reference: %w", err_)
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfNonOwningReferences); err_ != nil {
-		return fmt.Errorf("verify Monster.vector_of_non_owning_references: %w", err_)
-	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeUint64); err_ != nil {
-			return fmt.Errorf("verify Monster.vector_of_non_owning_references: %w", err_)
-		}
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterAnyUniqueType, flatbuffers.SizeByte); err_ != nil {
-		return fmt.Errorf("verify Monster.any_unique_type: %w", err_)
-	}
-
-	if err_ := (Monster{}).verifyFieldAnyUnique(v_, tablePos_); err_ != nil {
+	if err_ := (Monster{}).verifyChunk18(v_, tablePos_); err_ != nil {
 		return err_
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterAnyAmbiguousType, flatbuffers.SizeByte); err_ != nil {
-		return fmt.Errorf("verify Monster.any_ambiguous_type: %w", err_)
-	}
-
-	if err_ := (Monster{}).verifyFieldAnyAmbiguous(v_, tablePos_); err_ != nil {
+	if err_ := (Monster{}).verifyChunk19(v_, tablePos_); err_ != nil {
 		return err_
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfEnums); err_ != nil {
-		return fmt.Errorf("verify Monster.vector_of_enums: %w", err_)
-	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeByte); err_ != nil {
-			return fmt.Errorf("verify Monster.vector_of_enums: %w", err_)
-		}
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterSignedEnum, flatbuffers.SizeInt8); err_ != nil {
-		return fmt.Errorf("verify Monster.signed_enum: %w", err_)
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestrequirednestedflatbuffer); err_ != nil {
-		return fmt.Errorf("verify Monster.testrequirednestedflatbuffer: %w", err_)
-	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeByte); err_ != nil {
-			return fmt.Errorf("verify Monster.testrequirednestedflatbuffer: %w", err_)
-		}
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterScalarKeySortedTables); err_ != nil {
-		return fmt.Errorf("verify Monster.scalar_key_sorted_tables: %w", err_)
-	} else if pos_ != 0 {
-		if err_ := v_.CheckVectorOfTables(pos_, verifyStat); err_ != nil {
-			return fmt.Errorf("verify Monster.scalar_key_sorted_tables: %w", err_)
-		}
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterNativeInline, structSizeMonsterNativeInline); err_ != nil {
-		return fmt.Errorf("verify Monster.native_inline: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterLongEnumNonEnumDefault, flatbuffers.SizeUint64); err_ != nil {
-		return fmt.Errorf("verify Monster.long_enum_non_enum_default: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterLongEnumNormalDefault, flatbuffers.SizeUint64); err_ != nil {
-		return fmt.Errorf("verify Monster.long_enum_normal_default: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterNanDefault, flatbuffers.SizeFloat32); err_ != nil {
-		return fmt.Errorf("verify Monster.nan_default: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterInfDefault, flatbuffers.SizeFloat32); err_ != nil {
-		return fmt.Errorf("verify Monster.inf_default: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterPositiveInfDefault, flatbuffers.SizeFloat32); err_ != nil {
-		return fmt.Errorf("verify Monster.positive_inf_default: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterInfinityDefault, flatbuffers.SizeFloat32); err_ != nil {
-		return fmt.Errorf("verify Monster.infinity_default: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterPositiveInfinityDefault, flatbuffers.SizeFloat32); err_ != nil {
-		return fmt.Errorf("verify Monster.positive_infinity_default: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterNegativeInfDefault, flatbuffers.SizeFloat32); err_ != nil {
-		return fmt.Errorf("verify Monster.negative_inf_default: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterNegativeInfinityDefault, flatbuffers.SizeFloat32); err_ != nil {
-		return fmt.Errorf("verify Monster.negative_infinity_default: %w", err_)
-	}
-
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterDoubleInfDefault, flatbuffers.SizeFloat64); err_ != nil {
-		return fmt.Errorf("verify Monster.double_inf_default: %w", err_)
 	}
 
 	return nil
@@ -1726,6 +1394,498 @@ func (Monster) verifyFieldAnyAmbiguous(v_ *flatbuffers.Verifier, tablePos_ int) 
 		if err_ := verifyMonster(v_, pos_); err_ != nil {
 			return fmt.Errorf("verify Monster.any_ambiguous: %w", err_)
 		}
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk0(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterPos, structSizeMonsterPos); err_ != nil {
+		return fmt.Errorf("verify Monster.pos: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterMana, flatbuffers.SizeInt16); err_ != nil {
+		return fmt.Errorf("verify Monster.mana: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterHp, flatbuffers.SizeInt16); err_ != nil {
+		return fmt.Errorf("verify Monster.hp: %w", err_)
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterName); err_ != nil {
+		return fmt.Errorf("verify Monster.name: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := v_.CheckString(pos_); err_ != nil {
+			return fmt.Errorf("verify Monster.name: string: %w", err_)
+		}
+	}
+
+	if err_ := v_.CheckRequiredField(tablePos_, vtMonsterName, "name"); err_ != nil {
+		return fmt.Errorf("verify Monster.name: %w", err_)
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk1(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterInventory); err_ != nil {
+		return fmt.Errorf("verify Monster.inventory: %w", err_)
+	} else if pos_ != 0 {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeByte); err_ != nil {
+			return fmt.Errorf("verify Monster.inventory: %w", err_)
+		}
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterColor, flatbuffers.SizeByte); err_ != nil {
+		return fmt.Errorf("verify Monster.color: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTestType, flatbuffers.SizeByte); err_ != nil {
+		return fmt.Errorf("verify Monster.test_type: %w", err_)
+	}
+
+	if err_ := (Monster{}).verifyFieldTest(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk2(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTest4); err_ != nil {
+		return fmt.Errorf("verify Monster.test4: %w", err_)
+	} else if pos_ != 0 {
+		if _, err_ := v_.CheckVector(pos_, elemSizeMonsterTest4); err_ != nil {
+			return fmt.Errorf("verify Monster.test4: %w", err_)
+		}
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestarrayofstring); err_ != nil {
+		return fmt.Errorf("verify Monster.testarrayofstring: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := v_.CheckVectorOfStrings(pos_); err_ != nil {
+			return fmt.Errorf("verify Monster.testarrayofstring: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk3(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestarrayoftables); err_ != nil {
+		return fmt.Errorf("verify Monster.testarrayoftables: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := v_.CheckVectorOfTables(pos_, verifyMonster); err_ != nil {
+			return fmt.Errorf("verify Monster.testarrayoftables: %w", err_)
+		}
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterEnemy); err_ != nil {
+		return fmt.Errorf("verify Monster.enemy: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := verifyMonster(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Monster.enemy: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk4(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestnestedflatbuffer); err_ != nil {
+		return fmt.Errorf("verify Monster.testnestedflatbuffer: %w", err_)
+	} else if pos_ != 0 {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeByte); err_ != nil {
+			return fmt.Errorf("verify Monster.testnestedflatbuffer: %w", err_)
+		}
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestempty); err_ != nil {
+		return fmt.Errorf("verify Monster.testempty: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := verifyStat(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Monster.testempty: %w", err_)
+		}
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTestbool, flatbuffers.SizeBool); err_ != nil {
+		return fmt.Errorf("verify Monster.testbool: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTesthashs32Fnv1, flatbuffers.SizeInt32); err_ != nil {
+		return fmt.Errorf("verify Monster.testhashs32_fnv1: %w", err_)
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk5(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTesthashu32Fnv1, flatbuffers.SizeUint32); err_ != nil {
+		return fmt.Errorf("verify Monster.testhashu32_fnv1: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTesthashs64Fnv1, flatbuffers.SizeInt64); err_ != nil {
+		return fmt.Errorf("verify Monster.testhashs64_fnv1: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTesthashu64Fnv1, flatbuffers.SizeUint64); err_ != nil {
+		return fmt.Errorf("verify Monster.testhashu64_fnv1: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTesthashs32Fnv1a, flatbuffers.SizeInt32); err_ != nil {
+		return fmt.Errorf("verify Monster.testhashs32_fnv1a: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTesthashu32Fnv1a, flatbuffers.SizeUint32); err_ != nil {
+		return fmt.Errorf("verify Monster.testhashu32_fnv1a: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTesthashs64Fnv1a, flatbuffers.SizeInt64); err_ != nil {
+		return fmt.Errorf("verify Monster.testhashs64_fnv1a: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTesthashu64Fnv1a, flatbuffers.SizeUint64); err_ != nil {
+		return fmt.Errorf("verify Monster.testhashu64_fnv1a: %w", err_)
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk6(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestarrayofbools); err_ != nil {
+		return fmt.Errorf("verify Monster.testarrayofbools: %w", err_)
+	} else if pos_ != 0 {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeBool); err_ != nil {
+			return fmt.Errorf("verify Monster.testarrayofbools: %w", err_)
+		}
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTestf, flatbuffers.SizeFloat32); err_ != nil {
+		return fmt.Errorf("verify Monster.testf: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTestf2, flatbuffers.SizeFloat32); err_ != nil {
+		return fmt.Errorf("verify Monster.testf2: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterTestf3, flatbuffers.SizeFloat32); err_ != nil {
+		return fmt.Errorf("verify Monster.testf3: %w", err_)
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk7(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestarrayofstring2); err_ != nil {
+		return fmt.Errorf("verify Monster.testarrayofstring2: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := v_.CheckVectorOfStrings(pos_); err_ != nil {
+			return fmt.Errorf("verify Monster.testarrayofstring2: %w", err_)
+		}
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestarrayofsortedstruct); err_ != nil {
+		return fmt.Errorf("verify Monster.testarrayofsortedstruct: %w", err_)
+	} else if pos_ != 0 {
+		if _, err_ := v_.CheckVector(pos_, elemSizeMonsterTestarrayofsortedstruct); err_ != nil {
+			return fmt.Errorf("verify Monster.testarrayofsortedstruct: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk8(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterFlex); err_ != nil {
+		return fmt.Errorf("verify Monster.flex: %w", err_)
+	} else if pos_ != 0 {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeByte); err_ != nil {
+			return fmt.Errorf("verify Monster.flex: %w", err_)
+		}
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTest5); err_ != nil {
+		return fmt.Errorf("verify Monster.test5: %w", err_)
+	} else if pos_ != 0 {
+		if _, err_ := v_.CheckVector(pos_, elemSizeMonsterTest5); err_ != nil {
+			return fmt.Errorf("verify Monster.test5: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk9(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfLongs); err_ != nil {
+		return fmt.Errorf("verify Monster.vector_of_longs: %w", err_)
+	} else if pos_ != 0 {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeInt64); err_ != nil {
+			return fmt.Errorf("verify Monster.vector_of_longs: %w", err_)
+		}
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfDoubles); err_ != nil {
+		return fmt.Errorf("verify Monster.vector_of_doubles: %w", err_)
+	} else if pos_ != 0 {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeFloat64); err_ != nil {
+			return fmt.Errorf("verify Monster.vector_of_doubles: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk10(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterParentNamespaceTest); err_ != nil {
+		return fmt.Errorf("verify Monster.parent_namespace_test: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := MyGame.VerifyInParentNamespace(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Monster.parent_namespace_test: %w", err_)
+		}
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfReferrables); err_ != nil {
+		return fmt.Errorf("verify Monster.vector_of_referrables: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := v_.CheckVectorOfTables(pos_, verifyReferrable); err_ != nil {
+			return fmt.Errorf("verify Monster.vector_of_referrables: %w", err_)
+		}
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterSingleWeakReference, flatbuffers.SizeUint64); err_ != nil {
+		return fmt.Errorf("verify Monster.single_weak_reference: %w", err_)
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk11(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfWeakReferences); err_ != nil {
+		return fmt.Errorf("verify Monster.vector_of_weak_references: %w", err_)
+	} else if pos_ != 0 {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeUint64); err_ != nil {
+			return fmt.Errorf("verify Monster.vector_of_weak_references: %w", err_)
+		}
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfStrongReferrables); err_ != nil {
+		return fmt.Errorf("verify Monster.vector_of_strong_referrables: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := v_.CheckVectorOfTables(pos_, verifyReferrable); err_ != nil {
+			return fmt.Errorf("verify Monster.vector_of_strong_referrables: %w", err_)
+		}
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterCoOwningReference, flatbuffers.SizeUint64); err_ != nil {
+		return fmt.Errorf("verify Monster.co_owning_reference: %w", err_)
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk12(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfCoOwningReferences); err_ != nil {
+		return fmt.Errorf("verify Monster.vector_of_co_owning_references: %w", err_)
+	} else if pos_ != 0 {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeUint64); err_ != nil {
+			return fmt.Errorf("verify Monster.vector_of_co_owning_references: %w", err_)
+		}
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterNonOwningReference, flatbuffers.SizeUint64); err_ != nil {
+		return fmt.Errorf("verify Monster.non_owning_reference: %w", err_)
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfNonOwningReferences); err_ != nil {
+		return fmt.Errorf("verify Monster.vector_of_non_owning_references: %w", err_)
+	} else if pos_ != 0 {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeUint64); err_ != nil {
+			return fmt.Errorf("verify Monster.vector_of_non_owning_references: %w", err_)
+		}
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterAnyUniqueType, flatbuffers.SizeByte); err_ != nil {
+		return fmt.Errorf("verify Monster.any_unique_type: %w", err_)
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk13(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := (Monster{}).verifyFieldAnyUnique(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterAnyAmbiguousType, flatbuffers.SizeByte); err_ != nil {
+		return fmt.Errorf("verify Monster.any_ambiguous_type: %w", err_)
+	}
+
+	if err_ := (Monster{}).verifyFieldAnyAmbiguous(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfEnums); err_ != nil {
+		return fmt.Errorf("verify Monster.vector_of_enums: %w", err_)
+	} else if pos_ != 0 {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeByte); err_ != nil {
+			return fmt.Errorf("verify Monster.vector_of_enums: %w", err_)
+		}
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterSignedEnum, flatbuffers.SizeInt8); err_ != nil {
+		return fmt.Errorf("verify Monster.signed_enum: %w", err_)
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk14(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestrequirednestedflatbuffer); err_ != nil {
+		return fmt.Errorf("verify Monster.testrequirednestedflatbuffer: %w", err_)
+	} else if pos_ != 0 {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeByte); err_ != nil {
+			return fmt.Errorf("verify Monster.testrequirednestedflatbuffer: %w", err_)
+		}
+	}
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterScalarKeySortedTables); err_ != nil {
+		return fmt.Errorf("verify Monster.scalar_key_sorted_tables: %w", err_)
+	} else if pos_ != 0 {
+		if err_ := v_.CheckVectorOfTables(pos_, verifyStat); err_ != nil {
+			return fmt.Errorf("verify Monster.scalar_key_sorted_tables: %w", err_)
+		}
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterNativeInline, structSizeMonsterNativeInline); err_ != nil {
+		return fmt.Errorf("verify Monster.native_inline: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterLongEnumNonEnumDefault, flatbuffers.SizeUint64); err_ != nil {
+		return fmt.Errorf("verify Monster.long_enum_non_enum_default: %w", err_)
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk15(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterLongEnumNormalDefault, flatbuffers.SizeUint64); err_ != nil {
+		return fmt.Errorf("verify Monster.long_enum_normal_default: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterNanDefault, flatbuffers.SizeFloat32); err_ != nil {
+		return fmt.Errorf("verify Monster.nan_default: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterInfDefault, flatbuffers.SizeFloat32); err_ != nil {
+		return fmt.Errorf("verify Monster.inf_default: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterPositiveInfDefault, flatbuffers.SizeFloat32); err_ != nil {
+		return fmt.Errorf("verify Monster.positive_inf_default: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterInfinityDefault, flatbuffers.SizeFloat32); err_ != nil {
+		return fmt.Errorf("verify Monster.infinity_default: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterPositiveInfinityDefault, flatbuffers.SizeFloat32); err_ != nil {
+		return fmt.Errorf("verify Monster.positive_infinity_default: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterNegativeInfDefault, flatbuffers.SizeFloat32); err_ != nil {
+		return fmt.Errorf("verify Monster.negative_inf_default: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterNegativeInfinityDefault, flatbuffers.SizeFloat32); err_ != nil {
+		return fmt.Errorf("verify Monster.negative_infinity_default: %w", err_)
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk16(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterDoubleInfDefault, flatbuffers.SizeFloat64); err_ != nil {
+		return fmt.Errorf("verify Monster.double_inf_default: %w", err_)
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk17(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := (Monster{}).verifyChunk0(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Monster{}).verifyChunk1(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Monster{}).verifyChunk2(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Monster{}).verifyChunk3(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Monster{}).verifyChunk4(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Monster{}).verifyChunk5(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Monster{}).verifyChunk6(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Monster{}).verifyChunk7(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk18(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := (Monster{}).verifyChunk8(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Monster{}).verifyChunk9(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Monster{}).verifyChunk10(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Monster{}).verifyChunk11(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Monster{}).verifyChunk12(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Monster{}).verifyChunk13(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Monster{}).verifyChunk14(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Monster{}).verifyChunk15(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (Monster) verifyChunk19(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := (Monster{}).verifyChunk16(v_, tablePos_); err_ != nil {
+		return err_
 	}
 
 	return nil
