@@ -1,8 +1,16 @@
 package flatbuffers
 
 import (
+	"errors"
 	"fmt"
 	"math"
+)
+
+// The tails of the DiffBuffers errors. Each is wrapped with %w so that the full
+// message keeps its wording and the cause can be matched with errors.Is.
+var (
+	errDiffNotInSchema = errors.New("not found in schema")
+	errDiffTooShort    = errors.New("too short")
 )
 
 // DeltaKind indicates the type of change detected between two FlatBuffer
@@ -71,15 +79,15 @@ type FieldDelta struct {
 func DiffBuffers(schema *ReflectionSchema, typeName string, bufA, bufB []byte) ([]FieldDelta, error) {
 	obj := schema.ObjectByName(typeName)
 	if obj == nil {
-		return nil, fmt.Errorf("flatbuffers: type %q not found in schema", typeName)
+		return nil, fmt.Errorf("flatbuffers: type %q %w", typeName, errDiffNotInSchema)
 	}
 
 	if len(bufA) < SizeUOffsetT {
-		return nil, fmt.Errorf("flatbuffers: bufA too short (%d bytes)", len(bufA))
+		return nil, fmt.Errorf("flatbuffers: bufA %w (%d bytes)", errDiffTooShort, len(bufA))
 	}
 
 	if len(bufB) < SizeUOffsetT {
-		return nil, fmt.Errorf("flatbuffers: bufB too short (%d bytes)", len(bufB))
+		return nil, fmt.Errorf("flatbuffers: bufB %w (%d bytes)", errDiffTooShort, len(bufB))
 	}
 
 	rootPosA := int(GetUOffsetT(bufA))
@@ -104,17 +112,12 @@ func diffTable(
 	deltas *[]FieldDelta,
 ) {
 	for _, field := range obj.Fields() {
-		fieldName := field.Name()
-
-		path := fieldName
-		if prefix != "" {
-			path = prefix + "." + fieldName
-		}
-
 		ft := field.Type()
 		if ft == nil {
 			continue
 		}
+
+		path := joinPath(prefix, field.Name())
 
 		switch ft.BaseType() {
 		case ReflectionBaseTypeBool:
@@ -155,6 +158,75 @@ func fieldAbsent(buf []byte, tablePos int, field *ReflectionField) bool {
 	return resolveVtableEntry(buf, tablePos, field.Offset()) == 0
 }
 
+// scalarKind says how diffScalarField reads and compares one kind of scalar
+// field: the reader, the schema default, and whether two values are the same.
+type scalarKind[T any] struct {
+	read       func(buf []byte, tablePos int, field *ReflectionField) (T, error)
+	defaultVal T
+	same       func(a, b T) bool
+}
+
+// nonDefault reads the field from buf and returns its value together with
+// whether it was readable and differs from the schema default.
+func (k scalarKind[T]) nonDefault(buf []byte, tablePos int, field *ReflectionField) (T, bool) {
+	val, err := k.read(buf, tablePos, field)
+
+	return val, err == nil && !k.same(val, k.defaultVal)
+}
+
+// changed reads the field from both buffers and returns both values together
+// with whether both were readable and differ.
+func (k scalarKind[T]) changed(
+	bufA []byte, tablePosA int,
+	bufB []byte, tablePosB int,
+	field *ReflectionField,
+) (valA, valB T, differ bool) {
+	valA, errA := k.read(bufA, tablePosA, field)
+	valB, errB := k.read(bufB, tablePosB, field)
+
+	return valA, valB, errA == nil && errB == nil && !k.same(valA, valB)
+}
+
+// diffScalarField compares a scalar field between bufA and bufB. A field that
+// is absent on one side is reported only when the other side differs from the
+// schema default. A field that cannot be read is skipped.
+func diffScalarField[T any](
+	bufA []byte, tablePosA int,
+	bufB []byte, tablePosB int,
+	field *ReflectionField,
+	path string,
+	deltas *[]FieldDelta,
+	kind scalarKind[T],
+) {
+	absentA := fieldAbsent(bufA, tablePosA, field)
+	absentB := fieldAbsent(bufB, tablePosB, field)
+
+	switch {
+	case absentA && absentB:
+		return
+	case absentA:
+		if val, ok := kind.nonDefault(bufB, tablePosB, field); ok {
+			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaAdded, OldValue: nil, NewValue: val})
+		}
+	case absentB:
+		if val, ok := kind.nonDefault(bufA, tablePosA, field); ok {
+			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaRemoved, OldValue: val, NewValue: nil})
+		}
+	default:
+		if valA, valB, differ := kind.changed(bufA, tablePosA, bufB, tablePosB, field); differ {
+			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
+		}
+	}
+}
+
+// sameComparable reports whether two comparable values are equal.
+func sameComparable[T comparable](a, b T) bool { return a == b }
+
+// sameFloat reports whether two floats are equal, treating NaN as equal to NaN
+// (both are "not a number", so an uninitialised float field that is NaN in both
+// buffers is not a difference).
+func sameFloat(a, b float64) bool { return a == b || (math.IsNaN(a) && math.IsNaN(b)) }
+
 // diffBoolField compares a bool field between bufA and bufB.
 func diffBoolField(
 	bufA []byte, tablePosA int,
@@ -163,43 +235,9 @@ func diffBoolField(
 	path string,
 	deltas *[]FieldDelta,
 ) {
-	absentA := fieldAbsent(bufA, tablePosA, field)
-	absentB := fieldAbsent(bufB, tablePosB, field)
-	defaultVal := field.DefaultInteger() != 0
-
-	switch {
-	case absentA && absentB:
-		return
-	case absentA && !absentB:
-		valB, err := GetFieldBool(bufB, tablePosB, field)
-		if err != nil {
-			return
-		}
-
-		if valB != defaultVal {
-			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaAdded, OldValue: nil, NewValue: valB})
-		}
-	case !absentA && absentB:
-		valA, err := GetFieldBool(bufA, tablePosA, field)
-		if err != nil {
-			return
-		}
-
-		if valA != defaultVal {
-			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaRemoved, OldValue: valA, NewValue: nil})
-		}
-	default:
-		valA, errA := GetFieldBool(bufA, tablePosA, field)
-
-		valB, errB := GetFieldBool(bufB, tablePosB, field)
-		if errA != nil || errB != nil {
-			return
-		}
-
-		if valA != valB {
-			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-		}
-	}
+	diffScalarField(bufA, tablePosA, bufB, tablePosB, field, path, deltas, scalarKind[bool]{
+		read: GetFieldBool, defaultVal: field.DefaultInteger() != 0, same: sameComparable[bool],
+	})
 }
 
 // diffIntField compares an integer field between bufA and bufB.
@@ -210,48 +248,12 @@ func diffIntField(
 	path string,
 	deltas *[]FieldDelta,
 ) {
-	absentA := fieldAbsent(bufA, tablePosA, field)
-	absentB := fieldAbsent(bufB, tablePosB, field)
-	defaultVal := field.DefaultInteger()
-
-	switch {
-	case absentA && absentB:
-		return
-	case absentA && !absentB:
-		valB, err := GetFieldInt(bufB, tablePosB, field)
-		if err != nil {
-			return
-		}
-
-		if valB != defaultVal {
-			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaAdded, OldValue: nil, NewValue: valB})
-		}
-	case !absentA && absentB:
-		valA, err := GetFieldInt(bufA, tablePosA, field)
-		if err != nil {
-			return
-		}
-
-		if valA != defaultVal {
-			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaRemoved, OldValue: valA, NewValue: nil})
-		}
-	default:
-		valA, errA := GetFieldInt(bufA, tablePosA, field)
-
-		valB, errB := GetFieldInt(bufB, tablePosB, field)
-		if errA != nil || errB != nil {
-			return
-		}
-
-		if valA != valB {
-			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-		}
-	}
+	diffScalarField(bufA, tablePosA, bufB, tablePosB, field, path, deltas, scalarKind[int64]{
+		read: GetFieldInt, defaultVal: field.DefaultInteger(), same: sameComparable[int64],
+	})
 }
 
 // diffFloatField compares a float/double field between bufA and bufB.
-// NaN values compare as equal to suppress false positives from uninitialized
-// float fields that are NaN in both buffers.
 func diffFloatField(
 	bufA []byte, tablePosA int,
 	bufB []byte, tablePosB int,
@@ -259,43 +261,9 @@ func diffFloatField(
 	path string,
 	deltas *[]FieldDelta,
 ) {
-	absentA := fieldAbsent(bufA, tablePosA, field)
-	absentB := fieldAbsent(bufB, tablePosB, field)
-	defaultVal := field.DefaultReal()
-
-	switch {
-	case absentA && absentB:
-		return
-	case absentA && !absentB:
-		valB, err := GetFieldFloat(bufB, tablePosB, field)
-		if err != nil {
-			return
-		}
-
-		if valB != defaultVal && !(math.IsNaN(valB) && math.IsNaN(defaultVal)) {
-			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaAdded, OldValue: nil, NewValue: valB})
-		}
-	case !absentA && absentB:
-		valA, err := GetFieldFloat(bufA, tablePosA, field)
-		if err != nil {
-			return
-		}
-
-		if valA != defaultVal && !(math.IsNaN(valA) && math.IsNaN(defaultVal)) {
-			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaRemoved, OldValue: valA, NewValue: nil})
-		}
-	default:
-		valA, errA := GetFieldFloat(bufA, tablePosA, field)
-
-		valB, errB := GetFieldFloat(bufB, tablePosB, field)
-		if errA != nil || errB != nil {
-			return
-		}
-		// Treat NaN == NaN as equal (both are "not a number" — semantically same).
-		if valA != valB && !(math.IsNaN(valA) && math.IsNaN(valB)) {
-			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-		}
-	}
+	diffScalarField(bufA, tablePosA, bufB, tablePosB, field, path, deltas, scalarKind[float64]{
+		read: GetFieldFloat, defaultVal: field.DefaultReal(), same: sameFloat,
+	})
 }
 
 // diffStringField compares a string field between bufA and bufB.
@@ -306,42 +274,9 @@ func diffStringField(
 	path string,
 	deltas *[]FieldDelta,
 ) {
-	absentA := fieldAbsent(bufA, tablePosA, field)
-	absentB := fieldAbsent(bufB, tablePosB, field)
-
-	switch {
-	case absentA && absentB:
-		return
-	case absentA && !absentB:
-		valB, err := GetFieldString(bufB, tablePosB, field)
-		if err != nil {
-			return
-		}
-
-		if valB != "" {
-			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaAdded, OldValue: nil, NewValue: valB})
-		}
-	case !absentA && absentB:
-		valA, err := GetFieldString(bufA, tablePosA, field)
-		if err != nil {
-			return
-		}
-
-		if valA != "" {
-			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaRemoved, OldValue: valA, NewValue: nil})
-		}
-	default:
-		valA, errA := GetFieldString(bufA, tablePosA, field)
-
-		valB, errB := GetFieldString(bufB, tablePosB, field)
-		if errA != nil || errB != nil {
-			return
-		}
-
-		if valA != valB {
-			*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-		}
-	}
+	diffScalarField(bufA, tablePosA, bufB, tablePosB, field, path, deltas, scalarKind[string]{
+		read: GetFieldString, defaultVal: "", same: sameComparable[string],
+	})
 }
 
 // diffObjField handles a nested table/struct field.  For structs, the field
@@ -356,79 +291,151 @@ func diffObjField(
 	path string,
 	deltas *[]FieldDelta,
 ) {
-	idx := ft.Index()
-	if idx < 0 {
+	nested := nestedObject(schema, ft)
+	if nested == nil {
 		return
 	}
-
-	objects := schema.Objects()
-	if int(idx) >= len(objects) {
-		return
-	}
-
-	nested := objects[idx]
 
 	absentA := fieldAbsent(bufA, tablePosA, field)
 	absentB := fieldAbsent(bufB, tablePosB, field)
 
-	if absentA && absentB {
+	switch {
+	case absentA && absentB:
 		return
-	}
-
-	if nested.IsStruct() {
+	case absentA || absentB:
+		// Only one side has the field: report the whole object as added or
+		// removed rather than enumerating its fields.
+		appendPresence(deltas, path, absentA, objectMarker(nested))
+	case nested.IsStruct():
 		// Structs are inline; the vtable entry is a direct byte offset from tablePos.
-		if absentA || absentB {
-			// Treat absent struct as all-zero; produce deltas for each scalar field.
-			// For simplicity, mark the whole object as added/removed rather than
-			// enumerating individual fields when only one side is present.
-			if absentA {
-				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaAdded, OldValue: nil, NewValue: "<struct>"})
-			} else {
-				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaRemoved, OldValue: "<struct>", NewValue: nil})
-			}
-
-			return
-		}
-		// Both present: compare inline struct fields.
 		absA := int(resolveVtableEntry(bufA, tablePosA, field.Offset()))
 		absB := int(resolveVtableEntry(bufB, tablePosB, field.Offset()))
 		diffStructInline(bufA, absA, bufB, absB, nested, path, deltas)
+	default:
+		childPosA, okA := childTablePos(bufA, tablePosA, field)
+		childPosB, okB := childTablePos(bufB, tablePosB, field)
 
-		return
+		if okA && okB {
+			diffTable(bufA, childPosA, bufB, childPosB, nested, schema, path, deltas)
+		}
+	}
+}
+
+// nestedObject returns the schema object a table-typed or vector-of-table
+// field refers to, or nil when the index is outside the schema.
+func nestedObject(schema *ReflectionSchema, ft *ReflectionType) *ReflectionObject {
+	idx := ft.Index()
+	if idx < 0 {
+		return nil
 	}
 
-	// Table: follow the UOffset.
+	objects := schema.Objects()
+	if int(idx) >= len(objects) {
+		return nil
+	}
+
+	return objects[idx]
+}
+
+// childTablePos follows the UOffset stored at the field's slot in the table at
+// tablePos and returns the absolute position of the child table, or false when
+// the slot or the child lies outside buf.
+func childTablePos(buf []byte, tablePos int, field *ReflectionField) (int, bool) {
+	abs := resolveVtableEntry(buf, tablePos, field.Offset())
+	if int(abs)+SizeUOffsetT > len(buf) {
+		return 0, false
+	}
+
+	pos := int(abs + GetUOffsetT(buf[abs:]))
+
+	return pos, pos >= 0 && pos < len(buf)
+}
+
+// objectMarker is the placeholder value reported for a whole nested object.
+func objectMarker(obj *ReflectionObject) string {
+	if obj.IsStruct() {
+		return "<struct>"
+	}
+
+	return "<table>"
+}
+
+// appendPresence records that a whole nested value exists only on one side:
+// added when it is absent from bufA, removed when it is absent from bufB.
+func appendPresence(deltas *[]FieldDelta, path string, absentA bool, marker string) {
 	if absentA {
-		*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaAdded, OldValue: nil, NewValue: "<table>"})
+		*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaAdded, OldValue: nil, NewValue: marker})
 		return
 	}
 
-	if absentB {
-		*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaRemoved, OldValue: "<table>", NewValue: nil})
+	*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaRemoved, OldValue: marker, NewValue: nil})
+}
+
+// joinPath returns the dot-separated path of name below prefix.
+func joinPath(prefix, name string) string {
+	if prefix == "" {
+		return name
+	}
+
+	return prefix + "." + name
+}
+
+// scalarCodec reads one fixed-size scalar the way the diff reports it: bool as
+// bool, every integer widened to int64, every float widened to float64.
+type scalarCodec struct {
+	size   int
+	decode func(b []byte) any
+}
+
+// scalarCodecs lists the inline scalar types that struct fields and vector
+// elements are compared as. Other base types (unions, nested structs, arrays,
+// strings) are handled elsewhere or not compared.
+var scalarCodecs = map[ReflectionBaseType]scalarCodec{
+	ReflectionBaseTypeBool:   {SizeBool, func(b []byte) any { return GetBool(b) }},
+	ReflectionBaseTypeByte:   {SizeInt8, func(b []byte) any { return int64(GetInt8(b)) }},
+	ReflectionBaseTypeUByte:  {SizeUint8, func(b []byte) any { return int64(GetUint8(b)) }},
+	ReflectionBaseTypeShort:  {SizeInt16, func(b []byte) any { return int64(GetInt16(b)) }},
+	ReflectionBaseTypeUShort: {SizeUint16, func(b []byte) any { return int64(GetUint16(b)) }},
+	ReflectionBaseTypeInt:    {SizeInt32, func(b []byte) any { return int64(GetInt32(b)) }},
+	ReflectionBaseTypeUInt:   {SizeUint32, func(b []byte) any { return int64(GetUint32(b)) }},
+	ReflectionBaseTypeLong:   {SizeInt64, func(b []byte) any { return GetInt64(b) }},
+	ReflectionBaseTypeULong:  {SizeUint64, func(b []byte) any { return int64(GetUint64(b)) }},
+	ReflectionBaseTypeFloat:  {SizeFloat32, func(b []byte) any { return float64(GetFloat32(b)) }},
+	ReflectionBaseTypeDouble: {SizeFloat64, func(b []byte) any { return GetFloat64(b) }},
+}
+
+// scalarEqual reports whether two decoded scalars are the same value; NaN
+// compares equal to NaN.
+func scalarEqual(a, b any) bool {
+	if fa, isFloat := a.(float64); isFloat {
+		fb, bothFloat := b.(float64)
+
+		return bothFloat && sameFloat(fa, fb)
+	}
+
+	return a == b
+}
+
+// diffInlineScalar compares the scalar at posA in bufA with the one at posB in
+// bufB, appending a DeltaChanged when they differ. A scalar that does not fit in
+// its buffer is skipped.
+func diffInlineScalar(
+	bufA []byte, posA int,
+	bufB []byte, posB int,
+	codec scalarCodec,
+	path string,
+	deltas *[]FieldDelta,
+) {
+	if posA+codec.size > len(bufA) || posB+codec.size > len(bufB) {
 		return
 	}
 
-	// Resolve the child table positions by following the UOffset stored at absA/absB.
-	absA := resolveVtableEntry(bufA, tablePosA, field.Offset())
-	if int(absA)+SizeUOffsetT > len(bufA) {
-		return
+	valA := codec.decode(bufA[posA:])
+
+	valB := codec.decode(bufB[posB:])
+	if !scalarEqual(valA, valB) {
+		*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
 	}
-
-	childPosA := int(UOffsetT(absA) + GetUOffsetT(bufA[absA:]))
-
-	absB := resolveVtableEntry(bufB, tablePosB, field.Offset())
-	if int(absB)+SizeUOffsetT > len(bufB) {
-		return
-	}
-
-	childPosB := int(UOffsetT(absB) + GetUOffsetT(bufB[absB:]))
-
-	// Bounds-check child positions before recursing.
-	if childPosA < 0 || childPosA >= len(bufA) || childPosB < 0 || childPosB >= len(bufB) {
-		return
-	}
-
-	diffTable(bufA, childPosA, bufB, childPosB, nested, schema, path, deltas)
 }
 
 // diffStructInline compares two inline (non-table) structs field-by-field.
@@ -454,150 +461,49 @@ func diffStructInline(
 	// struct start (no vtable indirection for structs).
 	for _, field := range obj.Fields() {
 		ft := field.Type()
-		if ft == nil {
-			continue
-		}
-
 		fieldOffset := int(field.Offset())
-		if fieldOffset == 0 {
+
+		if ft == nil || fieldOffset == 0 {
 			continue
 		}
 
-		fieldName := field.Name()
-
-		path := fieldName
-		if prefix != "" {
-			path = prefix + "." + fieldName
-		}
-
-		absA := posA + fieldOffset
-		absB := posB + fieldOffset
-
-		switch ft.BaseType() {
-		case ReflectionBaseTypeBool:
-			if absA >= len(bufA) || absB >= len(bufB) {
-				continue
-			}
-
-			valA := GetBool(bufA[absA:])
-
-			valB := GetBool(bufB[absB:])
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-			}
-		case ReflectionBaseTypeByte:
-			if absA >= len(bufA) || absB >= len(bufB) {
-				continue
-			}
-
-			valA := GetInt8(bufA[absA:])
-
-			valB := GetInt8(bufB[absB:])
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: int64(valA), NewValue: int64(valB)})
-			}
-		case ReflectionBaseTypeUByte:
-			if absA >= len(bufA) || absB >= len(bufB) {
-				continue
-			}
-
-			valA := GetUint8(bufA[absA:])
-
-			valB := GetUint8(bufB[absB:])
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: int64(valA), NewValue: int64(valB)})
-			}
-		case ReflectionBaseTypeShort:
-			if absA+SizeInt16 > len(bufA) || absB+SizeInt16 > len(bufB) {
-				continue
-			}
-
-			valA := GetInt16(bufA[absA:])
-
-			valB := GetInt16(bufB[absB:])
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: int64(valA), NewValue: int64(valB)})
-			}
-		case ReflectionBaseTypeUShort:
-			if absA+SizeUint16 > len(bufA) || absB+SizeUint16 > len(bufB) {
-				continue
-			}
-
-			valA := GetUint16(bufA[absA:])
-
-			valB := GetUint16(bufB[absB:])
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: int64(valA), NewValue: int64(valB)})
-			}
-		case ReflectionBaseTypeInt:
-			if absA+SizeInt32 > len(bufA) || absB+SizeInt32 > len(bufB) {
-				continue
-			}
-
-			valA := GetInt32(bufA[absA:])
-
-			valB := GetInt32(bufB[absB:])
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: int64(valA), NewValue: int64(valB)})
-			}
-		case ReflectionBaseTypeUInt:
-			if absA+SizeUint32 > len(bufA) || absB+SizeUint32 > len(bufB) {
-				continue
-			}
-
-			valA := GetUint32(bufA[absA:])
-
-			valB := GetUint32(bufB[absB:])
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: int64(valA), NewValue: int64(valB)})
-			}
-		case ReflectionBaseTypeLong:
-			if absA+SizeInt64 > len(bufA) || absB+SizeInt64 > len(bufB) {
-				continue
-			}
-
-			valA := GetInt64(bufA[absA:])
-
-			valB := GetInt64(bufB[absB:])
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-			}
-		case ReflectionBaseTypeULong:
-			if absA+SizeUint64 > len(bufA) || absB+SizeUint64 > len(bufB) {
-				continue
-			}
-
-			valA := GetUint64(bufA[absA:])
-
-			valB := GetUint64(bufB[absB:])
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: int64(valA), NewValue: int64(valB)})
-			}
-		case ReflectionBaseTypeFloat:
-			if absA+SizeFloat32 > len(bufA) || absB+SizeFloat32 > len(bufB) {
-				continue
-			}
-
-			valA := GetFloat32(bufA[absA:])
-			valB := GetFloat32(bufB[absB:])
-
-			fa, fb := float64(valA), float64(valB)
-			if fa != fb && !(math.IsNaN(fa) && math.IsNaN(fb)) {
-				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: fa, NewValue: fb})
-			}
-		case ReflectionBaseTypeDouble:
-			if absA+SizeFloat64 > len(bufA) || absB+SizeFloat64 > len(bufB) {
-				continue
-			}
-
-			valA := GetFloat64(bufA[absA:])
-
-			valB := GetFloat64(bufB[absB:])
-			if valA != valB && !(math.IsNaN(valA) && math.IsNaN(valB)) {
-				*deltas = append(*deltas, FieldDelta{Path: path, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-			}
+		if codec, ok := scalarCodecs[ft.BaseType()]; ok {
+			diffInlineScalar(
+				bufA, posA+fieldOffset, bufB, posB+fieldOffset,
+				codec, joinPath(prefix, field.Name()), deltas,
+			)
 		}
 	}
+}
+
+// vectorSpan is where a vector's elements start in a buffer and how many there are.
+type vectorSpan struct {
+	count int
+	data  int
+}
+
+// readVectorSpan reads the vector stored in the field of the table at tablePos.
+// An absent field is an empty vector. It returns false when the vector header
+// lies outside buf.
+func readVectorSpan(buf []byte, tablePos int, field *ReflectionField) (vectorSpan, bool) {
+	abs := resolveVtableEntry(buf, tablePos, field.Offset())
+	if abs == 0 {
+		return vectorSpan{}, true
+	}
+	// abs points to a UOffset that leads to the vector header.
+	if int(abs)+SizeUOffsetT > len(buf) {
+		return vectorSpan{}, false
+	}
+
+	vecBase := abs + GetUOffsetT(buf[abs:])
+	if int(vecBase)+SizeUOffsetT > len(buf) {
+		return vectorSpan{}, false
+	}
+
+	return vectorSpan{
+		count: int(GetUOffsetT(buf[vecBase:])),
+		data:  int(vecBase) + SizeUOffsetT,
+	}, true
 }
 
 // diffVectorField compares a vector field between bufA and bufB.
@@ -612,265 +518,99 @@ func diffVectorField(
 	path string,
 	deltas *[]FieldDelta,
 ) {
-	absentA := fieldAbsent(bufA, tablePosA, field)
-	absentB := fieldAbsent(bufB, tablePosB, field)
+	spanA, okA := readVectorSpan(bufA, tablePosA, field)
+	spanB, okB := readVectorSpan(bufB, tablePosB, field)
 
-	// Helper to read vector length and data start from buf at tablePos.
-	// Returns (length, dataStart, ok).
-	readVecMeta := func(buf []byte, tablePos int) (int, UOffsetT, bool) {
-		abs := resolveVtableEntry(buf, tablePos, field.Offset())
-		if abs == 0 {
-			return 0, 0, true // absent == empty vector
-		}
-		// abs points to a UOffset that leads to the vector header.
-		if int(abs)+SizeUOffsetT > len(buf) {
-			return 0, 0, false
-		}
-
-		vecBase := UOffsetT(abs) + GetUOffsetT(buf[abs:])
-		if int(vecBase)+SizeUOffsetT > len(buf) {
-			return 0, 0, false
-		}
-
-		count := int(GetUOffsetT(buf[vecBase:]))
-		dataStart := vecBase + UOffsetT(SizeUOffsetT)
-
-		return count, dataStart, true
+	if !okA || !okB {
+		return
 	}
 
-	var (
-		lenA, lenB   int
-		dataA, dataB UOffsetT
-		ok           bool
-	)
-
-	if !absentA {
-		lenA, dataA, ok = readVecMeta(bufA, tablePosA)
-		if !ok {
-			return
-		}
-	}
-
-	if !absentB {
-		lenB, dataB, ok = readVecMeta(bufB, tablePosB)
-		if !ok {
-			return
-		}
-	}
-
-	elemType := ft.Element()
-
-	minLen := min(lenB, lenA)
+	minLen := min(spanB.count, spanA.count)
 
 	// Compare element-by-element up to min length.
 	for i := range minLen {
-		elemPath := fmt.Sprintf("%s[%d]", path, i)
-
-		switch elemType {
-		case ReflectionBaseTypeBool:
-			if int(dataA)+i >= len(bufA) || int(dataB)+i >= len(bufB) {
-				continue
-			}
-
-			valA := GetBool(bufA[dataA+UOffsetT(i):])
-
-			valB := GetBool(bufB[dataB+UOffsetT(i):])
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-			}
-		case ReflectionBaseTypeByte:
-			if int(dataA)+i >= len(bufA) || int(dataB)+i >= len(bufB) {
-				continue
-			}
-
-			valA := int64(GetInt8(bufA[dataA+UOffsetT(i):]))
-
-			valB := int64(GetInt8(bufB[dataB+UOffsetT(i):]))
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-			}
-		case ReflectionBaseTypeUByte:
-			if int(dataA)+i >= len(bufA) || int(dataB)+i >= len(bufB) {
-				continue
-			}
-
-			valA := int64(GetUint8(bufA[dataA+UOffsetT(i):]))
-
-			valB := int64(GetUint8(bufB[dataB+UOffsetT(i):]))
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-			}
-		case ReflectionBaseTypeShort:
-			posA := int(dataA) + i*SizeInt16
-
-			posB := int(dataB) + i*SizeInt16
-			if posA+SizeInt16 > len(bufA) || posB+SizeInt16 > len(bufB) {
-				continue
-			}
-
-			valA := int64(GetInt16(bufA[posA:]))
-
-			valB := int64(GetInt16(bufB[posB:]))
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-			}
-		case ReflectionBaseTypeUShort:
-			posA := int(dataA) + i*SizeUint16
-
-			posB := int(dataB) + i*SizeUint16
-			if posA+SizeUint16 > len(bufA) || posB+SizeUint16 > len(bufB) {
-				continue
-			}
-
-			valA := int64(GetUint16(bufA[posA:]))
-
-			valB := int64(GetUint16(bufB[posB:]))
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-			}
-		case ReflectionBaseTypeInt:
-			posA := int(dataA) + i*SizeInt32
-
-			posB := int(dataB) + i*SizeInt32
-			if posA+SizeInt32 > len(bufA) || posB+SizeInt32 > len(bufB) {
-				continue
-			}
-
-			valA := int64(GetInt32(bufA[posA:]))
-
-			valB := int64(GetInt32(bufB[posB:]))
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-			}
-		case ReflectionBaseTypeUInt:
-			posA := int(dataA) + i*SizeUint32
-
-			posB := int(dataB) + i*SizeUint32
-			if posA+SizeUint32 > len(bufA) || posB+SizeUint32 > len(bufB) {
-				continue
-			}
-
-			valA := int64(GetUint32(bufA[posA:]))
-
-			valB := int64(GetUint32(bufB[posB:]))
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-			}
-		case ReflectionBaseTypeLong:
-			posA := int(dataA) + i*SizeInt64
-
-			posB := int(dataB) + i*SizeInt64
-			if posA+SizeInt64 > len(bufA) || posB+SizeInt64 > len(bufB) {
-				continue
-			}
-
-			valA := GetInt64(bufA[posA:])
-
-			valB := GetInt64(bufB[posB:])
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-			}
-		case ReflectionBaseTypeULong:
-			posA := int(dataA) + i*SizeUint64
-
-			posB := int(dataB) + i*SizeUint64
-			if posA+SizeUint64 > len(bufA) || posB+SizeUint64 > len(bufB) {
-				continue
-			}
-
-			valA := int64(GetUint64(bufA[posA:]))
-
-			valB := int64(GetUint64(bufB[posB:]))
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-			}
-		case ReflectionBaseTypeFloat:
-			posA := int(dataA) + i*SizeFloat32
-
-			posB := int(dataB) + i*SizeFloat32
-			if posA+SizeFloat32 > len(bufA) || posB+SizeFloat32 > len(bufB) {
-				continue
-			}
-
-			fa := float64(GetFloat32(bufA[posA:]))
-
-			fb := float64(GetFloat32(bufB[posB:]))
-			if fa != fb && !(math.IsNaN(fa) && math.IsNaN(fb)) {
-				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: fa, NewValue: fb})
-			}
-		case ReflectionBaseTypeDouble:
-			posA := int(dataA) + i*SizeFloat64
-
-			posB := int(dataB) + i*SizeFloat64
-			if posA+SizeFloat64 > len(bufA) || posB+SizeFloat64 > len(bufB) {
-				continue
-			}
-
-			fa := GetFloat64(bufA[posA:])
-
-			fb := GetFloat64(bufB[posB:])
-			if fa != fb && !(math.IsNaN(fa) && math.IsNaN(fb)) {
-				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: fa, NewValue: fb})
-			}
-		case ReflectionBaseTypeString:
-			// Each element is a UOffset to a string.
-			posA := int(dataA) + i*SizeUOffsetT
-
-			posB := int(dataB) + i*SizeUOffsetT
-			if posA+SizeUOffsetT > len(bufA) || posB+SizeUOffsetT > len(bufB) {
-				continue
-			}
-
-			tabA := Table{Bytes: bufA, Pos: UOffsetT(posA)}
-			tabB := Table{Bytes: bufB, Pos: UOffsetT(posB)}
-			strOffA := UOffsetT(posA)
-			strOffB := UOffsetT(posB)
-			valA := tabA.String(strOffA)
-
-			valB := tabB.String(strOffB)
-			if valA != valB {
-				*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
-			}
-		case ReflectionBaseTypeObj:
-			// Vector of tables: each element is a 4-byte UOffset to a child
-			// table; the UOffset is relative to the slot position itself.
-			idx := ft.Index()
-			if idx < 0 {
-				continue
-			}
-
-			objects := schema.Objects()
-			if int(idx) >= len(objects) {
-				continue
-			}
-
-			nested := objects[idx]
-			posA := int(dataA) + i*SizeUOffsetT
-
-			posB := int(dataB) + i*SizeUOffsetT
-			if posA+SizeUOffsetT > len(bufA) || posB+SizeUOffsetT > len(bufB) {
-				continue
-			}
-
-			childPosA := posA + int(GetUOffsetT(bufA[posA:]))
-			childPosB := posB + int(GetUOffsetT(bufB[posB:]))
-			// Bounds-check: child table must lie within the buffer.
-			if childPosA < 0 || childPosA >= len(bufA) || childPosB < 0 || childPosB >= len(bufB) {
-				continue
-			}
-
-			diffTable(bufA, childPosA, bufB, childPosB, nested, schema, elemPath, deltas)
-		}
+		diffVectorElement(bufA, spanA.data, bufB, spanB.data, i, ft, schema, fmt.Sprintf("%s[%d]", path, i), deltas)
 	}
 
 	// Extra elements in A are removed; extra elements in B are added.
-	for i := minLen; i < lenA; i++ {
-		elemPath := fmt.Sprintf("%s[%d]", path, i)
-		*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaRemoved, OldValue: "<element>", NewValue: nil})
+	for i := minLen; i < spanA.count; i++ {
+		*deltas = append(*deltas, FieldDelta{
+			Path: fmt.Sprintf("%s[%d]", path, i), Kind: DeltaRemoved, OldValue: "<element>", NewValue: nil,
+		})
 	}
 
-	for i := minLen; i < lenB; i++ {
-		elemPath := fmt.Sprintf("%s[%d]", path, i)
-		*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaAdded, OldValue: nil, NewValue: "<element>"})
+	for i := minLen; i < spanB.count; i++ {
+		*deltas = append(*deltas, FieldDelta{
+			Path: fmt.Sprintf("%s[%d]", path, i), Kind: DeltaAdded, OldValue: nil, NewValue: "<element>",
+		})
 	}
+}
+
+// diffVectorElement compares element i of two vectors whose data starts at
+// dataA in bufA and dataB in bufB.
+func diffVectorElement(
+	bufA []byte, dataA int,
+	bufB []byte, dataB int,
+	i int,
+	ft *ReflectionType,
+	schema *ReflectionSchema,
+	elemPath string,
+	deltas *[]FieldDelta,
+) {
+	elemType := ft.Element()
+
+	if codec, ok := scalarCodecs[elemType]; ok {
+		diffInlineScalar(bufA, dataA+i*codec.size, bufB, dataB+i*codec.size, codec, elemPath, deltas)
+
+		return
+	}
+
+	// Strings and tables are stored as a 4-byte UOffset slot.
+	posA := dataA + i*SizeUOffsetT
+	posB := dataB + i*SizeUOffsetT
+
+	if posA+SizeUOffsetT > len(bufA) || posB+SizeUOffsetT > len(bufB) {
+		return
+	}
+
+	switch elemType {
+	case ReflectionBaseTypeString:
+		tabA := Table{Bytes: bufA, Pos: UOffsetT(posA)}
+		tabB := Table{Bytes: bufB, Pos: UOffsetT(posB)}
+		valA := tabA.String(UOffsetT(posA))
+
+		valB := tabB.String(UOffsetT(posB))
+		if valA != valB {
+			*deltas = append(*deltas, FieldDelta{Path: elemPath, Kind: DeltaChanged, OldValue: valA, NewValue: valB})
+		}
+	case ReflectionBaseTypeObj:
+		diffTableElement(bufA, posA, bufB, posB, ft, schema, elemPath, deltas)
+	default:
+		// Other element types are not compared.
+	}
+}
+
+// diffTableElement compares the child tables that the UOffset slots at posA and
+// posB point to. The UOffset is relative to the slot position itself.
+func diffTableElement(
+	bufA []byte, posA int,
+	bufB []byte, posB int,
+	ft *ReflectionType,
+	schema *ReflectionSchema,
+	elemPath string,
+	deltas *[]FieldDelta,
+) {
+	nested := nestedObject(schema, ft)
+	if nested == nil {
+		return
+	}
+
+	childPosA := posA + int(GetUOffsetT(bufA[posA:]))
+	childPosB := posB + int(GetUOffsetT(bufB[posB:]))
+	// Bounds-check: child table must lie within the buffer.
+	if childPosA < 0 || childPosA >= len(bufA) || childPosB < 0 || childPosB >= len(bufB) {
+		return
+	}
+
+	diffTable(bufA, childPosA, bufB, childPosB, nested, schema, elemPath, deltas)
 }
