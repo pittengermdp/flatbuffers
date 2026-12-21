@@ -1,12 +1,9 @@
 import * as flatbuffers from "flatbuffers";
-import {
-  ArrayStruct,
-  ArrayStructT,
-} from "../../my-game/example/array-struct.js";
+import { ArrayStruct, ArrayStructT } from "./array-struct.js";
 export declare class ArrayTable implements flatbuffers.IUnpackableObject<ArrayTableT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): ArrayTable;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsArrayTable(
     bb: flatbuffers.ByteBuffer,
     obj?: ArrayTable,
@@ -19,7 +16,7 @@ export declare class ArrayTable implements flatbuffers.IUnpackableObject<ArrayTa
   a(): string | null;
   a(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
   cUnderscore(obj?: ArrayStruct): ArrayStruct | null;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "MyGame.Example.ArrayTable";
   static startArrayTable(builder: flatbuffers.Builder): void;
   static addA(builder: flatbuffers.Builder, aOffset: flatbuffers.Offset): void;
   static addCUnderscore(
@@ -37,6 +34,7 @@ export declare class ArrayTable implements flatbuffers.IUnpackableObject<ArrayTa
   ): void;
   unpack(): ArrayTableT;
   unpackTo(_o: ArrayTableT): void;
+  unpackFields(...fields: string[]): ArrayTableT;
 }
 export declare class ArrayTableT implements flatbuffers.IGeneratedObject {
   a: string | Uint8Array | null;
@@ -46,4 +44,14 @@ export declare class ArrayTableT implements flatbuffers.IGeneratedObject {
     cUnderscore?: ArrayStructT | null,
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): ArrayTableT;
+  equals(other: ArrayTableT): boolean;
 }
+export declare function verifyArrayTable(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;
+export declare function verifyRootAsArrayTable(
+  buf: DataView,
+  opts?: flatbuffers.VerifierOptions,
+): void;

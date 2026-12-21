@@ -1,6 +1,12 @@
-import { Monster } from "../../my-game/example/monster.js";
-import { TestSimpleTableWithEnum } from "../../my-game/example/test-simple-table-with-enum.js";
-import { Monster as MyGame_Example2_Monster } from "../../my-game/example2/monster.js";
+import {
+  Monster as MyGame_Example2_Monster,
+  MonsterT as MyGame_Example2_MonsterT,
+} from "../example2/monster.js";
+import { Monster, MonsterT } from "./monster.js";
+import {
+  TestSimpleTableWithEnum,
+  TestSimpleTableWithEnumT,
+} from "./test-simple-table-with-enum.js";
 export declare enum AnyUniqueAliases {
   NONE = 0,
   M = 1,
@@ -21,3 +27,20 @@ export declare function unionListToAnyUniqueAliases(
   ) => Monster | MyGame_Example2_Monster | TestSimpleTableWithEnum | null,
   index: number,
 ): Monster | MyGame_Example2_Monster | TestSimpleTableWithEnum | null;
+export type AnyUniqueAliasesT =
+  | {
+      type: "NONE";
+      value: null;
+    }
+  | {
+      type: "M";
+      value: MonsterT;
+    }
+  | {
+      type: "TS";
+      value: TestSimpleTableWithEnumT;
+    }
+  | {
+      type: "M2";
+      value: MyGame_Example2_MonsterT;
+    };

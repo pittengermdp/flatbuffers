@@ -228,6 +228,11 @@ print(
     " no_import_ext..."
 )
 check_call(["../../node_modules/.bin/tsc", "-p", "./tsconfig.node.json"])
+print(
+    "Running TypeScript Compiler in strict mode (noUnusedLocals,"
+    " noUnusedParameters, isolatedModules) over all generated code..."
+)
+check_call(["../../node_modules/.bin/tsc", "-p", "./tsconfig.strict.json"])
 
 NODE_CMD = ["node"]
 

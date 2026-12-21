@@ -1,17 +1,17 @@
 import * as flatbuffers from "flatbuffers";
-import { Field, FieldT } from "../reflection/field.js";
-import { KeyValue, KeyValueT } from "../reflection/key-value.js";
+import { Field, FieldT } from "./field.js";
+import { KeyValue, KeyValueT } from "./key-value.js";
 export declare class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Object_;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsObject(bb: flatbuffers.ByteBuffer, obj?: Object_): Object_;
   static getSizePrefixedRootAsObject(
     bb: flatbuffers.ByteBuffer,
     obj?: Object_,
   ): Object_;
-  name(): string | null;
-  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+  name(): string;
+  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
   fields(index: number, obj?: Field): Field | null;
   fieldsLength(): number;
   isStruct(): boolean;
@@ -35,7 +35,7 @@ export declare class Object_ implements flatbuffers.IUnpackableObject<Object_T> 
   declarationFile(
     optionalEncoding: flatbuffers.Encoding,
   ): string | Uint8Array | null;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "reflection.Object";
   static startObject(builder: flatbuffers.Builder): void;
   static addName(
     builder: flatbuffers.Builder,
@@ -98,6 +98,7 @@ export declare class Object_ implements flatbuffers.IUnpackableObject<Object_T> 
   ): flatbuffers.Offset;
   unpack(): Object_T;
   unpackTo(_o: Object_T): void;
+  unpackFields(...fields: string[]): Object_T;
 }
 export declare class Object_T implements flatbuffers.IGeneratedObject {
   name: string | Uint8Array | null;
@@ -119,4 +120,10 @@ export declare class Object_T implements flatbuffers.IGeneratedObject {
     declarationFile?: string | Uint8Array | null,
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): Object_T;
+  equals(other: Object_T): boolean;
 }
+export declare function verifyObject_(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;

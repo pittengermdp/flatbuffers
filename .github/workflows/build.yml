@@ -630,6 +630,27 @@ jobs:
       run: |
         python3 TypeScriptTest.py
 
+  lint-ts:
+    name: Lint TS
+    runs-on: ubuntu-24.04
+    steps:
+    - uses: actions/checkout@v7
+    - name: Setup node
+      uses: actions/setup-node@v7
+      with:
+        node-version: '26'
+    - name: pnpm
+      run: npm install -g pnpm@10
+    - name: deps
+      run: pnpm install --frozen-lockfile
+    # The runtime in ts/ and the TypeScript flatc generates (checked in under
+    # tests/ts, kept current by the generated-code check) under
+    # typescript-eslint's strict and stylistic type-checked presets, then tsc
+    # with noUnusedLocals and noUnusedParameters. No eslint-disable comments
+    # are allowed: the lint runs with --no-inline-config.
+    - name: Lint
+      run: pnpm run lint
+
   build-dart:
     name: Build Dart
     runs-on: ubuntu-24.04

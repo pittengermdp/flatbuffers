@@ -1,10 +1,10 @@
 import * as flatbuffers from "flatbuffers";
-import { Color } from "../../my-game/example/color.js";
-import { Test, TestT } from "../../my-game/example/test.js";
+import { Color } from "./color.js";
+import { Test, TestT } from "./test.js";
 export declare class Vec3 implements flatbuffers.IUnpackableObject<Vec3T> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Vec3;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   x(): number;
   mutate_x(value: number): boolean;
   y(): number;
@@ -16,7 +16,7 @@ export declare class Vec3 implements flatbuffers.IUnpackableObject<Vec3T> {
   test2(): Color;
   mutate_test2(value: Color): boolean;
   test3(obj?: Test): Test | null;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "MyGame.Example.Vec3";
   static sizeOf(): number;
   static createVec3(
     builder: flatbuffers.Builder,
@@ -47,4 +47,6 @@ export declare class Vec3T implements flatbuffers.IGeneratedObject {
     test3?: TestT | null,
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): Vec3T;
+  equals(other: Vec3T): boolean;
 }

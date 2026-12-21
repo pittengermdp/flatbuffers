@@ -47,6 +47,7 @@ exports.getFieldInt = getFieldInt;
 exports.getFieldFloat = getFieldFloat;
 exports.getFieldBool = getFieldBool;
 exports.loadSchema = loadSchema;
+const utils_js_1 = require("./utils.js");
 // ts/reflection.ts — separate entry point for dev tools
 // Dynamic field access using binary schema (.bfbs) files.
 // This file is standalone: no imports from other flatbuffers ts modules.
@@ -213,7 +214,7 @@ class ReflectionType {
         const entry = readVtableEntry(this.buf, this.tablePos, 4);
         if (entry === 0)
             return ReflectionBaseType.None;
-        return this.buf.getUint8(this.tablePos + entry);
+        return (0, utils_js_1.toEnum)(ReflectionBaseType, this.buf.getUint8(this.tablePos + entry));
     }
     /**
      * Returns the element type for `Vector` and `Array` base types.
@@ -229,7 +230,7 @@ class ReflectionType {
         const entry = readVtableEntry(this.buf, this.tablePos, 6);
         if (entry === 0)
             return ReflectionBaseType.None;
-        return this.buf.getUint8(this.tablePos + entry);
+        return (0, utils_js_1.toEnum)(ReflectionBaseType, this.buf.getUint8(this.tablePos + entry));
     }
     /**
      * Returns the schema-level index for `Obj`, `Union`, and enum-backed types.

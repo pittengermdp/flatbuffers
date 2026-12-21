@@ -1,17 +1,17 @@
 import * as flatbuffers from "flatbuffers";
-import { KeyValue, KeyValueT } from "../reflection/key-value.js";
-import { Type, TypeT } from "../reflection/type.js";
+import { KeyValue, KeyValueT } from "./key-value.js";
+import { Type, TypeT } from "./type.js";
 export declare class Field implements flatbuffers.IUnpackableObject<FieldT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Field;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsField(bb: flatbuffers.ByteBuffer, obj?: Field): Field;
   static getSizePrefixedRootAsField(
     bb: flatbuffers.ByteBuffer,
     obj?: Field,
   ): Field;
-  name(): string | null;
-  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+  name(): string;
+  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
   type(obj?: Type): Type | null;
   id(): number;
   mutate_id(value: number): boolean;
@@ -47,7 +47,7 @@ export declare class Field implements flatbuffers.IUnpackableObject<FieldT> {
    */
   offset64(): boolean;
   mutate_offset64(value: boolean): boolean;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "reflection.Field";
   static startField(builder: flatbuffers.Builder): void;
   static addName(
     builder: flatbuffers.Builder,
@@ -100,6 +100,7 @@ export declare class Field implements flatbuffers.IUnpackableObject<FieldT> {
   static endField(builder: flatbuffers.Builder): flatbuffers.Offset;
   unpack(): FieldT;
   unpackTo(_o: FieldT): void;
+  unpackFields(...fields: string[]): FieldT;
 }
 export declare class FieldT implements flatbuffers.IGeneratedObject {
   name: string | Uint8Array | null;
@@ -133,4 +134,10 @@ export declare class FieldT implements flatbuffers.IGeneratedObject {
     offset64?: boolean,
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): FieldT;
+  equals(other: FieldT): boolean;
 }
+export declare function verifyField(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;

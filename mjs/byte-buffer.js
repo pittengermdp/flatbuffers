@@ -10,6 +10,11 @@ export class ByteBuffer {
         this.position_ = 0;
         this.text_decoder_ = new TextDecoder();
     }
+    static frozenEmpty_() {
+        const bb = new ByteBuffer(new Uint8Array(0));
+        Object.freeze(bb);
+        return bb;
+    }
     /**
      * Create and allocate a new ByteBuffer with a given size.
      */
@@ -212,7 +217,7 @@ export class ByteBuffer {
     }
     __has_identifier(ident) {
         if (ident.length != FILE_IDENTIFIER_LENGTH) {
-            throw new Error("FlatBuffers: file identifier must be length " + FILE_IDENTIFIER_LENGTH);
+            throw new Error(`FlatBuffers: file identifier must be length ${String(FILE_IDENTIFIER_LENGTH)}`);
         }
         for (let i = 0; i < FILE_IDENTIFIER_LENGTH; i++) {
             if (ident.charCodeAt(i) != this.readInt8(this.position() + SIZEOF_INT + i)) {
@@ -251,3 +256,9 @@ export class ByteBuffer {
         return ret;
     }
 }
+/**
+ * A shared, frozen, zero-length buffer. Generated table and struct classes
+ * point `bb` at it until `__init` binds them to a real buffer, so `bb` never
+ * has to be typed `| null`.
+ */
+ByteBuffer.EMPTY = ByteBuffer.frozenEmpty_();

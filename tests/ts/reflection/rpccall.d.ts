@@ -1,17 +1,17 @@
 import * as flatbuffers from "flatbuffers";
-import { KeyValue, KeyValueT } from "../reflection/key-value.js";
-import { Object_, Object_T } from "../reflection/object.js";
+import { KeyValue, KeyValueT } from "./key-value.js";
+import { Object_, Object_T } from "./object.js";
 export declare class RPCCall implements flatbuffers.IUnpackableObject<RPCCallT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): RPCCall;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsRPCCall(bb: flatbuffers.ByteBuffer, obj?: RPCCall): RPCCall;
   static getSizePrefixedRootAsRPCCall(
     bb: flatbuffers.ByteBuffer,
     obj?: RPCCall,
   ): RPCCall;
-  name(): string | null;
-  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+  name(): string;
+  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
   request(obj?: Object_): Object_ | null;
   response(obj?: Object_): Object_ | null;
   attributes(index: number, obj?: KeyValue): KeyValue | null;
@@ -22,7 +22,7 @@ export declare class RPCCall implements flatbuffers.IUnpackableObject<RPCCallT> 
     optionalEncoding: flatbuffers.Encoding,
   ): string | Uint8Array;
   documentationLength(): number;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "reflection.RPCCall";
   static startRPCCall(builder: flatbuffers.Builder): void;
   static addName(
     builder: flatbuffers.Builder,
@@ -63,6 +63,7 @@ export declare class RPCCall implements flatbuffers.IUnpackableObject<RPCCallT> 
   static endRPCCall(builder: flatbuffers.Builder): flatbuffers.Offset;
   unpack(): RPCCallT;
   unpackTo(_o: RPCCallT): void;
+  unpackFields(...fields: string[]): RPCCallT;
 }
 export declare class RPCCallT implements flatbuffers.IGeneratedObject {
   name: string | Uint8Array | null;
@@ -78,4 +79,10 @@ export declare class RPCCallT implements flatbuffers.IGeneratedObject {
     documentation?: string[],
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): RPCCallT;
+  equals(other: RPCCallT): boolean;
 }
+export declare function verifyRPCCall(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;

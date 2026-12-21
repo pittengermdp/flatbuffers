@@ -1,8 +1,8 @@
 import * as flatbuffers from "flatbuffers";
 export declare class Referrable implements flatbuffers.IUnpackableObject<ReferrableT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Referrable;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsReferrable(
     bb: flatbuffers.ByteBuffer,
     obj?: Referrable,
@@ -13,7 +13,7 @@ export declare class Referrable implements flatbuffers.IUnpackableObject<Referra
   ): Referrable;
   id(): bigint;
   mutate_id(value: bigint): boolean;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "MyGame.Example.Referrable";
   static startReferrable(builder: flatbuffers.Builder): void;
   static addId(builder: flatbuffers.Builder, id: bigint): void;
   static endReferrable(builder: flatbuffers.Builder): flatbuffers.Offset;
@@ -25,9 +25,16 @@ export declare class Referrable implements flatbuffers.IUnpackableObject<Referra
   static deserialize(buffer: Uint8Array): Referrable;
   unpack(): ReferrableT;
   unpackTo(_o: ReferrableT): void;
+  unpackFields(...fields: string[]): ReferrableT;
 }
 export declare class ReferrableT implements flatbuffers.IGeneratedObject {
   id: bigint;
   constructor(id?: bigint);
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): ReferrableT;
+  equals(other: ReferrableT): boolean;
 }
+export declare function verifyReferrable(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;

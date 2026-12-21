@@ -1,9 +1,9 @@
 import * as flatbuffers from "flatbuffers";
-import { BaseType } from "../reflection/base-type.js";
+import { BaseType } from "./base-type.js";
 export declare class Type implements flatbuffers.IUnpackableObject<TypeT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Type;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsType(bb: flatbuffers.ByteBuffer, obj?: Type): Type;
   static getSizePrefixedRootAsType(
     bb: flatbuffers.ByteBuffer,
@@ -27,7 +27,7 @@ export declare class Type implements flatbuffers.IUnpackableObject<TypeT> {
    */
   elementSize(): number;
   mutate_element_size(value: number): boolean;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "reflection.Type";
   static startType(builder: flatbuffers.Builder): void;
   static addBaseType(builder: flatbuffers.Builder, baseType: BaseType): void;
   static addElement(builder: flatbuffers.Builder, element: BaseType): void;
@@ -53,6 +53,7 @@ export declare class Type implements flatbuffers.IUnpackableObject<TypeT> {
   ): flatbuffers.Offset;
   unpack(): TypeT;
   unpackTo(_o: TypeT): void;
+  unpackFields(...fields: string[]): TypeT;
 }
 export declare class TypeT implements flatbuffers.IGeneratedObject {
   baseType: BaseType;
@@ -70,4 +71,10 @@ export declare class TypeT implements flatbuffers.IGeneratedObject {
     elementSize?: number,
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): TypeT;
+  equals(other: TypeT): boolean;
 }
+export declare function verifyType(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;

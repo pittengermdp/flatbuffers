@@ -1,11 +1,11 @@
 import * as flatbuffers from "flatbuffers";
 export declare class Unused implements flatbuffers.IUnpackableObject<UnusedT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Unused;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   a(): number;
   mutate_a(value: number): boolean;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "MyGame.OtherNameSpace.Unused";
   static sizeOf(): number;
   static createUnused(
     builder: flatbuffers.Builder,
@@ -18,4 +18,6 @@ export declare class UnusedT implements flatbuffers.IGeneratedObject {
   a: number;
   constructor(a?: number);
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): UnusedT;
+  equals(other: UnusedT): boolean;
 }

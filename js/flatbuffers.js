@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.isEnvelope = exports.envelopeSchemaHash = exports.envelopePayload = exports.envelopeUnwrap = exports.envelopeWrap = exports.computeSchemaHash = exports.TraceKind = exports.ErrorKind = exports.Verifier = exports.Encoding = exports.ByteBuffer = exports.Builder = exports.isLittleEndian = exports.int32 = exports.float64 = exports.float32 = exports.SIZE_PREFIX_LENGTH = exports.SIZEOF_SHORT = exports.SIZEOF_INT = exports.FILE_IDENTIFIER_LENGTH = void 0;
+exports.isEnvelope = exports.envelopeSchemaHash = exports.envelopePayload = exports.envelopeUnwrap = exports.envelopeWrap = exports.computeSchemaHash = exports.TraceKind = exports.ErrorKind = exports.Verifier = exports.Encoding = exports.ByteBuffer = exports.Builder = exports.toEnum = exports.isLittleEndian = exports.int32 = exports.float64 = exports.float32 = exports.SIZE_PREFIX_LENGTH = exports.SIZEOF_SHORT = exports.SIZEOF_INT = exports.FILE_IDENTIFIER_LENGTH = void 0;
 var constants_js_1 = require("./constants.js");
 Object.defineProperty(exports, "FILE_IDENTIFIER_LENGTH", { enumerable: true, get: function () { return constants_js_1.FILE_IDENTIFIER_LENGTH; } });
 Object.defineProperty(exports, "SIZEOF_INT", { enumerable: true, get: function () { return constants_js_1.SIZEOF_INT; } });
@@ -11,6 +11,7 @@ Object.defineProperty(exports, "float32", { enumerable: true, get: function () {
 Object.defineProperty(exports, "float64", { enumerable: true, get: function () { return utils_js_1.float64; } });
 Object.defineProperty(exports, "int32", { enumerable: true, get: function () { return utils_js_1.int32; } });
 Object.defineProperty(exports, "isLittleEndian", { enumerable: true, get: function () { return utils_js_1.isLittleEndian; } });
+Object.defineProperty(exports, "toEnum", { enumerable: true, get: function () { return utils_js_1.toEnum; } });
 var builder_js_1 = require("./builder.js");
 Object.defineProperty(exports, "Builder", { enumerable: true, get: function () { return builder_js_1.Builder; } });
 var byte_buffer_js_1 = require("./byte-buffer.js");

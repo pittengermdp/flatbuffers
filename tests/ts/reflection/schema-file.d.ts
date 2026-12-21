@@ -5,9 +5,9 @@ import * as flatbuffers from "flatbuffers";
  * symbols and examining the `declaration_file` field.
  */
 export declare class SchemaFile implements flatbuffers.IUnpackableObject<SchemaFileT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): SchemaFile;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsSchemaFile(
     bb: flatbuffers.ByteBuffer,
     obj?: SchemaFile,
@@ -19,8 +19,8 @@ export declare class SchemaFile implements flatbuffers.IUnpackableObject<SchemaF
   /**
    * Filename, relative to project root.
    */
-  filename(): string | null;
-  filename(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+  filename(): string;
+  filename(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
   /**
    * Names of included files, relative to project root.
    */
@@ -30,7 +30,7 @@ export declare class SchemaFile implements flatbuffers.IUnpackableObject<SchemaF
     optionalEncoding: flatbuffers.Encoding,
   ): string | Uint8Array;
   includedFilenamesLength(): number;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "reflection.SchemaFile";
   static startSchemaFile(builder: flatbuffers.Builder): void;
   static addFilename(
     builder: flatbuffers.Builder,
@@ -56,6 +56,7 @@ export declare class SchemaFile implements flatbuffers.IUnpackableObject<SchemaF
   ): flatbuffers.Offset;
   unpack(): SchemaFileT;
   unpackTo(_o: SchemaFileT): void;
+  unpackFields(...fields: string[]): SchemaFileT;
 }
 export declare class SchemaFileT implements flatbuffers.IGeneratedObject {
   filename: string | Uint8Array | null;
@@ -65,4 +66,10 @@ export declare class SchemaFileT implements flatbuffers.IGeneratedObject {
     includedFilenames?: string[],
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): SchemaFileT;
+  equals(other: SchemaFileT): boolean;
 }
+export declare function verifySchemaFile(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;

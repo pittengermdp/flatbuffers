@@ -12,6 +12,7 @@ exports.typedVectorElementType = typedVectorElementType;
 exports.fixedTypedVectorElementType = fixedTypedVectorElementType;
 exports.fixedTypedVectorElementSize = fixedTypedVectorElementSize;
 exports.packedType = packedType;
+const utils_js_1 = require("../utils.js");
 const value_type_js_1 = require("./value-type.js");
 function isInline(value) {
     return value === value_type_js_1.ValueType.BOOL || value <= value_type_js_1.ValueType.FLOAT;
@@ -41,25 +42,25 @@ function isAVector(value) {
 }
 function toTypedVector(valueType, length) {
     if (length === 0)
-        return valueType - value_type_js_1.ValueType.INT + value_type_js_1.ValueType.VECTOR_INT;
+        return (0, utils_js_1.toEnum)(value_type_js_1.ValueType, valueType - value_type_js_1.ValueType.INT + value_type_js_1.ValueType.VECTOR_INT);
     if (length === 2)
-        return valueType - value_type_js_1.ValueType.INT + value_type_js_1.ValueType.VECTOR_INT2;
+        return (0, utils_js_1.toEnum)(value_type_js_1.ValueType, valueType - value_type_js_1.ValueType.INT + value_type_js_1.ValueType.VECTOR_INT2);
     if (length === 3)
-        return valueType - value_type_js_1.ValueType.INT + value_type_js_1.ValueType.VECTOR_INT3;
+        return (0, utils_js_1.toEnum)(value_type_js_1.ValueType, valueType - value_type_js_1.ValueType.INT + value_type_js_1.ValueType.VECTOR_INT3);
     if (length === 4)
-        return valueType - value_type_js_1.ValueType.INT + value_type_js_1.ValueType.VECTOR_INT4;
-    throw "Unexpected length " + length;
+        return (0, utils_js_1.toEnum)(value_type_js_1.ValueType, valueType - value_type_js_1.ValueType.INT + value_type_js_1.ValueType.VECTOR_INT4);
+    throw new Error(`Unexpected length ${String(length)}`);
 }
 function typedVectorElementType(valueType) {
-    return valueType - value_type_js_1.ValueType.VECTOR_INT + value_type_js_1.ValueType.INT;
+    return (0, utils_js_1.toEnum)(value_type_js_1.ValueType, valueType - value_type_js_1.ValueType.VECTOR_INT + value_type_js_1.ValueType.INT);
 }
 function fixedTypedVectorElementType(valueType) {
-    return ((valueType - value_type_js_1.ValueType.VECTOR_INT2) % 3) + value_type_js_1.ValueType.INT;
+    return (0, utils_js_1.toEnum)(value_type_js_1.ValueType, ((valueType - value_type_js_1.ValueType.VECTOR_INT2) % 3) + value_type_js_1.ValueType.INT);
 }
 function fixedTypedVectorElementSize(valueType) {
     // The x / y >> 0 trick is to have an int division. Suppose to be faster than Math.floor()
-    return (((valueType - value_type_js_1.ValueType.VECTOR_INT2) / 3) >> 0) + 2;
+    return (0, utils_js_1.toEnum)(value_type_js_1.ValueType, (((valueType - value_type_js_1.ValueType.VECTOR_INT2) / 3) >> 0) + 2);
 }
 function packedType(valueType, bitWidth) {
-    return bitWidth | (valueType << 2);
+    return (0, utils_js_1.toEnum)(value_type_js_1.ValueType, bitWidth | (valueType << 2));
 }

@@ -62,7 +62,7 @@ export function envelopeWrap(
 ): Uint8Array {
   if (schemaHash.length !== 32) {
     throw new Error(
-      `envelopeWrap: schemaHash must be 32 bytes, got ${schemaHash.length}`,
+      `envelopeWrap: schemaHash must be 32 bytes, got ${String(schemaHash.length)}`,
     );
   }
   const out = new Uint8Array(ENVELOPE_HEADER_SIZE + payload.length);

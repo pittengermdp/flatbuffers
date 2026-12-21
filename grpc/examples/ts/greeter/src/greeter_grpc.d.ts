@@ -1,11 +1,10 @@
 // Generated GRPC code for FlatBuffers TS *** DO NOT EDIT ***
-import * as flatbuffers from 'flatbuffers';
 import { HelloReply as models_HelloReply } from './models/hello-reply';
 import { HelloRequest as models_HelloRequest } from './models/hello-request';
 
 import * as grpc from '@grpc/grpc-js';
 
-interface IGreeterService extends grpc.ServiceDefinition<grpc.UntypedServiceImplementation> {
+interface IGreeterService extends grpc.ServiceDefinition {
   SayHello: IGreeterService_ISayHello;
   SayManyHellos: IGreeterService_ISayManyHellos;
 }
@@ -41,8 +40,7 @@ export interface IGreeterClient {
   SayHello(request: models_HelloRequest, callback: (error: grpc.ServiceError | null, response: models_HelloReply) => void): grpc.ClientUnaryCall;
   SayHello(request: models_HelloRequest, metadata: grpc.Metadata, callback: (error: grpc.ServiceError | null, response: models_HelloReply) => void): grpc.ClientUnaryCall;
   SayHello(request: models_HelloRequest, metadata: grpc.Metadata, options: Partial<grpc.CallOptions>, callback: (error: grpc.ServiceError | null, response: models_HelloReply) => void): grpc.ClientUnaryCall;
-  SayManyHellos(request: models_HelloRequest, metadata: grpc.Metadata): grpc.ClientReadableStream<models_HelloReply>;
-  SayManyHellos(request: models_HelloRequest, options: Partial<grpc.CallOptions>): grpc.ClientReadableStream<models_HelloReply>;
+  SayManyHellos(request: models_HelloRequest, metadataOrOptions: grpc.Metadata | Partial<grpc.CallOptions>): grpc.ClientReadableStream<models_HelloReply>;
 }
 
 export class GreeterClient extends grpc.Client implements IGreeterClient {
@@ -50,7 +48,6 @@ export class GreeterClient extends grpc.Client implements IGreeterClient {
   public SayHello(request: models_HelloRequest, callback: (error: grpc.ServiceError | null, response: models_HelloReply) => void): grpc.ClientUnaryCall;
   public SayHello(request: models_HelloRequest, metadata: grpc.Metadata, callback: (error: grpc.ServiceError | null, response: models_HelloReply) => void): grpc.ClientUnaryCall;
   public SayHello(request: models_HelloRequest, metadata: grpc.Metadata, options: Partial<grpc.CallOptions>, callback: (error: grpc.ServiceError | null, response: models_HelloReply) => void): grpc.ClientUnaryCall;
-  public SayManyHellos(request: models_HelloRequest, metadata: grpc.Metadata): grpc.ClientReadableStream<models_HelloReply>;
-  public SayManyHellos(request: models_HelloRequest, options: Partial<grpc.CallOptions>): grpc.ClientReadableStream<models_HelloReply>;
+  public SayManyHellos(request: models_HelloRequest, metadataOrOptions: grpc.Metadata | Partial<grpc.CallOptions>): grpc.ClientReadableStream<models_HelloReply>;
 }
 

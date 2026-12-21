@@ -1,17 +1,17 @@
 import * as flatbuffers from "flatbuffers";
-import { KeyValue, KeyValueT } from "../reflection/key-value.js";
-import { RPCCall, RPCCallT } from "../reflection/rpccall.js";
+import { KeyValue, KeyValueT } from "./key-value.js";
+import { RPCCall, RPCCallT } from "./rpccall.js";
 export declare class Service implements flatbuffers.IUnpackableObject<ServiceT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Service;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsService(bb: flatbuffers.ByteBuffer, obj?: Service): Service;
   static getSizePrefixedRootAsService(
     bb: flatbuffers.ByteBuffer,
     obj?: Service,
   ): Service;
-  name(): string | null;
-  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+  name(): string;
+  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
   calls(index: number, obj?: RPCCall): RPCCall | null;
   callsLength(): number;
   attributes(index: number, obj?: KeyValue): KeyValue | null;
@@ -29,7 +29,7 @@ export declare class Service implements flatbuffers.IUnpackableObject<ServiceT> 
   declarationFile(
     optionalEncoding: flatbuffers.Encoding,
   ): string | Uint8Array | null;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "reflection.Service";
   static startService(builder: flatbuffers.Builder): void;
   static addName(
     builder: flatbuffers.Builder,
@@ -83,6 +83,7 @@ export declare class Service implements flatbuffers.IUnpackableObject<ServiceT> 
   ): flatbuffers.Offset;
   unpack(): ServiceT;
   unpackTo(_o: ServiceT): void;
+  unpackFields(...fields: string[]): ServiceT;
 }
 export declare class ServiceT implements flatbuffers.IGeneratedObject {
   name: string | Uint8Array | null;
@@ -98,4 +99,10 @@ export declare class ServiceT implements flatbuffers.IGeneratedObject {
     declarationFile?: string | Uint8Array | null,
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): ServiceT;
+  equals(other: ServiceT): boolean;
 }
+export declare function verifyService(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;

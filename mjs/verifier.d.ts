@@ -103,8 +103,8 @@ export interface TraceDetail {
 /**
  * Describes a structural error found during buffer verification.
  *
- * A `VerificationError` is thrown as a plain object (not an `Error` subclass)
- * from any `check*` method on {@link Verifier}. Catch it in a `try/catch` block
+ * A `VerificationError` is thrown from any `check*` method on
+ * {@link Verifier}, as an `Error` that carries these fields. Catch it in a `try/catch` block
  * or inspect the `error` field of a failed {@link VerifyResult}.
  *
  * @example
@@ -206,7 +206,8 @@ export type VerifyResult<T> = {
  * generated `verifyRootAs*` functions do so), then discard the instance.
  * A `Verifier` is not reusable across multiple independent buffers.
  *
- * All `check*` methods throw a {@link VerificationError} plain object on failure.
+ * All `check*` methods throw an `Error` carrying the {@link VerificationError}
+ * fields on failure.
  * They do **not** return error values; callers should wrap verification in a
  * `try/catch` or use the generated helpers that return a {@link VerifyResult}.
  */

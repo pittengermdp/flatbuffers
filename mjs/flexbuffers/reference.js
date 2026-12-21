@@ -1,3 +1,4 @@
+import { toEnum } from "../utils.js";
 import { fromByteWidth } from "./bit-width-util.js";
 import { BitWidth } from "./bit-width.js";
 import { fromUTF8Array } from "./flexbuffers-util.js";
@@ -14,7 +15,7 @@ export function toReference(buffer) {
     const packedType = dataView.getUint8(len - 2);
     let parentWidth = fromByteWidth(rootByteWidth);
     let offset = len - rootByteWidth - 2;
-    const rootValueType = packedType >> 2;
+    const rootValueType = toEnum(ValueType, packedType >> 2);
     if (rootValueType === ValueType.VECTOR ||
         rootValueType === ValueType.MAP ||
         rootValueType === ValueType.BLOB ||
@@ -26,12 +27,12 @@ export function toReference(buffer) {
         parentWidth = fromByteWidth(w);
         offset = len - w - 2; // no extra hacks
     }
-    return new Reference(dataView, offset, parentWidth, packedType, "/");
+    return new Reference(dataView, offset, parentWidth, toEnum(ValueType, packedType), "/");
 }
 function valueForIndexWithKey(index, key, dataView, offset, parentWidth, byteWidth, length, path) {
     const _indirect = indirect(dataView, offset, parentWidth);
     const elementOffset = _indirect + index * byteWidth;
-    const packedType = dataView.getUint8(_indirect + length * byteWidth + index);
+    const packedType = toEnum(ValueType, dataView.getUint8(_indirect + length * byteWidth + index));
     return new Reference(dataView, elementOffset, fromByteWidth(byteWidth), packedType, `${path}/${key}`);
 }
 export class Reference {
@@ -43,7 +44,7 @@ export class Reference {
         this.path = path;
         this._length = -1;
         this.byteWidth = 1 << (packedType & 3);
-        this.valueType = packedType >> 2;
+        this.valueType = toEnum(ValueType, packedType >> 2);
     }
     isNull() {
         return this.valueType === ValueType.NULL;
@@ -104,7 +105,13 @@ export class Reference {
         return null;
     }
     numericValue() {
-        return this.floatValue() || this.intValue();
+        // A float value of 0 or NaN falls through to intValue(), which returns
+        // null for a float; kept as it was when this was written with `||`.
+        const float = this.floatValue();
+        if (float !== null && float !== 0 && !Number.isNaN(float)) {
+            return float;
+        }
+        return this.intValue();
     }
     stringValue() {
         if (this.valueType === ValueType.STRING ||
@@ -125,7 +132,7 @@ export class Reference {
         const length = this.length();
         if (Number.isInteger(key) && isAVector(this.valueType)) {
             if (key >= length || key < 0) {
-                throw new Error(`Key: [${key}] is not applicable on ${this.path} of ${this.valueType} length: ${length}`);
+                throw new Error(`Key: [${String(key)}] is not applicable on ${this.path} of ${String(this.valueType)} length: ${String(length)}`);
             }
             const _indirect = indirect(this.dataView, this.offset, this.parentWidth);
             const elementOffset = _indirect + key * this.byteWidth;
@@ -143,14 +150,14 @@ export class Reference {
                 // Only read packed type from buffer if it exists
                 const typeOffset = _indirect + length * this.byteWidth + key;
                 if (typeOffset < this.dataView.byteLength) {
-                    _packedType = this.dataView.getUint8(typeOffset);
+                    _packedType = toEnum(ValueType, this.dataView.getUint8(typeOffset));
                 }
                 else {
                     // fallback for edge cases (e.g., root vectors)
                     _packedType = this.packedType;
                 }
             }
-            return new Reference(this.dataView, elementOffset, fromByteWidth(this.byteWidth), _packedType, `${this.path}[${key}]`);
+            return new Reference(this.dataView, elementOffset, fromByteWidth(this.byteWidth), _packedType, `${this.path}[${String(key)}]`);
         }
         if (typeof key === "string") {
             const index = keyIndex(key, this.dataView, this.offset, this.parentWidth, this.byteWidth, length);
@@ -158,7 +165,7 @@ export class Reference {
                 return valueForIndexWithKey(index, key, this.dataView, this.offset, this.parentWidth, this.byteWidth, length, this.path);
             }
         }
-        throw new Error(`Key [${key}] is not applicable on ${this.path} of ${this.valueType}`);
+        throw new Error(`Key [${String(key)}] is not applicable on ${this.path} of ${String(this.valueType)}`);
     }
     length() {
         let size;
@@ -171,7 +178,9 @@ export class Reference {
         else if (this.valueType === ValueType.BLOB ||
             this.valueType === ValueType.MAP ||
             isAVector(this.valueType)) {
-            this._length = readUInt(this.dataView, indirect(this.dataView, this.offset, this.parentWidth) - this.byteWidth, fromByteWidth(this.byteWidth));
+            // A 64-bit length reads as a bigint.
+            this._length = Number(readUInt(this.dataView, indirect(this.dataView, this.offset, this.parentWidth) -
+                this.byteWidth, fromByteWidth(this.byteWidth)));
         }
         else if (this.valueType === ValueType.NULL) {
             this._length = 0;
@@ -184,7 +193,7 @@ export class Reference {
                 sizeByteWidth <<= 1;
                 size = readUInt(this.dataView, _indirect - sizeByteWidth, fromByteWidth(this.byteWidth));
             }
-            this._length = size;
+            this._length = Number(size);
         }
         else if (this.valueType === ValueType.KEY) {
             const _indirect = indirect(this.dataView, this.offset, this.parentWidth);
@@ -197,7 +206,7 @@ export class Reference {
         else {
             this._length = 1;
         }
-        return Number(this._length);
+        return this._length;
     }
     toObject() {
         const length = this.length();
@@ -225,6 +234,6 @@ export class Reference {
         if (this.isNumber()) {
             return this.numericValue();
         }
-        return this.blobValue() || this.stringValue();
+        return this.blobValue() ?? this.stringValue();
     }
 }

@@ -3,16 +3,16 @@
 import * as flatbuffers from "flatbuffers";
 
 export class Foo {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Foo {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   static getRootAsFoo(bb: flatbuffers.ByteBuffer, obj?: Foo): Foo {
-    return (obj || new Foo()).__init(
+    return (obj ?? new Foo()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -20,28 +20,28 @@ export class Foo {
 
   static getSizePrefixedRootAsFoo(bb: flatbuffers.ByteBuffer, obj?: Foo): Foo {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new Foo()).__init(
+    return (obj ?? new Foo()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
   }
 
-  strA(): string | null;
-  strA(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
-  strA(optionalEncoding?: any): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
-    return offset
-      ? this.bb!.__string(this.bb_pos + offset, optionalEncoding)
-      : null;
+  strA(): string;
+  strA(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
+  strA(optionalEncoding?: flatbuffers.Encoding): string | Uint8Array {
+    const offset = this.bb.__offset(this.bb_pos, 4);
+    return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
 
-  strB(): string | null;
-  strB(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
-  strB(optionalEncoding?: any): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
-    return offset
-      ? this.bb!.__string(this.bb_pos + offset, optionalEncoding)
-      : null;
+  strB(): string;
+  strB(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
+  strB(optionalEncoding?: flatbuffers.Encoding): string | Uint8Array {
+    const offset = this.bb.__offset(this.bb_pos, 6);
+    return this.bb.__string(this.bb_pos + offset, optionalEncoding);
+  }
+
+  static getFullyQualifiedName(): "required_strings.Foo" {
+    return "required_strings.Foo";
   }
 
   static startFoo(builder: flatbuffers.Builder) {
@@ -72,5 +72,30 @@ export class Foo {
     Foo.addStrA(builder, strAOffset);
     Foo.addStrB(builder, strBOffset);
     return Foo.endFoo(builder);
+  }
+}
+
+export function verifyFoo(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void {
+  verifier.checkTable(tablePos);
+  try {
+    {
+      const pos = verifier.checkOffsetField(tablePos, 4);
+      if (pos !== 0) {
+        verifier.checkString(pos);
+      }
+    }
+    verifier.checkRequiredField(tablePos, 4, "str_a");
+    {
+      const pos = verifier.checkOffsetField(tablePos, 6);
+      if (pos !== 0) {
+        verifier.checkString(pos);
+      }
+    }
+    verifier.checkRequiredField(tablePos, 6, "str_b");
+  } finally {
+    verifier.popDepth();
   }
 }

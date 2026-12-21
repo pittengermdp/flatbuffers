@@ -736,7 +736,9 @@ function packVector(builder, elems, fieldType, schema) {
     }
 }
 function packVectorStrings(builder, elems) {
-    const offsets = elems.map((v) => builder.createString(String(v ?? "")));
+    const offsets = elems.map((v) => builder.createString(v === null || v === undefined
+        ? ""
+        : v.toString()));
     builder.startVector(4, offsets.length, 4);
     for (let i = offsets.length - 1; i >= 0; i--)
         builder.prependUOffset(offsets[i]);
@@ -747,7 +749,7 @@ function packVectorTables(builder, elems, fieldType, schema) {
     if (idx < 0 || idx >= schema.objects().length)
         return 0;
     const childObj = schema.objects()[idx];
-    const offsets = elems.map((v) => packTable(builder, v ?? {}, childObj, schema));
+    const offsets = elems.map((v) => packTable(builder, (v ?? {}), childObj, schema));
     builder.startVector(4, offsets.length, 4);
     for (let i = offsets.length - 1; i >= 0; i--)
         builder.prependUOffset(offsets[i]);
@@ -810,19 +812,6 @@ class FbBuilder {
     }
     capacity() {
         return this.buf.byteLength;
-    }
-    grow(neededSpace) {
-        let newSize = this.capacity();
-        while (newSize - this.head + this.space < neededSpace)
-            newSize *= 2;
-        const newBuf = new ArrayBuffer(newSize);
-        const newBytes = new Uint8Array(newBuf);
-        newBytes.set(this.bytes.subarray(this.head), newSize - (this.capacity() - this.head));
-        this.buf = newBuf;
-        this.view = new DataView(this.buf);
-        this.bytes = newBytes;
-        this.space += newSize - this.capacity() + newBuf.byteLength - newSize;
-        this.head += newSize - this.capacity() + newBuf.byteLength - newSize;
     }
     pad(n) {
         for (let i = 0; i < n; i++)
@@ -1028,10 +1017,10 @@ class FbBuilder {
         this.view.setInt32(tableHeadPos, soffset, true);
         return tableOff;
     }
-    startVector(elemSize, count, alignment) {
+    // The element count is written by endVector, so startVector ignores it.
+    startVector(elemSize, _count, alignment) {
         this.align(alignment);
         this.align(elemSize);
-        void count; // count is written by endVector
     }
     endVector(count) {
         this.prependUint32Internal(count);

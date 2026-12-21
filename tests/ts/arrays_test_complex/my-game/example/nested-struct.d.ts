@@ -1,26 +1,23 @@
 import * as flatbuffers from "flatbuffers";
-import {
-  OuterStruct,
-  OuterStructT,
-} from "../../my-game/example/outer-struct.js";
-import { TestEnum } from "../../my-game/example/test-enum.js";
+import { OuterStruct, OuterStructT } from "./outer-struct.js";
+import { TestEnum } from "./test-enum.js";
 export declare class NestedStruct implements flatbuffers.IUnpackableObject<NestedStructT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): NestedStruct;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   a(index: number): number | null;
   b(): TestEnum;
   cUnderscore(index: number): TestEnum | null;
   dOuter(index: number, obj?: OuterStruct): OuterStruct | null;
   e(index: number): bigint | null;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "MyGame.Example.NestedStruct";
   static sizeOf(): number;
   static createNestedStruct(
     builder: flatbuffers.Builder,
     a: number[] | null,
     b: TestEnum,
     c_underscore: number[] | null,
-    d_outer: (any | OuterStructT)[] | null,
+    d_outer: OuterStructT[] | null,
     e: bigint[] | null,
   ): flatbuffers.Offset;
   unpack(): NestedStructT;
@@ -40,4 +37,6 @@ export declare class NestedStructT implements flatbuffers.IGeneratedObject {
     e?: bigint[],
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): NestedStructT;
+  equals(other: NestedStructT): boolean;
 }
