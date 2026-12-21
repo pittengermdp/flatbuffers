@@ -42,7 +42,7 @@ export class OuterStruct {
             builder.writeFloat64((f?.[i] ?? 0));
         }
         builder.prep(8, 32);
-        builder.writeInt64(BigInt(e_d_underscore ?? 0));
+        builder.writeInt64(e_d_underscore);
         builder.pad(2);
         builder.writeInt8(e_c);
         for (let i = 12; i >= 0; --i) {
@@ -50,15 +50,10 @@ export class OuterStruct {
         }
         builder.writeFloat64(e_a);
         for (let i = 2; i >= 0; --i) {
-            const item = d?.[i];
-            if (item instanceof InnerStructT) {
-                item.pack(builder);
-                continue;
-            }
-            InnerStruct.createInnerStruct(builder, item?.a, item?.b, item?.c, item?.dUnderscore);
+            (d?.[i] ?? new InnerStructT()).pack(builder);
         }
         builder.prep(8, 32);
-        builder.writeInt64(BigInt(c_underscore_d_underscore ?? 0));
+        builder.writeInt64(c_underscore_d_underscore);
         builder.pad(2);
         builder.writeInt8(c_underscore_c);
         for (let i = 12; i >= 0; --i) {

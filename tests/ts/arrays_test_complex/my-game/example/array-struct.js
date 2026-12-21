@@ -46,22 +46,12 @@ export class ArrayStruct {
             builder.writeInt64(BigInt(g?.[i] ?? 0));
         }
         for (let i = 1; i >= 0; --i) {
-            const item = f?.[i];
-            if (item instanceof OuterStructT) {
-                item.pack(builder);
-                continue;
-            }
-            OuterStruct.createOuterStruct(builder, item?.a, item?.b, (item?.cUnderscore?.a ?? 0), (item?.cUnderscore?.b ?? []), (item?.cUnderscore?.c ?? 0), (item?.cUnderscore?.dUnderscore ?? 0n), item?.d, (item?.e?.a ?? 0), (item?.e?.b ?? []), (item?.e?.c ?? 0), (item?.e?.dUnderscore ?? 0n), item?.f);
+            (f?.[i] ?? new OuterStructT()).pack(builder);
         }
         builder.pad(4);
         builder.writeInt32(e);
         for (let i = 1; i >= 0; --i) {
-            const item = d?.[i];
-            if (item instanceof NestedStructT) {
-                item.pack(builder);
-                continue;
-            }
-            NestedStruct.createNestedStruct(builder, item?.a, item?.b, item?.cUnderscore, item?.dOuter, item?.e);
+            (d?.[i] ?? new NestedStructT()).pack(builder);
         }
         builder.pad(7);
         builder.writeInt8(c);

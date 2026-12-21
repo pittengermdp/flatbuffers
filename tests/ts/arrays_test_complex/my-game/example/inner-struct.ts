@@ -45,7 +45,7 @@ export class InnerStruct implements flatbuffers.IUnpackableObject<InnerStructT> 
     d_underscore: bigint,
   ): flatbuffers.Offset {
     builder.prep(8, 32);
-    builder.writeInt64(BigInt(d_underscore ?? 0));
+    builder.writeInt64(d_underscore);
     builder.pad(2);
     builder.writeInt8(c);
 

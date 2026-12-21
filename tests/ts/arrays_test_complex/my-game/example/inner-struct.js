@@ -31,7 +31,7 @@ export class InnerStruct {
     }
     static createInnerStruct(builder, a, b, c, d_underscore) {
         builder.prep(8, 32);
-        builder.writeInt64(BigInt(d_underscore ?? 0));
+        builder.writeInt64(d_underscore);
         builder.pad(2);
         builder.writeInt8(c);
         for (let i = 12; i >= 0; --i) {

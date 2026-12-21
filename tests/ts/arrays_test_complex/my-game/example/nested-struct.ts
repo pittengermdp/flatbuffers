@@ -55,7 +55,7 @@ export class NestedStruct implements flatbuffers.IUnpackableObject<NestedStructT
     a: number[] | null,
     b: TestEnum,
     c_underscore: number[] | null,
-    d_outer: (any | OuterStructT)[] | null,
+    d_outer: OuterStructT[] | null,
     e: bigint[] | null,
   ): flatbuffers.Offset {
     builder.prep(8, 1072);
@@ -65,28 +65,7 @@ export class NestedStruct implements flatbuffers.IUnpackableObject<NestedStructT
     }
 
     for (let i = 4; i >= 0; --i) {
-      const item = d_outer?.[i];
-
-      if (item instanceof OuterStructT) {
-        item.pack(builder);
-        continue;
-      }
-
-      OuterStruct.createOuterStruct(
-        builder,
-        item?.a,
-        item?.b,
-        item?.cUnderscore?.a ?? 0,
-        item?.cUnderscore?.b ?? [],
-        item?.cUnderscore?.c ?? 0,
-        item?.cUnderscore?.dUnderscore ?? 0n,
-        item?.d,
-        item?.e?.a ?? 0,
-        item?.e?.b ?? [],
-        item?.e?.c ?? 0,
-        item?.e?.dUnderscore ?? 0n,
-        item?.f,
-      );
+      (d_outer?.[i] ?? new OuterStructT()).pack(builder);
     }
 
     builder.pad(5);

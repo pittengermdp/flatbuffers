@@ -686,8 +686,7 @@ class TsGenerator : public BaseGenerator {
         } else {
           name = "any[]";
           if (parser_.opts.generate_object_based_api) {
-            name = "(any|" +
-                   GetTypeName(*type.struct_def, /*object_api =*/true) + ")[]";
+            name = GetTypeName(*type.struct_def, /*object_api =*/true) + "[]";
           }
         }
 
@@ -811,17 +810,18 @@ class TsGenerator : public BaseGenerator {
                                       ? nameprefix + "_" + field.name
                                       : field.name;
 
-              *body += "    const item = " + fname + "?.[i];\n\n";
-
               if (parser_.opts.generate_object_based_api) {
-                *body += "    if (item instanceof " +
+                // A missing element is written as a default *T: zero in every
+                // field.
+                *body += "    (" + fname + "?.[i] ?? new " +
                          GetTypeName(*field.value.type.struct_def,
                                      /*object_api =*/true) +
-                         ") {\n";
-                *body += "      item.pack(builder);\n";
-                *body += "      continue;\n";
-                *body += "    }\n\n";
+                         "()).pack(builder);\n";
+                *body += "  }\n\n";
+                break;
               }
+
+              *body += "    const item = " + fname + "?.[i];\n\n";
 
               std::string class_name =
                   GetPrefixedName(*field.value.type.struct_def);
@@ -872,7 +872,11 @@ class TsGenerator : public BaseGenerator {
             continue;
           } else if (field.value.type.base_type == BASE_TYPE_LONG ||
                      field.value.type.base_type == BASE_TYPE_ULONG) {
-            *body += "BigInt(" + fname + " ?? 0));\n";
+            // Without the Object API, an array of structs passes undefined
+            // for the fields of a missing element.
+            *body += parser_.opts.generate_object_based_api
+                         ? fname + ");\n"
+                         : "BigInt(" + fname + " ?? 0));\n";
             continue;
           }
 

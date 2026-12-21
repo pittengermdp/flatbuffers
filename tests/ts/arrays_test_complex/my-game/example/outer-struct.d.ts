@@ -20,7 +20,7 @@ export declare class OuterStruct implements flatbuffers.IUnpackableObject<OuterS
     c_underscore_b: number[] | null,
     c_underscore_c: number,
     c_underscore_d_underscore: bigint,
-    d: (any | InnerStructT)[] | null,
+    d: InnerStructT[] | null,
     e_a: number,
     e_b: number[] | null,
     e_c: number,

@@ -40,12 +40,7 @@ export class NestedStruct {
             builder.writeInt64(BigInt(e?.[i] ?? 0));
         }
         for (let i = 4; i >= 0; --i) {
-            const item = d_outer?.[i];
-            if (item instanceof OuterStructT) {
-                item.pack(builder);
-                continue;
-            }
-            OuterStruct.createOuterStruct(builder, item?.a, item?.b, (item?.cUnderscore?.a ?? 0), (item?.cUnderscore?.b ?? []), (item?.cUnderscore?.c ?? 0), (item?.cUnderscore?.dUnderscore ?? 0n), item?.d, (item?.e?.a ?? 0), (item?.e?.b ?? []), (item?.e?.c ?? 0), (item?.e?.dUnderscore ?? 0n), item?.f);
+            (d_outer?.[i] ?? new OuterStructT()).pack(builder);
         }
         builder.pad(5);
         for (let i = 1; i >= 0; --i) {

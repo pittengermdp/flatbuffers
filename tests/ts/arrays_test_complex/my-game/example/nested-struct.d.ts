@@ -17,7 +17,7 @@ export declare class NestedStruct implements flatbuffers.IUnpackableObject<Neste
     a: number[] | null,
     b: TestEnum,
     c_underscore: number[] | null,
-    d_outer: (any | OuterStructT)[] | null,
+    d_outer: OuterStructT[] | null,
     e: bigint[] | null,
   ): flatbuffers.Offset;
   unpack(): NestedStructT;

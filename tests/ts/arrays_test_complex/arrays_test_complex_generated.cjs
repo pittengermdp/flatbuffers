@@ -85,7 +85,7 @@ var InnerStruct = class {
   }
   static createInnerStruct(builder, a, b, c, d_underscore) {
     builder.prep(8, 32);
-    builder.writeInt64(BigInt(d_underscore ?? 0));
+    builder.writeInt64(d_underscore);
     builder.pad(2);
     builder.writeInt8(c);
     for (let i = 12; i >= 0; --i) {
@@ -180,7 +180,7 @@ var OuterStruct = class {
       builder.writeFloat64(f?.[i] ?? 0);
     }
     builder.prep(8, 32);
-    builder.writeInt64(BigInt(e_d_underscore ?? 0));
+    builder.writeInt64(e_d_underscore);
     builder.pad(2);
     builder.writeInt8(e_c);
     for (let i = 12; i >= 0; --i) {
@@ -188,15 +188,10 @@ var OuterStruct = class {
     }
     builder.writeFloat64(e_a);
     for (let i = 2; i >= 0; --i) {
-      const item = d?.[i];
-      if (item instanceof InnerStructT) {
-        item.pack(builder);
-        continue;
-      }
-      InnerStruct.createInnerStruct(builder, item?.a, item?.b, item?.c, item?.dUnderscore);
+      (d?.[i] ?? new InnerStructT()).pack(builder);
     }
     builder.prep(8, 32);
-    builder.writeInt64(BigInt(c_underscore_d_underscore ?? 0));
+    builder.writeInt64(c_underscore_d_underscore);
     builder.pad(2);
     builder.writeInt8(c_underscore_c);
     for (let i = 12; i >= 0; --i) {
@@ -205,7 +200,7 @@ var OuterStruct = class {
     builder.writeFloat64(c_underscore_a);
     builder.writeFloat64(b);
     builder.pad(7);
-    builder.writeInt8(Number(Boolean(a)));
+    builder.writeInt8(Number(a));
     return builder.offset();
   }
   unpack() {
@@ -321,12 +316,7 @@ var NestedStruct = class {
       builder.writeInt64(BigInt(e?.[i] ?? 0));
     }
     for (let i = 4; i >= 0; --i) {
-      const item = d_outer?.[i];
-      if (item instanceof OuterStructT) {
-        item.pack(builder);
-        continue;
-      }
-      OuterStruct.createOuterStruct(builder, item?.a, item?.b, item?.cUnderscore?.a ?? 0, item?.cUnderscore?.b ?? [], item?.cUnderscore?.c ?? 0, item?.cUnderscore?.dUnderscore ?? 0n, item?.d, item?.e?.a ?? 0, item?.e?.b ?? [], item?.e?.c ?? 0, item?.e?.dUnderscore ?? 0n, item?.f);
+      (d_outer?.[i] ?? new OuterStructT()).pack(builder);
     }
     builder.pad(5);
     for (let i = 1; i >= 0; --i) {
@@ -446,22 +436,12 @@ var ArrayStruct = class {
       builder.writeInt64(BigInt(g?.[i] ?? 0));
     }
     for (let i = 1; i >= 0; --i) {
-      const item = f?.[i];
-      if (item instanceof OuterStructT) {
-        item.pack(builder);
-        continue;
-      }
-      OuterStruct.createOuterStruct(builder, item?.a, item?.b, item?.cUnderscore?.a ?? 0, item?.cUnderscore?.b ?? [], item?.cUnderscore?.c ?? 0, item?.cUnderscore?.dUnderscore ?? 0n, item?.d, item?.e?.a ?? 0, item?.e?.b ?? [], item?.e?.c ?? 0, item?.e?.dUnderscore ?? 0n, item?.f);
+      (f?.[i] ?? new OuterStructT()).pack(builder);
     }
     builder.pad(4);
     builder.writeInt32(e);
     for (let i = 1; i >= 0; --i) {
-      const item = d?.[i];
-      if (item instanceof NestedStructT) {
-        item.pack(builder);
-        continue;
-      }
-      NestedStruct.createNestedStruct(builder, item?.a, item?.b, item?.cUnderscore, item?.dOuter, item?.e);
+      (d?.[i] ?? new NestedStructT()).pack(builder);
     }
     builder.pad(7);
     builder.writeInt8(c);

@@ -19,9 +19,9 @@ export declare class ArrayStruct implements flatbuffers.IUnpackableObject<ArrayS
     a_underscore: number,
     b_underscore: number[] | null,
     c: number,
-    d: (any | NestedStructT)[] | null,
+    d: NestedStructT[] | null,
     e: number,
-    f: (any | OuterStructT)[] | null,
+    f: OuterStructT[] | null,
     g: bigint[] | null,
   ): flatbuffers.Offset;
   unpack(): ArrayStructT;
