@@ -1,6 +1,6 @@
 module github.com/google/flatbuffers/samples
 
-go 1.20
+go 1.27.0
 
 replace github.com/google/flatbuffers/go => ./go_gen
 

@@ -1,6 +1,6 @@
 module github.com/google/flatbuffers/grpc/examples/go/greeter/client
 
-go 1.26.0
+go 1.27.0
 
 replace github.com/google/flatbuffers/grpc/examples/go/greeter/models v0.0.0 => ../models
 
