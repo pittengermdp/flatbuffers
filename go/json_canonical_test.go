@@ -12,8 +12,6 @@ type testColor int8
 
 type testFlags uint8
 
-const jsonColorBlue = "Blue"
-
 const (
 	testFlagA testFlags = 1
 	testFlagB testFlags = 2
@@ -23,8 +21,8 @@ const (
 var (
 	testFlagNames  = map[testFlags]string{testFlagA: "A", testFlagB: "B", testFlagC: "C"}
 	testFlagValues = map[string]testFlags{"A": testFlagA, "B": testFlagB, "C": testFlagC}
-	testColorNames = map[testColor]string{1: "Red", 2: "Green", 8: jsonColorBlue}
-	testColorVals  = map[string]testColor{"Red": 1, "Green": 2, jsonColorBlue: 8}
+	testColorNames = map[testColor]string{1: colorRed, 2: colorGreen, 8: colorBlue}
+	testColorVals  = map[string]testColor{colorRed: 1, colorGreen: 2, colorBlue: 8}
 )
 
 func writeOrFail(t *testing.T, write func(w *JSONWriter)) string {
@@ -486,7 +484,7 @@ func TestJSONFloat(t *testing.T) {
 func checkJSONEnum(t *testing.T) {
 	t.Helper()
 
-	if got, err := JSONEnum(jsonColorBlue, "", testColorVals); err != nil || got != 8 {
+	if got, err := JSONEnum(colorBlue, "", testColorVals); err != nil || got != 8 {
 		t.Errorf("name: %v, %v", got, err)
 	}
 
