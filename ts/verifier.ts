@@ -159,8 +159,8 @@ export interface TraceDetail {
 /**
  * Describes a structural error found during buffer verification.
  *
- * A `VerificationError` is thrown as a plain object (not an `Error` subclass)
- * from any `check*` method on {@link Verifier}. Catch it in a `try/catch` block
+ * A `VerificationError` is thrown from any `check*` method on
+ * {@link Verifier}, as an `Error` that carries these fields. Catch it in a `try/catch` block
  * or inspect the `error` field of a failed {@link VerifyResult}.
  *
  * @example
@@ -258,6 +258,30 @@ export interface VerifierOptions {
 export type VerifyResult<T> =
   { ok: true; value: T } | { ok: false; error: VerificationError };
 
+/**
+ * What every `check*` method throws: an `Error`, so it carries a stack trace,
+ * with the {@link VerificationError} fields on it.
+ */
+class VerificationFailure extends Error implements VerificationError {
+  readonly kind: ErrorKind;
+  readonly field?: string;
+  readonly offset: number;
+  readonly trace: TraceDetail[];
+
+  constructor(error: VerificationError) {
+    super(
+      `FlatBuffers verification failed: ${error.kind} at offset ${String(error.offset)}`,
+    );
+    this.name = "VerificationError";
+    this.kind = error.kind;
+    if (error.field !== undefined) {
+      this.field = error.field;
+    }
+    this.offset = error.offset;
+    this.trace = error.trace;
+  }
+}
+
 const DEFAULT_MAX_DEPTH = 64;
 const DEFAULT_MAX_TABLES = 1_000_000;
 const DEFAULT_MAX_APPARENT_SIZE = 1_073_741_824;
@@ -270,7 +294,8 @@ const DEFAULT_MAX_APPARENT_SIZE = 1_073_741_824;
  * generated `verifyRootAs*` functions do so), then discard the instance.
  * A `Verifier` is not reusable across multiple independent buffers.
  *
- * All `check*` methods throw a {@link VerificationError} plain object on failure.
+ * All `check*` methods throw an `Error` carrying the {@link VerificationError}
+ * fields on failure.
  * They do **not** return error values; callers should wrap verification in a
  * `try/catch` or use the generated helpers that return a {@link VerifyResult}.
  */
@@ -318,11 +343,11 @@ export class Verifier {
    */
   checkAlignment(pos: number, align: number): void {
     if (align > 1 && pos % align !== 0) {
-      throw {
+      throw new VerificationFailure({
         kind: ErrorKind.Unaligned,
         offset: pos,
         trace: [],
-      } satisfies VerificationError;
+      });
     }
   }
 
@@ -345,19 +370,19 @@ export class Verifier {
   checkRange(pos: number, size: number): void {
     const end = pos + size;
     if (end > this.buf.byteLength || pos < 0 || size < 0) {
-      throw {
+      throw new VerificationFailure({
         kind: ErrorKind.RangeOutOfBounds,
         offset: pos,
         trace: [],
-      } satisfies VerificationError;
+      });
     }
     this.apparentSize += size;
     if (this.apparentSize > this.opts.maxApparentSize) {
-      throw {
+      throw new VerificationFailure({
         kind: ErrorKind.ApparentSizeTooLarge,
         offset: pos,
         trace: [],
-      } satisfies VerificationError;
+      });
     }
   }
 
@@ -432,20 +457,20 @@ export class Verifier {
     const soffset = this.buf.getInt32(tablePos, true);
     const vtablePos = tablePos - soffset;
     if (vtablePos < 0 || vtablePos >= this.buf.byteLength) {
-      throw {
+      throw new VerificationFailure({
         kind: ErrorKind.SignedOffsetOutOfBounds,
         offset: tablePos,
         trace: [],
-      } satisfies VerificationError;
+      });
     }
     this.checkRange(vtablePos, SIZEOF_SHORT);
     const vtableLen = this.buf.getUint16(vtablePos, true);
     if (vtableLen < 2 * SIZEOF_SHORT || vtableLen % SIZEOF_SHORT !== 0) {
-      throw {
+      throw new VerificationFailure({
         kind: ErrorKind.InvalidVtable,
         offset: vtablePos,
         trace: [],
-      } satisfies VerificationError;
+      });
     }
     this.checkRange(vtablePos, vtableLen);
   }
@@ -515,21 +540,21 @@ export class Verifier {
     try {
       new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     } catch {
-      throw {
+      throw new VerificationFailure({
         kind: ErrorKind.Utf8Error,
         offset: dataStart,
         trace: [],
-      } satisfies VerificationError;
+      });
     }
 
     if (!this.opts.ignoreNullTerminator) {
       const terminator = this.buf.getUint8(dataStart + strLen);
       if (terminator !== 0) {
-        throw {
+        throw new VerificationFailure({
           kind: ErrorKind.MissingNullTerminator,
           offset: dataStart + strLen,
           trace: [],
-        } satisfies VerificationError;
+        });
       }
     }
   }
@@ -566,11 +591,11 @@ export class Verifier {
     const dataStart = vecStart + SIZEOF_INT;
     const totalSize = length * elementSize;
     if (elementSize > 0 && totalSize / elementSize !== length) {
-      throw {
+      throw new VerificationFailure({
         kind: ErrorKind.InvalidVectorLength,
         offset: vecStart,
         trace: [],
-      } satisfies VerificationError;
+      });
     }
     this.checkRange(dataStart, totalSize);
     return length;
@@ -679,12 +704,12 @@ export class Verifier {
   ): void {
     const fieldPos = this._resolveVtableField(tablePos, vOffset);
     if (fieldPos === 0) {
-      throw {
+      throw new VerificationFailure({
         kind: ErrorKind.MissingRequiredField,
         field: fieldName,
         offset: tablePos,
         trace: [],
-      } satisfies VerificationError;
+      });
     }
   }
 
@@ -716,12 +741,12 @@ export class Verifier {
     const typePresent = typeFieldPos !== 0;
     const valuePresent = valueFieldPos !== 0;
     if (typePresent !== valuePresent) {
-      throw {
+      throw new VerificationFailure({
         kind: ErrorKind.InconsistentUnion,
         field: fieldName,
         offset: tablePos,
         trace: [],
-      } satisfies VerificationError;
+      });
     }
   }
 
@@ -758,11 +783,11 @@ export class Verifier {
   pushDepth(): void {
     this.depth += 1;
     if (this.depth > this.opts.maxDepth) {
-      throw {
+      throw new VerificationFailure({
         kind: ErrorKind.DepthLimitReached,
         offset: 0,
         trace: [],
-      } satisfies VerificationError;
+      });
     }
   }
 
@@ -790,11 +815,11 @@ export class Verifier {
   countTable(): void {
     this.numTables += 1;
     if (this.numTables > this.opts.maxTables) {
-      throw {
+      throw new VerificationFailure({
         kind: ErrorKind.TooManyTables,
         offset: 0,
         trace: [],
-      } satisfies VerificationError;
+      });
     }
   }
 

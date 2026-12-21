@@ -12,13 +12,7 @@ export type {
   Table,
 } from "./types.js";
 
-export {
-  float32,
-  float64,
-  int32,
-  isLittleEndian,
-  toEnum,
-} from "./utils.js";
+export { float32, float64, int32, isLittleEndian, toEnum } from "./utils.js";
 
 export { Builder } from "./builder.js";
 export { ByteBuffer } from "./byte-buffer.js";

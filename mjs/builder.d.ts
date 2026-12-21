@@ -219,6 +219,6 @@ export declare class Builder {
      *
      * @returns list of offsets of each non null/undefined object
      */
-    createObjectOffsetList(list: (string | IGeneratedObject)[]): Offset[];
+    createObjectOffsetList(list: readonly (string | IGeneratedObject | null | undefined)[]): Offset[];
     createStructOffsetList(list: (string | IGeneratedObject)[], startFunc: (builder: Builder, length: number) => void): Offset;
 }

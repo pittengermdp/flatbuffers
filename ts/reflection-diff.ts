@@ -173,8 +173,7 @@ function diffTable(
   deltas: FieldDelta[],
 ): void {
   const fields = obj.fields();
-  for (let i = 0; i < fields.length; i += 1) {
-    const field = fields[i];
+  for (const field of fields) {
     const fieldName = field.name();
     const path = prefix.length > 0 ? `${prefix}.${fieldName}` : fieldName;
 
@@ -522,8 +521,7 @@ function diffStructInline(
     return;
 
   const fields = obj.fields();
-  for (let i = 0; i < fields.length; i += 1) {
-    const field = fields[i];
+  for (const field of fields) {
     const ft = field.type();
     if (ft !== null) {
       const fieldOffset = field.offset();
@@ -848,7 +846,7 @@ function diffVectorField(
     const nested = allObjects[idx];
 
     for (let i = 0; i < minLen; i += 1) {
-      const elemPath = `${path}[${i}]`;
+      const elemPath = `${path}[${String(i)}]`;
       const slotA = dataStartA + i * 4;
       const slotB = dataStartB + i * 4;
       if (slotA + 4 <= bufA.byteLength && slotB + 4 <= bufB.byteLength) {
@@ -880,7 +878,7 @@ function diffVectorField(
     if (stride === 0) return; // unsupported element type
 
     for (let i = 0; i < minLen; i += 1) {
-      const elemPath = `${path}[${i}]`;
+      const elemPath = `${path}[${String(i)}]`;
       const posA = dataStartA + i * stride;
       const posB = dataStartB + i * stride;
 
@@ -903,7 +901,7 @@ function diffVectorField(
   // Extra elements.
   for (let i = minLen; i < lenA; i += 1) {
     deltas.push({
-      path: `${path}[${i}]`,
+      path: `${path}[${String(i)}]`,
       kind: "removed",
       oldValue: "<element>",
       newValue: null,
@@ -911,7 +909,7 @@ function diffVectorField(
   }
   for (let i = minLen; i < lenB; i += 1) {
     deltas.push({
-      path: `${path}[${i}]`,
+      path: `${path}[${String(i)}]`,
       kind: "added",
       oldValue: null,
       newValue: "<element>",
@@ -973,10 +971,14 @@ export function diffBuffers(
     throw new Error(`flatbuffers: type "${typeName}" not found in schema`);
   }
   if (bufA.byteLength < 4) {
-    throw new Error(`flatbuffers: bufA too short (${bufA.byteLength} bytes)`);
+    throw new Error(
+      `flatbuffers: bufA too short (${String(bufA.byteLength)} bytes)`,
+    );
   }
   if (bufB.byteLength < 4) {
-    throw new Error(`flatbuffers: bufB too short (${bufB.byteLength} bytes)`);
+    throw new Error(
+      `flatbuffers: bufB too short (${String(bufB.byteLength)} bytes)`,
+    );
   }
 
   const rootPosA = bufA.getUint32(0, true);

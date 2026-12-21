@@ -8,13 +8,19 @@ exports.indirect = indirect;
 exports.keyIndex = keyIndex;
 exports.diffKeys = diffKeys;
 exports.keyForIndex = keyForIndex;
+const utils_js_1 = require("../utils.js");
 const bit_width_util_js_1 = require("./bit-width-util.js");
 const bit_width_js_1 = require("./bit-width.js");
 const flexbuffers_util_js_1 = require("./flexbuffers-util.js");
+// Engines that predate BigInt lack the 64-bit DataView accessors; readInt and
+// readUInt then assemble 64-bit values from two 32-bit reads.
+const dataViewMethods = DataView.prototype;
+const hasSetBigInt64 = typeof dataViewMethods.setBigInt64 === "function";
+const hasGetBigUint64 = typeof dataViewMethods.getBigUint64 === "function";
 function validateOffset(dataView, offset, width) {
     if (dataView.byteLength <= offset + width ||
-        (offset & ((0, bit_width_util_js_1.toByteWidth)(width) - 1)) !== 0) {
-        throw "Bad offset: " + offset + ", width: " + width;
+        (offset & ((0, bit_width_util_js_1.toByteWidth)((0, utils_js_1.toEnum)(bit_width_js_1.BitWidth, width)) - 1)) !== 0) {
+        throw new Error(`Bad offset: ${String(offset)}, width: ${String(width)}`);
     }
 }
 function readInt(dataView, offset, width) {
@@ -31,7 +37,7 @@ function readInt(dataView, offset, width) {
             return dataView.getInt32(offset, true);
         }
         else {
-            if (dataView.setBigInt64 === undefined) {
+            if (!hasSetBigInt64) {
                 return (BigInt(dataView.getUint32(offset, true)) +
                     (BigInt(dataView.getUint32(offset + 4, true)) << BigInt(32)));
             }
@@ -53,7 +59,7 @@ function readUInt(dataView, offset, width) {
             return dataView.getUint32(offset, true);
         }
         else {
-            if (dataView.getBigUint64 === undefined) {
+            if (!hasGetBigUint64) {
                 return (BigInt(dataView.getUint32(offset, true)) +
                     (BigInt(dataView.getUint32(offset + 4, true)) << BigInt(32)));
             }
@@ -62,10 +68,11 @@ function readUInt(dataView, offset, width) {
     }
 }
 function readFloat(dataView, offset, width) {
-    if (width < bit_width_js_1.BitWidth.WIDTH32) {
-        throw "Bad width: " + width;
+    const bitWidth = (0, utils_js_1.toEnum)(bit_width_js_1.BitWidth, width);
+    if (bitWidth < bit_width_js_1.BitWidth.WIDTH32) {
+        throw new Error(`Bad width: ${String(width)}`);
     }
-    if (width === bit_width_js_1.BitWidth.WIDTH32) {
+    if (bitWidth === bit_width_js_1.BitWidth.WIDTH32) {
         return dataView.getFloat32(offset, true);
     }
     return dataView.getFloat64(offset, true);

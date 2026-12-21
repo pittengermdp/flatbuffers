@@ -1,3 +1,4 @@
+import { toEnum } from "../utils.js";
 import { ValueType } from "./value-type.js";
 export function isInline(value) {
     return value === ValueType.BOOL || value <= ValueType.FLOAT;
@@ -27,25 +28,25 @@ export function isAVector(value) {
 }
 export function toTypedVector(valueType, length) {
     if (length === 0)
-        return valueType - ValueType.INT + ValueType.VECTOR_INT;
+        return toEnum(ValueType, valueType - ValueType.INT + ValueType.VECTOR_INT);
     if (length === 2)
-        return valueType - ValueType.INT + ValueType.VECTOR_INT2;
+        return toEnum(ValueType, valueType - ValueType.INT + ValueType.VECTOR_INT2);
     if (length === 3)
-        return valueType - ValueType.INT + ValueType.VECTOR_INT3;
+        return toEnum(ValueType, valueType - ValueType.INT + ValueType.VECTOR_INT3);
     if (length === 4)
-        return valueType - ValueType.INT + ValueType.VECTOR_INT4;
-    throw "Unexpected length " + length;
+        return toEnum(ValueType, valueType - ValueType.INT + ValueType.VECTOR_INT4);
+    throw new Error(`Unexpected length ${String(length)}`);
 }
 export function typedVectorElementType(valueType) {
-    return valueType - ValueType.VECTOR_INT + ValueType.INT;
+    return toEnum(ValueType, valueType - ValueType.VECTOR_INT + ValueType.INT);
 }
 export function fixedTypedVectorElementType(valueType) {
-    return ((valueType - ValueType.VECTOR_INT2) % 3) + ValueType.INT;
+    return toEnum(ValueType, ((valueType - ValueType.VECTOR_INT2) % 3) + ValueType.INT);
 }
 export function fixedTypedVectorElementSize(valueType) {
     // The x / y >> 0 trick is to have an int division. Suppose to be faster than Math.floor()
-    return (((valueType - ValueType.VECTOR_INT2) / 3) >> 0) + 2;
+    return toEnum(ValueType, (((valueType - ValueType.VECTOR_INT2) / 3) >> 0) + 2);
 }
 export function packedType(valueType, bitWidth) {
-    return bitWidth | (valueType << 2);
+    return toEnum(ValueType, bitWidth | (valueType << 2));
 }

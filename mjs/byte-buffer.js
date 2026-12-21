@@ -217,7 +217,7 @@ export class ByteBuffer {
     }
     __has_identifier(ident) {
         if (ident.length != FILE_IDENTIFIER_LENGTH) {
-            throw new Error("FlatBuffers: file identifier must be length " + FILE_IDENTIFIER_LENGTH);
+            throw new Error(`FlatBuffers: file identifier must be length ${String(FILE_IDENTIFIER_LENGTH)}`);
         }
         for (let i = 0; i < FILE_IDENTIFIER_LENGTH; i++) {
             if (ident.charCodeAt(i) != this.readInt8(this.position() + SIZEOF_INT + i)) {

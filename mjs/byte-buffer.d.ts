@@ -114,5 +114,5 @@ export declare class ByteBuffer {
      * @param listLength listLength
      * @param res result list
      */
-    createObjList<T1 extends IUnpackableObject<T2>, T2 extends IGeneratedObject>(listAccessor: (i: number) => T1 | null, listLength: number): T2[];
+    createObjList<T1 extends IUnpackableObject<T2>, T2 extends IGeneratedObject>(listAccessor: (i: number, obj?: T1) => T1 | null, listLength: number): T2[];
 }

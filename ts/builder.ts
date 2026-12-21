@@ -373,9 +373,7 @@ export class Builder {
    */
   startObject(numfields: number): void {
     this.notNested();
-    if (this.vtable == null) {
-      this.vtable = [];
-    }
+    this.vtable ??= [];
     this.vtable_in_use = numfields;
     for (let i = 0; i < numfields; i++) {
       this.vtable[i] = 0; // This will push additional elements as needed
@@ -399,8 +397,9 @@ export class Builder {
 
     // Trim trailing zeroes.
     let i = this.vtable_in_use - 1;
-    // eslint-disable-next-line no-empty
-    for (; i >= 0 && this.vtable[i] == 0; i--) {}
+    while (i >= 0 && this.vtable[i] == 0) {
+      i--;
+    }
     const trimmed_size = i + 1;
 
     // Write out the current vtable.
@@ -450,7 +449,7 @@ export class Builder {
     }
 
     this.isNested = false;
-    return vtableloc as Offset;
+    return vtableloc;
   }
 
   /**
@@ -470,8 +469,7 @@ export class Builder {
       );
       if (file_identifier.length != FILE_IDENTIFIER_LENGTH) {
         throw new TypeError(
-          "FlatBuffers: file identifier must be length " +
-            FILE_IDENTIFIER_LENGTH,
+          `FlatBuffers: file identifier must be length ${String(FILE_IDENTIFIER_LENGTH)}`,
         );
       }
       for (let i = FILE_IDENTIFIER_LENGTH - 1; i >= 0; i--) {
@@ -510,7 +508,7 @@ export class Builder {
 
     // If this fails, the caller will show what field needs to be set.
     if (!ok) {
-      throw new TypeError("FlatBuffers: field " + field + " must be set");
+      throw new TypeError(`FlatBuffers: field ${String(field)} must be set`);
     }
   }
 
@@ -554,12 +552,11 @@ export class Builder {
       return 0;
     }
 
-    if (!this.string_maps) {
-      this.string_maps = new Map();
-    }
+    this.string_maps ??= new Map();
 
-    if (this.string_maps.has(s)) {
-      return this.string_maps.get(s) as Offset;
+    const existing = this.string_maps.get(s);
+    if (existing !== undefined) {
+      return existing;
     }
     const offset = this.createString(s);
     this.string_maps.set(s, offset);
@@ -633,12 +630,14 @@ export class Builder {
    *
    * @returns list of offsets of each non null/undefined object
    */
-  createObjectOffsetList(list: (string | IGeneratedObject)[]): Offset[] {
+  createObjectOffsetList(
+    list: readonly (string | IGeneratedObject | null | undefined)[],
+  ): Offset[] {
     const ret: number[] = [];
 
-    for (let i = 0; i < list.length; ++i) {
-      const val = list[i];
-
+    // The element type admits null and undefined because untyped callers can
+    // pass them; they are rejected here rather than written as offset 0.
+    for (const val of list) {
       if (val !== null && val !== undefined) {
         ret.push(this.createObjectOffset(val));
       } else {

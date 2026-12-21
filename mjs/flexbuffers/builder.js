@@ -4,6 +4,9 @@ import { toUTF8Array } from "./flexbuffers-util.js";
 import { StackValue } from "./stack-value.js";
 import { isNumber, isTypedVectorElement, toTypedVector, } from "./value-type-util.js";
 import { ValueType } from "./value-type.js";
+function unexpectedWidth(width, value) {
+    return new Error(`Unexpected width: ${String(width)} for value: ${String(value)}`);
+}
 export class Builder {
     constructor(size = 2048, dedupStrings = true, dedupKeys = true, dedupKeyVectors = true) {
         this.dedupStrings = dedupStrings;
@@ -43,38 +46,38 @@ export class Builder {
         return targetOffset;
     }
     pushInt(value, width) {
-        if (width === BitWidth.WIDTH8) {
-            this.view.setInt8(this.offset, value);
+        switch (width) {
+            case BitWidth.WIDTH8:
+                this.view.setInt8(this.offset, value);
+                return;
+            case BitWidth.WIDTH16:
+                this.view.setInt16(this.offset, value, true);
+                return;
+            case BitWidth.WIDTH32:
+                this.view.setInt32(this.offset, value, true);
+                return;
+            case BitWidth.WIDTH64:
+                this.view.setBigInt64(this.offset, BigInt(value), true);
+                return;
         }
-        else if (width === BitWidth.WIDTH16) {
-            this.view.setInt16(this.offset, value, true);
-        }
-        else if (width === BitWidth.WIDTH32) {
-            this.view.setInt32(this.offset, value, true);
-        }
-        else if (width === BitWidth.WIDTH64) {
-            this.view.setBigInt64(this.offset, BigInt(value), true);
-        }
-        else {
-            throw `Unexpected width: ${width} for value: ${value}`;
-        }
+        throw unexpectedWidth(width, value);
     }
     pushUInt(value, width) {
-        if (width === BitWidth.WIDTH8) {
-            this.view.setUint8(this.offset, value);
+        switch (width) {
+            case BitWidth.WIDTH8:
+                this.view.setUint8(this.offset, value);
+                return;
+            case BitWidth.WIDTH16:
+                this.view.setUint16(this.offset, value, true);
+                return;
+            case BitWidth.WIDTH32:
+                this.view.setUint32(this.offset, value, true);
+                return;
+            case BitWidth.WIDTH64:
+                this.view.setBigUint64(this.offset, BigInt(value), true);
+                return;
         }
-        else if (width === BitWidth.WIDTH16) {
-            this.view.setUint16(this.offset, value, true);
-        }
-        else if (width === BitWidth.WIDTH32) {
-            this.view.setUint32(this.offset, value, true);
-        }
-        else if (width === BitWidth.WIDTH64) {
-            this.view.setBigUint64(this.offset, BigInt(value), true);
-        }
-        else {
-            throw `Unexpected width: ${width} for value: ${value}`;
-        }
+        throw unexpectedWidth(width, value);
     }
     writeUInt(value, byteWidth) {
         const newOffset = this.computeOffset(byteWidth);
@@ -139,7 +142,7 @@ export class Builder {
                 this.writeUInt(relativeOffset, byteWidth);
             }
             else {
-                throw `Unexpected size ${byteWidth}. This might be a bug. Please create an issue https://github.com/google/flatbuffers/issues/new`;
+                throw new Error(`Unexpected size ${String(byteWidth)}. This might be a bug. Please create an issue https://github.com/google/flatbuffers/issues/new`);
             }
         }
         else {
@@ -149,22 +152,22 @@ export class Builder {
     }
     integrityCheckOnValueAddition() {
         if (this.finished) {
-            throw "Adding values after finish is prohibited";
+            throw new Error("Adding values after finish is prohibited");
         }
         if (this.stackPointers.length !== 0 &&
-            this.stackPointers[this.stackPointers.length - 1].isVector === false) {
+            !this.stackPointers[this.stackPointers.length - 1].isVector) {
             if (this.stack[this.stack.length - 1].type !== ValueType.KEY) {
-                throw "Adding value to a map before adding a key is prohibited";
+                throw new Error("Adding value to a map before adding a key is prohibited");
             }
         }
     }
     integrityCheckOnKeyAddition() {
         if (this.finished) {
-            throw "Adding values after finish is prohibited";
+            throw new Error("Adding values after finish is prohibited");
         }
         if (this.stackPointers.length === 0 ||
             this.stackPointers[this.stackPointers.length - 1].isVector) {
-            throw "Adding key before starting a map is prohibited";
+            throw new Error("Adding key before starting a map is prohibited");
         }
     }
     startVector() {
@@ -192,7 +195,7 @@ export class Builder {
         }
         let keyVectorHash = "";
         for (let i = stackPointer.stackPosition; i < this.stack.length; i += 2) {
-            keyVectorHash += `,${this.stack[i].offset}`;
+            keyVectorHash += `,${String(this.stack[i].offset)}`;
         }
         const vecLength = (this.stack.length - stackPointer.stackPosition) >> 1;
         if (this.dedupKeyVectors &&
@@ -211,7 +214,7 @@ export class Builder {
         const stack = this.stack;
         function shouldFlip(v1, v2) {
             if (v1.type !== ValueType.KEY || v2.type !== ValueType.KEY) {
-                throw `Stack values are not keys ${v1} | ${v2}. Check if you combined [addKey] with add... method calls properly.`;
+                throw new Error(`Stack values are not keys ${v1.toString()} | ${v2.toString()}. Check if you combined [addKey] with add... method calls properly.`);
             }
             let c1, c2;
             let index = 0;
@@ -251,7 +254,7 @@ export class Builder {
         }
         function smaller(v1, v2) {
             if (v1.type !== ValueType.KEY || v2.type !== ValueType.KEY) {
-                throw `Stack values are not keys ${v1} | ${v2}. Check if you combined [addKey] with add... method calls properly.`;
+                throw new Error(`Stack values are not keys ${v1.toString()} | ${v2.toString()}. Check if you combined [addKey] with add... method calls properly.`);
             }
             if (v1.offset === v2.offset) {
                 return false;
@@ -312,6 +315,8 @@ export class Builder {
         if (this.stackPointers.length < 1)
             return;
         const pointer = this.stackPointers.pop();
+        if (pointer === undefined)
+            return;
         if (pointer.isVector) {
             this.endVector(pointer);
         }
@@ -393,7 +398,7 @@ export class Builder {
     }
     finishBuffer() {
         if (this.stack.length !== 1) {
-            throw `Stack has to be exactly 1, but it is ${this.stack.length}. You have to end all started vectors and maps before calling [finish]`;
+            throw new Error(`Stack has to be exactly 1, but it is ${String(this.stack.length)}. You have to end all started vectors and maps before calling [finish]`);
         }
         const value = this.stack[0];
         const byteWidth = this.align(value.elementWidth(this.offset, 0));
@@ -405,7 +410,7 @@ export class Builder {
     add(value) {
         this.integrityCheckOnValueAddition();
         if (typeof value === "undefined") {
-            throw "You need to provide a value";
+            throw new Error("You need to provide a value");
         }
         if (value === null) {
             this.stack.push(this.nullStackValue());
@@ -432,23 +437,22 @@ export class Builder {
         }
         else if (Array.isArray(value)) {
             this.startVector();
-            for (let i = 0; i < value.length; i++) {
-                this.add(value[i]);
+            for (const element of value) {
+                this.add(element);
             }
             this.end();
         }
         else if (typeof value === "object") {
             const properties = Object.getOwnPropertyNames(value).sort();
             this.startMap(true);
-            for (let i = 0; i < properties.length; i++) {
-                const key = properties[i];
+            for (const key of properties) {
                 this.addKey(key);
                 this.add(value[key]);
             }
             this.end();
         }
         else {
-            throw `Unexpected value input ${value}`;
+            throw new Error(`Unexpected value input of type ${typeof value}`);
         }
     }
     finish() {

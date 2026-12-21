@@ -1,6 +1,7 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.StackValue = void 0;
+const utils_js_1 = require("../utils.js");
 const bit_width_util_js_1 = require("./bit-width-util.js");
 const bit_width_js_1 = require("./bit-width.js");
 const value_type_util_js_1 = require("./value-type-util.js");
@@ -12,6 +13,9 @@ class StackValue {
         this.width = width;
         this.value = value;
         this.offset = offset;
+    }
+    toString() {
+        return `StackValue(type: ${String(this.type)}, width: ${String(this.width)}, offset: ${String(this.offset)})`;
     }
     elementWidth(size, index) {
         if ((0, value_type_util_js_1.isInline)(this.type))
@@ -25,7 +29,7 @@ class StackValue {
                 return bitWidth;
             }
         }
-        throw `Element is unknown. Size: ${size} at index: ${index}. This might be a bug. Please create an issue https://github.com/google/flatbuffers/issues/new`;
+        throw new Error(`Element is unknown. Size: ${String(size)} at index: ${String(index)}. This might be a bug. Please create an issue https://github.com/google/flatbuffers/issues/new`);
     }
     writeToBuffer(byteWidth) {
         const newOffset = this.builder.computeOffset(byteWidth);
@@ -52,12 +56,14 @@ class StackValue {
             this.builder.pushInt(this.value ? 1 : 0, this.width);
         }
         else {
-            throw `Unexpected type: ${this.type}. This might be a bug. Please create an issue https://github.com/google/flatbuffers/issues/new`;
+            throw new Error(`Unexpected type: ${String(this.type)}. This might be a bug. Please create an issue https://github.com/google/flatbuffers/issues/new`);
         }
         this.offset = newOffset;
     }
     storedWidth(width = bit_width_js_1.BitWidth.WIDTH8) {
-        return (0, value_type_util_js_1.isInline)(this.type) ? Math.max(width, this.width) : this.width;
+        return (0, value_type_util_js_1.isInline)(this.type)
+            ? (0, utils_js_1.toEnum)(bit_width_js_1.BitWidth, Math.max(width, this.width))
+            : this.width;
     }
     storedPackedType(width = bit_width_js_1.BitWidth.WIDTH8) {
         return (0, value_type_util_js_1.packedType)(this.type, this.storedWidth(width));

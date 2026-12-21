@@ -107,8 +107,7 @@ function readVectorMeta(buf, fieldPos) {
  */
 function diffTable(bufA, tablePosA, bufB, tablePosB, obj, schema, prefix, deltas) {
     const fields = obj.fields();
-    for (let i = 0; i < fields.length; i += 1) {
-        const field = fields[i];
+    for (const field of fields) {
         const fieldName = field.name();
         const path = prefix.length > 0 ? `${prefix}.${fieldName}` : fieldName;
         const ft = field.type();
@@ -351,8 +350,7 @@ function diffStructInline(bufA, posA, bufB, posB, obj, prefix, deltas) {
     if (posA + byteSize > bufA.byteLength || posB + byteSize > bufB.byteLength)
         return;
     const fields = obj.fields();
-    for (let i = 0; i < fields.length; i += 1) {
-        const field = fields[i];
+    for (const field of fields) {
         const ft = field.type();
         if (ft !== null) {
             const fieldOffset = field.offset();
@@ -671,7 +669,7 @@ function diffVectorField(bufA, tablePosA, bufB, tablePosB, field, ft, schema, pa
             return;
         const nested = allObjects[idx];
         for (let i = 0; i < minLen; i += 1) {
-            const elemPath = `${path}[${i}]`;
+            const elemPath = `${path}[${String(i)}]`;
             const slotA = dataStartA + i * 4;
             const slotB = dataStartB + i * 4;
             if (slotA + 4 <= bufA.byteLength && slotB + 4 <= bufB.byteLength) {
@@ -692,7 +690,7 @@ function diffVectorField(bufA, tablePosA, bufB, tablePosB, field, ft, schema, pa
         if (stride === 0)
             return; // unsupported element type
         for (let i = 0; i < minLen; i += 1) {
-            const elemPath = `${path}[${i}]`;
+            const elemPath = `${path}[${String(i)}]`;
             const posA = dataStartA + i * stride;
             const posB = dataStartB + i * stride;
             const valA = readVectorScalar(bufA, posA, elemType);
@@ -712,7 +710,7 @@ function diffVectorField(bufA, tablePosA, bufB, tablePosB, field, ft, schema, pa
     // Extra elements.
     for (let i = minLen; i < lenA; i += 1) {
         deltas.push({
-            path: `${path}[${i}]`,
+            path: `${path}[${String(i)}]`,
             kind: "removed",
             oldValue: "<element>",
             newValue: null,
@@ -720,7 +718,7 @@ function diffVectorField(bufA, tablePosA, bufB, tablePosB, field, ft, schema, pa
     }
     for (let i = minLen; i < lenB; i += 1) {
         deltas.push({
-            path: `${path}[${i}]`,
+            path: `${path}[${String(i)}]`,
             kind: "added",
             oldValue: null,
             newValue: "<element>",
@@ -775,10 +773,10 @@ function diffBuffers(schema, typeName, bufA, bufB) {
         throw new Error(`flatbuffers: type "${typeName}" not found in schema`);
     }
     if (bufA.byteLength < 4) {
-        throw new Error(`flatbuffers: bufA too short (${bufA.byteLength} bytes)`);
+        throw new Error(`flatbuffers: bufA too short (${String(bufA.byteLength)} bytes)`);
     }
     if (bufB.byteLength < 4) {
-        throw new Error(`flatbuffers: bufB too short (${bufB.byteLength} bytes)`);
+        throw new Error(`flatbuffers: bufB too short (${String(bufB.byteLength)} bytes)`);
     }
     const rootPosA = bufA.getUint32(0, true);
     const rootPosB = bufB.getUint32(0, true);

@@ -53,28 +53,28 @@ function vtableSlot(voffset: number): number {
 
 function readUint32(buf: Uint8Array, pos: number): number {
   return (
-    buf[pos]! |
-    (buf[pos + 1]! << 8) |
-    (buf[pos + 2]! << 16) |
-    ((buf[pos + 3]! << 24) >>> 0)
+    buf[pos] |
+    (buf[pos + 1] << 8) |
+    (buf[pos + 2] << 16) |
+    ((buf[pos + 3] << 24) >>> 0)
   );
 }
 
 function readInt16(buf: Uint8Array, pos: number): number {
-  const v = buf[pos]! | (buf[pos + 1]! << 8);
+  const v = buf[pos] | (buf[pos + 1] << 8);
   return v >= 0x8000 ? v - 0x10000 : v;
 }
 
 function readUint16(buf: Uint8Array, pos: number): number {
-  return buf[pos]! | (buf[pos + 1]! << 8);
+  return buf[pos] | (buf[pos + 1] << 8);
 }
 
 function readInt32(buf: Uint8Array, pos: number): number {
   return (
-    buf[pos]! |
-    (buf[pos + 1]! << 8) |
-    (buf[pos + 2]! << 16) |
-    (buf[pos + 3]! << 24) |
+    buf[pos] |
+    (buf[pos + 1] << 8) |
+    (buf[pos + 2] << 16) |
+    (buf[pos + 3] << 24) |
     0
   );
 }
@@ -257,7 +257,7 @@ function resolveUnionObject(
 function rawSchemaBuffer(schema: ReflectionSchema): Uint8Array | null {
   // Access the private buf via a brand-check cast.  The schema always has a
   // DataView; we get the underlying ArrayBuffer from it.
-  const s = schema as unknown as { buf: DataView };
+  const s = schema as unknown as { buf?: DataView };
   if (!s.buf) return null;
   return new Uint8Array(s.buf.buffer, s.buf.byteOffset, s.buf.byteLength);
 }
@@ -269,7 +269,7 @@ interface VectorInfo {
 
 /** Read the enums vector from the raw schema bytes. */
 function enumsVector(rawBuf: Uint8Array, schema: ReflectionSchema): VectorInfo {
-  const s = schema as unknown as { rootTablePos: number };
+  const s = schema as unknown as { rootTablePos?: number };
   const rootPos = s.rootTablePos ?? 0;
   // Enums are at vtable offset 6 in the schema table (reflection.fbs).
   const entry = readVtableEntry(rawBuf, rootPos, 6);
@@ -384,7 +384,7 @@ function unpackFieldIntoRecord(
 
     case ReflectionBaseType.Byte:
       result[name] =
-        buf.length > abs ? (buf[abs]! > 127 ? buf[abs]! - 256 : buf[abs]!) : 0;
+        buf.length > abs ? (buf[abs] > 127 ? buf[abs] - 256 : buf[abs]) : 0;
       break;
 
     case ReflectionBaseType.UByte:
@@ -473,7 +473,7 @@ function unpackObjField(
   if (idx < 0) return null;
   const objs = schema.objects();
   if (idx >= objs.length) return null;
-  const childObj = objs[idx]!;
+  const childObj = objs[idx];
   let childPos: number;
   if (childObj.isStruct()) {
     childPos = abs;
@@ -516,7 +516,7 @@ function unpackVectorElements(
       break;
     case ReflectionBaseType.Byte:
       for (let i = 0; i < count; i++) {
-        const v = buf[dataStart + i]!;
+        const v = buf[dataStart + i];
         result.push(v > 127 ? v - 256 : v);
       }
       break;
@@ -564,7 +564,7 @@ function unpackVectorElements(
     case ReflectionBaseType.Obj: {
       const idx = fieldType.index();
       if (idx >= 0 && idx < schema.objects().length) {
-        const childObj = schema.objects()[idx]!;
+        const childObj = schema.objects()[idx];
         for (let i = 0; i < count; i++) {
           const elemPos = dataStart + i * 4;
           const childPos = childObj.isStruct()
@@ -849,7 +849,7 @@ function packObjField(
 ): number {
   const idx = fieldType.index();
   if (idx < 0 || idx >= schema.objects().length) return 0;
-  return packTable(builder, val, schema.objects()[idx]!, schema);
+  return packTable(builder, val, schema.objects()[idx], schema);
 }
 
 /** Pack a union field using the companion _type key. */
@@ -914,10 +914,16 @@ function packVector(
 }
 
 function packVectorStrings(builder: FbBuilder, elems: unknown[]): number {
-  const offsets = elems.map((v) => builder.createString(String(v ?? "")));
+  const offsets = elems.map((v) =>
+    builder.createString(
+      v === null || v === undefined
+        ? ""
+        : (v as { toString(): string }).toString(),
+    ),
+  );
   builder.startVector(4, offsets.length, 4);
   for (let i = offsets.length - 1; i >= 0; i--)
-    builder.prependUOffset(offsets[i]!);
+    builder.prependUOffset(offsets[i]);
   return builder.endVector(offsets.length);
 }
 
@@ -929,13 +935,13 @@ function packVectorTables(
 ): number {
   const idx = fieldType.index();
   if (idx < 0 || idx >= schema.objects().length) return 0;
-  const childObj = schema.objects()[idx]!;
+  const childObj = schema.objects()[idx];
   const offsets = elems.map((v) =>
-    packTable(builder, (v as Record<string, unknown>) ?? {}, childObj, schema),
+    packTable(builder, (v ?? {}) as Record<string, unknown>, childObj, schema),
   );
   builder.startVector(4, offsets.length, 4);
   for (let i = offsets.length - 1; i >= 0; i--)
-    builder.prependUOffset(offsets[i]!);
+    builder.prependUOffset(offsets[i]);
   return builder.endVector(offsets.length);
 }
 
@@ -1226,8 +1232,7 @@ class FbBuilder {
 
     let hasNonZero = false;
     for (let i = 0; i < numSlots; i++) {
-      const voff =
-        this.vtable[i] === 0 ? 0 : this.vtable[i]! - this.objectStart;
+      const voff = this.vtable[i] === 0 ? 0 : this.vtable[i] - this.objectStart;
       vtableView.setUint16(4 + i * 2, voff, true);
       if (voff !== 0) hasNonZero = true;
     }
@@ -1252,7 +1257,7 @@ class FbBuilder {
     if (vtableOffset === 0 && hasNonZero) {
       // Write vtable into buffer.
       for (let bi = vtableNumBytes - 1; bi >= 0; bi--) {
-        this.prependByte(vtableBuf[bi]!);
+        this.prependByte(vtableBuf[bi]);
       }
       vtableOffset = this.offset();
       this.vtables.push(vtableOffset);
@@ -1268,10 +1273,10 @@ class FbBuilder {
     return tableOff;
   }
 
-  startVector(elemSize: number, count: number, alignment: number): void {
+  // The element count is written by endVector, so startVector ignores it.
+  startVector(elemSize: number, _count: number, alignment: number): void {
     this.align(alignment);
     this.align(elemSize);
-    void count; // count is written by endVector
   }
 
   endVector(count: number): number {
@@ -1285,7 +1290,7 @@ class FbBuilder {
     this.align(1);
     this.prependByte(0);
     // string bytes in reverse
-    for (let i = encoded.length - 1; i >= 0; i--) this.prependByte(encoded[i]!);
+    for (let i = encoded.length - 1; i >= 0; i--) this.prependByte(encoded[i]);
     // length prefix
     this.align(4);
     this.prependUint32Internal(encoded.length);

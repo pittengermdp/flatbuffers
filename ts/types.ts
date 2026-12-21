@@ -3,10 +3,10 @@ import { ByteBuffer } from "./byte-buffer.js";
 
 export type Offset = number;
 
-export type Table = {
+export interface Table {
   bb: ByteBuffer;
   bb_pos: number;
-};
+}
 
 export interface IGeneratedObject {
   pack(builder: Builder): Offset;

@@ -1,3 +1,4 @@
+import { toEnum } from "../utils.js";
 import { fromByteWidth, paddingSize, uwidth } from "./bit-width-util.js";
 import { BitWidth } from "./bit-width.js";
 import { Builder } from "./builder.js";
@@ -8,10 +9,14 @@ export class StackValue {
   constructor(
     private builder: Builder,
     public type: ValueType,
-    public width: number,
+    public width: BitWidth,
     public value: number | boolean | null = null,
-    public offset: number = 0,
+    public offset = 0,
   ) {}
+
+  toString(): string {
+    return `StackValue(type: ${String(this.type)}, width: ${String(this.width)}, offset: ${String(this.offset)})`;
+  }
 
   elementWidth(size: number, index: number): BitWidth {
     if (isInline(this.type)) return this.width;
@@ -24,7 +29,9 @@ export class StackValue {
         return bitWidth;
       }
     }
-    throw `Element is unknown. Size: ${size} at index: ${index}. This might be a bug. Please create an issue https://github.com/google/flatbuffers/issues/new`;
+    throw new Error(
+      `Element is unknown. Size: ${String(size)} at index: ${String(index)}. This might be a bug. Please create an issue https://github.com/google/flatbuffers/issues/new`,
+    );
   }
 
   writeToBuffer(byteWidth: number): void {
@@ -54,13 +61,17 @@ export class StackValue {
     } else if (this.type === ValueType.BOOL) {
       this.builder.pushInt(this.value ? 1 : 0, this.width);
     } else {
-      throw `Unexpected type: ${this.type}. This might be a bug. Please create an issue https://github.com/google/flatbuffers/issues/new`;
+      throw new Error(
+        `Unexpected type: ${String(this.type)}. This might be a bug. Please create an issue https://github.com/google/flatbuffers/issues/new`,
+      );
     }
     this.offset = newOffset;
   }
 
   storedWidth(width = BitWidth.WIDTH8): BitWidth {
-    return isInline(this.type) ? Math.max(width, this.width) : this.width;
+    return isInline(this.type)
+      ? toEnum(BitWidth, Math.max(width, this.width))
+      : this.width;
   }
 
   storedPackedType(width = BitWidth.WIDTH8): ValueType {

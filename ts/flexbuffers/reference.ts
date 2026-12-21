@@ -1,3 +1,4 @@
+import { toEnum } from "../utils.js";
 import { fromByteWidth } from "./bit-width-util.js";
 import { BitWidth } from "./bit-width.js";
 import { fromUTF8Array } from "./flexbuffers-util.js";
@@ -36,7 +37,7 @@ export function toReference(buffer: ArrayBuffer): Reference {
   let parentWidth = fromByteWidth(rootByteWidth);
   let offset = len - rootByteWidth - 2;
 
-  const rootValueType = packedType >> 2;
+  const rootValueType = toEnum(ValueType, packedType >> 2);
   if (
     rootValueType === ValueType.VECTOR ||
     rootValueType === ValueType.MAP ||
@@ -50,7 +51,13 @@ export function toReference(buffer: ArrayBuffer): Reference {
     offset = len - w - 2; // no extra hacks
   }
 
-  return new Reference(dataView, offset, parentWidth, packedType, "/");
+  return new Reference(
+    dataView,
+    offset,
+    parentWidth,
+    toEnum(ValueType, packedType),
+    "/",
+  );
 }
 
 function valueForIndexWithKey(
@@ -65,7 +72,10 @@ function valueForIndexWithKey(
 ): Reference {
   const _indirect = indirect(dataView, offset, parentWidth);
   const elementOffset = _indirect + index * byteWidth;
-  const packedType = dataView.getUint8(_indirect + length * byteWidth + index);
+  const packedType = toEnum(
+    ValueType,
+    dataView.getUint8(_indirect + length * byteWidth + index),
+  );
   return new Reference(
     dataView,
     elementOffset,
@@ -87,7 +97,7 @@ export class Reference {
     private path: string,
   ) {
     this.byteWidth = 1 << (packedType & 3);
-    this.valueType = packedType >> 2;
+    this.valueType = toEnum(ValueType, packedType >> 2);
   }
 
   isNull(): boolean {
@@ -169,7 +179,13 @@ export class Reference {
   }
 
   numericValue(): number | bigint | null {
-    return this.floatValue() || this.intValue();
+    // A float value of 0 or NaN falls through to intValue(), which returns
+    // null for a float; kept as it was when this was written with `||`.
+    const float = this.floatValue();
+    if (float !== null && float !== 0 && !Number.isNaN(float)) {
+      return float;
+    }
+    return this.intValue();
   }
 
   stringValue(): string | null {
@@ -198,7 +214,7 @@ export class Reference {
     if (Number.isInteger(key) && isAVector(this.valueType)) {
       if (key >= length || key < 0) {
         throw new Error(
-          `Key: [${key}] is not applicable on ${this.path} of ${this.valueType} length: ${length}`,
+          `Key: [${String(key)}] is not applicable on ${this.path} of ${String(this.valueType)} length: ${String(length)}`,
         );
       }
       const _indirect = indirect(this.dataView, this.offset, this.parentWidth);
@@ -217,7 +233,7 @@ export class Reference {
         // Only read packed type from buffer if it exists
         const typeOffset = _indirect + length * this.byteWidth + key;
         if (typeOffset < this.dataView.byteLength) {
-          _packedType = this.dataView.getUint8(typeOffset);
+          _packedType = toEnum(ValueType, this.dataView.getUint8(typeOffset));
         } else {
           // fallback for edge cases (e.g., root vectors)
           _packedType = this.packedType;
@@ -229,7 +245,7 @@ export class Reference {
         elementOffset,
         fromByteWidth(this.byteWidth),
         _packedType,
-        `${this.path}[${key}]`,
+        `${this.path}[${String(key)}]`,
       );
     }
 
@@ -257,7 +273,7 @@ export class Reference {
     }
 
     throw new Error(
-      `Key [${key}] is not applicable on ${this.path} of ${this.valueType}`,
+      `Key [${String(key)}] is not applicable on ${this.path} of ${String(this.valueType)}`,
     );
   }
 
@@ -273,11 +289,15 @@ export class Reference {
       this.valueType === ValueType.MAP ||
       isAVector(this.valueType)
     ) {
-      this._length = readUInt(
-        this.dataView,
-        indirect(this.dataView, this.offset, this.parentWidth) - this.byteWidth,
-        fromByteWidth(this.byteWidth),
-      ) as number;
+      // A 64-bit length reads as a bigint.
+      this._length = Number(
+        readUInt(
+          this.dataView,
+          indirect(this.dataView, this.offset, this.parentWidth) -
+            this.byteWidth,
+          fromByteWidth(this.byteWidth),
+        ),
+      );
     } else if (this.valueType === ValueType.NULL) {
       this._length = 0;
     } else if (this.valueType === ValueType.STRING) {
@@ -296,7 +316,7 @@ export class Reference {
           fromByteWidth(this.byteWidth),
         );
       }
-      this._length = size as number;
+      this._length = Number(size);
     } else if (this.valueType === ValueType.KEY) {
       const _indirect = indirect(this.dataView, this.offset, this.parentWidth);
       size = 1;
@@ -307,7 +327,7 @@ export class Reference {
     } else {
       this._length = 1;
     }
-    return Number(this._length);
+    return this._length;
   }
 
   toObject(): unknown {
@@ -351,6 +371,6 @@ export class Reference {
     if (this.isNumber()) {
       return this.numericValue();
     }
-    return this.blobValue() || this.stringValue();
+    return this.blobValue() ?? this.stringValue();
   }
 }
