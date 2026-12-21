@@ -6,6 +6,9 @@ necessarily listed.
 
 ## [Unreleased]
 
+* [Go] **Breaking:** the gRPC codec `flatbuffers.FlatbuffersCodec` is now
+  `flatbuffers.GRPCCodec` (the old name repeated the package name, which the strict lint
+  config rejects). Change `flatbuffers.FlatbuffersCodec{}` to `flatbuffers.GRPCCodec{}`.
 * [TS/JS][FlexBuffers] Adding a typed array or `DataView` writes only the bytes the view
   covers. It wrote the whole backing `ArrayBuffer`, so a `subarray` or a pooled Node
   `Buffer` put unrelated memory into the blob.

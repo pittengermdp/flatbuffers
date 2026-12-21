@@ -67,7 +67,7 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to listen: %v", err)
 	}
-	codec := &flatbuffers.FlatbuffersCodec{}
+	codec := &flatbuffers.GRPCCodec{}
 	grpcServer := grpc.NewServer(grpc.ForceServerCodec(codec))
 	models.RegisterGreeterServer(grpcServer, newServer())
 	if err := grpcServer.Serve(lis); err != nil {

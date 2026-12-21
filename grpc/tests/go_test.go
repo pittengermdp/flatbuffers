@@ -83,7 +83,7 @@ func TestGRPC(t *testing.T) {
 		t.Fatalf("Failed to listen: %v", err)
 	}
 	ser := grpc.NewServer()
-	encoding.RegisterCodec(flatbuffers.FlatbuffersCodec{})
+	encoding.RegisterCodec(flatbuffers.GRPCCodec{})
 	Example.RegisterMonsterStorageServer(ser, &server{})
 	go func() {
 		if err := ser.Serve(lis); err != nil {
@@ -91,7 +91,7 @@ func TestGRPC(t *testing.T) {
 			t.FailNow()
 		}
 	}()
-	conn, err := grpc.Dial(addr, grpc.WithInsecure(), grpc.WithCodec(flatbuffers.FlatbuffersCodec{}))
+	conn, err := grpc.Dial(addr, grpc.WithInsecure(), grpc.WithCodec(flatbuffers.GRPCCodec{}))
 	if err != nil {
 		t.Fatalf("Failed to connect: %v", err)
 	}

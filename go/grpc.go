@@ -13,18 +13,17 @@ var (
 	ErrInvalidRootOffset = errors.New("invalid root offset")
 )
 
-// FlatbuffersCodec defines the interface gRPC uses to encode and decode messages.  Note
-// that implementations of this interface must be thread safe; a Codec's
-// methods can be called from concurrent goroutines.
-type FlatbuffersCodec struct{}
+// GRPCCodec is the gRPC codec for FlatBuffers messages.  It holds no state, so
+// its methods are safe to call from concurrent goroutines.
+type GRPCCodec struct{}
 
 // Marshal returns the wire format of v.
-func (FlatbuffersCodec) Marshal(v any) ([]byte, error) {
+func (GRPCCodec) Marshal(v any) ([]byte, error) {
 	return v.(*Builder).FinishedBytes(), nil
 }
 
 // Unmarshal parses the wire format into v.
-func (FlatbuffersCodec) Unmarshal(data []byte, v any) error {
+func (GRPCCodec) Unmarshal(data []byte, v any) error {
 	// Need at least 4 bytes to read the root table offset (UOffsetT).
 	// Vtable soffset_t and metadata are read later during field access.
 	if len(data) < SizeUOffsetT {
@@ -45,7 +44,7 @@ func (FlatbuffersCodec) Unmarshal(data []byte, v any) error {
 }
 
 // String  old gRPC Codec interface func
-func (FlatbuffersCodec) String() string {
+func (GRPCCodec) String() string {
 	return Codec
 }
 
@@ -54,7 +53,7 @@ func (FlatbuffersCodec) String() string {
 // static; the result cannot change between calls.
 //
 // add Name() for ForceCodec interface
-func (FlatbuffersCodec) Name() string {
+func (GRPCCodec) Name() string {
 	return Codec
 }
 
