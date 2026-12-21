@@ -5,21 +5,18 @@
 import * as flatbuffers from "flatbuffers";
 
 import {
-  Monster as MyGame_Example2_Monster,
   MonsterT as MyGame_Example2_MonsterT,
   verifyMonster as verifyMyGame_Example2_Monster,
 } from "../example2/monster.js";
 import { Ability, AbilityT } from "./ability.js";
-import { Any, unionToAny, unionListToAny } from "./any.js";
+import { Any, unionToAny } from "./any.js";
 import {
   AnyAmbiguousAliases,
   unionToAnyAmbiguousAliases,
-  unionListToAnyAmbiguousAliases,
 } from "./any-ambiguous-aliases.js";
 import {
   AnyUniqueAliases,
   unionToAnyUniqueAliases,
-  unionListToAnyUniqueAliases,
 } from "./any-unique-aliases.js";
 import { Color } from "./color.js";
 import { Race } from "./race.js";
@@ -27,7 +24,6 @@ import { Referrable, ReferrableT, verifyReferrable } from "./referrable.js";
 import { Stat, StatT, verifyStat } from "./stat.js";
 import { Test, TestT } from "./test.js";
 import {
-  TestSimpleTableWithEnum,
   TestSimpleTableWithEnumT,
   verifyTestSimpleTableWithEnum,
 } from "./test-simple-table-with-enum.js";

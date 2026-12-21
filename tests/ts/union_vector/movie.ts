@@ -4,14 +4,14 @@
 
 import * as flatbuffers from "flatbuffers";
 
-import { Attacker, AttackerT, verifyAttacker } from "./attacker.js";
-import { BookReader, BookReaderT } from "./book-reader.js";
+import { AttackerT, verifyAttacker } from "./attacker.js";
+import { BookReaderT } from "./book-reader.js";
 import {
   Character,
   unionToCharacter,
   unionListToCharacter,
 } from "./character.js";
-import { Rapunzel, RapunzelT } from "./rapunzel.js";
+import { RapunzelT } from "./rapunzel.js";
 
 export class Movie implements flatbuffers.IUnpackableObject<MovieT> {
   bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;

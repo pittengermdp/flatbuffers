@@ -41,15 +41,14 @@ export class InParentNamespace {
     unpack() {
         return new InParentNamespaceT();
     }
-    unpackTo(_o) { }
-    unpackFields(...fields) {
-        const t = new InParentNamespaceT();
-        const fieldSet = new Set(fields);
-        return t;
+    unpackTo() {
+        // This table has no fields to copy.
+    }
+    unpackFields() {
+        return new InParentNamespaceT();
     }
 }
 export class InParentNamespaceT {
-    constructor() { }
     pack(builder) {
         return InParentNamespace.createInParentNamespace(builder);
     }
@@ -57,15 +56,11 @@ export class InParentNamespaceT {
         const obj = new InParentNamespaceT();
         return obj;
     }
-    equals(other) {
+    equals() {
         return true;
     }
 }
 export function verifyInParentNamespace(verifier, tablePos) {
     verifier.checkTable(tablePos);
-    try {
-    }
-    finally {
-        verifier.popDepth();
-    }
+    verifier.popDepth();
 }

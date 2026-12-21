@@ -70,18 +70,18 @@ export class InParentNamespace implements flatbuffers.IUnpackableObject<InParent
     return new InParentNamespaceT();
   }
 
-  unpackTo(_o: InParentNamespaceT): void {}
+  unpackTo(_o: InParentNamespaceT): void;
+  unpackTo(): void {
+    // This table has no fields to copy.
+  }
 
-  unpackFields(...fields: string[]): InParentNamespaceT {
-    const t = new InParentNamespaceT();
-    const fieldSet = new Set(fields);
-    return t;
+  unpackFields(...fields: string[]): InParentNamespaceT;
+  unpackFields(): InParentNamespaceT {
+    return new InParentNamespaceT();
   }
 }
 
 export class InParentNamespaceT implements flatbuffers.IGeneratedObject {
-  constructor() {}
-
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
     return InParentNamespace.createInParentNamespace(builder);
   }
@@ -91,7 +91,8 @@ export class InParentNamespaceT implements flatbuffers.IGeneratedObject {
     return obj;
   }
 
-  equals(other: InParentNamespaceT): boolean {
+  equals(other: InParentNamespaceT): boolean;
+  equals(): boolean {
     return true;
   }
 }
@@ -101,8 +102,5 @@ export function verifyInParentNamespace(
   tablePos: number,
 ): void {
   verifier.checkTable(tablePos);
-  try {
-  } finally {
-    verifier.popDepth();
-  }
+  verifier.popDepth();
 }

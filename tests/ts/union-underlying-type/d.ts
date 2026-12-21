@@ -4,10 +4,10 @@
 
 import * as flatbuffers from "flatbuffers";
 
-import { A, AT, verifyA } from "./a.js";
+import { AT, verifyA } from "./a.js";
 import { ABC, unionToAbc, unionListToAbc } from "./abc.js";
-import { B, BT, verifyB } from "./b.js";
-import { C, CT, verifyC } from "./c.js";
+import { BT, verifyB } from "./b.js";
+import { CT, verifyC } from "./c.js";
 
 export class D implements flatbuffers.IUnpackableObject<DT> {
   bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;

@@ -26,7 +26,6 @@ export declare class InParentNamespace implements flatbuffers.IUnpackableObject<
 export declare class InParentNamespaceT
   implements flatbuffers.IGeneratedObject
 {
-  constructor();
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
   clone(): InParentNamespaceT;
   equals(other: InParentNamespaceT): boolean;

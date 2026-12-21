@@ -19,7 +19,6 @@ export declare class Monster implements flatbuffers.IUnpackableObject<MonsterT> 
   unpackFields(...fields: string[]): MonsterT;
 }
 export declare class MonsterT implements flatbuffers.IGeneratedObject {
-  constructor();
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
   clone(): MonsterT;
   equals(other: MonsterT): boolean;

@@ -18,10 +18,14 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cctype>
 #include <cmath>
 #include <iostream>
+#include <set>
+#include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 #include "flatbuffers/code_generators.h"
 #include "flatbuffers/flatbuffers.h"
@@ -209,17 +213,25 @@ class TsGenerator : public BaseGenerator {
             "@typescript-eslint/no-explicit-any, "
             "@typescript-eslint/no-non-null-assertion */\n\n";
 
-    for (auto it = bare_imports.begin(); it != bare_imports.end(); it++) {
-      code += it->second.import_statement + "\n";
-    }
-    if (!bare_imports.empty()) code += "\n";
+    // Import only the names the code uses: an import set collects a type's
+    // class and its *T class together, and helpers some code paths need.
+    const auto used = UsedIdentifiers(class_code);
 
+    std::string bare_import_code;
+    for (auto it = bare_imports.begin(); it != bare_imports.end(); it++) {
+      const auto statement = PruneImport(it->second.import_statement, used);
+      if (!statement.empty()) bare_import_code += statement + "\n";
+    }
+    if (!bare_import_code.empty()) code += bare_import_code + "\n";
+
+    std::string import_code;
     for (auto it = imports.begin(); it != imports.end(); it++) {
       if (it->second.dependency != &definition) {
-        code += it->second.import_statement + "\n";
+        const auto statement = PruneImport(it->second.import_statement, used);
+        if (!statement.empty()) import_code += statement + "\n";
       }
     }
-    if (!imports.empty()) code += "\n\n";
+    if (!import_code.empty()) code += import_code + "\n\n";
 
     code += class_code;
 
@@ -1441,6 +1453,95 @@ class TsGenerator : public BaseGenerator {
     return name + ": " + type + " = " + default_value;
   }
 
+  // Whether a struct or table has a field that is not deprecated.
+  static bool HasLiveFields(const StructDef& struct_def) {
+    return std::any_of(struct_def.fields.vec.begin(),
+                       struct_def.fields.vec.end(),
+                       [](const FieldDef* f) { return !f->deprecated; });
+  }
+
+  // Whether `c` can continue a JavaScript identifier.
+  static bool IsIdentifierChar(char c) {
+    return isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '$';
+  }
+
+  // The identifiers `code` uses outside comments and string literals.
+  static std::set<std::string> UsedIdentifiers(const std::string& code) {
+    std::set<std::string> used;
+    size_t i = 0;
+    while (i < code.size()) {
+      const char c = code[i];
+      if (c == '/' && i + 1 < code.size() && code[i + 1] == '/') {
+        i = code.find('\n', i);
+        if (i == std::string::npos) break;
+      } else if (c == '/' && i + 1 < code.size() && code[i + 1] == '*') {
+        i = code.find("*/", i + 2);
+        if (i == std::string::npos) break;
+        i += 2;
+      } else if (c == '\'' || c == '"' || c == '`') {
+        ++i;
+        while (i < code.size() && code[i] != c) {
+          if (code[i] == '\\') ++i;
+          ++i;
+        }
+        ++i;
+      } else if (IsIdentifierChar(c) &&
+                 !isdigit(static_cast<unsigned char>(c))) {
+        const size_t start = i;
+        while (i < code.size() && IsIdentifierChar(code[i])) ++i;
+        // A name after `.` is a member, not a reference to an import.
+        if (start == 0 || code[start - 1] != '.') {
+          used.insert(code.substr(start, i - start));
+        }
+      } else if (isdigit(static_cast<unsigned char>(c))) {
+        while (i < code.size() && IsIdentifierChar(code[i])) ++i;
+      } else {
+        ++i;
+      }
+    }
+    return used;
+  }
+
+  // Drops from an `import { ... } from '...';` statement the names `used`
+  // does not contain, and returns an empty string when none is left. Other
+  // import forms are returned unchanged unless their single local name is
+  // unused.
+  static std::string PruneImport(const std::string& statement,
+                                 const std::set<std::string>& used) {
+    const size_t open = statement.find('{');
+    const size_t close = statement.find('}');
+    if (open == std::string::npos || close == std::string::npos) {
+      // `import * as name from` and `import name from`.
+      const std::string from = " from ";
+      const size_t from_pos = statement.find(from);
+      if (from_pos == std::string::npos) return statement;
+      std::string head = statement.substr(0, from_pos);
+      const size_t last_space = head.find_last_of(' ');
+      const std::string local = head.substr(last_space + 1);
+      return used.count(local) ? statement : "";
+    }
+    std::string kept;
+    std::string specs = statement.substr(open + 1, close - open - 1);
+    size_t pos = 0;
+    while (pos <= specs.size()) {
+      size_t comma = specs.find(',', pos);
+      if (comma == std::string::npos) comma = specs.size();
+      std::string spec = specs.substr(pos, comma - pos);
+      const size_t b = spec.find_first_not_of(' ');
+      const size_t e = spec.find_last_not_of(' ');
+      pos = comma + 1;
+      if (b == std::string::npos) continue;
+      spec = spec.substr(b, e - b + 1);
+      const size_t as = spec.rfind(" as ");
+      const std::string local =
+          as == std::string::npos ? spec : spec.substr(as + 4);
+      if (used.count(local)) kept += (kept.empty() ? "" : ", ") + spec;
+    }
+    if (kept.empty()) return "";
+    return statement.substr(0, open + 1) + " " + kept + " " +
+           statement.substr(close);
+  }
+
   // `accessor()?.unpack()`, which is null (or undefined) when the struct or
   // table is absent.
   std::string GenUnpackStructAccessor(const std::string& accessor) {
@@ -2141,6 +2242,8 @@ class TsGenerator : public BaseGenerator {
     }
 
     constructor_func += "){}\n\n";
+    // Without fields the constructor is empty and the default one does.
+    if (!HasLiveFields(struct_def)) constructor_func.clear();
 
     if (has_create) {
       pack_func_create_call += ");";
@@ -2162,6 +2265,13 @@ class TsGenerator : public BaseGenerator {
 
     unpack_func += ");\n}";
     unpack_to_func += "}\n";
+    if (!HasLiveFields(struct_def)) {
+      // Nothing to copy. The overload keeps the IUnpackableObject signature;
+      // the implementation takes no parameter it would not use.
+      unpack_to_func = "\nunpackTo(_o: " + class_name +
+                       "): void;\nunpackTo(): void {\n  // This table has "
+                       "no fields to copy.\n}\n";
+    }
 
     std::string unpack_fields_func;
     if (!struct_def.fixed) {
@@ -2244,6 +2354,10 @@ class TsGenerator : public BaseGenerator {
   std::string GenEqualsMethodTS(const StructDef& struct_def,
                                 import_set& imports) {
     const auto class_name = GetTypeName(struct_def, /*object_api=*/true);
+    if (!HasLiveFields(struct_def)) {
+      return "\n\nequals(other: " + class_name +
+             "): boolean;\nequals(): boolean {\n  return true;\n}";
+    }
     std::string ret = "\n\nequals(other: " + class_name + "): boolean {\n";
 
     for (auto it = struct_def.fields.vec.begin();
@@ -2338,6 +2452,11 @@ class TsGenerator : public BaseGenerator {
   std::string GenUnpackFieldsTS(const StructDef& struct_def,
                                 import_set& imports) {
     const auto class_name = GetTypeName(struct_def, /*object_api=*/true);
+    if (!HasLiveFields(struct_def)) {
+      return "\n\nunpackFields(...fields: string[]): " + class_name +
+             ";\nunpackFields(): " + class_name + " {\n  return new " +
+             class_name + "();\n}";
+    }
     std::string ret = "\n\nunpackFields(...fields: string[]): " + class_name +
                       " {\n";
     ret += "  const t = new " + class_name + "();\n";
@@ -3158,7 +3277,11 @@ class TsGenerator : public BaseGenerator {
     code += "\nexport function verify" + type_name +
             "(verifier: flatbuffers.Verifier, tablePos: number): void {\n";
     code += "  verifier.checkTable(tablePos);\n";
+    // A table with no fields to check pops the depth checkTable pushed
+    // without an empty try block.
+    const size_t checks_start = code.size();
     code += "  try {\n";
+    const size_t first_check = code.size();
 
     for (auto it = struct_def.fields.vec.begin();
          it != struct_def.fields.vec.end(); ++it) {
@@ -3324,9 +3447,14 @@ class TsGenerator : public BaseGenerator {
       // excluded above), so no case needed here.
     }
 
-    code += "  } finally {\n";
-    code += "    verifier.popDepth();\n";
-    code += "  }\n";
+    if (code.size() == first_check) {
+      code.resize(checks_start);
+      code += "  verifier.popDepth();\n";
+    } else {
+      code += "  } finally {\n";
+      code += "    verifier.popDepth();\n";
+      code += "  }\n";
+    }
     code += "}\n";
 
     // For root types, also generate verifyRootAs{Type}.

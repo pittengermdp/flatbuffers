@@ -61,18 +61,18 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
     return new MonsterT();
   }
 
-  unpackTo(_o: MonsterT): void {}
+  unpackTo(_o: MonsterT): void;
+  unpackTo(): void {
+    // This table has no fields to copy.
+  }
 
-  unpackFields(...fields: string[]): MonsterT {
-    const t = new MonsterT();
-    const fieldSet = new Set(fields);
-    return t;
+  unpackFields(...fields: string[]): MonsterT;
+  unpackFields(): MonsterT {
+    return new MonsterT();
   }
 }
 
 export class MonsterT implements flatbuffers.IGeneratedObject {
-  constructor() {}
-
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
     return Monster.createMonster(builder);
   }
@@ -82,7 +82,8 @@ export class MonsterT implements flatbuffers.IGeneratedObject {
     return obj;
   }
 
-  equals(other: MonsterT): boolean {
+  equals(other: MonsterT): boolean;
+  equals(): boolean {
     return true;
   }
 }
@@ -92,8 +93,5 @@ export function verifyMonster(
   tablePos: number,
 ): void {
   verifier.checkTable(tablePos);
-  try {
-  } finally {
-    verifier.popDepth();
-  }
+  verifier.popDepth();
 }

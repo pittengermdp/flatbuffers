@@ -4,8 +4,6 @@
 
 import * as flatbuffers from 'flatbuffers';
 
-
-
 export class HelloRequest {
   bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;

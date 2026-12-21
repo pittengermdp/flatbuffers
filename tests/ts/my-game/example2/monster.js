@@ -41,15 +41,14 @@ export class Monster {
     unpack() {
         return new MonsterT();
     }
-    unpackTo(_o) { }
-    unpackFields(...fields) {
-        const t = new MonsterT();
-        const fieldSet = new Set(fields);
-        return t;
+    unpackTo() {
+        // This table has no fields to copy.
+    }
+    unpackFields() {
+        return new MonsterT();
     }
 }
 export class MonsterT {
-    constructor() { }
     pack(builder) {
         return Monster.createMonster(builder);
     }
@@ -57,15 +56,11 @@ export class MonsterT {
         const obj = new MonsterT();
         return obj;
     }
-    equals(other) {
+    equals() {
         return true;
     }
 }
 export function verifyMonster(verifier, tablePos) {
     verifier.checkTable(tablePos);
-    try {
-    }
-    finally {
-        verifier.popDepth();
-    }
+    verifier.popDepth();
 }
