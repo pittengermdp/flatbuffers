@@ -42,7 +42,7 @@ func FuzzLoadReflectionSchema(f *testing.F) {
 	f.Add([]byte{0x00, 0x00, 0x00, 0x00})
 	f.Add([]byte{0xff, 0xff, 0xff, 0xff})
 
-	f.Fuzz(func(t *testing.T, data []byte) {
+	f.Fuzz(func(_ *testing.T, data []byte) {
 		// Must not panic — only succeed or return an error.
 		schema, err := LoadReflectionSchema(data)
 		if err != nil {
@@ -73,12 +73,12 @@ func FuzzGetFieldString(f *testing.F) {
 		f.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		f.Fatal("Monster not found in schema")
 	}
 
-	nameField := obj.FieldByName("name")
+	nameField := obj.FieldByName(fieldNameName)
 	if nameField == nil {
 		f.Fatal("name field not found in Monster")
 	}
@@ -98,7 +98,7 @@ func FuzzGetFieldString(f *testing.F) {
 	f.Add([]byte{0x00, 0x00, 0x00, 0x00})
 	f.Add([]byte{0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00})
 
-	f.Fuzz(func(t *testing.T, data []byte) {
+	f.Fuzz(func(_ *testing.T, data []byte) {
 		if len(data) < SizeUOffsetT {
 			return
 		}
@@ -125,7 +125,7 @@ func FuzzGetFieldInt(f *testing.F) {
 		f.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		f.Fatal("Monster not found in schema")
 	}
@@ -145,7 +145,7 @@ func FuzzGetFieldInt(f *testing.F) {
 	f.Add(golden)
 	f.Add([]byte{0x00, 0x00, 0x00, 0x00})
 
-	f.Fuzz(func(t *testing.T, data []byte) {
+	f.Fuzz(func(_ *testing.T, data []byte) {
 		if len(data) < SizeUOffsetT {
 			return
 		}

@@ -106,8 +106,8 @@ func TestSchemaEnumValueName(t *testing.T) {
 
 	// Color is a bit_flags enum: stored as Red=1, Green=2, Blue=8.
 	name := schema.EnumValueName("MyGame.Example.Color", 2)
-	if name != "Green" {
-		t.Errorf("EnumValueName(Color, 2) = %q, want %q", name, "Green")
+	if name != colorGreen {
+		t.Errorf("EnumValueName(Color, 2) = %q, want %q", name, colorGreen)
 	}
 
 	// Unknown enum → empty string.
@@ -142,13 +142,13 @@ func TestEnumName(t *testing.T) {
 		t.Errorf("Color.Name = %q", color.Name())
 	}
 
-	any := schema.EnumByName("MyGame.Example.Any")
-	if any == nil {
+	anyUnion := schema.EnumByName("MyGame.Example.Any")
+	if anyUnion == nil {
 		t.Fatal("Any union not found")
 	}
 
-	if any.Name() != "MyGame.Example.Any" {
-		t.Errorf("Any.Name = %q", any.Name())
+	if anyUnion.Name() != "MyGame.Example.Any" {
+		t.Errorf("Any.Name = %q", anyUnion.Name())
 	}
 }
 
@@ -171,12 +171,12 @@ func TestEnumIsUnion(t *testing.T) {
 		t.Error("Color.IsUnion = true, want false")
 	}
 
-	any := schema.EnumByName("MyGame.Example.Any")
-	if any == nil {
+	anyUnion := schema.EnumByName("MyGame.Example.Any")
+	if anyUnion == nil {
 		t.Fatal("Any union not found")
 	}
 
-	if !any.IsUnion() {
+	if !anyUnion.IsUnion() {
 		t.Error("Any.IsUnion = false, want true")
 	}
 }
@@ -202,8 +202,8 @@ func TestEnumValues(t *testing.T) {
 		t.Errorf("Color.Values() length = %d, want 3", len(vals))
 	}
 	// Spot-check first value.
-	if vals[0].Name() != "Red" {
-		t.Errorf("Color.Values()[0].Name = %q, want %q", vals[0].Name(), "Red")
+	if vals[0].Name() != colorRed {
+		t.Errorf("Color.Values()[0].Name = %q, want %q", vals[0].Name(), colorRed)
 	}
 }
 
@@ -222,13 +222,13 @@ func TestEnumValueByName(t *testing.T) {
 		t.Fatal("Color enum not found")
 	}
 
-	blue := color.ValueByName("Blue")
+	blue := color.ValueByName(colorBlue)
 	if blue == nil {
 		t.Fatal("ValueByName(\"Blue\") returned nil")
 	}
 
-	if blue.Name() != "Blue" {
-		t.Errorf("blue.Name = %q, want %q", blue.Name(), "Blue")
+	if blue.Name() != colorBlue {
+		t.Errorf("blue.Name = %q, want %q", blue.Name(), colorBlue)
 	}
 
 	notFound := color.ValueByName("Purple")
@@ -263,12 +263,12 @@ func TestEnumUnderlyingType(t *testing.T) {
 			ut.BaseType(), ReflectionBaseTypeUByte)
 	}
 
-	any := schema.EnumByName("MyGame.Example.Any")
-	if any == nil {
+	anyUnion := schema.EnumByName("MyGame.Example.Any")
+	if anyUnion == nil {
 		t.Fatal("Any union not found")
 	}
 
-	anyUT := any.UnderlyingType()
+	anyUT := anyUnion.UnderlyingType()
 	if anyUT == nil {
 		t.Fatal("Any.UnderlyingType() returned nil")
 	}
@@ -298,7 +298,7 @@ func TestEnumValName(t *testing.T) {
 
 	vals := color.Values()
 
-	want := []string{"Red", "Green", "Blue"}
+	want := []string{colorRed, colorGreen, colorBlue}
 	for i, v := range vals {
 		if i >= len(want) {
 			break
@@ -327,7 +327,7 @@ func TestEnumValValue(t *testing.T) {
 		t.Fatal("Color enum not found")
 	}
 
-	blue := color.ValueByName("Blue")
+	blue := color.ValueByName(colorBlue)
 	if blue == nil {
 		t.Fatal("Blue not found in Color enum")
 	}
@@ -336,7 +336,7 @@ func TestEnumValValue(t *testing.T) {
 		t.Errorf("Blue.Value = %d, want 8 (1<<3 for bit_flags)", blue.Value())
 	}
 
-	red := color.ValueByName("Red")
+	red := color.ValueByName(colorRed)
 	if red == nil {
 		t.Fatal("Red not found in Color enum")
 	}
@@ -363,12 +363,12 @@ func TestEnumValUnionType(t *testing.T) {
 	}
 
 	// Union: variants after NONE should have non-nil UnionType with BaseType Obj.
-	any := schema.EnumByName("MyGame.Example.Any")
-	if any == nil {
+	anyUnion := schema.EnumByName("MyGame.Example.Any")
+	if anyUnion == nil {
 		t.Fatal("Any union not found")
 	}
 
-	anyVals := any.Values()
+	anyVals := anyUnion.Values()
 	if len(anyVals) < 2 {
 		t.Fatalf("Any union has %d values, want >= 2", len(anyVals))
 	}
@@ -399,18 +399,18 @@ func TestFieldName(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}
 
-	f := obj.FieldByName("name")
+	f := obj.FieldByName(fieldNameName)
 	if f == nil {
 		t.Fatal("name field not found")
 	}
 
-	if f.Name() != "name" {
-		t.Errorf("Name = %q, want %q", f.Name(), "name")
+	if f.Name() != fieldNameName {
+		t.Errorf("Name = %q, want %q", f.Name(), fieldNameName)
 	}
 }
 
@@ -424,7 +424,7 @@ func TestFieldOffset(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}
@@ -455,12 +455,12 @@ func TestFieldRequired(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}
 
-	f := obj.FieldByName("name")
+	f := obj.FieldByName(fieldNameName)
 	if f == nil {
 		t.Fatal("name field not found")
 	}
@@ -478,7 +478,7 @@ func TestFieldType(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}
@@ -500,12 +500,12 @@ func TestFieldDefaultInteger(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}
 
-	mana := obj.FieldByName("mana")
+	mana := obj.FieldByName(fieldNameMana)
 	if mana == nil {
 		t.Skip("mana field not found")
 	}
@@ -534,7 +534,7 @@ func TestFieldDefaultReal(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}
@@ -561,12 +561,12 @@ func TestObjectName(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	monster := schema.ObjectByName("MyGame.Example.Monster")
+	monster := schema.ObjectByName(monsterTypeName)
 	if monster == nil {
 		t.Fatal("Monster not found")
 	}
 
-	if monster.Name() != "MyGame.Example.Monster" {
+	if monster.Name() != monsterTypeName {
 		t.Errorf("Monster.Name = %q", monster.Name())
 	}
 }
@@ -581,7 +581,7 @@ func TestObjectFields(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	monster := schema.ObjectByName("MyGame.Example.Monster")
+	monster := schema.ObjectByName(monsterTypeName)
 	if monster == nil {
 		t.Fatal("Monster not found")
 	}
@@ -608,7 +608,7 @@ func TestObjectFieldByName(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}
@@ -637,7 +637,7 @@ func TestObjectIsStruct(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	monster := schema.ObjectByName("MyGame.Example.Monster")
+	monster := schema.ObjectByName(monsterTypeName)
 	if monster == nil {
 		t.Fatal("Monster not found")
 	}
@@ -666,7 +666,7 @@ func TestObjectByteSize(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	monster := schema.ObjectByName("MyGame.Example.Monster")
+	monster := schema.ObjectByName(monsterTypeName)
 	if monster == nil {
 		t.Fatal("Monster not found")
 	}
@@ -697,7 +697,7 @@ func TestTypeBaseType(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}
@@ -706,9 +706,9 @@ func TestTypeBaseType(t *testing.T) {
 		field    string
 		wantType ReflectionBaseType
 	}{
-		{"name", ReflectionBaseTypeString},
+		{fieldNameName, ReflectionBaseTypeString},
 		{"hp", ReflectionBaseTypeShort},
-		{"mana", ReflectionBaseTypeShort},
+		{fieldNameMana, ReflectionBaseTypeShort},
 	}
 	for _, tc := range cases {
 		f := obj.FieldByName(tc.field)
@@ -732,7 +732,7 @@ func TestTypeElement(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}
@@ -773,7 +773,7 @@ func TestTypeIndex(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}
@@ -870,12 +870,12 @@ func TestGetFieldInt_WrongType(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}
 
-	nameField := obj.FieldByName("name")
+	nameField := obj.FieldByName(fieldNameName)
 	if nameField == nil {
 		t.Fatal("name field not found")
 	}
@@ -899,7 +899,7 @@ func TestGetFieldFloat_WrongType(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}
@@ -928,7 +928,7 @@ func TestGetFieldBool_WrongType(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}

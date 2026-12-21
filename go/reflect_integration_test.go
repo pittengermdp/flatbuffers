@@ -50,7 +50,7 @@ func TestIntegration_LoadSchemaAndReadAllFields(t *testing.T) {
 	data := loadGoWireDataIntegration(t)
 	rootPos := int(GetUOffsetT(data[0:]))
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("MyGame.Example.Monster not found in schema")
 	}
@@ -84,17 +84,9 @@ func TestIntegration_LoadSchemaAndReadAllFields(t *testing.T) {
 	}
 }
 
-// TestIntegration_EnumLookupAndFieldRead loads the binary schema, finds the
-// Color enum, verifies its values match the expected constants from
-// monster_test.fbs, then reads the Monster "color" field from the wire buffer
-// and resolves its numeric value to the enum name.
-func TestIntegration_EnumLookupAndFieldRead(t *testing.T) {
-	bfbs := loadTestBfbs(t)
-
-	schema, err := LoadReflectionSchema(bfbs)
-	if err != nil {
-		t.Fatalf("LoadReflectionSchema: %v", err)
-	}
+// checkColorEnumConstants verifies the Color enum's shape and its three declared constants.
+func checkColorEnumConstants(t *testing.T, schema *ReflectionSchema) {
+	t.Helper()
 
 	// Verify Color enum structure.
 	color := schema.EnumByName("MyGame.Example.Color")
@@ -108,7 +100,7 @@ func TestIntegration_EnumLookupAndFieldRead(t *testing.T) {
 
 	// Verify the three declared Color constants and their values.
 	//   bit_flags enum: Red=(1<<0)=1, Green=(1<<1)=2, Blue=(1<<3)=8
-	expectedVals := map[string]int64{"Red": 1, "Green": 2, "Blue": 8}
+	expectedVals := map[string]int64{colorRed: 1, colorGreen: 2, colorBlue: 8}
 	for name, wantVal := range expectedVals {
 		v := color.ValueByName(name)
 		if v == nil {
@@ -120,12 +112,17 @@ func TestIntegration_EnumLookupAndFieldRead(t *testing.T) {
 			t.Errorf("Color.%s.Value = %d, want %d", name, v.Value(), wantVal)
 		}
 	}
+}
+
+// readMonsterColorField reads the Monster "color" field and resolves its raw value to an enum name.
+func readMonsterColorField(t *testing.T, schema *ReflectionSchema) {
+	t.Helper()
 
 	// Read the "color" field from the Monster wire buffer and resolve to name.
 	data := loadGoWireDataIntegration(t)
 	rootPos := int(GetUOffsetT(data[0:]))
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}
@@ -148,11 +145,11 @@ func TestIntegration_EnumLookupAndFieldRead(t *testing.T) {
 	}
 }
 
-// TestIntegration_UnionVariantResolution loads the schema, locates the Any
-// union descriptor, verifies IsUnion is true, checks that the NONE variant
-// exists at index 0 with value 0, and confirms each subsequent variant has a
-// non-nil UnionType pointing to a real schema object.
-func TestIntegration_UnionVariantResolution(t *testing.T) {
+// TestIntegration_EnumLookupAndFieldRead loads the binary schema, finds the
+// Color enum, verifies its values match the expected constants from
+// monster_test.fbs, then reads the Monster "color" field from the wire buffer
+// and resolves its numeric value to the enum name.
+func TestIntegration_EnumLookupAndFieldRead(t *testing.T) {
 	bfbs := loadTestBfbs(t)
 
 	schema, err := LoadReflectionSchema(bfbs)
@@ -160,19 +157,34 @@ func TestIntegration_UnionVariantResolution(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	any := schema.EnumByName("MyGame.Example.Any")
-	if any == nil {
+	checkColorEnumConstants(t, schema)
+	readMonsterColorField(t, schema)
+}
+
+// anyUnionValues locates the Any union descriptor and returns its values.
+func anyUnionValues(t *testing.T, schema *ReflectionSchema) []*ReflectionEnumVal {
+	t.Helper()
+
+	anyUnion := schema.EnumByName("MyGame.Example.Any")
+	if anyUnion == nil {
 		t.Fatal("MyGame.Example.Any union not found")
 	}
 
-	if !any.IsUnion() {
+	if !anyUnion.IsUnion() {
 		t.Fatal("Any.IsUnion = false, want true")
 	}
 
-	vals := any.Values()
+	vals := anyUnion.Values()
 	if len(vals) == 0 {
 		t.Fatal("Any union has no values")
 	}
+
+	return vals
+}
+
+// checkUnionNoneVariant verifies the first Any variant is NONE with discriminant 0.
+func checkUnionNoneVariant(t *testing.T, vals []*ReflectionEnumVal) {
+	t.Helper()
 
 	// First value must be NONE with discriminant 0.
 	if vals[0].Name() != "NONE" {
@@ -182,6 +194,11 @@ func TestIntegration_UnionVariantResolution(t *testing.T) {
 	if vals[0].Value() != 0 {
 		t.Errorf("Any.Values()[0].Value = %d, want 0", vals[0].Value())
 	}
+}
+
+// checkUnionVariantTargets verifies each non-NONE Any variant has a usable UnionType.
+func checkUnionVariantTargets(t *testing.T, schema *ReflectionSchema, vals []*ReflectionEnumVal) {
+	t.Helper()
 
 	// Variant names and indices must be internally consistent.
 	objects := schema.Objects()
@@ -206,17 +223,26 @@ func TestIntegration_UnionVariantResolution(t *testing.T) {
 	}
 }
 
-// TestIntegration_FullSchemaWalk walks every object, every field, every enum,
-// and every enum value in the loaded schema.  It asserts that no nil panics
-// occur and that every name is a non-empty string, validating overall schema
-// structural integrity.
-func TestIntegration_FullSchemaWalk(t *testing.T) {
+// TestIntegration_UnionVariantResolution loads the schema, locates the Any
+// union descriptor, verifies IsUnion is true, checks that the NONE variant
+// exists at index 0 with value 0, and confirms each subsequent variant has a
+// non-nil UnionType pointing to a real schema object.
+func TestIntegration_UnionVariantResolution(t *testing.T) {
 	bfbs := loadTestBfbs(t)
 
 	schema, err := LoadReflectionSchema(bfbs)
 	if err != nil {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
+
+	vals := anyUnionValues(t, schema)
+	checkUnionNoneVariant(t, vals)
+	checkUnionVariantTargets(t, schema, vals)
+}
+
+// walkSchemaObjects checks every object and field has a non-empty name and a non-nil type.
+func walkSchemaObjects(t *testing.T, schema *ReflectionSchema) {
+	t.Helper()
 
 	// Walk objects.
 	for _, obj := range schema.Objects() {
@@ -234,6 +260,11 @@ func TestIntegration_FullSchemaWalk(t *testing.T) {
 			}
 		}
 	}
+}
+
+// walkSchemaEnums checks every enum and value name, underlying type and union variant type.
+func walkSchemaEnums(t *testing.T, schema *ReflectionSchema) {
+	t.Helper()
 
 	// Walk enums and union variants.
 	for _, e := range schema.Enums() {
@@ -257,6 +288,22 @@ func TestIntegration_FullSchemaWalk(t *testing.T) {
 	}
 }
 
+// TestIntegration_FullSchemaWalk walks every object, every field, every enum,
+// and every enum value in the loaded schema.  It asserts that no nil panics
+// occur and that every name is a non-empty string, validating overall schema
+// structural integrity.
+func TestIntegration_FullSchemaWalk(t *testing.T) {
+	bfbs := loadTestBfbs(t)
+
+	schema, err := LoadReflectionSchema(bfbs)
+	if err != nil {
+		t.Fatalf("LoadReflectionSchema: %v", err)
+	}
+
+	walkSchemaObjects(t, schema)
+	walkSchemaEnums(t, schema)
+}
+
 // TestIntegration_GoWireDataRead reads the "name" and "hp" fields from the
 // Go-specific binary wire buffer (monsterdata_go_wire.mon) and verifies the
 // values are consistent with the monster fixture.
@@ -271,12 +318,12 @@ func TestIntegration_GoWireDataRead(t *testing.T) {
 	data := loadGoWireDataIntegration(t)
 	rootPos := int(GetUOffsetT(data[0:]))
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}
 
-	nameField := obj.FieldByName("name")
+	nameField := obj.FieldByName(fieldNameName)
 	if nameField == nil {
 		t.Fatal("name field not found")
 	}

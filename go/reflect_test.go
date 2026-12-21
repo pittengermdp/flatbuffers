@@ -59,8 +59,8 @@ func TestSchemaRootTable(t *testing.T) {
 	}
 
 	name := root.Name()
-	if name != "MyGame.Example.Monster" {
-		t.Errorf("Root table name = %q, want %q", name, "MyGame.Example.Monster")
+	if name != monsterTypeName {
+		t.Errorf("Root table name = %q, want %q", name, monsterTypeName)
 	}
 }
 
@@ -72,13 +72,13 @@ func TestSchemaObjectByName(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema failed: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("ObjectByName returned nil for MyGame.Example.Monster")
 	}
 
-	if obj.Name() != "MyGame.Example.Monster" {
-		t.Errorf("Name = %q, want %q", obj.Name(), "MyGame.Example.Monster")
+	if obj.Name() != monsterTypeName {
+		t.Errorf("Name = %q, want %q", obj.Name(), monsterTypeName)
 	}
 
 	notFound := schema.ObjectByName("NonExistent")
@@ -95,18 +95,18 @@ func TestSchemaFieldByName(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema failed: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("ObjectByName returned nil")
 	}
 
-	nameField := obj.FieldByName("name")
+	nameField := obj.FieldByName(fieldNameName)
 	if nameField == nil {
 		t.Fatal("FieldByName returned nil for 'name'")
 	}
 
-	if nameField.Name() != "name" {
-		t.Errorf("Field name = %q, want %q", nameField.Name(), "name")
+	if nameField.Name() != fieldNameName {
+		t.Errorf("Field name = %q, want %q", nameField.Name(), fieldNameName)
 	}
 
 	if nameField.Type().BaseType() != ReflectionBaseTypeString {
@@ -138,7 +138,7 @@ func TestSchemaObjectIsStruct(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema failed: %v", err)
 	}
 
-	monster := schema.ObjectByName("MyGame.Example.Monster")
+	monster := schema.ObjectByName(monsterTypeName)
 	if monster == nil {
 		t.Fatal("Monster not found")
 	}
@@ -175,7 +175,7 @@ func TestSchemaObjects(t *testing.T) {
 	foundMonster := false
 
 	for _, obj := range objects {
-		if obj.Name() == "MyGame.Example.Monster" {
+		if obj.Name() == monsterTypeName {
 			foundMonster = true
 			break
 		}
@@ -196,12 +196,12 @@ func TestGetFieldStringFromBuffer(t *testing.T) {
 
 	data := loadTestData(t)
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}
 
-	nameField := obj.FieldByName("name")
+	nameField := obj.FieldByName(fieldNameName)
 	if nameField == nil {
 		t.Fatal("name field not found")
 	}
@@ -229,7 +229,7 @@ func TestGetFieldIntFromBuffer(t *testing.T) {
 
 	data := loadTestData(t)
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		t.Fatal("Monster not found")
 	}

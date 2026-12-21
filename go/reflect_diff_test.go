@@ -18,6 +18,7 @@ package flatbuffers
 // [buildSimpleMonster] which places known scalar values and a name string.
 
 import (
+	"fmt"
 	"os"
 	"slices"
 	"testing"
@@ -67,10 +68,10 @@ func buildMonsterBuf(name string, hp, mana int16) []byte {
 // buildMonsterBufWithInventory creates a Monster buffer with a byte vector
 // in the inventory field (field id 4, voffset 12 in generated code).
 // inventory is a [ubyte] field.
-func buildMonsterBufWithInventory(name string, hp int16, inventory []byte) []byte {
+func buildMonsterBufWithInventory(inventory []byte) []byte {
 	b := NewBuilder(256)
 
-	nameOff := b.CreateString(name)
+	nameOff := b.CreateString("Monster")
 
 	// Create inventory vector.
 	b.StartVector(1, len(inventory), 1)
@@ -83,7 +84,7 @@ func buildMonsterBufWithInventory(name string, hp int16, inventory []byte) []byt
 
 	const numFields = 16
 	b.StartObject(numFields)
-	b.PrependInt16Slot(2, hp, 100)
+	b.PrependInt16Slot(2, 100, 100)
 	b.PrependUOffsetTSlot(3, nameOff, 0)
 	b.PrependUOffsetTSlot(5, invOff, 0) // inventory is field id 5 in monster_test.fbs
 	monsterOff := b.EndObject()
@@ -103,7 +104,7 @@ func TestDiffBuffersIdentical(t *testing.T) {
 
 	buf := buildMonsterBuf("TestMonster", 80, 150)
 
-	deltas, err := DiffBuffers(schema, "MyGame.Example.Monster", buf, buf)
+	deltas, err := DiffBuffers(schema, monsterTypeName, buf, buf)
 	if err != nil {
 		t.Fatalf("DiffBuffers: %v", err)
 	}
@@ -125,7 +126,7 @@ func TestDiffBuffersNameChanged(t *testing.T) {
 	bufA := buildMonsterBuf("OldMonster", 80, 150)
 	bufB := buildMonsterBuf("NewMonster", 80, 150)
 
-	deltas, err := DiffBuffers(schema, "MyGame.Example.Monster", bufA, bufB)
+	deltas, err := DiffBuffers(schema, monsterTypeName, bufA, bufB)
 	if err != nil {
 		t.Fatalf("DiffBuffers: %v", err)
 	}
@@ -133,7 +134,7 @@ func TestDiffBuffersNameChanged(t *testing.T) {
 	found := false
 
 	for _, d := range deltas {
-		if d.Path == "name" && d.Kind == DeltaChanged {
+		if d.Path == fieldNameName && d.Kind == DeltaChanged {
 			if d.OldValue != "OldMonster" {
 				t.Errorf("OldValue = %q, want %q", d.OldValue, "OldMonster")
 			}
@@ -163,7 +164,7 @@ func TestDiffBuffersHPChanged(t *testing.T) {
 	bufA := buildMonsterBuf("Monster", 80, 150)
 	bufB := buildMonsterBuf("Monster", 200, 150)
 
-	deltas, err := DiffBuffers(schema, "MyGame.Example.Monster", bufA, bufB)
+	deltas, err := DiffBuffers(schema, monsterTypeName, bufA, bufB)
 	if err != nil {
 		t.Fatalf("DiffBuffers: %v", err)
 	}
@@ -204,13 +205,13 @@ func TestDiffBuffersManaDefault(t *testing.T) {
 	bufB := buildMonsterBuf("Monster", 100, 150)
 
 	// Confirm identical.
-	deltas, err := DiffBuffers(schema, "MyGame.Example.Monster", bufA, bufB)
+	deltas, err := DiffBuffers(schema, monsterTypeName, bufA, bufB)
 	if err != nil {
 		t.Fatalf("DiffBuffers: %v", err)
 	}
 
 	for _, d := range deltas {
-		if d.Path == "mana" {
+		if d.Path == fieldNameMana {
 			t.Errorf("unexpected mana delta (both at default): %+v", d)
 		}
 	}
@@ -229,7 +230,7 @@ func TestDiffBuffersManaChanged(t *testing.T) {
 	bufA := buildMonsterBuf("Monster", 100, 200)
 	bufB := buildMonsterBuf("Monster", 100, 300)
 
-	deltas, err := DiffBuffers(schema, "MyGame.Example.Monster", bufA, bufB)
+	deltas, err := DiffBuffers(schema, monsterTypeName, bufA, bufB)
 	if err != nil {
 		t.Fatalf("DiffBuffers: %v", err)
 	}
@@ -237,7 +238,7 @@ func TestDiffBuffersManaChanged(t *testing.T) {
 	found := false
 
 	for _, d := range deltas {
-		if d.Path == "mana" && d.Kind == DeltaChanged {
+		if d.Path == fieldNameMana && d.Kind == DeltaChanged {
 			found = true
 		}
 	}
@@ -260,7 +261,7 @@ func TestDiffBuffersMultipleChanges(t *testing.T) {
 	bufA := buildMonsterBuf("OldName", 80, 200)
 	bufB := buildMonsterBuf("NewName", 300, 400)
 
-	deltas, err := DiffBuffers(schema, "MyGame.Example.Monster", bufA, bufB)
+	deltas, err := DiffBuffers(schema, monsterTypeName, bufA, bufB)
 	if err != nil {
 		t.Fatalf("DiffBuffers: %v", err)
 	}
@@ -270,7 +271,7 @@ func TestDiffBuffersMultipleChanges(t *testing.T) {
 		deltasByPath[d.Path] = d
 	}
 
-	if _, ok := deltasByPath["name"]; !ok {
+	if _, ok := deltasByPath[fieldNameName]; !ok {
 		t.Error("expected delta for 'name'")
 	}
 
@@ -278,7 +279,7 @@ func TestDiffBuffersMultipleChanges(t *testing.T) {
 		t.Error("expected delta for 'hp'")
 	}
 
-	if _, ok := deltasByPath["mana"]; !ok {
+	if _, ok := deltasByPath[fieldNameMana]; !ok {
 		t.Error("expected delta for 'mana'")
 	}
 }
@@ -318,7 +319,12 @@ func loadGoWireData(t *testing.T) []byte {
 // (os is not imported at the top of this test file on purpose to keep the
 // test import section minimal).
 func readFile(path string) ([]byte, error) {
-	return os.ReadFile(path)
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return nil, fmt.Errorf("read %s: %w", path, err)
+	}
+
+	return data, nil
 }
 
 // TestDiffBuffersWireData verifies DiffBuffers with the repo's wire-format
@@ -333,7 +339,7 @@ func TestDiffBuffersWireData(t *testing.T) {
 
 	data := loadGoWireData(t)
 
-	deltas, err := DiffBuffers(schema, "MyGame.Example.Monster", data, data)
+	deltas, err := DiffBuffers(schema, monsterTypeName, data, data)
 	if err != nil {
 		t.Fatalf("DiffBuffers: %v", err)
 	}
@@ -354,10 +360,10 @@ func TestDiffBuffersVectorLengthChange(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	bufA := buildMonsterBufWithInventory("Monster", 100, []byte{1, 2, 3})
-	bufB := buildMonsterBufWithInventory("Monster", 100, []byte{1, 2, 3, 4, 5})
+	bufA := buildMonsterBufWithInventory([]byte{1, 2, 3})
+	bufB := buildMonsterBufWithInventory([]byte{1, 2, 3, 4, 5})
 
-	deltas, err := DiffBuffers(schema, "MyGame.Example.Monster", bufA, bufB)
+	deltas, err := DiffBuffers(schema, monsterTypeName, bufA, bufB)
 	if err != nil {
 		t.Fatalf("DiffBuffers: %v", err)
 	}
@@ -386,10 +392,10 @@ func TestDiffBuffersVectorElementChange(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	bufA := buildMonsterBufWithInventory("Monster", 100, []byte{10, 20, 30})
-	bufB := buildMonsterBufWithInventory("Monster", 100, []byte{10, 99, 30})
+	bufA := buildMonsterBufWithInventory([]byte{10, 20, 30})
+	bufB := buildMonsterBufWithInventory([]byte{10, 99, 30})
 
-	deltas, err := DiffBuffers(schema, "MyGame.Example.Monster", bufA, bufB)
+	deltas, err := DiffBuffers(schema, monsterTypeName, bufA, bufB)
 	if err != nil {
 		t.Fatalf("DiffBuffers: %v", err)
 	}
