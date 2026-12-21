@@ -2,7 +2,11 @@
 
 package Example2
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type MonsterT struct {
 }
@@ -86,7 +90,7 @@ func VerifyRootAsMonster(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error 
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Monster: root: %w", err_)
 	}
 
 	return verifyMonster(v_, int(tablePos_))
@@ -98,15 +102,15 @@ func VerifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Monster: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Monster: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Monster: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 

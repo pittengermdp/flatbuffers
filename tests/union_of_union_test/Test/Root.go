@@ -2,7 +2,11 @@
 
 package Test
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type RootT struct {
 	Content *OuterT `json:"content,omitempty"`
@@ -114,7 +118,7 @@ func VerifyRootAsRoot(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root: root: %w", err_)
 	}
 
 	return verifyRoot(v_, int(tablePos_))
@@ -126,46 +130,46 @@ func VerifyRoot(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyRoot(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if err_ := v_.CheckScalarField(tablePos_, vtRootContentType, flatbuffers.SizeByte); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.content_type: %w", err_)
 	}
 
 	if err_ := v_.CheckUnionConsistency(tablePos_, vtRootContentType, vtRootContent, "content"); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.content: %w", err_)
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootContent); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.content: %w", err_)
 	} else if pos_ != 0 {
 		uType_, err_ := v_.ReadFieldByte(tablePos_, vtRootContentType)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.content: %w", err_)
 		}
 
 		switch Outer(uType_) {
 		case OuterTableA:
 			if err_ := verifyTableA(v_, pos_); err_ != nil {
-				return err_
+				return fmt.Errorf("verify Root.content: %w", err_)
 			}
 		case OuterTableB:
 			if err_ := verifyTableB(v_, pos_); err_ != nil {
-				return err_
+				return fmt.Errorf("verify Root.content: %w", err_)
 			}
 		case OuterTableC:
 			if err_ := verifyTableC(v_, pos_); err_ != nil {
-				return err_
+				return fmt.Errorf("verify Root.content: %w", err_)
 			}
 		}
 	}

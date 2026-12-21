@@ -3,6 +3,7 @@
 package CanonicalJson
 
 import (
+	"fmt"
 	"strconv"
 
 	CanonicalJsonInc "CanonicalJsonInc"
@@ -112,7 +113,8 @@ func UnmarshalPayloadFlatJSON(m_ map[string]any, pointer_, typeKey_, valueKey_ s
 
 	if !hasType_ {
 		if hasValue_ {
-			return nil, flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, valueKey_), "union value without %s", typeKey_)
+			err_ := flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, valueKey_), "union value without %s", typeKey_)
+			return nil, fmt.Errorf("unmarshal Payload: %w", err_)
 		}
 
 		return nil, nil
@@ -120,7 +122,7 @@ func UnmarshalPayloadFlatJSON(m_ map[string]any, pointer_, typeKey_, valueKey_ s
 
 	typ_, err_ := flatbuffers.JSONEnum(tv_, flatbuffers.JSONPointer(pointer_, typeKey_), EnumValuesPayload)
 	if err_ != nil {
-		return nil, err_
+		return nil, fmt.Errorf("unmarshal Payload: %w", err_)
 	}
 
 	if !hasValue_ {
@@ -131,15 +133,17 @@ func UnmarshalPayloadFlatJSON(m_ map[string]any, pointer_, typeKey_, valueKey_ s
 
 	switch typ_ {
 	case PayloadNONE:
-		return nil, flatbuffers.JSONErrorf(vp_, "union value under NONE")
+		return nil, fmt.Errorf("unmarshal Payload: %w", flatbuffers.JSONErrorf(vp_, "union value under NONE"))
 	case PayloadCanonicalJsonInc_Leaf:
 		x_ := &CanonicalJsonInc.LeafT{}
 		if err_ := x_.UnmarshalFlatJSONValue(value_, vp_); err_ != nil {
-			return nil, err_
+			return nil, fmt.Errorf("unmarshal Payload: %w", err_)
 		}
 
 		return &PayloadT{Type: typ_, Value: x_}, nil
 	}
 
-	return nil, flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, typeKey_), "%d is not a variant of Payload", typ_)
+	err_ = flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, typeKey_), "%d is not a variant of Payload", typ_)
+
+	return nil, fmt.Errorf("unmarshal Payload: %w", err_)
 }

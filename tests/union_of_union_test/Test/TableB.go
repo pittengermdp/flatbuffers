@@ -2,7 +2,11 @@
 
 package Test
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type TableBT struct {
 	Y string `json:"y,omitempty"`
@@ -105,7 +109,7 @@ func VerifyRootAsTableB(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableB: root: %w", err_)
 	}
 
 	return verifyTableB(v_, int(tablePos_))
@@ -117,23 +121,23 @@ func VerifyTableB(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyTableB(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableB: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableB: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableB: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTableBY); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableB.y: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify TableB.y: string: %w", err_)
 		}
 	}
 

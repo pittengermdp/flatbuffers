@@ -3,6 +3,8 @@
 package NamespaceC
 
 import (
+	"fmt"
+
 	NamespaceA "NamespaceA"
 	flatbuffers "github.com/google/flatbuffers/go"
 )
@@ -114,7 +116,7 @@ func VerifyRootAsTableInC(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInC: root: %w", err_)
 	}
 
 	return verifyTableInC(v_, int(tablePos_))
@@ -126,31 +128,31 @@ func VerifyTableInC(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyTableInC(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInC: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInC: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInC: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTableInCReferToA1); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInC.refer_to_a1: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := NamespaceA.VerifyTableInFirstNS(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify TableInC.refer_to_a1: %w", err_)
 		}
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTableInCReferToA2); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInC.refer_to_a2: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := NamespaceA.VerifySecondTableInA(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify TableInC.refer_to_a2: %w", err_)
 		}
 	}
 

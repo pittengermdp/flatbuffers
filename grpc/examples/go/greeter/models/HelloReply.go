@@ -2,7 +2,11 @@
 
 package models
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type HelloReply struct {
 	_tab flatbuffers.Table
@@ -46,7 +50,7 @@ func VerifyRootAsHelloReply(buf_ []byte, opts_ *flatbuffers.VerifierOptions) err
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify HelloReply: root: %w", err_)
 	}
 
 	return verifyHelloReply(v_, int(tablePos_))
@@ -58,23 +62,23 @@ func VerifyHelloReply(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyHelloReply(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify HelloReply: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify HelloReply: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify HelloReply: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtHelloReplyMessage); err_ != nil {
-		return err_
+		return fmt.Errorf("verify HelloReply.message: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify HelloReply.message: string: %w", err_)
 		}
 	}
 

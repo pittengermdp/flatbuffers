@@ -2,7 +2,11 @@
 
 package optional_scalars
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type ScalarStuffT struct {
 	JustI8      int8          `json:"just_i8,omitempty"`
@@ -519,7 +523,7 @@ func VerifyRootAsScalarStuff(buf_ []byte, opts_ *flatbuffers.VerifierOptions) er
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff: root: %w", err_)
 	}
 
 	return verifyScalarStuff(v_, int(tablePos_))
@@ -531,160 +535,160 @@ func VerifyScalarStuff(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyScalarStuff(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffJustI8, flatbuffers.SizeInt8); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.just_i8: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffMaybeI8, flatbuffers.SizeInt8); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.maybe_i8: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffDefaultI8, flatbuffers.SizeInt8); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.default_i8: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffJustU8, flatbuffers.SizeByte); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.just_u8: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffMaybeU8, flatbuffers.SizeByte); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.maybe_u8: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffDefaultU8, flatbuffers.SizeByte); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.default_u8: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffJustI16, flatbuffers.SizeInt16); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.just_i16: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffMaybeI16, flatbuffers.SizeInt16); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.maybe_i16: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffDefaultI16, flatbuffers.SizeInt16); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.default_i16: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffJustU16, flatbuffers.SizeUint16); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.just_u16: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffMaybeU16, flatbuffers.SizeUint16); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.maybe_u16: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffDefaultU16, flatbuffers.SizeUint16); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.default_u16: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffJustI32, flatbuffers.SizeInt32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.just_i32: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffMaybeI32, flatbuffers.SizeInt32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.maybe_i32: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffDefaultI32, flatbuffers.SizeInt32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.default_i32: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffJustU32, flatbuffers.SizeUint32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.just_u32: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffMaybeU32, flatbuffers.SizeUint32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.maybe_u32: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffDefaultU32, flatbuffers.SizeUint32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.default_u32: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffJustI64, flatbuffers.SizeInt64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.just_i64: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffMaybeI64, flatbuffers.SizeInt64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.maybe_i64: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffDefaultI64, flatbuffers.SizeInt64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.default_i64: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffJustU64, flatbuffers.SizeUint64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.just_u64: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffMaybeU64, flatbuffers.SizeUint64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.maybe_u64: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffDefaultU64, flatbuffers.SizeUint64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.default_u64: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffJustF32, flatbuffers.SizeFloat32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.just_f32: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffMaybeF32, flatbuffers.SizeFloat32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.maybe_f32: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffDefaultF32, flatbuffers.SizeFloat32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.default_f32: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffJustF64, flatbuffers.SizeFloat64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.just_f64: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffMaybeF64, flatbuffers.SizeFloat64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.maybe_f64: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffDefaultF64, flatbuffers.SizeFloat64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.default_f64: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffJustBool, flatbuffers.SizeBool); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.just_bool: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffMaybeBool, flatbuffers.SizeBool); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.maybe_bool: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffDefaultBool, flatbuffers.SizeBool); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.default_bool: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffJustEnum, flatbuffers.SizeInt8); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.just_enum: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffMaybeEnum, flatbuffers.SizeInt8); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.maybe_enum: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtScalarStuffDefaultEnum, flatbuffers.SizeInt8); err_ != nil {
-		return err_
+		return fmt.Errorf("verify ScalarStuff.default_enum: %w", err_)
 	}
 
 	return nil

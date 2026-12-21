@@ -2,7 +2,11 @@
 
 package models
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type HelloRequest struct {
 	_tab flatbuffers.Table
@@ -46,7 +50,7 @@ func VerifyRootAsHelloRequest(buf_ []byte, opts_ *flatbuffers.VerifierOptions) e
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify HelloRequest: root: %w", err_)
 	}
 
 	return verifyHelloRequest(v_, int(tablePos_))
@@ -58,23 +62,23 @@ func VerifyHelloRequest(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyHelloRequest(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify HelloRequest: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify HelloRequest: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify HelloRequest: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtHelloRequestName); err_ != nil {
-		return err_
+		return fmt.Errorf("verify HelloRequest.name: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify HelloRequest.name: string: %w", err_)
 		}
 	}
 

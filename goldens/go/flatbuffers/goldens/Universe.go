@@ -2,7 +2,11 @@
 
 package goldens
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type Universe struct {
 	_tab flatbuffers.Table
@@ -48,7 +52,7 @@ func VerifyRootAsUniverse(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Universe: root: %w", err_)
 	}
 
 	return verifyUniverse(v_, int(tablePos_))
@@ -60,27 +64,27 @@ func VerifyUniverse(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyUniverse(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Universe: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Universe: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Universe: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if err_ := v_.CheckScalarField(tablePos_, vtUniverseAge, flatbuffers.SizeFloat64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Universe.age: %w", err_)
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtUniverseGalaxies); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Universe.galaxies: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verifyGalaxy); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Universe.galaxies: %w", err_)
 		}
 	}
 

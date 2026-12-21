@@ -2,7 +2,11 @@
 
 package Example
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type TypeAliasesT struct {
 	I8   int8      `json:"i8,omitempty"`
@@ -256,7 +260,7 @@ func VerifyRootAsTypeAliases(buf_ []byte, opts_ *flatbuffers.VerifierOptions) er
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify TypeAliases: root: %w", err_)
 	}
 
 	return verifyTypeAliases(v_, int(tablePos_))
@@ -268,71 +272,71 @@ func VerifyTypeAliases(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyTypeAliases(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TypeAliases: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TypeAliases: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TypeAliases: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if err_ := v_.CheckScalarField(tablePos_, vtTypeAliasesI8, flatbuffers.SizeInt8); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TypeAliases.i8: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtTypeAliasesU8, flatbuffers.SizeByte); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TypeAliases.u8: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtTypeAliasesI16, flatbuffers.SizeInt16); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TypeAliases.i16: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtTypeAliasesU16, flatbuffers.SizeUint16); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TypeAliases.u16: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtTypeAliasesI32, flatbuffers.SizeInt32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TypeAliases.i32: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtTypeAliasesU32, flatbuffers.SizeUint32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TypeAliases.u32: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtTypeAliasesI64, flatbuffers.SizeInt64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TypeAliases.i64: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtTypeAliasesU64, flatbuffers.SizeUint64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TypeAliases.u64: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtTypeAliasesF32, flatbuffers.SizeFloat32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TypeAliases.f32: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtTypeAliasesF64, flatbuffers.SizeFloat64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TypeAliases.f64: %w", err_)
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTypeAliasesV8); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TypeAliases.v8: %w", err_)
 	} else if pos_ != 0 {
 		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeInt8); err_ != nil {
-			return err_
+			return fmt.Errorf("verify TypeAliases.v8: %w", err_)
 		}
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTypeAliasesVf64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TypeAliases.vf64: %w", err_)
 	} else if pos_ != 0 {
 		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeFloat64); err_ != nil {
-			return err_
+			return fmt.Errorf("verify TypeAliases.vf64: %w", err_)
 		}
 	}
 

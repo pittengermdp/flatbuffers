@@ -2,7 +2,11 @@
 
 package Test
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type TableCT struct {
 	Z float32 `json:"z,omitempty"`
@@ -99,7 +103,7 @@ func VerifyRootAsTableC(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableC: root: %w", err_)
 	}
 
 	return verifyTableC(v_, int(tablePos_))
@@ -111,20 +115,20 @@ func VerifyTableC(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyTableC(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableC: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableC: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableC: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if err_ := v_.CheckScalarField(tablePos_, vtTableCZ, flatbuffers.SizeFloat32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableC.z: %w", err_)
 	}
 
 	return nil

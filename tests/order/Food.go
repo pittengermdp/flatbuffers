@@ -3,6 +3,8 @@
 package order
 
 import (
+	"fmt"
+
 	Pizza "Pizza"
 	flatbuffers "github.com/google/flatbuffers/go"
 )
@@ -114,7 +116,7 @@ func VerifyRootAsFood(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Food: root: %w", err_)
 	}
 
 	return verifyFood(v_, int(tablePos_))
@@ -126,31 +128,31 @@ func VerifyFood(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyFood(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Food: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Food: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Food: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtFoodPizza); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Food.pizza: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := Pizza.VerifyPizza(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Food.pizza: %w", err_)
 		}
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtFoodPizzaTest); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Food.pizza_test: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := Pizza.VerifyPizza(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Food.pizza_test: %w", err_)
 		}
 	}
 

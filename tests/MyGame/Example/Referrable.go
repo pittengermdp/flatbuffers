@@ -2,7 +2,11 @@
 
 package Example
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type ReferrableT struct {
 	Id uint64 `json:"id,omitempty"`
@@ -99,7 +103,7 @@ func VerifyRootAsReferrable(buf_ []byte, opts_ *flatbuffers.VerifierOptions) err
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Referrable: root: %w", err_)
 	}
 
 	return verifyReferrable(v_, int(tablePos_))
@@ -111,20 +115,20 @@ func VerifyReferrable(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyReferrable(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Referrable: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Referrable: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Referrable: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if err_ := v_.CheckScalarField(tablePos_, vtReferrableId, flatbuffers.SizeUint64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Referrable.id: %w", err_)
 	}
 
 	return nil

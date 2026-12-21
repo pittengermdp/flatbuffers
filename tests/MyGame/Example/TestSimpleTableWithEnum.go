@@ -2,7 +2,11 @@
 
 package Example
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type TestSimpleTableWithEnumT struct {
 	Color Color `json:"color,omitempty"`
@@ -100,7 +104,7 @@ func VerifyRootAsTestSimpleTableWithEnum(buf_ []byte, opts_ *flatbuffers.Verifie
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify TestSimpleTableWithEnum: root: %w", err_)
 	}
 
 	return verifyTestSimpleTableWithEnum(v_, int(tablePos_))
@@ -112,20 +116,20 @@ func VerifyTestSimpleTableWithEnum(v_ *flatbuffers.Verifier, tablePos_ int) erro
 
 func verifyTestSimpleTableWithEnum(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TestSimpleTableWithEnum: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TestSimpleTableWithEnum: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TestSimpleTableWithEnum: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if err_ := v_.CheckScalarField(tablePos_, vtTestSimpleTableWithEnumColor, flatbuffers.SizeByte); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TestSimpleTableWithEnum.color: %w", err_)
 	}
 
 	return nil

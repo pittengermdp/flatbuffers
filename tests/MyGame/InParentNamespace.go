@@ -2,7 +2,11 @@
 
 package MyGame
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type InParentNamespaceT struct {
 }
@@ -86,7 +90,7 @@ func VerifyRootAsInParentNamespace(buf_ []byte, opts_ *flatbuffers.VerifierOptio
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify InParentNamespace: root: %w", err_)
 	}
 
 	return verifyInParentNamespace(v_, int(tablePos_))
@@ -98,15 +102,15 @@ func VerifyInParentNamespace(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyInParentNamespace(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify InParentNamespace: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify InParentNamespace: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify InParentNamespace: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 

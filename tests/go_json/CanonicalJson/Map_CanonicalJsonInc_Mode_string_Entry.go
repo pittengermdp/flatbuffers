@@ -3,6 +3,8 @@
 package CanonicalJson
 
 import (
+	"fmt"
+
 	CanonicalJsonInc "CanonicalJsonInc"
 	flatbuffers "github.com/google/flatbuffers/go"
 )
@@ -86,7 +88,12 @@ func (t_ *__Map_CanonicalJsonInc_Mode_string_EntryT) MarshalFlatJSON() ([]byte, 
 	w_ := flatbuffers.NewJSONWriter()
 	t_.WriteFlatJSON(w_)
 
-	return w_.Bytes()
+	b_, err_ := w_.Bytes()
+	if err_ != nil {
+		return nil, fmt.Errorf("marshal __Map_CanonicalJsonInc_Mode_string_Entry: %w", err_)
+	}
+
+	return b_, nil
 }
 
 // WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.
@@ -117,7 +124,7 @@ func (t_ *__Map_CanonicalJsonInc_Mode_string_EntryT) WriteFlatJSON(w_ *flatbuffe
 func (t_ *__Map_CanonicalJsonInc_Mode_string_EntryT) UnmarshalFlatJSON(data_ []byte) error {
 	v_, err_ := flatbuffers.ParseJSON(data_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal __Map_CanonicalJsonInc_Mode_string_Entry: %w", err_)
 	}
 
 	return t_.UnmarshalFlatJSONValue(v_, "")
@@ -128,25 +135,25 @@ func (t_ *__Map_CanonicalJsonInc_Mode_string_EntryT) UnmarshalFlatJSON(data_ []b
 func (t_ *__Map_CanonicalJsonInc_Mode_string_EntryT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal __Map_CanonicalJsonInc_Mode_string_Entry: %w", err_)
 	}
 
 	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "key", "value")
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal __Map_CanonicalJsonInc_Mode_string_Entry: %w", err_)
 	}
 
 	*t_ = __Map_CanonicalJsonInc_Mode_string_EntryT{}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "key"); ok_ {
 		if t_.Key, err_ = flatbuffers.JSONEnum(x_, flatbuffers.JSONPointer(pointer_, "key"), CanonicalJsonInc.EnumValuesMode); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal __Map_CanonicalJsonInc_Mode_string_Entry.key: %w", err_)
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "value"); ok_ {
 		if t_.Value, err_ = flatbuffers.JSONString(x_, flatbuffers.JSONPointer(pointer_, "value")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal __Map_CanonicalJsonInc_Mode_string_Entry.value: %w", err_)
 		}
 	}
 
@@ -197,7 +204,7 @@ func VerifyRootAs__Map_CanonicalJsonInc_Mode_string_Entry(buf_ []byte, opts_ *fl
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Map_CanonicalJsonInc_Mode_string_Entry: root: %w", err_)
 	}
 
 	return verify__Map_CanonicalJsonInc_Mode_string_Entry(v_, int(tablePos_))
@@ -209,15 +216,15 @@ func Verify__Map_CanonicalJsonInc_Mode_string_Entry(v_ *flatbuffers.Verifier, ta
 
 func verify__Map_CanonicalJsonInc_Mode_string_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Map_CanonicalJsonInc_Mode_string_Entry: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Map_CanonicalJsonInc_Mode_string_Entry: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Map_CanonicalJsonInc_Mode_string_Entry: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
@@ -226,14 +233,14 @@ func verify__Map_CanonicalJsonInc_Mode_string_Entry(v_ *flatbuffers.Verifier, ta
 		vt__Map_CanonicalJsonInc_Mode_string_EntryKey,
 		flatbuffers.SizeInt16,
 	); err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Map_CanonicalJsonInc_Mode_string_Entry.key: %w", err_)
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vt__Map_CanonicalJsonInc_Mode_string_EntryValue); err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Map_CanonicalJsonInc_Mode_string_Entry.value: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify __Map_CanonicalJsonInc_Mode_string_Entry.value: string: %w", err_)
 		}
 	}
 

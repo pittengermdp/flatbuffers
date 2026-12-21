@@ -3,6 +3,8 @@
 package NamespaceA
 
 import (
+	"fmt"
+
 	NamespaceA__NamespaceB "NamespaceA/NamespaceB"
 	flatbuffers "github.com/google/flatbuffers/go"
 )
@@ -152,7 +154,7 @@ func VerifyRootAsTableInFirstNS(buf_ []byte, opts_ *flatbuffers.VerifierOptions)
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInFirstNS: root: %w", err_)
 	}
 
 	return verifyTableInFirstNS(v_, int(tablePos_))
@@ -164,32 +166,32 @@ func VerifyTableInFirstNS(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyTableInFirstNS(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInFirstNS: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInFirstNS: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInFirstNS: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTableInFirstNSFooTable); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInFirstNS.foo_table: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := NamespaceA__NamespaceB.VerifyTableInNestedNS(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify TableInFirstNS.foo_table: %w", err_)
 		}
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtTableInFirstNSFooEnum, flatbuffers.SizeInt8); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInFirstNS.foo_enum: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtTableInFirstNSFooUnionType, flatbuffers.SizeByte); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInFirstNS.foo_union_type: %w", err_)
 	}
 
 	if err_ := v_.CheckUnionConsistency(
@@ -198,27 +200,27 @@ func verifyTableInFirstNS(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		vtTableInFirstNSFooUnion,
 		"foo_union",
 	); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInFirstNS.foo_union: %w", err_)
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTableInFirstNSFooUnion); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInFirstNS.foo_union: %w", err_)
 	} else if pos_ != 0 {
 		uType_, err_ := v_.ReadFieldByte(tablePos_, vtTableInFirstNSFooUnionType)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("verify TableInFirstNS.foo_union: %w", err_)
 		}
 
 		switch NamespaceA__NamespaceB.UnionInNestedNS(uType_) {
 		case NamespaceA__NamespaceB.UnionInNestedNSTableInNestedNS:
 			if err_ := NamespaceA__NamespaceB.VerifyTableInNestedNS(v_, pos_); err_ != nil {
-				return err_
+				return fmt.Errorf("verify TableInFirstNS.foo_union: %w", err_)
 			}
 		}
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtTableInFirstNSFooStruct, structSizeTableInFirstNSFooStruct); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInFirstNS.foo_struct: %w", err_)
 	}
 
 	return nil

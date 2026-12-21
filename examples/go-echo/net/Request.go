@@ -3,6 +3,8 @@
 package net
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 
 	hero "echo/hero"
@@ -104,7 +106,7 @@ func VerifyRootAsRequest(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error 
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Request: root: %w", err_)
 	}
 
 	return verifyRequest(v_, int(tablePos_))
@@ -116,23 +118,23 @@ func VerifyRequest(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyRequest(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Request: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Request: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Request: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRequestPlayer); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Request.player: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := hero.VerifyWarrior(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Request.player: %w", err_)
 		}
 	}
 

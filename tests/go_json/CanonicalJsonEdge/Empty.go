@@ -3,6 +3,7 @@
 package CanonicalJsonEdge
 
 import (
+	"fmt"
 	"strconv"
 
 	flatbuffers "github.com/google/flatbuffers/go"
@@ -92,7 +93,8 @@ func UnmarshalEmptyFlatJSON(m_ map[string]any, pointer_, typeKey_, valueKey_ str
 
 	if !hasType_ {
 		if hasValue_ {
-			return nil, flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, valueKey_), "union value without %s", typeKey_)
+			err_ := flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, valueKey_), "union value without %s", typeKey_)
+			return nil, fmt.Errorf("unmarshal Empty: %w", err_)
 		}
 
 		return nil, nil
@@ -100,7 +102,7 @@ func UnmarshalEmptyFlatJSON(m_ map[string]any, pointer_, typeKey_, valueKey_ str
 
 	typ_, err_ := flatbuffers.JSONEnum(tv_, flatbuffers.JSONPointer(pointer_, typeKey_), EnumValuesEmpty)
 	if err_ != nil {
-		return nil, err_
+		return nil, fmt.Errorf("unmarshal Empty: %w", err_)
 	}
 
 	if !hasValue_ {
@@ -111,8 +113,10 @@ func UnmarshalEmptyFlatJSON(m_ map[string]any, pointer_, typeKey_, valueKey_ str
 
 	switch typ_ {
 	case EmptyNONE:
-		return nil, flatbuffers.JSONErrorf(vp_, "union value under NONE")
+		return nil, fmt.Errorf("unmarshal Empty: %w", flatbuffers.JSONErrorf(vp_, "union value under NONE"))
 	}
 
-	return nil, flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, typeKey_), "%d is not a variant of Empty", typ_)
+	err_ = flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, typeKey_), "%d is not a variant of Empty", typ_)
+
+	return nil, fmt.Errorf("unmarshal Empty: %w", err_)
 }

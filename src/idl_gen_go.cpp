@@ -1592,11 +1592,24 @@ class GoGenerator : public BaseGenerator {
     }
   }
 
+  // A statement returning err_ wrapped with `context` (wrapcheck): the text
+  // gains "<context>: ", and errors.Is and errors.As still see err_.
+  std::string GoWrapErr(const std::string& context,
+                        const std::string& err = "err_",
+                        const std::string& results = "") {
+    needs_fmt_import_ = true;
+    return "return " + results + "fmt.Errorf(\"" + context + ": %w\", " + err +
+           ")";
+  }
+
   // Generate the root verifier entry point and per-table verifier function.
   // Only called for non-fixed (table) types.
   void GenVerifier(const StructDef& struct_def, std::string* code_ptr) {
     std::string& code = *code_ptr;
     const std::string struct_type = namer_.Type(struct_def);
+    // Errors are wrapped with "verify <Table>: <step>" or
+    // "verify <Table>.<field>[: <check>]", in the schema's names.
+    const std::string context = "verify " + struct_def.name;
 
     // Public entry point: VerifyRootAs{Type}
     code += "func VerifyRootAs" + struct_type +
@@ -1604,7 +1617,7 @@ class GoGenerator : public BaseGenerator {
     code += "\tv_ := flatbuffers.NewVerifier(buf_, opts_)\n";
     code += "\ttablePos_, err_ := v_.CheckUOffsetT(0)\n";
     code += "\tif err_ != nil {\n";
-    code += "\t\treturn err_\n";
+    code += "\t\t" + GoWrapErr(context + ": root") + "\n";
     code += "\t}\n";
     code += "\treturn verify" + struct_type + "(v_, int(tablePos_))\n";
     code += "}\n\n";
@@ -1619,13 +1632,13 @@ class GoGenerator : public BaseGenerator {
     code += "func verify" + struct_type +
             "(v_ *flatbuffers.Verifier, tablePos_ int) error {\n";
     code += "\tif err_ := v_.CheckTable(tablePos_); err_ != nil {\n";
-    code += "\t\treturn err_\n";
+    code += "\t\t" + GoWrapErr(context + ": table") + "\n";
     code += "\t}\n";
     code += "\tif err_ := v_.CountTable(); err_ != nil {\n";
-    code += "\t\treturn err_\n";
+    code += "\t\t" + GoWrapErr(context + ": count") + "\n";
     code += "\t}\n";
     code += "\tif err_ := v_.PushDepth(); err_ != nil {\n";
-    code += "\t\treturn err_\n";
+    code += "\t\t" + GoWrapErr(context + ": depth") + "\n";
     code += "\t}\n";
     code += "\tdefer v_.PopDepth()\n\n";
 
@@ -1635,6 +1648,7 @@ class GoGenerator : public BaseGenerator {
       if (field.deprecated) continue;
 
       const std::string voffset = VtConst(struct_def, field);
+      const std::string fail = GoWrapErr(context + "." + field.name);
       const std::string check_offset =
           GoWrap("\t", "if pos_, err_ := v_.CheckOffsetField(",
                  {"tablePos_", voffset}, "); err_ != nil {");
@@ -1645,16 +1659,17 @@ class GoGenerator : public BaseGenerator {
             "flatbuffers.Size" + namer_.Method(GenTypeBasic(field.value.type));
         code += GoWrap("\t", "if err_ := v_.CheckScalarField(",
                        {"tablePos_", voffset, scalar_size}, "); err_ != nil {");
-        code += "\t\treturn err_\n";
+        code += "\t\t" + fail + "\n";
         code += "\t}\n";
       } else {
         switch (field.value.type.base_type) {
           case BASE_TYPE_STRING: {
             code += check_offset;
-            code += "\t\treturn err_\n";
+            code += "\t\t" + fail + "\n";
             code += "\t} else if pos_ != 0 {\n";
             code += "\t\tif err_ := v_.CheckString(pos_); err_ != nil {\n";
-            code += "\t\t\treturn err_\n";
+            code += "\t\t\t" +
+                    GoWrapErr(context + "." + field.name + ": string") + "\n";
             code += "\t\t}\n";
             code += "\t}\n";
             break;
@@ -1667,18 +1682,18 @@ class GoGenerator : public BaseGenerator {
               code += GoWrap("\t", "if err_ := v_.CheckScalarField(",
                              {"tablePos_", voffset, struct_size},
                              "); err_ != nil {");
-              code += "\t\treturn err_\n";
+              code += "\t\t" + fail + "\n";
               code += "\t}\n";
             } else {
               // Nested table.
               const std::string verify_call =
                   VerifyFuncForTable(field.value.type.struct_def);
               code += check_offset;
-              code += "\t\treturn err_\n";
+              code += "\t\t" + fail + "\n";
               code += "\t} else if pos_ != 0 {\n";
               code += "\t\tif err_ := " + verify_call +
                       "(v_, pos_); err_ != nil {\n";
-              code += "\t\t\treturn err_\n";
+              code += "\t\t\t" + fail + "\n";
               code += "\t\t}\n";
               code += "\t}\n";
             }
@@ -1687,20 +1702,20 @@ class GoGenerator : public BaseGenerator {
           case BASE_TYPE_VECTOR: {
             const Type vector_type = field.value.type.VectorType();
             code += check_offset;
-            code += "\t\treturn err_\n";
+            code += "\t\t" + fail + "\n";
             code += "\t} else if pos_ != 0 {\n";
             if (IsScalar(vector_type.base_type)) {
               const std::string elem_size = ElemSizeExpr(struct_def, field);
               code += "\t\tif _, err_ := v_.CheckVector(pos_, " + elem_size +
                       "); err_ != nil {\n";
-              code += "\t\t\treturn err_\n";
+              code += "\t\t\t" + fail + "\n";
               code += "\t\t}\n";
             } else if (vector_type.base_type == BASE_TYPE_STRING) {
               // Vector of strings: verify vector bounds AND each string.
               code +=
                   "\t\tif err_ := v_.CheckVectorOfStrings(pos_); err_ != nil "
                   "{\n";
-              code += "\t\t\treturn err_\n";
+              code += "\t\t\t" + fail + "\n";
               code += "\t\t}\n";
             } else if (vector_type.base_type == BASE_TYPE_STRUCT) {
               if (vector_type.struct_def->fixed) {
@@ -1709,7 +1724,7 @@ class GoGenerator : public BaseGenerator {
                 const std::string elem_size = ElemSizeExpr(struct_def, field);
                 code += "\t\tif _, err_ := v_.CheckVector(pos_, " + elem_size +
                         "); err_ != nil {\n";
-                code += "\t\t\treturn err_\n";
+                code += "\t\t\t" + fail + "\n";
                 code += "\t\t}\n";
               } else {
                 // Vector of tables.
@@ -1717,14 +1732,14 @@ class GoGenerator : public BaseGenerator {
                     VerifyFuncForTable(vector_type.struct_def);
                 code += "\t\tif err_ := v_.CheckVectorOfTables(pos_, " +
                         verify_call + "); err_ != nil {\n";
-                code += "\t\t\treturn err_\n";
+                code += "\t\t\t" + fail + "\n";
                 code += "\t\t}\n";
               }
             } else {
               // Fallback: treat as opaque scalar elements of size 1.
               code +=
                   "\t\tif _, err_ := v_.CheckVector(pos_, 1); err_ != nil {\n";
-              code += "\t\t\treturn err_\n";
+              code += "\t\t\t" + fail + "\n";
               code += "\t\t}\n";
             }
             code += "\t}\n";
@@ -1744,17 +1759,17 @@ class GoGenerator : public BaseGenerator {
                 "\t", "if err_ := v_.CheckUnionConsistency(",
                 {"tablePos_", type_voffset, voffset, "\"" + field.name + "\""},
                 "); err_ != nil {");
-            code += "\t\treturn err_\n";
+            code += "\t\t" + fail + "\n";
             code += "\t}\n";
             // Follow the value offset to get the union data position.
             code += check_offset;
-            code += "\t\treturn err_\n";
+            code += "\t\t" + fail + "\n";
             code += "\t} else if pos_ != 0 {\n";
             // Read the type discriminant byte.
             code += GoWrap("\t\t", "uType_, err_ := v_.ReadFieldByte(",
                            {"tablePos_", type_voffset}, ")");
             code += "\t\tif err_ != nil {\n";
-            code += "\t\t\treturn err_\n";
+            code += "\t\t\t" + fail + "\n";
             code += "\t\t}\n";
             // Dispatch per-variant verification.
             const std::string enum_type = GetEnumTypeName(union_enum);
@@ -1773,7 +1788,7 @@ class GoGenerator : public BaseGenerator {
                 code += "\t\tcase " + variant_name + ":\n";
                 code += "\t\t\tif err_ := v_.CheckRange(pos_, " + struct_size +
                         "); err_ != nil {\n";
-                code += "\t\t\t\treturn err_\n";
+                code += "\t\t\t\t" + fail + "\n";
                 code += "\t\t\t}\n";
               } else {
                 // Table variant: recurse into per-table verify.
@@ -1782,7 +1797,7 @@ class GoGenerator : public BaseGenerator {
                 code += "\t\tcase " + variant_name + ":\n";
                 code += "\t\t\tif err_ := " + verify_call +
                         "(v_, pos_); err_ != nil {\n";
-                code += "\t\t\t\treturn err_\n";
+                code += "\t\t\t\t" + fail + "\n";
                 code += "\t\t\t}\n";
               }
             }
@@ -1801,7 +1816,7 @@ class GoGenerator : public BaseGenerator {
         code += GoWrap("\t", "if err_ := v_.CheckRequiredField(",
                        {"tablePos_", voffset, "\"" + field.name + "\""},
                        "); err_ != nil {");
-        code += "\t\treturn err_\n";
+        code += "\t\t" + fail + "\n";
         code += "\t}\n";
       }
     }
@@ -3028,10 +3043,10 @@ class GoGenerator : public BaseGenerator {
 
   // Go statements reading the JSON value `src`, located by the JSON Pointer
   // expression `ptr`, into `lhs`: a scalar, string, struct or table of
-  // `type`. A failure returns `ret` + "err_" from the enclosing function.
+  // `type`. A failure runs `fail`, a statement returning err_ wrapped.
   std::string GenJSONRead(const Type& type, const std::string& lhs,
                           const std::string& src, const std::string& ptr,
-                          const std::string& ret, const std::string& indent) {
+                          const std::string& fail, const std::string& indent) {
     std::string call;
     if (type.enum_def != nullptr && IsScalar(type.base_type)) {
       call = std::string(IsJSONBitFlags(*type.enum_def)
@@ -3053,14 +3068,14 @@ class GoGenerator : public BaseGenerator {
           WrapInNameSpaceAndTrack(type.struct_def, NativeName(*type.struct_def));
       return indent + lhs + " = &" + native + "{}\n" + indent +
              "if err_ := " + lhs + ".UnmarshalFlatJSONValue(" + src + ", " +
-             ptr + "); err_ != nil {\n" + indent + "\t" + ret + "err_\n" +
-             indent + "}\n";
+             ptr + "); err_ != nil {\n" + indent + "\t" + fail + "\n" + indent +
+             "}\n";
     } else {
       FLATBUFFERS_ASSERT(0);
       return "";
     }
     return indent + "if " + lhs + ", err_ = " + call + "; err_ != nil {\n" +
-           indent + "\t" + ret + "err_\n" + indent + "}\n";
+           indent + "\t" + fail + "\n" + indent + "}\n";
   }
 
   // The keys of a map or set field, in FlatBuffers key order.
@@ -3087,7 +3102,8 @@ class GoGenerator : public BaseGenerator {
   }
 
   // Go statements parsing map key text `k_` (at pointer `p_`) into `key_`.
-  std::string GenJSONKeyParse(const Type& key_type, const std::string& indent) {
+  std::string GenJSONKeyParse(const Type& key_type, const std::string& fail,
+                              const std::string& indent) {
     if (IsString(key_type)) return indent + "key_ := k_\n";
     std::string call;
     if (key_type.enum_def != nullptr) {
@@ -3101,7 +3117,7 @@ class GoGenerator : public BaseGenerator {
       call = "flatbuffers.JSONInt[" + GoKeyType(key_type) + "](k_, p_)";
     }
     return indent + "key_, err_ := " + call + "\n" + indent +
-           "if err_ != nil {\n" + indent + "\treturn err_\n" + indent + "}\n";
+           "if err_ != nil {\n" + indent + "\t" + fail + "\n" + indent + "}\n";
   }
 
   // The Go condition under which a scalar table field differs from its
@@ -3210,10 +3226,17 @@ class GoGenerator : public BaseGenerator {
     const std::string key = "\"" + field.name + "\"";
     const std::string fp = "flatbuffers.JSONPointer(pointer_, " + key + ")";
     const bool required = field.IsRequired() || struct_def.fixed;
+    // Errors are wrapped with "unmarshal <Type>.<field>", in schema names.
+    const std::string context =
+        "unmarshal " + struct_def.name + "." + field.name;
+    const std::string fail = GoWrapErr(context);
     const std::string missing =
-        required ? " else {\n\t\treturn flatbuffers.JSONRequired(pointer_, " +
-                       key + ")\n\t}\n"
-                 : "\n";
+        required
+            ? " else {\n\t\t" +
+                  GoWrapErr(context,
+                            "flatbuffers.JSONRequired(pointer_, " + key + ")") +
+                  "\n\t}\n"
+            : "\n";
 
     if (type.base_type == BASE_TYPE_UNION) {
       code += "\tif " + f + ", err_ = " +
@@ -3221,59 +3244,59 @@ class GoGenerator : public BaseGenerator {
                   type.enum_def,
                   "Unmarshal" + namer_.Type(*type.enum_def) + "FlatJSON") +
               "(m_, pointer_, \"" + field.sibling_union_field->name + "\", " +
-              key + "); err_ != nil {\n\t\treturn err_\n\t}\n";
+              key + "); err_ != nil {\n\t\t" + fail + "\n\t}\n";
       return;
     }
 
     code += "\tif x_, ok_ := flatbuffers.JSONMember(m_, " + key + "); ok_ {\n";
     if (field.IsScalarOptional()) {
       code += "\t\tvar value_ " + NativeType(type) + "\n";
-      code += GenJSONRead(type, "value_", "x_", fp, "return ", "\t\t");
+      code += GenJSONRead(type, "value_", "x_", fp, fail, "\t\t");
       code += "\t\t" + f + " = &value_\n";
     } else if (!IsVector(type)) {
-      code += GenJSONRead(type, f, "x_", fp, "return ", "\t\t");
+      code += GenJSONRead(type, f, "x_", fp, fail, "\t\t");
     } else if (IsMapField(field)) {
       const auto& entry = *type.struct_def;
       const FieldDef* kf = GetEntryKeyField(entry);
       const FieldDef* vf = GetEntryValueField(entry);
       code += "\t\tfp_ := " + fp + "\n\n";
       code += "\t\to_, err_ := flatbuffers.JSONObject(x_, fp_)\n";
-      code += "\t\tif err_ != nil {\n\t\t\treturn err_\n\t\t}\n\n";
+      code += "\t\tif err_ != nil {\n\t\t\t" + fail + "\n\t\t}\n\n";
       code += "\t\t" + f + " = make(map[" + GoKeyType(kf->value.type) + "]" +
               NativeType(vf->value.type) + ", len(o_))\n\n";
       // Two spellings of one key ("1" and "01") collapse to the last in
       // sorted order, as two entries with one key do in UnPack.
       code += "\t\tfor _, k_ := range flatbuffers.JSONSortedKeys(o_) {\n";
       code += "\t\t\tp_ := flatbuffers.JSONPointer(fp_, k_)\n";
-      code += GenJSONKeyParse(kf->value.type, "\t\t\t");
+      code += GenJSONKeyParse(kf->value.type, fail, "\t\t\t");
       code += "\n\t\t\tvar value_ " + NativeType(vf->value.type) + "\n";
       code += "\t\t\tif e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {\n";
-      code += GenJSONRead(vf->value.type, "value_", "e_", "p_", "return ",
-                          "\t\t\t\t");
+      code +=
+          GenJSONRead(vf->value.type, "value_", "e_", "p_", fail, "\t\t\t\t");
       code += "\t\t\t}\n\n";
       code += "\t\t\t" + f + "[key_] = value_\n\t\t}\n";
     } else if (IsSetField(field)) {
       const FieldDef* kf = GetEntryKeyField(*type.struct_def);
       code += "\t\tfp_ := " + fp + "\n\n";
       code += "\t\ta_, err_ := flatbuffers.JSONArray(x_, fp_)\n";
-      code += "\t\tif err_ != nil {\n\t\t\treturn err_\n\t\t}\n\n";
+      code += "\t\tif err_ != nil {\n\t\t\t" + fail + "\n\t\t}\n\n";
       code += "\t\t" + f + " = make(map[" + GoKeyType(kf->value.type) +
               "]struct{}, len(a_))\n\n";
       code += "\t\tfor i_, e_ := range a_ {\n";
       code += "\t\t\tvar key_ " + GoKeyType(kf->value.type) + "\n";
-      code += GenJSONRead(kf->value.type, "key_", "e_",
-                          "flatbuffers.JSONIndexPointer(fp_, i_)", "return ",
-                          "\t\t\t");
+      code +=
+          GenJSONRead(kf->value.type, "key_", "e_",
+                      "flatbuffers.JSONIndexPointer(fp_, i_)", fail, "\t\t\t");
       code += "\t\t\t" + f + "[key_] = struct{}{}\n\t\t}\n";
     } else {
       code += "\t\tfp_ := " + fp + "\n\n";
       code += "\t\ta_, err_ := flatbuffers.JSONArray(x_, fp_)\n";
-      code += "\t\tif err_ != nil {\n\t\t\treturn err_\n\t\t}\n\n";
+      code += "\t\tif err_ != nil {\n\t\t\t" + fail + "\n\t\t}\n\n";
       code += "\t\t" + f + " = make(" + NativeType(type) + ", len(a_))\n\n";
       code += "\t\tfor i_, e_ := range a_ {\n";
-      code += GenJSONRead(type.VectorType(), f + "[i_]", "e_",
-                          "flatbuffers.JSONIndexPointer(fp_, i_)", "return ",
-                          "\t\t\t");
+      code +=
+          GenJSONRead(type.VectorType(), f + "[i_]", "e_",
+                      "flatbuffers.JSONIndexPointer(fp_, i_)", fail, "\t\t\t");
       code += "\t\t}\n";
     }
     code += "\t}" + missing;
@@ -3313,7 +3336,11 @@ class GoGenerator : public BaseGenerator {
     code += "// MarshalFlatJSON returns t as canonical FlatBuffers JSON.\n";
     code += "func (t_ *" + native + ") MarshalFlatJSON() ([]byte, error) {\n";
     code += "\tw_ := flatbuffers.NewJSONWriter()\n\tt_.WriteFlatJSON(w_)\n\n";
-    code += "\treturn w_.Bytes()\n}\n\n";
+    code += "\tb_, err_ := w_.Bytes()\n";
+    code += "\tif err_ != nil {\n\t\t" +
+            GoWrapErr("marshal " + struct_def.name, "err_", "nil, ") +
+            "\n\t}\n\n";
+    code += "\treturn b_, nil\n}\n\n";
 
     code += "// WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.\n";
     code += "func (t_ *" + native + ") WriteFlatJSON(w_ *flatbuffers.JSONWriter) {\n";
@@ -3328,7 +3355,8 @@ class GoGenerator : public BaseGenerator {
     code += "// JSON in data_ describes; an absent scalar takes its schema default.\n";
     code += "func (t_ *" + native + ") UnmarshalFlatJSON(data_ []byte) error {\n";
     code += "\tv_, err_ := flatbuffers.ParseJSON(data_)\n";
-    code += "\tif err_ != nil {\n\t\treturn err_\n\t}\n\n";
+    code += "\tif err_ != nil {\n\t\t" +
+            GoWrapErr("unmarshal " + struct_def.name) + "\n\t}\n\n";
     code += "\treturn t_.UnmarshalFlatJSONValue(v_, \"\")\n}\n\n";
 
     code += "// UnmarshalFlatJSONValue is UnmarshalFlatJSON for a value\n";
@@ -3336,9 +3364,11 @@ class GoGenerator : public BaseGenerator {
     code += "func (t_ *" + native +
             ") UnmarshalFlatJSONValue(v_ any, pointer_ string) error {\n";
     code += "\tm_, err_ := flatbuffers.JSONObject(v_, pointer_)\n";
-    code += "\tif err_ != nil {\n\t\treturn err_\n\t}\n\n";
+    code += "\tif err_ != nil {\n\t\t" +
+            GoWrapErr("unmarshal " + struct_def.name) + "\n\t}\n\n";
     code += "\terr_ = flatbuffers.JSONCheckMembers(m_, pointer_" + members + ")\n";
-    code += "\tif err_ != nil {\n\t\treturn err_\n\t}\n\n";
+    code += "\tif err_ != nil {\n\t\t" +
+            GoWrapErr("unmarshal " + struct_def.name) + "\n\t}\n\n";
     code += "\t*t_ = " + native + "{}\n";
     if (!struct_def.fixed) {
       for (const FieldDef* field : struct_def.fields.vec) {
@@ -3405,32 +3435,46 @@ class GoGenerator : public BaseGenerator {
     code += "\ttv_, hasType_ := flatbuffers.JSONMember(m_, typeKey_)\n";
     code += std::string("\t") + (has_variants ? "value_" : "_") +
             ", hasValue_ := flatbuffers.JSONMember(m_, valueKey_)\n\n";
+    // Errors are wrapped with "unmarshal <Union>", in the schema's name.
+    const std::string context = "unmarshal " + enum_def.name;
+    const std::string fail = GoWrapErr(context, "err_", "nil, ");
     code += "\tif !hasType_ {\n\t\tif hasValue_ {\n";
-    code += "\t\t\treturn nil, flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, valueKey_), \"union value without %s\", typeKey_)\n";
+    code +=
+        "\t\t\terr_ := "
+        "flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, valueKey_), "
+        "\"union value without %s\", typeKey_)\n";
+    code += "\t\t\t" + fail + "\n";
     code += "\t\t}\n\n\t\treturn nil, nil\n\t}\n\n";
     code += "\ttyp_, err_ := flatbuffers.JSONEnum(tv_, flatbuffers.JSONPointer(pointer_, typeKey_), EnumValues" +
             type_name + ")\n";
-    code += "\tif err_ != nil {\n\t\treturn nil, err_\n\t}\n\n";
+    code += "\tif err_ != nil {\n\t\t" + fail + "\n\t}\n\n";
     code += "\tif !hasValue_ {\n\t\treturn nil, nil\n\t}\n\n";
     code += "\tvp_ := flatbuffers.JSONPointer(pointer_, valueKey_)\n\n";
     code += "\tswitch typ_ {\n";
     for (const EnumVal* ev : enum_def.Vals()) {
       const std::string constant = namer_.EnumVariant(enum_def, *ev);
       if (ev->IsZero()) {
-        code += "\tcase " + constant +
-                ":\n\t\treturn nil, flatbuffers.JSONErrorf(vp_, \"union value under NONE\")\n";
+        code +=
+            "\tcase " + constant + ":\n\t\t" +
+            GoWrapErr(context,
+                      "flatbuffers.JSONErrorf(vp_, \"union value under NONE\")",
+                      "nil, ") +
+            "\n";
         continue;
       }
       std::string variant = NativeType(ev->union_type);  // "*Pkg.FooT"
       code += "\tcase " + constant + ":\n";
       code += "\t\tx_ := &" + variant.substr(1) + "{}\n";
       code += "\t\tif err_ := x_.UnmarshalFlatJSONValue(value_, vp_); err_ != nil {\n";
-      code += "\t\t\treturn nil, err_\n\t\t}\n\n";
+      code += "\t\t\t" + fail + "\n\t\t}\n\n";
       code += "\t\treturn &" + native + "{Type: typ_, Value: x_}, nil\n";
     }
     code += "\t}\n\n";
-    code += "\treturn nil, flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, typeKey_), \"%d is not a variant of " +
-            enum_def.name + "\", typ_)\n}\n\n";
+    code +=
+        "\terr_ = flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, "
+        "typeKey_), \"%d is not a variant of " +
+        enum_def.name + "\", typ_)\n";
+    code += "\n\t" + fail + "\n}\n\n";
   }
 
   std::string GenConstant(const FieldDef& field) {

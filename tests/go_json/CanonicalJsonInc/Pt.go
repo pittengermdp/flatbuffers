@@ -2,7 +2,11 @@
 
 package CanonicalJsonInc
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type PtT struct {
 	X int32 `json:"x,omitempty"`
@@ -44,7 +48,12 @@ func (t_ *PtT) MarshalFlatJSON() ([]byte, error) {
 	w_ := flatbuffers.NewJSONWriter()
 	t_.WriteFlatJSON(w_)
 
-	return w_.Bytes()
+	b_, err_ := w_.Bytes()
+	if err_ != nil {
+		return nil, fmt.Errorf("marshal Pt: %w", err_)
+	}
+
+	return b_, nil
 }
 
 // WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.
@@ -68,7 +77,7 @@ func (t_ *PtT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 func (t_ *PtT) UnmarshalFlatJSON(data_ []byte) error {
 	v_, err_ := flatbuffers.ParseJSON(data_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Pt: %w", err_)
 	}
 
 	return t_.UnmarshalFlatJSONValue(v_, "")
@@ -79,30 +88,30 @@ func (t_ *PtT) UnmarshalFlatJSON(data_ []byte) error {
 func (t_ *PtT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Pt: %w", err_)
 	}
 
 	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "x", "y")
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Pt: %w", err_)
 	}
 
 	*t_ = PtT{}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "x"); ok_ {
 		if t_.X, err_ = flatbuffers.JSONInt[int32](x_, flatbuffers.JSONPointer(pointer_, "x")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Pt.x: %w", err_)
 		}
 	} else {
-		return flatbuffers.JSONRequired(pointer_, "x")
+		return fmt.Errorf("unmarshal Pt.x: %w", flatbuffers.JSONRequired(pointer_, "x"))
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "y"); ok_ {
 		if t_.Y, err_ = flatbuffers.JSONInt[int32](x_, flatbuffers.JSONPointer(pointer_, "y")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Pt.y: %w", err_)
 		}
 	} else {
-		return flatbuffers.JSONRequired(pointer_, "y")
+		return fmt.Errorf("unmarshal Pt.y: %w", flatbuffers.JSONRequired(pointer_, "y"))
 	}
 
 	return nil

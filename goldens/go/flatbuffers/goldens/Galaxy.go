@@ -2,7 +2,11 @@
 
 package goldens
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type Galaxy struct {
 	_tab flatbuffers.Table
@@ -46,7 +50,7 @@ func VerifyRootAsGalaxy(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Galaxy: root: %w", err_)
 	}
 
 	return verifyGalaxy(v_, int(tablePos_))
@@ -58,20 +62,20 @@ func VerifyGalaxy(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyGalaxy(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Galaxy: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Galaxy: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Galaxy: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if err_ := v_.CheckScalarField(tablePos_, vtGalaxyNumStars, flatbuffers.SizeInt64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Galaxy.num_stars: %w", err_)
 	}
 
 	return nil

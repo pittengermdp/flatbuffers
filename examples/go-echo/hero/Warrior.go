@@ -2,7 +2,11 @@
 
 package hero
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type WarriorT struct {
 	Name string `json:"name,omitempty"`
@@ -115,7 +119,7 @@ func VerifyRootAsWarrior(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error 
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Warrior: root: %w", err_)
 	}
 
 	return verifyWarrior(v_, int(tablePos_))
@@ -127,28 +131,28 @@ func VerifyWarrior(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyWarrior(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Warrior: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Warrior: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Warrior: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtWarriorName); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Warrior.name: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Warrior.name: string: %w", err_)
 		}
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtWarriorHp, flatbuffers.SizeUint32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Warrior.hp: %w", err_)
 	}
 
 	return nil

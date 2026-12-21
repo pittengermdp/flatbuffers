@@ -2,7 +2,11 @@
 
 package CanonicalJsonEdge
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type NodeT struct {
 	Left  *NodeT `json:"left,omitempty"`
@@ -79,7 +83,12 @@ func (t_ *NodeT) MarshalFlatJSON() ([]byte, error) {
 	w_ := flatbuffers.NewJSONWriter()
 	t_.WriteFlatJSON(w_)
 
-	return w_.Bytes()
+	b_, err_ := w_.Bytes()
+	if err_ != nil {
+		return nil, fmt.Errorf("marshal Node: %w", err_)
+	}
+
+	return b_, nil
 }
 
 // WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.
@@ -110,7 +119,7 @@ func (t_ *NodeT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 func (t_ *NodeT) UnmarshalFlatJSON(data_ []byte) error {
 	v_, err_ := flatbuffers.ParseJSON(data_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Node: %w", err_)
 	}
 
 	return t_.UnmarshalFlatJSONValue(v_, "")
@@ -121,12 +130,12 @@ func (t_ *NodeT) UnmarshalFlatJSON(data_ []byte) error {
 func (t_ *NodeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Node: %w", err_)
 	}
 
 	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "left", "right")
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Node: %w", err_)
 	}
 
 	*t_ = NodeT{}
@@ -134,14 +143,14 @@ func (t_ *NodeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	if x_, ok_ := flatbuffers.JSONMember(m_, "left"); ok_ {
 		t_.Left = &NodeT{}
 		if err_ := t_.Left.UnmarshalFlatJSONValue(x_, flatbuffers.JSONPointer(pointer_, "left")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Node.left: %w", err_)
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "right"); ok_ {
 		t_.Right = &NodeT{}
 		if err_ := t_.Right.UnmarshalFlatJSONValue(x_, flatbuffers.JSONPointer(pointer_, "right")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Node.right: %w", err_)
 		}
 	}
 
@@ -192,7 +201,7 @@ func VerifyRootAsNode(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Node: root: %w", err_)
 	}
 
 	return verifyNode(v_, int(tablePos_))
@@ -204,31 +213,31 @@ func VerifyNode(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyNode(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Node: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Node: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Node: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtNodeLeft); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Node.left: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := verifyNode(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Node.left: %w", err_)
 		}
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtNodeRight); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Node.right: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := verifyNode(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Node.right: %w", err_)
 		}
 	}
 

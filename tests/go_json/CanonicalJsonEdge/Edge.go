@@ -3,6 +3,7 @@
 package CanonicalJsonEdge
 
 import (
+	"fmt"
 	"math"
 	"sort"
 
@@ -479,7 +480,12 @@ func (t_ *EdgeT) MarshalFlatJSON() ([]byte, error) {
 	w_ := flatbuffers.NewJSONWriter()
 	t_.WriteFlatJSON(w_)
 
-	return w_.Bytes()
+	b_, err_ := w_.Bytes()
+	if err_ != nil {
+		return nil, fmt.Errorf("marshal Edge: %w", err_)
+	}
+
+	return b_, nil
 }
 
 // WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.
@@ -624,7 +630,7 @@ func (t_ *EdgeT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 func (t_ *EdgeT) UnmarshalFlatJSON(data_ []byte) error {
 	v_, err_ := flatbuffers.ParseJSON(data_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Edge: %w", err_)
 	}
 
 	return t_.UnmarshalFlatJSONValue(v_, "")
@@ -635,12 +641,12 @@ func (t_ *EdgeT) UnmarshalFlatJSON(data_ []byte) error {
 func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Edge: %w", err_)
 	}
 
 	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "must", "nan_f", "nan_d", "z", "top", "flag", "wide", "pair", "by_bits", "pairs", "by_bool", "bools", "leaves", "req", "nothing_type", "nothing", "node")
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Edge: %w", err_)
 	}
 
 	*t_ = EdgeT{}
@@ -652,52 +658,52 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	if x_, ok_ := flatbuffers.JSONMember(m_, "must"); ok_ {
 		t_.Must = &value.LeafT{}
 		if err_ := t_.Must.UnmarshalFlatJSONValue(x_, flatbuffers.JSONPointer(pointer_, "must")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.must: %w", err_)
 		}
 	} else {
-		return flatbuffers.JSONRequired(pointer_, "must")
+		return fmt.Errorf("unmarshal Edge.must: %w", flatbuffers.JSONRequired(pointer_, "must"))
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "nan_f"); ok_ {
 		if t_.NanF, err_ = flatbuffers.JSONFloat[float32](x_, flatbuffers.JSONPointer(pointer_, "nan_f")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.nan_f: %w", err_)
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "nan_d"); ok_ {
 		if t_.NanD, err_ = flatbuffers.JSONFloat[float64](x_, flatbuffers.JSONPointer(pointer_, "nan_d")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.nan_d: %w", err_)
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "z"); ok_ {
 		if t_.Z, err_ = flatbuffers.JSONFloat[float64](x_, flatbuffers.JSONPointer(pointer_, "z")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.z: %w", err_)
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "top"); ok_ {
 		if t_.Top, err_ = flatbuffers.JSONInt[uint64](x_, flatbuffers.JSONPointer(pointer_, "top")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.top: %w", err_)
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "flag"); ok_ {
 		if t_.Flag, err_ = flatbuffers.JSONBool(x_, flatbuffers.JSONPointer(pointer_, "flag")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.flag: %w", err_)
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "wide"); ok_ {
 		if t_.Wide, err_ = flatbuffers.JSONEnum(x_, flatbuffers.JSONPointer(pointer_, "wide"), EnumValuesWide); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.wide: %w", err_)
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "pair"); ok_ {
 		t_.Pair = &PairT{}
 		if err_ := t_.Pair.UnmarshalFlatJSONValue(x_, flatbuffers.JSONPointer(pointer_, "pair")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.pair: %w", err_)
 		}
 	}
 
@@ -706,7 +712,7 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 		o_, err_ := flatbuffers.JSONObject(x_, fp_)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.by_bits: %w", err_)
 		}
 
 		t_.ByBits = make(map[Bits]int32, len(o_))
@@ -716,14 +722,14 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 			key_, err_ := flatbuffers.JSONBitFlags(k_, p_, EnumValuesBits)
 			if err_ != nil {
-				return err_
+				return fmt.Errorf("unmarshal Edge.by_bits: %w", err_)
 			}
 
 			var value_ int32
 
 			if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
 				if value_, err_ = flatbuffers.JSONInt[int32](e_, p_); err_ != nil {
-					return err_
+					return fmt.Errorf("unmarshal Edge.by_bits: %w", err_)
 				}
 			}
 
@@ -736,7 +742,7 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 		o_, err_ := flatbuffers.JSONObject(x_, fp_)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.pairs: %w", err_)
 		}
 
 		t_.Pairs = make(map[string]*PairT, len(o_))
@@ -750,7 +756,7 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 			if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
 				value_ = &PairT{}
 				if err_ := value_.UnmarshalFlatJSONValue(e_, p_); err_ != nil {
-					return err_
+					return fmt.Errorf("unmarshal Edge.pairs: %w", err_)
 				}
 			}
 
@@ -763,7 +769,7 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 		o_, err_ := flatbuffers.JSONObject(x_, fp_)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.by_bool: %w", err_)
 		}
 
 		t_.ByBool = make(map[bool]string, len(o_))
@@ -773,14 +779,14 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 			key_, err_ := flatbuffers.JSONBoolKey(k_, p_)
 			if err_ != nil {
-				return err_
+				return fmt.Errorf("unmarshal Edge.by_bool: %w", err_)
 			}
 
 			var value_ string
 
 			if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
 				if value_, err_ = flatbuffers.JSONString(e_, p_); err_ != nil {
-					return err_
+					return fmt.Errorf("unmarshal Edge.by_bool: %w", err_)
 				}
 			}
 
@@ -793,7 +799,7 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 		a_, err_ := flatbuffers.JSONArray(x_, fp_)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.bools: %w", err_)
 		}
 
 		t_.Bools = make(map[bool]struct{}, len(a_))
@@ -801,7 +807,7 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 		for i_, e_ := range a_ {
 			var key_ bool
 			if key_, err_ = flatbuffers.JSONBool(e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
-				return err_
+				return fmt.Errorf("unmarshal Edge.bools: %w", err_)
 			}
 
 			t_.Bools[key_] = struct{}{}
@@ -813,7 +819,7 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 		o_, err_ := flatbuffers.JSONObject(x_, fp_)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.leaves: %w", err_)
 		}
 
 		t_.Leaves = make(map[string]*value.LeafT, len(o_))
@@ -827,7 +833,7 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 			if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
 				value_ = &value.LeafT{}
 				if err_ := value_.UnmarshalFlatJSONValue(e_, p_); err_ != nil {
-					return err_
+					return fmt.Errorf("unmarshal Edge.leaves: %w", err_)
 				}
 			}
 
@@ -840,28 +846,28 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 		a_, err_ := flatbuffers.JSONArray(x_, fp_)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.req: %w", err_)
 		}
 
 		t_.Req = make([]int32, len(a_))
 
 		for i_, e_ := range a_ {
 			if t_.Req[i_], err_ = flatbuffers.JSONInt[int32](e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
-				return err_
+				return fmt.Errorf("unmarshal Edge.req: %w", err_)
 			}
 		}
 	} else {
-		return flatbuffers.JSONRequired(pointer_, "req")
+		return fmt.Errorf("unmarshal Edge.req: %w", flatbuffers.JSONRequired(pointer_, "req"))
 	}
 
 	if t_.Nothing, err_ = UnmarshalEmptyFlatJSON(m_, pointer_, "nothing_type", "nothing"); err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Edge.nothing: %w", err_)
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "node"); ok_ {
 		t_.Node = &NodeT{}
 		if err_ := t_.Node.UnmarshalFlatJSONValue(x_, flatbuffers.JSONPointer(pointer_, "node")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.node: %w", err_)
 		}
 	}
 
@@ -944,7 +950,7 @@ func VerifyRootAsEdge(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge: root: %w", err_)
 	}
 
 	return verifyEdge(v_, int(tablePos_))
@@ -956,124 +962,124 @@ func VerifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeMust); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.must: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := value.VerifyLeaf(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Edge.must: %w", err_)
 		}
 	}
 
 	if err_ := v_.CheckRequiredField(tablePos_, vtEdgeMust, "must"); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.must: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtEdgeNanF, flatbuffers.SizeFloat32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.nan_f: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtEdgeNanD, flatbuffers.SizeFloat64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.nan_d: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtEdgeZ, flatbuffers.SizeFloat64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.z: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtEdgeTop, flatbuffers.SizeUint64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.top: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtEdgeFlag, flatbuffers.SizeBool); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.flag: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtEdgeWide, flatbuffers.SizeUint64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.wide: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtEdgePair, structSizeEdgePair); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.pair: %w", err_)
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeByBits); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.by_bits: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_Bits_int_Entry); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Edge.by_bits: %w", err_)
 		}
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgePairs); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.pairs: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_string_Pair_Entry); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Edge.pairs: %w", err_)
 		}
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeByBool); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.by_bool: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_bool_string_Entry); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Edge.by_bool: %w", err_)
 		}
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeBools); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.bools: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Set_bool_Entry); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Edge.bools: %w", err_)
 		}
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeLeaves); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.leaves: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_string_value_Leaf_Entry); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Edge.leaves: %w", err_)
 		}
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeReq); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.req: %w", err_)
 	} else if pos_ != 0 {
 		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeInt32); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Edge.req: %w", err_)
 		}
 	}
 
 	if err_ := v_.CheckRequiredField(tablePos_, vtEdgeReq, "req"); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.req: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtEdgeNothingType, flatbuffers.SizeByte); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.nothing_type: %w", err_)
 	}
 
 	if err_ := v_.CheckUnionConsistency(tablePos_, vtEdgeNothingType, vtEdgeNothing, "nothing"); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.nothing: %w", err_)
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeNothing); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.nothing: %w", err_)
 	} else if pos_ != 0 {
 		uType_, err_ := v_.ReadFieldByte(tablePos_, vtEdgeNothingType)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("verify Edge.nothing: %w", err_)
 		}
 
 		switch Empty(uType_) {
@@ -1081,10 +1087,10 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeNode); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge.node: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := verifyNode(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Edge.node: %w", err_)
 		}
 	}
 

@@ -3,6 +3,7 @@
 package CanonicalJson
 
 import (
+	"fmt"
 	"slices"
 	"sort"
 
@@ -491,7 +492,12 @@ func (t_ *RootT) MarshalFlatJSON() ([]byte, error) {
 	w_ := flatbuffers.NewJSONWriter()
 	t_.WriteFlatJSON(w_)
 
-	return w_.Bytes()
+	b_, err_ := w_.Bytes()
+	if err_ != nil {
+		return nil, fmt.Errorf("marshal Root: %w", err_)
+	}
+
+	return b_, nil
 }
 
 // WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.
@@ -645,7 +651,7 @@ func (t_ *RootT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 func (t_ *RootT) UnmarshalFlatJSON(data_ []byte) error {
 	v_, err_ := flatbuffers.ParseJSON(data_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Root: %w", err_)
 	}
 
 	return t_.UnmarshalFlatJSONValue(v_, "")
@@ -656,12 +662,12 @@ func (t_ *RootT) UnmarshalFlatJSON(data_ []byte) error {
 func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Root: %w", err_)
 	}
 
 	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "name", "flags", "mode", "cars", "ratio", "big", "neg", "maybe_big", "bigs", "tags", "scores", "by_mode", "seen", "pt", "payload_type", "payload", "leaf", "leaves", "pts")
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Root: %w", err_)
 	}
 
 	*t_ = RootT{}
@@ -673,52 +679,52 @@ func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "name"); ok_ {
 		if t_.Name, err_ = flatbuffers.JSONString(x_, flatbuffers.JSONPointer(pointer_, "name")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.name: %w", err_)
 		}
 	} else {
-		return flatbuffers.JSONRequired(pointer_, "name")
+		return fmt.Errorf("unmarshal Root.name: %w", flatbuffers.JSONRequired(pointer_, "name"))
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "flags"); ok_ {
 		if t_.Flags, err_ = flatbuffers.JSONBitFlags(x_, flatbuffers.JSONPointer(pointer_, "flags"), CanonicalJsonInc.EnumValuesFlags); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.flags: %w", err_)
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "mode"); ok_ {
 		if t_.Mode, err_ = flatbuffers.JSONEnum(x_, flatbuffers.JSONPointer(pointer_, "mode"), CanonicalJsonInc.EnumValuesMode); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.mode: %w", err_)
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "cars"); ok_ {
 		if t_.Cars, err_ = flatbuffers.JSONInt[byte](x_, flatbuffers.JSONPointer(pointer_, "cars")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.cars: %w", err_)
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "ratio"); ok_ {
 		if t_.Ratio, err_ = flatbuffers.JSONFloat[float64](x_, flatbuffers.JSONPointer(pointer_, "ratio")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.ratio: %w", err_)
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "big"); ok_ {
 		if t_.Big, err_ = flatbuffers.JSONInt[uint64](x_, flatbuffers.JSONPointer(pointer_, "big")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.big: %w", err_)
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "neg"); ok_ {
 		if t_.Neg, err_ = flatbuffers.JSONInt[int64](x_, flatbuffers.JSONPointer(pointer_, "neg")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.neg: %w", err_)
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "maybe_big"); ok_ {
 		var value_ int64
 		if value_, err_ = flatbuffers.JSONInt[int64](x_, flatbuffers.JSONPointer(pointer_, "maybe_big")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.maybe_big: %w", err_)
 		}
 
 		t_.MaybeBig = &value_
@@ -729,14 +735,14 @@ func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 		a_, err_ := flatbuffers.JSONArray(x_, fp_)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.bigs: %w", err_)
 		}
 
 		t_.Bigs = make([]int64, len(a_))
 
 		for i_, e_ := range a_ {
 			if t_.Bigs[i_], err_ = flatbuffers.JSONInt[int64](e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
-				return err_
+				return fmt.Errorf("unmarshal Root.bigs: %w", err_)
 			}
 		}
 	}
@@ -746,14 +752,14 @@ func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 		a_, err_ := flatbuffers.JSONArray(x_, fp_)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.tags: %w", err_)
 		}
 
 		t_.Tags = make([]string, len(a_))
 
 		for i_, e_ := range a_ {
 			if t_.Tags[i_], err_ = flatbuffers.JSONString(e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
-				return err_
+				return fmt.Errorf("unmarshal Root.tags: %w", err_)
 			}
 		}
 	}
@@ -763,7 +769,7 @@ func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 		o_, err_ := flatbuffers.JSONObject(x_, fp_)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.scores: %w", err_)
 		}
 
 		t_.Scores = make(map[string]int64, len(o_))
@@ -776,7 +782,7 @@ func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 			if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
 				if value_, err_ = flatbuffers.JSONInt[int64](e_, p_); err_ != nil {
-					return err_
+					return fmt.Errorf("unmarshal Root.scores: %w", err_)
 				}
 			}
 
@@ -789,7 +795,7 @@ func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 		o_, err_ := flatbuffers.JSONObject(x_, fp_)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.by_mode: %w", err_)
 		}
 
 		t_.ByMode = make(map[CanonicalJsonInc.Mode]string, len(o_))
@@ -799,14 +805,14 @@ func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 			key_, err_ := flatbuffers.JSONEnum(k_, p_, CanonicalJsonInc.EnumValuesMode)
 			if err_ != nil {
-				return err_
+				return fmt.Errorf("unmarshal Root.by_mode: %w", err_)
 			}
 
 			var value_ string
 
 			if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
 				if value_, err_ = flatbuffers.JSONString(e_, p_); err_ != nil {
-					return err_
+					return fmt.Errorf("unmarshal Root.by_mode: %w", err_)
 				}
 			}
 
@@ -819,7 +825,7 @@ func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 		a_, err_ := flatbuffers.JSONArray(x_, fp_)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.seen: %w", err_)
 		}
 
 		t_.Seen = make(map[uint64]struct{}, len(a_))
@@ -827,7 +833,7 @@ func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 		for i_, e_ := range a_ {
 			var key_ uint64
 			if key_, err_ = flatbuffers.JSONInt[uint64](e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
-				return err_
+				return fmt.Errorf("unmarshal Root.seen: %w", err_)
 			}
 
 			t_.Seen[key_] = struct{}{}
@@ -837,18 +843,18 @@ func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	if x_, ok_ := flatbuffers.JSONMember(m_, "pt"); ok_ {
 		t_.Pt = &CanonicalJsonInc.PtT{}
 		if err_ := t_.Pt.UnmarshalFlatJSONValue(x_, flatbuffers.JSONPointer(pointer_, "pt")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.pt: %w", err_)
 		}
 	}
 
 	if t_.Payload, err_ = UnmarshalPayloadFlatJSON(m_, pointer_, "payload_type", "payload"); err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Root.payload: %w", err_)
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "leaf"); ok_ {
 		t_.Leaf = &CanonicalJsonInc.LeafT{}
 		if err_ := t_.Leaf.UnmarshalFlatJSONValue(x_, flatbuffers.JSONPointer(pointer_, "leaf")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.leaf: %w", err_)
 		}
 	}
 
@@ -857,7 +863,7 @@ func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 		a_, err_ := flatbuffers.JSONArray(x_, fp_)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.leaves: %w", err_)
 		}
 
 		t_.Leaves = make([]*CanonicalJsonInc.LeafT, len(a_))
@@ -865,7 +871,7 @@ func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 		for i_, e_ := range a_ {
 			t_.Leaves[i_] = &CanonicalJsonInc.LeafT{}
 			if err_ := t_.Leaves[i_].UnmarshalFlatJSONValue(e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
-				return err_
+				return fmt.Errorf("unmarshal Root.leaves: %w", err_)
 			}
 		}
 	}
@@ -875,7 +881,7 @@ func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 
 		a_, err_ := flatbuffers.JSONArray(x_, fp_)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.pts: %w", err_)
 		}
 
 		t_.Pts = make([]*CanonicalJsonInc.PtT, len(a_))
@@ -883,7 +889,7 @@ func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 		for i_, e_ := range a_ {
 			t_.Pts[i_] = &CanonicalJsonInc.PtT{}
 			if err_ := t_.Pts[i_].UnmarshalFlatJSONValue(e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
-				return err_
+				return fmt.Errorf("unmarshal Root.pts: %w", err_)
 			}
 		}
 	}
@@ -977,7 +983,7 @@ func VerifyRootAsRoot(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root: root: %w", err_)
 	}
 
 	return verifyRoot(v_, int(tablePos_))
@@ -989,147 +995,147 @@ func VerifyRoot(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyRoot(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootName); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.name: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.name: string: %w", err_)
 		}
 	}
 
 	if err_ := v_.CheckRequiredField(tablePos_, vtRootName, "name"); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.name: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtRootFlags, flatbuffers.SizeByte); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.flags: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtRootMode, flatbuffers.SizeInt16); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.mode: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtRootCars, flatbuffers.SizeByte); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.cars: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtRootRatio, flatbuffers.SizeFloat64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.ratio: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtRootBig, flatbuffers.SizeUint64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.big: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtRootNeg, flatbuffers.SizeInt64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.neg: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtRootMaybeBig, flatbuffers.SizeInt64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.maybe_big: %w", err_)
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootBigs); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.bigs: %w", err_)
 	} else if pos_ != 0 {
 		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeInt64); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.bigs: %w", err_)
 		}
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootTags); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.tags: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfStrings(pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.tags: %w", err_)
 		}
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootScores); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.scores: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_string_long_Entry); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.scores: %w", err_)
 		}
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootByMode); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.by_mode: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_CanonicalJsonInc_Mode_string_Entry); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.by_mode: %w", err_)
 		}
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootSeen); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.seen: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Set_ulong_Entry); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.seen: %w", err_)
 		}
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtRootPt, structSizeRootPt); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.pt: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtRootPayloadType, flatbuffers.SizeByte); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.payload_type: %w", err_)
 	}
 
 	if err_ := v_.CheckUnionConsistency(tablePos_, vtRootPayloadType, vtRootPayload, "payload"); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.payload: %w", err_)
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootPayload); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.payload: %w", err_)
 	} else if pos_ != 0 {
 		uType_, err_ := v_.ReadFieldByte(tablePos_, vtRootPayloadType)
 		if err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.payload: %w", err_)
 		}
 
 		switch Payload(uType_) {
 		case PayloadCanonicalJsonInc_Leaf:
 			if err_ := CanonicalJsonInc.VerifyLeaf(v_, pos_); err_ != nil {
-				return err_
+				return fmt.Errorf("verify Root.payload: %w", err_)
 			}
 		}
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootLeaf); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.leaf: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := CanonicalJsonInc.VerifyLeaf(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.leaf: %w", err_)
 		}
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootLeaves); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.leaves: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, CanonicalJsonInc.VerifyLeaf); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.leaves: %w", err_)
 		}
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootPts); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root.pts: %w", err_)
 	} else if pos_ != 0 {
 		if _, err_ := v_.CheckVector(pos_, elemSizeRootPts); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.pts: %w", err_)
 		}
 	}
 

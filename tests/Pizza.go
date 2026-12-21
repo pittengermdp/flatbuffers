@@ -2,7 +2,11 @@
 
 package Pizza
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type PizzaT struct {
 	Size int32 `json:"size,omitempty"`
@@ -99,7 +103,7 @@ func VerifyRootAsPizza(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Pizza: root: %w", err_)
 	}
 
 	return verifyPizza(v_, int(tablePos_))
@@ -111,20 +115,20 @@ func VerifyPizza(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyPizza(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Pizza: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Pizza: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Pizza: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if err_ := v_.CheckScalarField(tablePos_, vtPizzaSize, flatbuffers.SizeInt32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Pizza.size: %w", err_)
 	}
 
 	return nil

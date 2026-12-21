@@ -2,7 +2,11 @@
 
 package NamespaceB
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type TableInNestedNST struct {
 	Foo int32 `json:"foo,omitempty"`
@@ -99,7 +103,7 @@ func VerifyRootAsTableInNestedNS(buf_ []byte, opts_ *flatbuffers.VerifierOptions
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInNestedNS: root: %w", err_)
 	}
 
 	return verifyTableInNestedNS(v_, int(tablePos_))
@@ -111,20 +115,20 @@ func VerifyTableInNestedNS(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyTableInNestedNS(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInNestedNS: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInNestedNS: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInNestedNS: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if err_ := v_.CheckScalarField(tablePos_, vtTableInNestedNSFoo, flatbuffers.SizeInt32); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInNestedNS.foo: %w", err_)
 	}
 
 	return nil

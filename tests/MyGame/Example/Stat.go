@@ -2,7 +2,11 @@
 
 package Example
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type StatT struct {
 	Id    string `json:"id,omitempty"`
@@ -125,7 +129,7 @@ func VerifyRootAsStat(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Stat: root: %w", err_)
 	}
 
 	return verifyStat(v_, int(tablePos_))
@@ -137,32 +141,32 @@ func VerifyStat(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyStat(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Stat: table: %w", err_)
 	}
 
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Stat: count: %w", err_)
 	}
 
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Stat: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtStatId); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Stat.id: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Stat.id: string: %w", err_)
 		}
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtStatVal, flatbuffers.SizeInt64); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Stat.val: %w", err_)
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtStatCount, flatbuffers.SizeUint16); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Stat.count: %w", err_)
 	}
 
 	return nil

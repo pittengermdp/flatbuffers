@@ -2,7 +2,11 @@
 
 package CanonicalJsonEdge
 
-import flatbuffers "github.com/google/flatbuffers/go"
+import (
+	"fmt"
+
+	flatbuffers "github.com/google/flatbuffers/go"
+)
 
 type PairT struct {
 	A byte  `json:"a,omitempty"`
@@ -44,7 +48,12 @@ func (t_ *PairT) MarshalFlatJSON() ([]byte, error) {
 	w_ := flatbuffers.NewJSONWriter()
 	t_.WriteFlatJSON(w_)
 
-	return w_.Bytes()
+	b_, err_ := w_.Bytes()
+	if err_ != nil {
+		return nil, fmt.Errorf("marshal Pair: %w", err_)
+	}
+
+	return b_, nil
 }
 
 // WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.
@@ -68,7 +77,7 @@ func (t_ *PairT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 func (t_ *PairT) UnmarshalFlatJSON(data_ []byte) error {
 	v_, err_ := flatbuffers.ParseJSON(data_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Pair: %w", err_)
 	}
 
 	return t_.UnmarshalFlatJSONValue(v_, "")
@@ -79,30 +88,30 @@ func (t_ *PairT) UnmarshalFlatJSON(data_ []byte) error {
 func (t_ *PairT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Pair: %w", err_)
 	}
 
 	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "a", "b")
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Pair: %w", err_)
 	}
 
 	*t_ = PairT{}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "a"); ok_ {
 		if t_.A, err_ = flatbuffers.JSONInt[byte](x_, flatbuffers.JSONPointer(pointer_, "a")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Pair.a: %w", err_)
 		}
 	} else {
-		return flatbuffers.JSONRequired(pointer_, "a")
+		return fmt.Errorf("unmarshal Pair.a: %w", flatbuffers.JSONRequired(pointer_, "a"))
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "b"); ok_ {
 		if t_.B, err_ = flatbuffers.JSONInt[int32](x_, flatbuffers.JSONPointer(pointer_, "b")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Pair.b: %w", err_)
 		}
 	} else {
-		return flatbuffers.JSONRequired(pointer_, "b")
+		return fmt.Errorf("unmarshal Pair.b: %w", flatbuffers.JSONRequired(pointer_, "b"))
 	}
 
 	return nil
