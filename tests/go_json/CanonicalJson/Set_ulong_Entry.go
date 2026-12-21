@@ -2,9 +2,7 @@
 
 package CanonicalJson
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type __Set_ulong_EntryT struct {
 	Key uint64 `json:"key,omitempty"`

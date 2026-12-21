@@ -3,10 +3,10 @@
 package CanonicalJson
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
 	"strconv"
 
 	CanonicalJsonInc "CanonicalJsonInc"
+	flatbuffers "github.com/google/flatbuffers/go"
 )
 
 type Payload byte

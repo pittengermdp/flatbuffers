@@ -2,9 +2,7 @@
 
 package value
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type LeafT struct {
 	Id int32 `json:"id,omitempty"`

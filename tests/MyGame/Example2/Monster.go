@@ -2,9 +2,7 @@
 
 package Example2
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type MonsterT struct {
 }

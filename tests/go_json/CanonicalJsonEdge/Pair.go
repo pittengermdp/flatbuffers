@@ -2,9 +2,7 @@
 
 package CanonicalJsonEdge
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type PairT struct {
 	A byte  `json:"a,omitempty"`

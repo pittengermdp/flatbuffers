@@ -2,9 +2,7 @@
 
 package Example
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type ReferrableT struct {
 	Id uint64 `json:"id,omitempty"`

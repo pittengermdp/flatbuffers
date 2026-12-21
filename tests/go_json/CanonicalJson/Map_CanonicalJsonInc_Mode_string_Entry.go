@@ -3,9 +3,8 @@
 package CanonicalJson
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
-
 	CanonicalJsonInc "CanonicalJsonInc"
+	flatbuffers "github.com/google/flatbuffers/go"
 )
 
 type __Map_CanonicalJsonInc_Mode_string_EntryT struct {

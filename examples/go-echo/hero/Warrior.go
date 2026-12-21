@@ -2,9 +2,7 @@
 
 package hero
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type WarriorT struct {
 	Name string `json:"name,omitempty"`

@@ -2,9 +2,7 @@
 
 package Example
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type StructOfStructsOfStructsT struct {
 	A *StructOfStructsT `json:"a,omitempty"`

@@ -2,9 +2,7 @@
 
 package goldens
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type Galaxy struct {
 	_tab flatbuffers.Table

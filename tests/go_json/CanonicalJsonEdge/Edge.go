@@ -3,10 +3,10 @@
 package CanonicalJsonEdge
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
 	"math"
 	"sort"
 
+	flatbuffers "github.com/google/flatbuffers/go"
 	value "value"
 )
 

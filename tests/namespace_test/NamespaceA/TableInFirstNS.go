@@ -3,9 +3,8 @@
 package NamespaceA
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
-
 	NamespaceA__NamespaceB "NamespaceA/NamespaceB"
+	flatbuffers "github.com/google/flatbuffers/go"
 )
 
 type TableInFirstNST struct {

@@ -4,11 +4,11 @@ package Example
 
 import (
 	"bytes"
-	flatbuffers "github.com/google/flatbuffers/go"
 	"math"
 
 	MyGame "MyGame"
 	MyGame__Example2 "MyGame/Example2"
+	flatbuffers "github.com/google/flatbuffers/go"
 )
 
 // / an example documentation comment: "monster object"

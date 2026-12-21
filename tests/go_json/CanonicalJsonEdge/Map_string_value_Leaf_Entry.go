@@ -4,8 +4,8 @@ package CanonicalJsonEdge
 
 import (
 	"bytes"
-	flatbuffers "github.com/google/flatbuffers/go"
 
+	flatbuffers "github.com/google/flatbuffers/go"
 	value "value"
 )
 

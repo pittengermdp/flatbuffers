@@ -2,9 +2,7 @@
 
 package Test
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type RootT struct {
 	Content *OuterT `json:"content,omitempty"`

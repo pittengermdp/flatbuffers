@@ -2,9 +2,7 @@
 
 package CanonicalJsonEdge
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type NodeT struct {
 	Left  *NodeT `json:"left,omitempty"`

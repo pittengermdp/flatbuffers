@@ -2,9 +2,7 @@
 
 package Test
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type TableCT struct {
 	Z float32 `json:"z,omitempty"`

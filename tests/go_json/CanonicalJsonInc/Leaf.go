@@ -2,9 +2,7 @@
 
 package CanonicalJsonInc
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type LeafT struct {
 	Id   uint64 `json:"id,omitempty"`

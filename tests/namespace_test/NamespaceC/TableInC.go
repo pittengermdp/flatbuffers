@@ -3,9 +3,8 @@
 package NamespaceC
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
-
 	NamespaceA "NamespaceA"
+	flatbuffers "github.com/google/flatbuffers/go"
 )
 
 type TableInCT struct {

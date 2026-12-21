@@ -2,9 +2,7 @@
 
 package Example
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type StatT struct {
 	Id    string `json:"id,omitempty"`

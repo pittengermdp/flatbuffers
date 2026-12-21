@@ -2,9 +2,7 @@
 
 package Example
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type Vec3T struct {
 	X     float32 `json:"x,omitempty"`

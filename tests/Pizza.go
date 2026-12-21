@@ -2,9 +2,7 @@
 
 package Pizza
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type PizzaT struct {
 	Size int32 `json:"size,omitempty"`

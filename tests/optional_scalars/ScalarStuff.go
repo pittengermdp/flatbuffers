@@ -2,9 +2,7 @@
 
 package optional_scalars
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type ScalarStuffT struct {
 	JustI8      int8          `json:"just_i8,omitempty"`

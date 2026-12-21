@@ -2,9 +2,7 @@
 
 package CanonicalJsonEdge
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type __Map_Bits_int_EntryT struct {
 	Key   Bits  `json:"key,omitempty"`

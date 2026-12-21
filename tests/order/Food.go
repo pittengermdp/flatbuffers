@@ -3,9 +3,8 @@
 package order
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
-
 	Pizza "Pizza"
+	flatbuffers "github.com/google/flatbuffers/go"
 )
 
 type FoodT struct {

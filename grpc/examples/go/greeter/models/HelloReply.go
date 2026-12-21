@@ -2,9 +2,7 @@
 
 package models
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type HelloReply struct {
 	_tab flatbuffers.Table

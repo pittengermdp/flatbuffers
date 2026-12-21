@@ -2,9 +2,7 @@
 
 package NamespaceB
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type TableInNestedNST struct {
 	Foo int32 `json:"foo,omitempty"`

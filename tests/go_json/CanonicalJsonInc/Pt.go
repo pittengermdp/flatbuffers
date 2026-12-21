@@ -2,9 +2,7 @@
 
 package CanonicalJsonInc
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type PtT struct {
 	X int32 `json:"x,omitempty"`

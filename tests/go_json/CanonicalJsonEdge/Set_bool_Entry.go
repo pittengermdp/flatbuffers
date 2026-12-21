@@ -2,9 +2,7 @@
 
 package CanonicalJsonEdge
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type __Set_bool_EntryT struct {
 	Key bool `json:"key,omitempty"`

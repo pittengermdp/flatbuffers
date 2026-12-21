@@ -4,6 +4,7 @@ package CanonicalJson
 
 import (
 	"bytes"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 

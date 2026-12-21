@@ -3,10 +3,10 @@
 package Example
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
 	"strconv"
 
 	MyGame__Example2 "MyGame/Example2"
+	flatbuffers "github.com/google/flatbuffers/go"
 )
 
 type Any byte

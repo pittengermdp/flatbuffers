@@ -2,9 +2,7 @@
 
 package MyGame
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type InParentNamespaceT struct {
 }

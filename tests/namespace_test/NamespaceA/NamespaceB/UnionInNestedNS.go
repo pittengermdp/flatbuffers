@@ -3,8 +3,9 @@
 package NamespaceB
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
 	"strconv"
+
+	flatbuffers "github.com/google/flatbuffers/go"
 )
 
 type UnionInNestedNS byte
