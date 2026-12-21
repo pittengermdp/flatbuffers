@@ -3425,8 +3425,23 @@ class GoGenerator : public BaseGenerator {
     return f + " != " + DefaultValue(struct_def, field);
   }
 
+  // Removes one tab from the start of each line of `code`, for a block
+  // moved out of the if that held it.
+  static std::string GoDedent(const std::string& code) {
+    std::string out;
+    std::stringstream lines(code);
+    std::string line;
+    while (std::getline(lines, line)) {
+      out += (!line.empty() && line[0] == '\t' ? line.substr(1) : line) + "\n";
+    }
+    return out;
+  }
+
+  // The fragment writing table or struct field `field` of t_ to the
+  // JSONWriter w_. A vector, map or set is written by a method
+  // writeJSONField<F> of its own, added to `methods`.
   void GenJSONWriteField(const StructDef& struct_def, const FieldDef& field,
-                         std::string* code_ptr) {
+                         std::string* code_ptr, std::string* methods) {
     std::string& code = *code_ptr;
     const Type& type = field.value.type;
     if (field.deprecated) return;
@@ -3499,17 +3514,25 @@ class GoGenerator : public BaseGenerator {
         body += "\t\t\t" + GenJSONWrite(type.VectorType(), "e_") + "\n";
         body += "\t\t}\n\n\t\tw_.EndArray()\n";
       }
+      const std::string method = "writeJSONField" + namer_.Field(field);
+      ClaimMethod(struct_def, method);
+      *methods += "func (t_ *" + NativeName(struct_def) + ") " + method +
+                  "(w_ *flatbuffers.JSONWriter) {\n\t" + write_key +
+                  GoDedent(body) + "}\n\n";
+      const std::string call = "t_." + method + "(w_)\n";
       if (field.IsRequired()) {
-        code += "\t{\n\t\t" + write_key + body + "\t}\n";
+        code += "\t" + call;
       } else {
-        code += "\tif len(" + f + ") > 0 {\n\t\t" + write_key + body +
-                "\t}\n";
+        code += "\tif len(" + f + ") > 0 {\n\t\t" + call + "\t}\n";
       }
     }
   }
 
+  // The fragment reading table or struct field `field` of t_ from the JSON
+  // object m_. A vector, map or set is read by a method readJSONField<F> of
+  // its own, added to `methods`.
   void GenJSONReadField(const StructDef& struct_def, const FieldDef& field,
-                        std::string* code_ptr) {
+                        std::string* code_ptr, std::string* methods) {
     std::string& code = *code_ptr;
     const Type& type = field.value.type;
     if (field.deprecated) return;
@@ -3547,49 +3570,62 @@ class GoGenerator : public BaseGenerator {
       code += "\t\t" + f + " = &value_\n";
     } else if (!IsVector(type)) {
       code += GenJSONRead(type, f, "x_", fp, fail, "\t\t");
-    } else if (IsMapField(field)) {
-      const auto& entry = *type.struct_def;
-      const FieldDef* kf = GetEntryKeyField(entry);
-      const FieldDef* vf = GetEntryValueField(entry);
-      code += "\t\tfp_ := " + fp + "\n\n";
-      code += "\t\to_, err_ := flatbuffers.JSONObject(x_, fp_)\n";
-      code += "\t\tif err_ != nil {\n\t\t\t" + fail + "\n\t\t}\n\n";
-      code += "\t\t" + f + " = make(map[" + GoKeyType(kf->value.type) + "]" +
-              NativeType(vf->value.type) + ", len(o_))\n\n";
-      // Two spellings of one key ("1" and "01") collapse to the last in
-      // sorted order, as two entries with one key do in UnPack.
-      code += "\t\tfor _, k_ := range flatbuffers.JSONSortedKeys(o_) {\n";
-      code += "\t\t\tp_ := flatbuffers.JSONPointer(fp_, k_)\n";
-      code += GenJSONKeyParse(kf->value.type, fail, "\t\t\t");
-      code += "\n\t\t\tvar value_ " + NativeType(vf->value.type) + "\n";
-      code += "\t\t\tif e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {\n";
-      code +=
-          GenJSONRead(vf->value.type, "value_", "e_", "p_", fail, "\t\t\t\t");
-      code += "\t\t\t}\n\n";
-      code += "\t\t\t" + f + "[key_] = value_\n\t\t}\n";
-    } else if (IsSetField(field)) {
-      const FieldDef* kf = GetEntryKeyField(*type.struct_def);
-      code += "\t\tfp_ := " + fp + "\n\n";
-      code += "\t\ta_, err_ := flatbuffers.JSONArray(x_, fp_)\n";
-      code += "\t\tif err_ != nil {\n\t\t\t" + fail + "\n\t\t}\n\n";
-      code += "\t\t" + f + " = make(map[" + GoKeyType(kf->value.type) +
-              "]struct{}, len(a_))\n\n";
-      code += "\t\tfor i_, e_ := range a_ {\n";
-      code += "\t\t\tvar key_ " + GoKeyType(kf->value.type) + "\n";
-      code +=
-          GenJSONRead(kf->value.type, "key_", "e_",
-                      "flatbuffers.JSONIndexPointer(fp_, i_)", fail, "\t\t\t");
-      code += "\t\t\t" + f + "[key_] = struct{}{}\n\t\t}\n";
     } else {
-      code += "\t\tfp_ := " + fp + "\n\n";
-      code += "\t\ta_, err_ := flatbuffers.JSONArray(x_, fp_)\n";
-      code += "\t\tif err_ != nil {\n\t\t\t" + fail + "\n\t\t}\n\n";
-      code += "\t\t" + f + " = make(" + NativeType(type) + ", len(a_))\n\n";
-      code += "\t\tfor i_, e_ := range a_ {\n";
-      code +=
-          GenJSONRead(type.VectorType(), f + "[i_]", "e_",
-                      "flatbuffers.JSONIndexPointer(fp_, i_)", fail, "\t\t\t");
-      code += "\t\t}\n";
+      // A vector, a map or a set: read by its method, the code below
+      // written one tab deeper, as if inside the if.
+      const std::string outer = code;
+      code.clear();
+      if (IsMapField(field)) {
+        const auto& entry = *type.struct_def;
+        const FieldDef* kf = GetEntryKeyField(entry);
+        const FieldDef* vf = GetEntryValueField(entry);
+        code += "\t\tfp_ := " + fp + "\n\n";
+        code += "\t\to_, err_ := flatbuffers.JSONObject(x_, fp_)\n";
+        code += "\t\tif err_ != nil {\n\t\t\t" + fail + "\n\t\t}\n\n";
+        code += "\t\t" + f + " = make(map[" + GoKeyType(kf->value.type) + "]" +
+                NativeType(vf->value.type) + ", len(o_))\n\n";
+        // Two spellings of one key ("1" and "01") collapse to the last in
+        // sorted order, as two entries with one key do in UnPack.
+        code += "\t\tfor _, k_ := range flatbuffers.JSONSortedKeys(o_) {\n";
+        code += "\t\t\tp_ := flatbuffers.JSONPointer(fp_, k_)\n";
+        code += GenJSONKeyParse(kf->value.type, fail, "\t\t\t");
+        code += "\n\t\t\tvar value_ " + NativeType(vf->value.type) + "\n";
+        code += "\t\t\tif e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {\n";
+        code +=
+            GenJSONRead(vf->value.type, "value_", "e_", "p_", fail, "\t\t\t\t");
+        code += "\t\t\t}\n\n";
+        code += "\t\t\t" + f + "[key_] = value_\n\t\t}\n";
+      } else if (IsSetField(field)) {
+        const FieldDef* kf = GetEntryKeyField(*type.struct_def);
+        code += "\t\tfp_ := " + fp + "\n\n";
+        code += "\t\ta_, err_ := flatbuffers.JSONArray(x_, fp_)\n";
+        code += "\t\tif err_ != nil {\n\t\t\t" + fail + "\n\t\t}\n\n";
+        code += "\t\t" + f + " = make(map[" + GoKeyType(kf->value.type) +
+                "]struct{}, len(a_))\n\n";
+        code += "\t\tfor i_, e_ := range a_ {\n";
+        code += "\t\t\tvar key_ " + GoKeyType(kf->value.type) + "\n";
+        code +=
+            GenJSONRead(kf->value.type, "key_", "e_",
+                        "flatbuffers.JSONIndexPointer(fp_, i_)", fail, "\t\t\t");
+        code += "\t\t\t" + f + "[key_] = struct{}{}\n\t\t}\n";
+      } else {
+        code += "\t\tfp_ := " + fp + "\n\n";
+        code += "\t\ta_, err_ := flatbuffers.JSONArray(x_, fp_)\n";
+        code += "\t\tif err_ != nil {\n\t\t\t" + fail + "\n\t\t}\n\n";
+        code += "\t\t" + f + " = make(" + NativeType(type) + ", len(a_))\n\n";
+        code += "\t\tfor i_, e_ := range a_ {\n";
+        code +=
+            GenJSONRead(type.VectorType(), f + "[i_]", "e_",
+                        "flatbuffers.JSONIndexPointer(fp_, i_)", fail, "\t\t\t");
+        code += "\t\t}\n";
+      }
+      const std::string method = "readJSONField" + namer_.Field(field);
+      ClaimMethod(struct_def, method);
+      *methods += "func (t_ *" + NativeName(struct_def) + ") " + method +
+                  "(x_ any, pointer_ string) error {\n" + GoDedent(code) +
+                  "\n\treturn nil\n}\n\n";
+      code = outer + "\t\tif err_ := t_." + method +
+             "(x_, pointer_); err_ != nil {\n\t\t\treturn err_\n\t\t}\n";
     }
     code += "\t}" + missing;
   }
@@ -3634,14 +3670,40 @@ class GoGenerator : public BaseGenerator {
             "\n\t}\n\n";
     code += "\treturn b_, nil\n}\n\n";
 
-    code += "// WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.\n";
-    code += "func (t_ *" + native + ") WriteFlatJSON(w_ *flatbuffers.JSONWriter) {\n";
-    code += "\tif t_ == nil {\n\t\tw_.Null()\n\n\t\treturn\n\t}\n\n";
-    code += "\tw_.BeginObject()\n";
+    // Each field is written and read by a fragment, and the fragments are
+    // chunked into writeJSONChunk<N> and readJSONChunk<N> methods when one
+    // function cannot hold them.
+    std::string methods;
+    std::string field_methods;
+    GoFragments writes;
+    GoFragments reads;
     for (const FieldDef* field : struct_def.fields.vec) {
-      GenJSONWriteField(struct_def, *field, &code);
+      std::string write;
+      GenJSONWriteField(struct_def, *field, &write, &field_methods);
+      if (!write.empty()) writes.push_back(write);
+      std::string read;
+      GenJSONReadField(struct_def, *field, &read, &field_methods);
+      if (!read.empty()) reads.push_back(read);
     }
-    code += "\tw_.EndObject()\n}\n\n";
+
+    code += "// WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.\n";
+    const std::string write_prelude =
+        "\tif t_ == nil {\n\t\tw_.Null()\n\n\t\treturn\n\t}\n\n"
+        "\tw_.BeginObject()\n";
+    const std::string write_epilogue = "\tw_.EndObject()\n";
+    writes = ChunkFragments(
+        writes, CostOf(write_prelude + write_epilogue), struct_def,
+        "writeJSONChunk",
+        [&](const std::string& name, const std::string& body) {
+          return "func (t_ *" + native + ") " + name +
+                 "(w_ *flatbuffers.JSONWriter) {\n" + body + "}\n\n";
+        },
+        [&](const std::string& name) {
+          return "\tt_." + name + "(w_)\n";
+        },
+        &methods);
+    code += "func (t_ *" + native + ") WriteFlatJSON(w_ *flatbuffers.JSONWriter) {\n";
+    code += write_prelude + JoinFragments(writes) + write_epilogue + "}\n\n";
 
     code += "// UnmarshalFlatJSON replaces t with the value the canonical FlatBuffers\n";
     code += "// JSON in data_ describes; an absent scalar takes its schema default.\n";
@@ -3651,17 +3713,8 @@ class GoGenerator : public BaseGenerator {
             GoWrapErr("unmarshal " + struct_def.name) + "\n\t}\n\n";
     code += "\treturn t_.UnmarshalFlatJSONValue(v_, \"\")\n}\n\n";
 
-    code += "// UnmarshalFlatJSONValue is UnmarshalFlatJSON for a value\n";
-    code += "// flatbuffers.ParseJSON has already parsed; pointer_ locates it in errors.\n";
-    code += "func (t_ *" + native +
-            ") UnmarshalFlatJSONValue(v_ any, pointer_ string) error {\n";
-    code += "\tm_, err_ := flatbuffers.JSONObject(v_, pointer_)\n";
-    code += "\tif err_ != nil {\n\t\t" +
-            GoWrapErr("unmarshal " + struct_def.name) + "\n\t}\n\n";
-    code += GoWrap("\t", "err_ = flatbuffers.JSONCheckMembers(", members, ")");
-    code += "\tif err_ != nil {\n\t\t" +
-            GoWrapErr("unmarshal " + struct_def.name) + "\n\t}\n\n";
-    code += "\t*t_ = " + native + "{}\n";
+    // t_ starts from its zero value with the schema's defaults set.
+    std::vector<std::string> defaults;
     if (!struct_def.fixed) {
       for (const FieldDef* field : struct_def.fields.vec) {
         const Type& type = field->value.type;
@@ -3673,15 +3726,43 @@ class GoGenerator : public BaseGenerator {
         if (constant == "0" || constant == "false" || constant == "0.0") {
           continue;
         }
-        code += "\tt_." + namer_.Field(*field) + " = " +
-                DefaultValue(struct_def, *field) + "\n";
+        defaults.push_back(namer_.Field(*field) + ": " +
+                           DefaultValue(struct_def, *field));
       }
     }
-    code += "\n";
-    for (const FieldDef* field : struct_def.fields.vec) {
-      GenJSONReadField(struct_def, *field, &code);
-    }
-    code += "\n\treturn nil\n}\n\n";
+    std::string read_prelude =
+        "\tm_, err_ := flatbuffers.JSONObject(v_, pointer_)\n";
+    read_prelude += "\tif err_ != nil {\n\t\t" +
+                    GoWrapErr("unmarshal " + struct_def.name) + "\n\t}\n\n";
+    read_prelude +=
+        GoFill("\t", "err_ = flatbuffers.JSONCheckMembers(", members, ")");
+    read_prelude += "\tif err_ != nil {\n\t\t" +
+                    GoWrapErr("unmarshal " + struct_def.name) + "\n\t}\n\n";
+    read_prelude += GoFill("\t", "*t_ = " + native + "{", defaults, "}");
+    read_prelude += "\n";
+    const std::string read_epilogue = "\n\treturn nil\n";
+    reads = ChunkFragments(
+        reads, CostOf(read_prelude + read_epilogue), struct_def,
+        "readJSONChunk",
+        [&](const std::string& name, const std::string& body) {
+          // A field read into t_ assigns the error to a shared err_.
+          const bool assigns = body.find(", err_ = ") != std::string::npos;
+          return "func (t_ *" + native + ") " + name +
+                 "(m_ map[string]any, pointer_ string) error {\n" +
+                 (assigns ? "\tvar err_ error\n\n" : "") + body +
+                 "\n\treturn nil\n}\n\n";
+        },
+        [&](const std::string& name) {
+          return "\tif err_ := t_." + name +
+                 "(m_, pointer_); err_ != nil {\n\t\treturn err_\n\t}\n";
+        },
+        &methods);
+    code += "// UnmarshalFlatJSONValue is UnmarshalFlatJSON for a value\n";
+    code += "// flatbuffers.ParseJSON has already parsed; pointer_ locates it in errors.\n";
+    code += "func (t_ *" + native +
+            ") UnmarshalFlatJSONValue(v_ any, pointer_ string) error {\n";
+    code += read_prelude + JoinFragments(reads) + read_epilogue + "}\n\n";
+    code += methods + field_methods;
   }
 
   void GenNativeUnionJSON(const EnumDef& enum_def, std::string* code_ptr) {

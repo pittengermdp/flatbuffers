@@ -520,7 +520,61 @@ func (t_ *EdgeT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 	}
 
 	w_.BeginObject()
+	t_.writeJSONChunk0(w_)
+	t_.writeJSONChunk1(w_)
+	t_.writeJSONChunk2(w_)
+	w_.EndObject()
+}
 
+// UnmarshalFlatJSON replaces t with the value the canonical FlatBuffers
+// JSON in data_ describes; an absent scalar takes its schema default.
+func (t_ *EdgeT) UnmarshalFlatJSON(data_ []byte) error {
+	v_, err_ := flatbuffers.ParseJSON(data_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Edge: %w", err_)
+	}
+
+	return t_.UnmarshalFlatJSONValue(v_, "")
+}
+
+// UnmarshalFlatJSONValue is UnmarshalFlatJSON for a value
+// flatbuffers.ParseJSON has already parsed; pointer_ locates it in errors.
+func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
+	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Edge: %w", err_)
+	}
+
+	err_ = flatbuffers.JSONCheckMembers(
+		m_, pointer_, "must", "nan_f", "nan_d", "z", "top", "flag", "wide", "pair", "by_bits", "pairs", "by_bool", "bools",
+		"leaves", "req", "nothing_type", "nothing", "node",
+	)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Edge: %w", err_)
+	}
+
+	*t_ = EdgeT{NanF: float32(math.NaN()), NanD: float64(math.NaN()), Top: defEdgeTop, Flag: true}
+
+	if err_ := t_.readJSONChunk0(m_, pointer_); err_ != nil {
+		return err_
+	}
+
+	if err_ := t_.readJSONChunk1(m_, pointer_); err_ != nil {
+		return err_
+	}
+
+	if err_ := t_.readJSONChunk2(m_, pointer_); err_ != nil {
+		return err_
+	}
+
+	if err_ := t_.readJSONChunk3(m_, pointer_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (t_ *EdgeT) writeJSONChunk0(w_ *flatbuffers.JSONWriter) {
 	if t_.Must == nil {
 		w_.Fail(flatbuffers.JSONErrorf("", "required member must is missing"))
 	} else {
@@ -557,82 +611,38 @@ func (t_ *EdgeT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 		w_.Key("wide")
 		flatbuffers.WriteJSONEnumQuoted(w_, t_.Wide, EnumNamesWide)
 	}
+}
 
+func (t_ *EdgeT) writeJSONChunk1(w_ *flatbuffers.JSONWriter) {
 	if t_.Pair != nil {
 		w_.Key("pair")
 		t_.Pair.WriteFlatJSON(w_)
 	}
 
 	if len(t_.ByBits) > 0 {
-		w_.Key("by_bits")
-		w_.BeginObject()
-
-		for _, k_ := range flatbuffers.JSONMapKeys(t_.ByBits) {
-			w_.MapKey(flatbuffers.JSONBitFlagsKey(k_, EnumNamesBits))
-			w_.Int(int64(t_.ByBits[k_]))
-		}
-
-		w_.EndObject()
+		t_.writeJSONFieldByBits(w_)
 	}
 
 	if len(t_.Pairs) > 0 {
-		w_.Key("pairs")
-		w_.BeginObject()
-
-		for _, k_ := range flatbuffers.JSONMapKeys(t_.Pairs) {
-			w_.MapKey(k_)
-			t_.Pairs[k_].WriteFlatJSON(w_)
-		}
-
-		w_.EndObject()
+		t_.writeJSONFieldPairs(w_)
 	}
 
 	if len(t_.ByBool) > 0 {
-		w_.Key("by_bool")
-		w_.BeginObject()
-
-		for _, k_ := range flatbuffers.JSONBoolMapKeys(t_.ByBool) {
-			w_.MapKey(flatbuffers.JSONBoolKeyText(k_))
-			w_.String(t_.ByBool[k_])
-		}
-
-		w_.EndObject()
+		t_.writeJSONFieldByBool(w_)
 	}
 
 	if len(t_.Bools) > 0 {
-		w_.Key("bools")
-		w_.BeginArray()
-
-		for _, k_ := range flatbuffers.JSONBoolMapKeys(t_.Bools) {
-			w_.Bool(k_)
-		}
-
-		w_.EndArray()
+		t_.writeJSONFieldBools(w_)
 	}
 
 	if len(t_.Leaves) > 0 {
-		w_.Key("leaves")
-		w_.BeginObject()
-
-		for _, k_ := range flatbuffers.JSONMapKeys(t_.Leaves) {
-			w_.MapKey(k_)
-			t_.Leaves[k_].WriteFlatJSON(w_)
-		}
-
-		w_.EndObject()
+		t_.writeJSONFieldLeaves(w_)
 	}
 
-	{
-		w_.Key("req")
-		w_.BeginArray()
+	t_.writeJSONFieldReq(w_)
+}
 
-		for _, e_ := range t_.Req {
-			w_.Int(int64(e_))
-		}
-
-		w_.EndArray()
-	}
-
+func (t_ *EdgeT) writeJSONChunk2(w_ *flatbuffers.JSONWriter) {
 	if t_.Nothing != nil && t_.Nothing.Type != 0 && t_.Nothing.Value != nil {
 		w_.Key("nothing_type")
 		t_.Nothing.WriteFlatJSONType(w_)
@@ -644,59 +654,10 @@ func (t_ *EdgeT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 		w_.Key("node")
 		t_.Node.WriteFlatJSON(w_)
 	}
-
-	w_.EndObject()
 }
 
-// UnmarshalFlatJSON replaces t with the value the canonical FlatBuffers
-// JSON in data_ describes; an absent scalar takes its schema default.
-func (t_ *EdgeT) UnmarshalFlatJSON(data_ []byte) error {
-	v_, err_ := flatbuffers.ParseJSON(data_)
-	if err_ != nil {
-		return fmt.Errorf("unmarshal Edge: %w", err_)
-	}
-
-	return t_.UnmarshalFlatJSONValue(v_, "")
-}
-
-// UnmarshalFlatJSONValue is UnmarshalFlatJSON for a value
-// flatbuffers.ParseJSON has already parsed; pointer_ locates it in errors.
-func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
-	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
-	if err_ != nil {
-		return fmt.Errorf("unmarshal Edge: %w", err_)
-	}
-
-	err_ = flatbuffers.JSONCheckMembers(
-		m_,
-		pointer_,
-		"must",
-		"nan_f",
-		"nan_d",
-		"z",
-		"top",
-		"flag",
-		"wide",
-		"pair",
-		"by_bits",
-		"pairs",
-		"by_bool",
-		"bools",
-		"leaves",
-		"req",
-		"nothing_type",
-		"nothing",
-		"node",
-	)
-	if err_ != nil {
-		return fmt.Errorf("unmarshal Edge: %w", err_)
-	}
-
-	*t_ = EdgeT{}
-	t_.NanF = float32(math.NaN())
-	t_.NanD = float64(math.NaN())
-	t_.Top = defEdgeTop
-	t_.Flag = true
+func (t_ *EdgeT) readJSONChunk0(m_ map[string]any, pointer_ string) error {
+	var err_ error
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "must"); ok_ {
 		t_.Must = &value.LeafT{}
@@ -725,6 +686,12 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 		}
 	}
 
+	return nil
+}
+
+func (t_ *EdgeT) readJSONChunk1(m_ map[string]any, pointer_ string) error {
+	var err_ error
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "top"); ok_ {
 		if t_.Top, err_ = flatbuffers.JSONInt[uint64](x_, flatbuffers.JSONPointer(pointer_, "top")); err_ != nil {
 			return fmt.Errorf("unmarshal Edge.top: %w", err_)
@@ -750,154 +717,49 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 		}
 	}
 
+	return nil
+}
+
+func (t_ *EdgeT) readJSONChunk2(m_ map[string]any, pointer_ string) error {
 	if x_, ok_ := flatbuffers.JSONMember(m_, "by_bits"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "by_bits")
-
-		o_, err_ := flatbuffers.JSONObject(x_, fp_)
-		if err_ != nil {
-			return fmt.Errorf("unmarshal Edge.by_bits: %w", err_)
-		}
-
-		t_.ByBits = make(map[Bits]int32, len(o_))
-
-		for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
-			p_ := flatbuffers.JSONPointer(fp_, k_)
-
-			key_, err_ := flatbuffers.JSONBitFlags(k_, p_, EnumValuesBits)
-			if err_ != nil {
-				return fmt.Errorf("unmarshal Edge.by_bits: %w", err_)
-			}
-
-			var value_ int32
-
-			if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
-				if value_, err_ = flatbuffers.JSONInt[int32](e_, p_); err_ != nil {
-					return fmt.Errorf("unmarshal Edge.by_bits: %w", err_)
-				}
-			}
-
-			t_.ByBits[key_] = value_
+		if err_ := t_.readJSONFieldByBits(x_, pointer_); err_ != nil {
+			return err_
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "pairs"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "pairs")
-
-		o_, err_ := flatbuffers.JSONObject(x_, fp_)
-		if err_ != nil {
-			return fmt.Errorf("unmarshal Edge.pairs: %w", err_)
-		}
-
-		t_.Pairs = make(map[string]*PairT, len(o_))
-
-		for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
-			p_ := flatbuffers.JSONPointer(fp_, k_)
-			key_ := k_
-
-			var value_ *PairT
-
-			if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
-				value_ = &PairT{}
-				if err_ := value_.UnmarshalFlatJSONValue(e_, p_); err_ != nil {
-					return fmt.Errorf("unmarshal Edge.pairs: %w", err_)
-				}
-			}
-
-			t_.Pairs[key_] = value_
+		if err_ := t_.readJSONFieldPairs(x_, pointer_); err_ != nil {
+			return err_
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "by_bool"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "by_bool")
-
-		o_, err_ := flatbuffers.JSONObject(x_, fp_)
-		if err_ != nil {
-			return fmt.Errorf("unmarshal Edge.by_bool: %w", err_)
-		}
-
-		t_.ByBool = make(map[bool]string, len(o_))
-
-		for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
-			p_ := flatbuffers.JSONPointer(fp_, k_)
-
-			key_, err_ := flatbuffers.JSONBoolKey(k_, p_)
-			if err_ != nil {
-				return fmt.Errorf("unmarshal Edge.by_bool: %w", err_)
-			}
-
-			var value_ string
-
-			if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
-				if value_, err_ = flatbuffers.JSONString(e_, p_); err_ != nil {
-					return fmt.Errorf("unmarshal Edge.by_bool: %w", err_)
-				}
-			}
-
-			t_.ByBool[key_] = value_
+		if err_ := t_.readJSONFieldByBool(x_, pointer_); err_ != nil {
+			return err_
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "bools"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "bools")
-
-		a_, err_ := flatbuffers.JSONArray(x_, fp_)
-		if err_ != nil {
-			return fmt.Errorf("unmarshal Edge.bools: %w", err_)
-		}
-
-		t_.Bools = make(map[bool]struct{}, len(a_))
-
-		for i_, e_ := range a_ {
-			var key_ bool
-			if key_, err_ = flatbuffers.JSONBool(e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
-				return fmt.Errorf("unmarshal Edge.bools: %w", err_)
-			}
-
-			t_.Bools[key_] = struct{}{}
+		if err_ := t_.readJSONFieldBools(x_, pointer_); err_ != nil {
+			return err_
 		}
 	}
 
+	return nil
+}
+
+func (t_ *EdgeT) readJSONChunk3(m_ map[string]any, pointer_ string) error {
+	var err_ error
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "leaves"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "leaves")
-
-		o_, err_ := flatbuffers.JSONObject(x_, fp_)
-		if err_ != nil {
-			return fmt.Errorf("unmarshal Edge.leaves: %w", err_)
-		}
-
-		t_.Leaves = make(map[string]*value.LeafT, len(o_))
-
-		for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
-			p_ := flatbuffers.JSONPointer(fp_, k_)
-			key_ := k_
-
-			var value_ *value.LeafT
-
-			if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
-				value_ = &value.LeafT{}
-				if err_ := value_.UnmarshalFlatJSONValue(e_, p_); err_ != nil {
-					return fmt.Errorf("unmarshal Edge.leaves: %w", err_)
-				}
-			}
-
-			t_.Leaves[key_] = value_
+		if err_ := t_.readJSONFieldLeaves(x_, pointer_); err_ != nil {
+			return err_
 		}
 	}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "req"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "req")
-
-		a_, err_ := flatbuffers.JSONArray(x_, fp_)
-		if err_ != nil {
-			return fmt.Errorf("unmarshal Edge.req: %w", err_)
-		}
-
-		t_.Req = make([]int32, len(a_))
-
-		for i_, e_ := range a_ {
-			if t_.Req[i_], err_ = flatbuffers.JSONInt[int32](e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
-				return fmt.Errorf("unmarshal Edge.req: %w", err_)
-			}
+		if err_ := t_.readJSONFieldReq(x_, pointer_); err_ != nil {
+			return err_
 		}
 	} else {
 		return fmt.Errorf("unmarshal Edge.req: %w", flatbuffers.JSONRequired(pointer_, "req"))
@@ -911,6 +773,239 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 		t_.Node = &NodeT{}
 		if err_ := t_.Node.UnmarshalFlatJSONValue(x_, flatbuffers.JSONPointer(pointer_, "node")); err_ != nil {
 			return fmt.Errorf("unmarshal Edge.node: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (t_ *EdgeT) writeJSONFieldByBits(w_ *flatbuffers.JSONWriter) {
+	w_.Key("by_bits")
+	w_.BeginObject()
+
+	for _, k_ := range flatbuffers.JSONMapKeys(t_.ByBits) {
+		w_.MapKey(flatbuffers.JSONBitFlagsKey(k_, EnumNamesBits))
+		w_.Int(int64(t_.ByBits[k_]))
+	}
+
+	w_.EndObject()
+}
+
+func (t_ *EdgeT) readJSONFieldByBits(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "by_bits")
+
+	o_, err_ := flatbuffers.JSONObject(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Edge.by_bits: %w", err_)
+	}
+
+	t_.ByBits = make(map[Bits]int32, len(o_))
+
+	for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
+		p_ := flatbuffers.JSONPointer(fp_, k_)
+
+		key_, err_ := flatbuffers.JSONBitFlags(k_, p_, EnumValuesBits)
+		if err_ != nil {
+			return fmt.Errorf("unmarshal Edge.by_bits: %w", err_)
+		}
+
+		var value_ int32
+
+		if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
+			if value_, err_ = flatbuffers.JSONInt[int32](e_, p_); err_ != nil {
+				return fmt.Errorf("unmarshal Edge.by_bits: %w", err_)
+			}
+		}
+
+		t_.ByBits[key_] = value_
+	}
+
+	return nil
+}
+
+func (t_ *EdgeT) writeJSONFieldPairs(w_ *flatbuffers.JSONWriter) {
+	w_.Key("pairs")
+	w_.BeginObject()
+
+	for _, k_ := range flatbuffers.JSONMapKeys(t_.Pairs) {
+		w_.MapKey(k_)
+		t_.Pairs[k_].WriteFlatJSON(w_)
+	}
+
+	w_.EndObject()
+}
+
+func (t_ *EdgeT) readJSONFieldPairs(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "pairs")
+
+	o_, err_ := flatbuffers.JSONObject(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Edge.pairs: %w", err_)
+	}
+
+	t_.Pairs = make(map[string]*PairT, len(o_))
+
+	for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
+		p_ := flatbuffers.JSONPointer(fp_, k_)
+		key_ := k_
+
+		var value_ *PairT
+
+		if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
+			value_ = &PairT{}
+			if err_ := value_.UnmarshalFlatJSONValue(e_, p_); err_ != nil {
+				return fmt.Errorf("unmarshal Edge.pairs: %w", err_)
+			}
+		}
+
+		t_.Pairs[key_] = value_
+	}
+
+	return nil
+}
+
+func (t_ *EdgeT) writeJSONFieldByBool(w_ *flatbuffers.JSONWriter) {
+	w_.Key("by_bool")
+	w_.BeginObject()
+
+	for _, k_ := range flatbuffers.JSONBoolMapKeys(t_.ByBool) {
+		w_.MapKey(flatbuffers.JSONBoolKeyText(k_))
+		w_.String(t_.ByBool[k_])
+	}
+
+	w_.EndObject()
+}
+
+func (t_ *EdgeT) readJSONFieldByBool(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "by_bool")
+
+	o_, err_ := flatbuffers.JSONObject(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Edge.by_bool: %w", err_)
+	}
+
+	t_.ByBool = make(map[bool]string, len(o_))
+
+	for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
+		p_ := flatbuffers.JSONPointer(fp_, k_)
+
+		key_, err_ := flatbuffers.JSONBoolKey(k_, p_)
+		if err_ != nil {
+			return fmt.Errorf("unmarshal Edge.by_bool: %w", err_)
+		}
+
+		var value_ string
+
+		if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
+			if value_, err_ = flatbuffers.JSONString(e_, p_); err_ != nil {
+				return fmt.Errorf("unmarshal Edge.by_bool: %w", err_)
+			}
+		}
+
+		t_.ByBool[key_] = value_
+	}
+
+	return nil
+}
+
+func (t_ *EdgeT) writeJSONFieldBools(w_ *flatbuffers.JSONWriter) {
+	w_.Key("bools")
+	w_.BeginArray()
+
+	for _, k_ := range flatbuffers.JSONBoolMapKeys(t_.Bools) {
+		w_.Bool(k_)
+	}
+
+	w_.EndArray()
+}
+
+func (t_ *EdgeT) readJSONFieldBools(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "bools")
+
+	a_, err_ := flatbuffers.JSONArray(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Edge.bools: %w", err_)
+	}
+
+	t_.Bools = make(map[bool]struct{}, len(a_))
+
+	for i_, e_ := range a_ {
+		var key_ bool
+		if key_, err_ = flatbuffers.JSONBool(e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
+			return fmt.Errorf("unmarshal Edge.bools: %w", err_)
+		}
+
+		t_.Bools[key_] = struct{}{}
+	}
+
+	return nil
+}
+
+func (t_ *EdgeT) writeJSONFieldLeaves(w_ *flatbuffers.JSONWriter) {
+	w_.Key("leaves")
+	w_.BeginObject()
+
+	for _, k_ := range flatbuffers.JSONMapKeys(t_.Leaves) {
+		w_.MapKey(k_)
+		t_.Leaves[k_].WriteFlatJSON(w_)
+	}
+
+	w_.EndObject()
+}
+
+func (t_ *EdgeT) readJSONFieldLeaves(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "leaves")
+
+	o_, err_ := flatbuffers.JSONObject(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Edge.leaves: %w", err_)
+	}
+
+	t_.Leaves = make(map[string]*value.LeafT, len(o_))
+
+	for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
+		p_ := flatbuffers.JSONPointer(fp_, k_)
+		key_ := k_
+
+		var value_ *value.LeafT
+
+		if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
+			value_ = &value.LeafT{}
+			if err_ := value_.UnmarshalFlatJSONValue(e_, p_); err_ != nil {
+				return fmt.Errorf("unmarshal Edge.leaves: %w", err_)
+			}
+		}
+
+		t_.Leaves[key_] = value_
+	}
+
+	return nil
+}
+
+func (t_ *EdgeT) writeJSONFieldReq(w_ *flatbuffers.JSONWriter) {
+	w_.Key("req")
+	w_.BeginArray()
+
+	for _, e_ := range t_.Req {
+		w_.Int(int64(e_))
+	}
+
+	w_.EndArray()
+}
+
+func (t_ *EdgeT) readJSONFieldReq(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "req")
+
+	a_, err_ := flatbuffers.JSONArray(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Edge.req: %w", err_)
+	}
+
+	t_.Req = make([]int32, len(a_))
+
+	for i_, e_ := range a_ {
+		if t_.Req[i_], err_ = flatbuffers.JSONInt[int32](e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
+			return fmt.Errorf("unmarshal Edge.req: %w", err_)
 		}
 	}
 
