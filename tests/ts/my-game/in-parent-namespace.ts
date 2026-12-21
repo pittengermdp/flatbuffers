@@ -5,9 +5,9 @@
 import * as flatbuffers from "flatbuffers";
 
 export class InParentNamespace implements flatbuffers.IUnpackableObject<InParentNamespaceT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): InParentNamespace {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
@@ -17,7 +17,7 @@ export class InParentNamespace implements flatbuffers.IUnpackableObject<InParent
     bb: flatbuffers.ByteBuffer,
     obj?: InParentNamespace,
   ): InParentNamespace {
-    return (obj || new InParentNamespace()).__init(
+    return (obj ?? new InParentNamespace()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -28,7 +28,7 @@ export class InParentNamespace implements flatbuffers.IUnpackableObject<InParent
     obj?: InParentNamespace,
   ): InParentNamespace {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new InParentNamespace()).__init(
+    return (obj ?? new InParentNamespace()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -57,7 +57,7 @@ export class InParentNamespace implements flatbuffers.IUnpackableObject<InParent
   }
 
   serialize(): Uint8Array {
-    return this.bb!.bytes();
+    return this.bb.bytes();
   }
 
   static deserialize(buffer: Uint8Array): InParentNamespace {

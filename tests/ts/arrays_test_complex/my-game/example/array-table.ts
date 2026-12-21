@@ -4,15 +4,12 @@
 
 import * as flatbuffers from "flatbuffers";
 
-import {
-  ArrayStruct,
-  ArrayStructT,
-} from "../../my-game/example/array-struct.js";
+import { ArrayStruct, ArrayStructT } from "./array-struct.js";
 
 export class ArrayTable implements flatbuffers.IUnpackableObject<ArrayTableT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): ArrayTable {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
@@ -22,7 +19,7 @@ export class ArrayTable implements flatbuffers.IUnpackableObject<ArrayTableT> {
     bb: flatbuffers.ByteBuffer,
     obj?: ArrayTable,
   ): ArrayTable {
-    return (obj || new ArrayTable()).__init(
+    return (obj ?? new ArrayTable()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -33,7 +30,7 @@ export class ArrayTable implements flatbuffers.IUnpackableObject<ArrayTableT> {
     obj?: ArrayTable,
   ): ArrayTable {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new ArrayTable()).__init(
+    return (obj ?? new ArrayTable()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -46,20 +43,20 @@ export class ArrayTable implements flatbuffers.IUnpackableObject<ArrayTableT> {
   a(): string | null;
   a(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
   a(optionalEncoding?: any): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
+    const offset = this.bb.__offset(this.bb_pos, 4);
     return offset
-      ? this.bb!.__string(this.bb_pos + offset, optionalEncoding)
+      ? this.bb.__string(this.bb_pos + offset, optionalEncoding)
       : null;
   }
 
   cUnderscore(obj?: ArrayStruct): ArrayStruct | null {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
+    const offset = this.bb.__offset(this.bb_pos, 6);
     return offset
-      ? (obj || new ArrayStruct()).__init(this.bb_pos + offset, this.bb!)
+      ? (obj ?? new ArrayStruct()).__init(this.bb_pos + offset, this.bb)
       : null;
   }
 
-  static getFullyQualifiedName(): string {
+  static getFullyQualifiedName(): "MyGame.Example.ArrayTable" {
     return "MyGame.Example.ArrayTable";
   }
 
@@ -109,6 +106,19 @@ export class ArrayTable implements flatbuffers.IUnpackableObject<ArrayTableT> {
     _o.cUnderscore =
       this.cUnderscore() !== null ? this.cUnderscore()!.unpack() : null;
   }
+
+  unpackFields(...fields: string[]): ArrayTableT {
+    const t = new ArrayTableT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("a")) {
+      t.a = this.a();
+    }
+    if (fieldSet.has("c_underscore")) {
+      t.cUnderscore =
+        this.cUnderscore() !== null ? this.cUnderscore()!.unpack() : null;
+    }
+    return t;
+  }
 }
 
 export class ArrayTableT implements flatbuffers.IGeneratedObject {
@@ -129,4 +139,47 @@ export class ArrayTableT implements flatbuffers.IGeneratedObject {
 
     return ArrayTable.endArrayTable(builder);
   }
+
+  clone(): ArrayTableT {
+    const obj = new ArrayTableT();
+    obj.a = this.a;
+    obj.cUnderscore =
+      this.cUnderscore !== null ? this.cUnderscore!.clone() : null;
+    return obj;
+  }
+
+  equals(other: ArrayTableT): boolean {
+    if (this.a !== other.a) return false;
+    if (this.cUnderscore !== null && other.cUnderscore !== null) {
+      if (!this.cUnderscore!.equals(other.cUnderscore!)) return false;
+    } else if (this.cUnderscore !== other.cUnderscore) return false;
+    return true;
+  }
+}
+
+export function verifyArrayTable(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void {
+  verifier.checkTable(tablePos);
+  try {
+    {
+      const pos = verifier.checkOffsetField(tablePos, 4);
+      if (pos !== 0) {
+        verifier.checkString(pos);
+      }
+    }
+    verifier.checkScalarField(tablePos, 6, 2656);
+  } finally {
+    verifier.popDepth();
+  }
+}
+
+export function verifyRootAsArrayTable(
+  buf: DataView,
+  opts?: flatbuffers.VerifierOptions,
+): void {
+  const verifier = new flatbuffers.Verifier(buf, opts);
+  const tablePos = verifier.readUint32(0);
+  verifyArrayTable(verifier, tablePos);
 }

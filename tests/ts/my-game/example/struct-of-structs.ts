@@ -8,24 +8,24 @@ import { Ability, AbilityT } from "./ability.js";
 import { Test, TestT } from "./test.js";
 
 export class StructOfStructs implements flatbuffers.IUnpackableObject<StructOfStructsT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): StructOfStructs {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   a(obj?: Ability): Ability | null {
-    return (obj || new Ability()).__init(this.bb_pos, this.bb!);
+    return (obj ?? new Ability()).__init(this.bb_pos, this.bb);
   }
 
   b(obj?: Test): Test | null {
-    return (obj || new Test()).__init(this.bb_pos + 8, this.bb!);
+    return (obj ?? new Test()).__init(this.bb_pos + 8, this.bb);
   }
 
   c(obj?: Ability): Ability | null {
-    return (obj || new Ability()).__init(this.bb_pos + 12, this.bb!);
+    return (obj ?? new Ability()).__init(this.bb_pos + 12, this.bb);
   }
 
   static getFullyQualifiedName(): "MyGame.Example.StructOfStructs" {

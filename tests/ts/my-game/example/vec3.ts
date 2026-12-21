@@ -8,61 +8,61 @@ import { Color } from "./color.js";
 import { Test, TestT } from "./test.js";
 
 export class Vec3 implements flatbuffers.IUnpackableObject<Vec3T> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Vec3 {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   x(): number {
-    return this.bb!.readFloat32(this.bb_pos);
+    return this.bb.readFloat32(this.bb_pos);
   }
 
   mutate_x(value: number): boolean {
-    this.bb!.writeFloat32(this.bb_pos + 0, value);
+    this.bb.writeFloat32(this.bb_pos + 0, value);
     return true;
   }
 
   y(): number {
-    return this.bb!.readFloat32(this.bb_pos + 4);
+    return this.bb.readFloat32(this.bb_pos + 4);
   }
 
   mutate_y(value: number): boolean {
-    this.bb!.writeFloat32(this.bb_pos + 4, value);
+    this.bb.writeFloat32(this.bb_pos + 4, value);
     return true;
   }
 
   z(): number {
-    return this.bb!.readFloat32(this.bb_pos + 8);
+    return this.bb.readFloat32(this.bb_pos + 8);
   }
 
   mutate_z(value: number): boolean {
-    this.bb!.writeFloat32(this.bb_pos + 8, value);
+    this.bb.writeFloat32(this.bb_pos + 8, value);
     return true;
   }
 
   test1(): number {
-    return this.bb!.readFloat64(this.bb_pos + 16);
+    return this.bb.readFloat64(this.bb_pos + 16);
   }
 
   mutate_test1(value: number): boolean {
-    this.bb!.writeFloat64(this.bb_pos + 16, value);
+    this.bb.writeFloat64(this.bb_pos + 16, value);
     return true;
   }
 
   test2(): Color {
-    return this.bb!.readUint8(this.bb_pos + 24);
+    return this.bb.readUint8(this.bb_pos + 24);
   }
 
   mutate_test2(value: Color): boolean {
-    this.bb!.writeUint8(this.bb_pos + 24, value);
+    this.bb.writeUint8(this.bb_pos + 24, value);
     return true;
   }
 
   test3(obj?: Test): Test | null {
-    return (obj || new Test()).__init(this.bb_pos + 26, this.bb!);
+    return (obj ?? new Test()).__init(this.bb_pos + 26, this.bb);
   }
 
   static getFullyQualifiedName(): "MyGame.Example.Vec3" {

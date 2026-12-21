@@ -4,59 +4,53 @@
 
 import * as flatbuffers from "flatbuffers";
 
-import {
-  NestedStruct,
-  NestedStructT,
-} from "../../my-game/example/nested-struct.js";
-import {
-  OuterStruct,
-  OuterStructT,
-} from "../../my-game/example/outer-struct.js";
+import { NestedStruct, NestedStructT } from "./nested-struct.js";
+import { OuterStruct, OuterStructT } from "./outer-struct.js";
 
 export class ArrayStruct implements flatbuffers.IUnpackableObject<ArrayStructT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): ArrayStruct {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   aUnderscore(): number {
-    return this.bb!.readFloat32(this.bb_pos);
+    return this.bb.readFloat32(this.bb_pos);
   }
 
   bUnderscore(index: number): number | null {
-    return this.bb!.readInt32(this.bb_pos + 4 + index * 4);
+    return this.bb.readInt32(this.bb_pos + 4 + index * 4);
   }
 
   c(): number {
-    return this.bb!.readInt8(this.bb_pos + 64);
+    return this.bb.readInt8(this.bb_pos + 64);
   }
 
   d(index: number, obj?: NestedStruct): NestedStruct | null {
-    return (obj || new NestedStruct()).__init(
+    return (obj ?? new NestedStruct()).__init(
       this.bb_pos + 72 + index * 1072,
-      this.bb!,
+      this.bb,
     );
   }
 
   e(): number {
-    return this.bb!.readInt32(this.bb_pos + 2216);
+    return this.bb.readInt32(this.bb_pos + 2216);
   }
 
   f(index: number, obj?: OuterStruct): OuterStruct | null {
-    return (obj || new OuterStruct()).__init(
+    return (obj ?? new OuterStruct()).__init(
       this.bb_pos + 2224 + index * 208,
-      this.bb!,
+      this.bb,
     );
   }
 
   g(index: number): bigint | null {
-    return this.bb!.readInt64(this.bb_pos + 2640 + index * 8);
+    return this.bb.readInt64(this.bb_pos + 2640 + index * 8);
   }
 
-  static getFullyQualifiedName(): string {
+  static getFullyQualifiedName(): "MyGame.Example.ArrayStruct" {
     return "MyGame.Example.ArrayStruct";
   }
 
@@ -67,12 +61,12 @@ export class ArrayStruct implements flatbuffers.IUnpackableObject<ArrayStructT> 
   static createArrayStruct(
     builder: flatbuffers.Builder,
     a_underscore: number,
-    b_underscore: number[] | null,
+    b_underscore: number[],
     c: number,
-    d: (any | NestedStructT)[] | null,
+    d: (any | NestedStructT)[],
     e: number,
-    f: (any | OuterStructT)[] | null,
-    g: bigint[] | null,
+    f: (any | OuterStructT)[],
+    g: bigint[],
   ): flatbuffers.Offset {
     builder.prep(8, 2656);
 
@@ -95,12 +89,12 @@ export class ArrayStruct implements flatbuffers.IUnpackableObject<ArrayStructT> 
         item?.cUnderscore?.a ?? 0,
         item?.cUnderscore?.b ?? [],
         item?.cUnderscore?.c ?? 0,
-        item?.cUnderscore?.dUnderscore ?? BigInt(0),
+        item?.cUnderscore?.dUnderscore ?? 0n,
         item?.d,
         item?.e?.a ?? 0,
         item?.e?.b ?? [],
         item?.e?.c ?? 0,
-        item?.e?.dUnderscore ?? BigInt(0),
+        item?.e?.dUnderscore ?? 0n,
         item?.f,
       );
     }
@@ -140,32 +134,32 @@ export class ArrayStruct implements flatbuffers.IUnpackableObject<ArrayStructT> 
   unpack(): ArrayStructT {
     return new ArrayStructT(
       this.aUnderscore(),
-      this.bb!.createScalarList<number>(this.bUnderscore.bind(this), 15),
+      this.bb.createScalarList<number>(this.bUnderscore.bind(this), 15),
       this.c(),
-      this.bb!.createObjList<NestedStruct, NestedStructT>(this.d.bind(this), 2),
+      this.bb.createObjList<NestedStruct, NestedStructT>(this.d.bind(this), 2),
       this.e(),
-      this.bb!.createObjList<OuterStruct, OuterStructT>(this.f.bind(this), 2),
-      this.bb!.createScalarList<bigint>(this.g.bind(this), 2),
+      this.bb.createObjList<OuterStruct, OuterStructT>(this.f.bind(this), 2),
+      this.bb.createScalarList<bigint>(this.g.bind(this), 2),
     );
   }
 
   unpackTo(_o: ArrayStructT): void {
     _o.aUnderscore = this.aUnderscore();
-    _o.bUnderscore = this.bb!.createScalarList<number>(
+    _o.bUnderscore = this.bb.createScalarList<number>(
       this.bUnderscore.bind(this),
       15,
     );
     _o.c = this.c();
-    _o.d = this.bb!.createObjList<NestedStruct, NestedStructT>(
+    _o.d = this.bb.createObjList<NestedStruct, NestedStructT>(
       this.d.bind(this),
       2,
     );
     _o.e = this.e();
-    _o.f = this.bb!.createObjList<OuterStruct, OuterStructT>(
+    _o.f = this.bb.createObjList<OuterStruct, OuterStructT>(
       this.f.bind(this),
       2,
     );
-    _o.g = this.bb!.createScalarList<bigint>(this.g.bind(this), 2);
+    _o.g = this.bb.createScalarList<bigint>(this.g.bind(this), 2);
   }
 }
 
@@ -191,5 +185,48 @@ export class ArrayStructT implements flatbuffers.IGeneratedObject {
       this.f,
       this.g,
     );
+  }
+
+  clone(): ArrayStructT {
+    const obj = new ArrayStructT();
+    obj.aUnderscore = this.aUnderscore;
+    obj.bUnderscore = [...this.bUnderscore];
+    obj.c = this.c;
+    obj.d = this.d.map((e) => e.clone());
+    obj.e = this.e;
+    obj.f = this.f.map((e) => e.clone());
+    obj.g = [...this.g];
+    return obj;
+  }
+
+  equals(other: ArrayStructT): boolean {
+    if (!Object.is(this.aUnderscore, other.aUnderscore)) return false;
+    if (this.bUnderscore.length !== other.bUnderscore.length) return false;
+    for (let i = 0; i < this.bUnderscore.length; i++) {
+      if (this.bUnderscore[i] !== other.bUnderscore[i]) return false;
+    }
+    if (this.c !== other.c) return false;
+    if (this.d.length !== other.d.length) return false;
+    for (let i = 0; i < this.d.length; i++) {
+      const a = this.d[i];
+      const b = other.d[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b)) return false;
+      } else if (a !== b) return false;
+    }
+    if (this.e !== other.e) return false;
+    if (this.f.length !== other.f.length) return false;
+    for (let i = 0; i < this.f.length; i++) {
+      const a = this.f[i];
+      const b = other.f[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b)) return false;
+      } else if (a !== b) return false;
+    }
+    if (this.g.length !== other.g.length) return false;
+    for (let i = 0; i < this.g.length; i++) {
+      if (this.g[i] !== other.g[i]) return false;
+    }
+    return true;
   }
 }

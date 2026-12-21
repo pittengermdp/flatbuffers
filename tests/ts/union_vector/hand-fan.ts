@@ -5,16 +5,16 @@
 import * as flatbuffers from "flatbuffers";
 
 export class HandFan implements flatbuffers.IUnpackableObject<HandFanT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): HandFan {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   static getRootAsHandFan(bb: flatbuffers.ByteBuffer, obj?: HandFan): HandFan {
-    return (obj || new HandFan()).__init(
+    return (obj ?? new HandFan()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -25,25 +25,25 @@ export class HandFan implements flatbuffers.IUnpackableObject<HandFanT> {
     obj?: HandFan,
   ): HandFan {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new HandFan()).__init(
+    return (obj ?? new HandFan()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
   }
 
   length(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
-    return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 4);
+    return offset ? this.bb.readInt32(this.bb_pos + offset) : 0;
   }
 
   mutate_length(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
+    const offset = this.bb.__offset(this.bb_pos, 4);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt32(this.bb_pos + offset, value);
+    this.bb.writeInt32(this.bb_pos + offset, value);
     return true;
   }
 

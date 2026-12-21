@@ -535,7 +535,7 @@ class TsGenerator : public BaseGenerator {
     }
   }
 
-  std::string GenBBAccess() const { return "this.bb!"; }
+  std::string GenBBAccess() const { return "this.bb"; }
 
   std::string GenDefaultValue(const FieldDef& field, import_set& imports) {
     if (field.IsScalarOptional()) {
@@ -873,7 +873,7 @@ class TsGenerator : public BaseGenerator {
             "  bb.setPosition(bb.position() + "
             "flatbuffers.SIZE_PREFIX_LENGTH);\n";
       }
-      code += "  return (obj || " + GenerateNewExpression(object_name);
+      code += "  return (obj ?? " + GenerateNewExpression(object_name);
       code += ").__init(bb.readInt32(bb.position()) + bb.position(), bb);\n";
       code += "}\n\n";
     }
@@ -2396,14 +2396,15 @@ class TsGenerator : public BaseGenerator {
     } else {
       code += " {\n";
     }
-    code += "  bb: flatbuffers.ByteBuffer|" + null_keyword_ + " = " +
-            null_keyword_ + ";\n";
+    // bb points at a shared empty buffer until __init binds it, so it is never
+    // null and accessors need no non-null assertion.
+    code += "  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;\n";
     code += "  bb_pos = 0;\n";
 
     // Generate the __init method that sets the field in a pre-existing
     // accessor object. This is to allow object reuse.
     code +=
-        "  __init(i:number, bb:flatbuffers.ByteBuffer):" + object_name + " {\n";
+        "  __init(i:number, bb:flatbuffers.ByteBuffer):this {\n";
     code += "  this.bb_pos = i;\n";
     code += "  this.bb = bb;\n";
     code += "  return this;\n";
@@ -2511,12 +2512,12 @@ class TsGenerator : public BaseGenerator {
                 "(obj?:" + type + "):" + type + "|" + null_keyword_ + " {\n";
 
             if (struct_def.fixed) {
-              code += "  return (obj || " + GenerateNewExpression(type);
+              code += "  return (obj ?? " + GenerateNewExpression(type);
               code += ").__init(this.bb_pos";
               code +=
                   MaybeAdd(field.value.offset) + ", " + GenBBAccess() + ");\n";
             } else {
-              code += offset_prefix + "offset ? (obj || " +
+              code += offset_prefix + "offset ? (obj ?? " +
                       GenerateNewExpression(type) + ").__init(";
               code += field.value.type.struct_def->fixed
                           ? "this.bb_pos + offset"
@@ -2577,7 +2578,7 @@ class TsGenerator : public BaseGenerator {
             code += "):" + vectortypename + "|" + null_keyword_ + " {\n";
 
             if (vectortype.base_type == BASE_TYPE_STRUCT) {
-              code += offset_prefix + "(obj || " +
+              code += offset_prefix + "(obj ?? " +
                       GenerateNewExpression(vectortypename);
               code += ").__init(";
               code += vectortype.struct_def->fixed
@@ -2675,7 +2676,7 @@ class TsGenerator : public BaseGenerator {
             code += "):" + vectortypename + "|" + null_keyword_ + " {\n";
 
             if (vectortype.base_type == BASE_TYPE_STRUCT) {
-              code += offset_prefix + "offset ? (obj || " +
+              code += offset_prefix + "offset ? (obj ?? " +
                       GenerateNewExpression(vectortypename);
               code += ").__init(";
               code += vectortype.struct_def->fixed
@@ -3012,7 +3013,7 @@ class TsGenerator : public BaseGenerator {
       auto name = GetPrefixedName(struct_def, "");
       code += "\n";
       code += "serialize():Uint8Array {\n";
-      code += "  return this.bb!.bytes();\n";
+      code += "  return this.bb.bytes();\n";
       code += "}\n";
 
       code += "\n";

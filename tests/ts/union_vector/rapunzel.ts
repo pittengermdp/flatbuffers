@@ -5,20 +5,20 @@
 import * as flatbuffers from "flatbuffers";
 
 export class Rapunzel implements flatbuffers.IUnpackableObject<RapunzelT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Rapunzel {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   hairLength(): number {
-    return this.bb!.readInt32(this.bb_pos);
+    return this.bb.readInt32(this.bb_pos);
   }
 
   mutate_hair_length(value: number): boolean {
-    this.bb!.writeInt32(this.bb_pos + 0, value);
+    this.bb.writeInt32(this.bb_pos + 0, value);
     return true;
   }
 

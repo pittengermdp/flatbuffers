@@ -2,9 +2,9 @@
 
 /* eslint-disable @typescript-eslint/no-unused-vars, @typescript-eslint/no-explicit-any, @typescript-eslint/no-non-null-assertion */
 
-import { A, AT } from "../union-underlying-type/a.js";
-import { B, BT } from "../union-underlying-type/b.js";
-import { C, CT } from "../union-underlying-type/c.js";
+import { A, AT } from "./a.js";
+import { B, BT } from "./b.js";
+import { C, CT } from "./c.js";
 
 export enum ABC {
   NONE = 0,
@@ -49,3 +49,9 @@ export function unionListToAbc(
       return null;
   }
 }
+
+export type ABCT =
+  | { type: "NONE"; value: null }
+  | { type: "A"; value: AT }
+  | { type: "B"; value: BT }
+  | { type: "C"; value: CT };

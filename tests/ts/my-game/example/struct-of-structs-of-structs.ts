@@ -7,16 +7,16 @@ import * as flatbuffers from "flatbuffers";
 import { StructOfStructs, StructOfStructsT } from "./struct-of-structs.js";
 
 export class StructOfStructsOfStructs implements flatbuffers.IUnpackableObject<StructOfStructsOfStructsT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): StructOfStructsOfStructs {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   a(obj?: StructOfStructs): StructOfStructs | null {
-    return (obj || new StructOfStructs()).__init(this.bb_pos, this.bb!);
+    return (obj ?? new StructOfStructs()).__init(this.bb_pos, this.bb);
   }
 
   static getFullyQualifiedName(): "MyGame.Example.StructOfStructsOfStructs" {

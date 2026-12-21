@@ -5,16 +5,16 @@
 import * as flatbuffers from "flatbuffers";
 
 export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Monster {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   static getRootAsMonster(bb: flatbuffers.ByteBuffer, obj?: Monster): Monster {
-    return (obj || new Monster()).__init(
+    return (obj ?? new Monster()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -25,7 +25,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
     obj?: Monster,
   ): Monster {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new Monster()).__init(
+    return (obj ?? new Monster()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -50,7 +50,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
   }
 
   serialize(): Uint8Array {
-    return this.bb!.bytes();
+    return this.bb.bytes();
   }
 
   static deserialize(buffer: Uint8Array): Monster {

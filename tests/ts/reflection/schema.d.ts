@@ -1,12 +1,12 @@
 import * as flatbuffers from "flatbuffers";
-import { Enum, EnumT } from "../reflection/enum.js";
-import { Object_, Object_T } from "../reflection/object.js";
-import { SchemaFile, SchemaFileT } from "../reflection/schema-file.js";
-import { Service, ServiceT } from "../reflection/service.js";
+import { Enum, EnumT } from "./enum.js";
+import { Object_, Object_T } from "./object.js";
+import { SchemaFile, SchemaFileT } from "./schema-file.js";
+import { Service, ServiceT } from "./service.js";
 export declare class Schema implements flatbuffers.IUnpackableObject<SchemaT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Schema;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsSchema(bb: flatbuffers.ByteBuffer, obj?: Schema): Schema;
   static getSizePrefixedRootAsSchema(
     bb: flatbuffers.ByteBuffer,
@@ -32,7 +32,7 @@ export declare class Schema implements flatbuffers.IUnpackableObject<SchemaT> {
    */
   fbsFiles(index: number, obj?: SchemaFile): SchemaFile | null;
   fbsFilesLength(): number;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "reflection.Schema";
   static startSchema(builder: flatbuffers.Builder): void;
   static addObjects(
     builder: flatbuffers.Builder,
@@ -106,6 +106,7 @@ export declare class Schema implements flatbuffers.IUnpackableObject<SchemaT> {
   ): void;
   unpack(): SchemaT;
   unpackTo(_o: SchemaT): void;
+  unpackFields(...fields: string[]): SchemaT;
 }
 export declare class SchemaT implements flatbuffers.IGeneratedObject {
   objects: Object_T[];
@@ -127,4 +128,14 @@ export declare class SchemaT implements flatbuffers.IGeneratedObject {
     fbsFiles?: SchemaFileT[],
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): SchemaT;
+  equals(other: SchemaT): boolean;
 }
+export declare function verifySchema(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;
+export declare function verifyRootAsSchema(
+  buf: DataView,
+  opts?: flatbuffers.VerifierOptions,
+): void;

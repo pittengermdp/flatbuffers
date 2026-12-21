@@ -7,28 +7,28 @@ import * as flatbuffers from 'flatbuffers';
 
 
 export class HelloRequest {
-  bb: flatbuffers.ByteBuffer|null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i:number, bb:flatbuffers.ByteBuffer):HelloRequest {
+  __init(i:number, bb:flatbuffers.ByteBuffer):this {
   this.bb_pos = i;
   this.bb = bb;
   return this;
 }
 
 static getRootAsHelloRequest(bb:flatbuffers.ByteBuffer, obj?:HelloRequest):HelloRequest {
-  return (obj || new HelloRequest()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+  return (obj ?? new HelloRequest()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
 }
 
 static getSizePrefixedRootAsHelloRequest(bb:flatbuffers.ByteBuffer, obj?:HelloRequest):HelloRequest {
   bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-  return (obj || new HelloRequest()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+  return (obj ?? new HelloRequest()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
 }
 
 name():string|null
 name(optionalEncoding:flatbuffers.Encoding):string|Uint8Array|null
 name(optionalEncoding?:any):string|Uint8Array|null {
-  const offset = this.bb!.__offset(this.bb_pos, 4);
-  return offset ? this.bb!.__string(this.bb_pos + offset, optionalEncoding) : null;
+  const offset = this.bb.__offset(this.bb_pos, 4);
+  return offset ? this.bb.__string(this.bb_pos + offset, optionalEncoding) : null;
 }
 
 static startHelloRequest(builder:flatbuffers.Builder) {
@@ -51,7 +51,7 @@ static createHelloRequest(builder:flatbuffers.Builder, nameOffset:flatbuffers.Of
 }
 
 serialize():Uint8Array {
-  return this.bb!.bytes();
+  return this.bb.bytes();
 }
 
 static deserialize(buffer: Uint8Array):HelloRequest {

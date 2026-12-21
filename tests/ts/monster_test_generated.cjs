@@ -43,7 +43,7 @@ var flatbuffers2 = __toESM(require("flatbuffers"), 1);
 var flatbuffers = __toESM(require("flatbuffers"), 1);
 var TableB = class _TableB {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -52,15 +52,15 @@ var TableB = class _TableB {
     return this;
   }
   static getRootAsTableB(bb, obj) {
-    return (obj || new _TableB()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _TableB()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsTableB(bb, obj) {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new _TableB()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _TableB()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   a(obj) {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? (obj || new TableA()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
+    return offset ? (obj ?? new TableA()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
   }
   static getFullyQualifiedName() {
     return "MyGame.OtherNameSpace.TableB";
@@ -92,8 +92,16 @@ var TableB = class _TableB {
   unpackTo(_o) {
     _o.a = this.a() !== null ? this.a().unpack() : null;
   }
+  unpackFields(...fields) {
+    const t = new TableBT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("a")) {
+      t.a = this.a() !== null ? this.a().unpack() : null;
+    }
+    return t;
+  }
 };
-var TableBT = class {
+var TableBT = class _TableBT {
   constructor(a = null) {
     this.a = a;
   }
@@ -101,12 +109,25 @@ var TableBT = class {
     const a = this.a !== null ? this.a.pack(builder) : 0;
     return TableB.createTableB(builder, a);
   }
+  clone() {
+    const obj = new _TableBT();
+    obj.a = this.a !== null ? this.a.clone() : null;
+    return obj;
+  }
+  equals(other) {
+    if (this.a !== null && other.a !== null) {
+      if (!this.a.equals(other.a))
+        return false;
+    } else if (this.a !== other.a)
+      return false;
+    return true;
+  }
 };
 
 // table-a.js
 var TableA = class _TableA {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers2.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -115,15 +136,15 @@ var TableA = class _TableA {
     return this;
   }
   static getRootAsTableA(bb, obj) {
-    return (obj || new _TableA()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _TableA()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsTableA(bb, obj) {
     bb.setPosition(bb.position() + flatbuffers2.SIZE_PREFIX_LENGTH);
-    return (obj || new _TableA()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _TableA()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   b(obj) {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? (obj || new TableB()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
+    return offset ? (obj ?? new TableB()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
   }
   static getFullyQualifiedName() {
     return "TableA";
@@ -155,14 +176,35 @@ var TableA = class _TableA {
   unpackTo(_o) {
     _o.b = this.b() !== null ? this.b().unpack() : null;
   }
+  unpackFields(...fields) {
+    const t = new TableAT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("b")) {
+      t.b = this.b() !== null ? this.b().unpack() : null;
+    }
+    return t;
+  }
 };
-var TableAT = class {
+var TableAT = class _TableAT {
   constructor(b = null) {
     this.b = b;
   }
   pack(builder) {
     const b = this.b !== null ? this.b.pack(builder) : 0;
     return TableA.createTableA(builder, b);
+  }
+  clone() {
+    const obj = new _TableAT();
+    obj.b = this.b !== null ? this.b.clone() : null;
+    return obj;
+  }
+  equals(other) {
+    if (this.b !== null && other.b !== null) {
+      if (!this.b.equals(other.b))
+        return false;
+    } else if (this.b !== other.b)
+      return false;
+    return true;
   }
 };
 
@@ -180,7 +222,7 @@ __export(my_game_exports, {
 var flatbuffers3 = __toESM(require("flatbuffers"), 1);
 var InParentNamespace = class _InParentNamespace {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers3.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -189,11 +231,11 @@ var InParentNamespace = class _InParentNamespace {
     return this;
   }
   static getRootAsInParentNamespace(bb, obj) {
-    return (obj || new _InParentNamespace()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _InParentNamespace()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsInParentNamespace(bb, obj) {
     bb.setPosition(bb.position() + flatbuffers3.SIZE_PREFIX_LENGTH);
-    return (obj || new _InParentNamespace()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _InParentNamespace()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getFullyQualifiedName() {
     return "MyGame.InParentNamespace";
@@ -220,12 +262,24 @@ var InParentNamespace = class _InParentNamespace {
   }
   unpackTo(_o) {
   }
+  unpackFields(...fields) {
+    const t = new InParentNamespaceT();
+    const fieldSet = new Set(fields);
+    return t;
+  }
 };
-var InParentNamespaceT = class {
+var InParentNamespaceT = class _InParentNamespaceT {
   constructor() {
   }
   pack(builder) {
     return InParentNamespace.createInParentNamespace(builder);
+  }
+  clone() {
+    const obj = new _InParentNamespaceT();
+    return obj;
+  }
+  equals(other) {
+    return true;
   }
 };
 
@@ -261,9 +315,10 @@ __export(example_exports, {
 });
 
 // my-game/example/ability.js
+var flatbuffers4 = __toESM(require("flatbuffers"), 1);
 var Ability = class {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers4.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -305,7 +360,7 @@ var Ability = class {
     _o.distance = this.distance();
   }
 };
-var AbilityT = class {
+var AbilityT = class _AbilityT {
   constructor(id = 0, distance = 0) {
     this.id = id;
     this.distance = distance;
@@ -313,13 +368,26 @@ var AbilityT = class {
   pack(builder) {
     return Ability.createAbility(builder, this.id, this.distance);
   }
+  clone() {
+    const obj = new _AbilityT();
+    obj.id = this.id;
+    obj.distance = this.distance;
+    return obj;
+  }
+  equals(other) {
+    if (this.id !== other.id)
+      return false;
+    if (this.distance !== other.distance)
+      return false;
+    return true;
+  }
 };
 
 // my-game/example2/monster.js
-var flatbuffers4 = __toESM(require("flatbuffers"), 1);
+var flatbuffers5 = __toESM(require("flatbuffers"), 1);
 var Monster = class _Monster {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers5.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -328,11 +396,11 @@ var Monster = class _Monster {
     return this;
   }
   static getRootAsMonster(bb, obj) {
-    return (obj || new _Monster()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Monster()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsMonster(bb, obj) {
-    bb.setPosition(bb.position() + flatbuffers4.SIZE_PREFIX_LENGTH);
-    return (obj || new _Monster()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    bb.setPosition(bb.position() + flatbuffers5.SIZE_PREFIX_LENGTH);
+    return (obj ?? new _Monster()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getFullyQualifiedName() {
     return "MyGame.Example2.Monster";
@@ -352,24 +420,36 @@ var Monster = class _Monster {
     return this.bb.bytes();
   }
   static deserialize(buffer) {
-    return _Monster.getRootAsMonster(new flatbuffers4.ByteBuffer(buffer));
+    return _Monster.getRootAsMonster(new flatbuffers5.ByteBuffer(buffer));
   }
   unpack() {
     return new MonsterT();
   }
   unpackTo(_o) {
   }
+  unpackFields(...fields) {
+    const t = new MonsterT();
+    const fieldSet = new Set(fields);
+    return t;
+  }
 };
-var MonsterT = class {
+var MonsterT = class _MonsterT {
   constructor() {
   }
   pack(builder) {
     return Monster.createMonster(builder);
   }
+  clone() {
+    const obj = new _MonsterT();
+    return obj;
+  }
+  equals(other) {
+    return true;
+  }
 };
 
 // my-game/example/monster.js
-var flatbuffers8 = __toESM(require("flatbuffers"), 1);
+var flatbuffers11 = __toESM(require("flatbuffers"), 1);
 
 // my-game/example/any-ambiguous-aliases.js
 var AnyAmbiguousAliases;
@@ -395,7 +475,7 @@ function unionToAnyAmbiguousAliases(type, accessor) {
 }
 
 // my-game/example/test-simple-table-with-enum.js
-var flatbuffers5 = __toESM(require("flatbuffers"), 1);
+var flatbuffers6 = __toESM(require("flatbuffers"), 1);
 
 // my-game/example/color.js
 var Color;
@@ -408,7 +488,7 @@ var Color;
 // my-game/example/test-simple-table-with-enum.js
 var TestSimpleTableWithEnum = class _TestSimpleTableWithEnum {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers6.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -417,11 +497,11 @@ var TestSimpleTableWithEnum = class _TestSimpleTableWithEnum {
     return this;
   }
   static getRootAsTestSimpleTableWithEnum(bb, obj) {
-    return (obj || new _TestSimpleTableWithEnum()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _TestSimpleTableWithEnum()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsTestSimpleTableWithEnum(bb, obj) {
-    bb.setPosition(bb.position() + flatbuffers5.SIZE_PREFIX_LENGTH);
-    return (obj || new _TestSimpleTableWithEnum()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    bb.setPosition(bb.position() + flatbuffers6.SIZE_PREFIX_LENGTH);
+    return (obj ?? new _TestSimpleTableWithEnum()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   color() {
     const offset = this.bb.__offset(this.bb_pos, 4);
@@ -457,7 +537,7 @@ var TestSimpleTableWithEnum = class _TestSimpleTableWithEnum {
     return this.bb.bytes();
   }
   static deserialize(buffer) {
-    return _TestSimpleTableWithEnum.getRootAsTestSimpleTableWithEnum(new flatbuffers5.ByteBuffer(buffer));
+    return _TestSimpleTableWithEnum.getRootAsTestSimpleTableWithEnum(new flatbuffers6.ByteBuffer(buffer));
   }
   unpack() {
     return new TestSimpleTableWithEnumT(this.color());
@@ -465,13 +545,31 @@ var TestSimpleTableWithEnum = class _TestSimpleTableWithEnum {
   unpackTo(_o) {
     _o.color = this.color();
   }
+  unpackFields(...fields) {
+    const t = new TestSimpleTableWithEnumT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("color")) {
+      t.color = this.color();
+    }
+    return t;
+  }
 };
-var TestSimpleTableWithEnumT = class {
+var TestSimpleTableWithEnumT = class _TestSimpleTableWithEnumT {
   constructor(color = Color.Green) {
     this.color = color;
   }
   pack(builder) {
     return TestSimpleTableWithEnum.createTestSimpleTableWithEnum(builder, this.color);
+  }
+  clone() {
+    const obj = new _TestSimpleTableWithEnumT();
+    obj.color = this.color;
+    return obj;
+  }
+  equals(other) {
+    if (this.color !== other.color)
+      return false;
+    return true;
   }
 };
 
@@ -508,10 +606,10 @@ var Race;
 })(Race || (Race = {}));
 
 // my-game/example/referrable.js
-var flatbuffers6 = __toESM(require("flatbuffers"), 1);
+var flatbuffers7 = __toESM(require("flatbuffers"), 1);
 var Referrable = class _Referrable {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers7.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -520,15 +618,15 @@ var Referrable = class _Referrable {
     return this;
   }
   static getRootAsReferrable(bb, obj) {
-    return (obj || new _Referrable()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Referrable()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsReferrable(bb, obj) {
-    bb.setPosition(bb.position() + flatbuffers6.SIZE_PREFIX_LENGTH);
-    return (obj || new _Referrable()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    bb.setPosition(bb.position() + flatbuffers7.SIZE_PREFIX_LENGTH);
+    return (obj ?? new _Referrable()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   id() {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? this.bb.readUint64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
   mutate_id(value) {
     const offset = this.bb.__offset(this.bb_pos, 4);
@@ -545,7 +643,7 @@ var Referrable = class _Referrable {
     builder.startObject(1);
   }
   static addId(builder, id) {
-    builder.addFieldInt64(0, id, BigInt("0"));
+    builder.addFieldInt64(0, id, 0n);
   }
   static endReferrable(builder) {
     const offset = builder.endObject();
@@ -560,7 +658,7 @@ var Referrable = class _Referrable {
     return this.bb.bytes();
   }
   static deserialize(buffer) {
-    return _Referrable.getRootAsReferrable(new flatbuffers6.ByteBuffer(buffer));
+    return _Referrable.getRootAsReferrable(new flatbuffers7.ByteBuffer(buffer));
   }
   unpack() {
     return new ReferrableT(this.id());
@@ -568,21 +666,39 @@ var Referrable = class _Referrable {
   unpackTo(_o) {
     _o.id = this.id();
   }
+  unpackFields(...fields) {
+    const t = new ReferrableT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("id")) {
+      t.id = this.id();
+    }
+    return t;
+  }
 };
-var ReferrableT = class {
-  constructor(id = BigInt("0")) {
+var ReferrableT = class _ReferrableT {
+  constructor(id = 0n) {
     this.id = id;
   }
   pack(builder) {
     return Referrable.createReferrable(builder, this.id);
   }
+  clone() {
+    const obj = new _ReferrableT();
+    obj.id = this.id;
+    return obj;
+  }
+  equals(other) {
+    if (this.id !== other.id)
+      return false;
+    return true;
+  }
 };
 
 // my-game/example/stat.js
-var flatbuffers7 = __toESM(require("flatbuffers"), 1);
+var flatbuffers8 = __toESM(require("flatbuffers"), 1);
 var Stat = class _Stat {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers8.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -591,11 +707,11 @@ var Stat = class _Stat {
     return this;
   }
   static getRootAsStat(bb, obj) {
-    return (obj || new _Stat()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Stat()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsStat(bb, obj) {
-    bb.setPosition(bb.position() + flatbuffers7.SIZE_PREFIX_LENGTH);
-    return (obj || new _Stat()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    bb.setPosition(bb.position() + flatbuffers8.SIZE_PREFIX_LENGTH);
+    return (obj ?? new _Stat()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   id(optionalEncoding) {
     const offset = this.bb.__offset(this.bb_pos, 4);
@@ -603,7 +719,7 @@ var Stat = class _Stat {
   }
   val() {
     const offset = this.bb.__offset(this.bb_pos, 6);
-    return offset ? this.bb.readInt64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readInt64(this.bb_pos + offset) : 0n;
   }
   mutate_val(value) {
     const offset = this.bb.__offset(this.bb_pos, 6);
@@ -635,7 +751,7 @@ var Stat = class _Stat {
     builder.addFieldOffset(0, idOffset, 0);
   }
   static addVal(builder, val) {
-    builder.addFieldInt64(1, val, BigInt("0"));
+    builder.addFieldInt64(1, val, 0n);
   }
   static addCount(builder, count) {
     builder.addFieldInt16(2, count, 0);
@@ -655,7 +771,7 @@ var Stat = class _Stat {
     return this.bb.bytes();
   }
   static deserialize(buffer) {
-    return _Stat.getRootAsStat(new flatbuffers7.ByteBuffer(buffer));
+    return _Stat.getRootAsStat(new flatbuffers8.ByteBuffer(buffer));
   }
   unpack() {
     return new StatT(this.id(), this.val(), this.count());
@@ -665,9 +781,23 @@ var Stat = class _Stat {
     _o.val = this.val();
     _o.count = this.count();
   }
+  unpackFields(...fields) {
+    const t = new StatT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("id")) {
+      t.id = this.id();
+    }
+    if (fieldSet.has("val")) {
+      t.val = this.val();
+    }
+    if (fieldSet.has("count")) {
+      t.count = this.count();
+    }
+    return t;
+  }
 };
-var StatT = class {
-  constructor(id = null, val = BigInt("0"), count = 0) {
+var StatT = class _StatT {
+  constructor(id = null, val = 0n, count = 0) {
     this.id = id;
     this.val = val;
     this.count = count;
@@ -676,12 +806,29 @@ var StatT = class {
     const id = this.id !== null ? builder.createString(this.id) : 0;
     return Stat.createStat(builder, id, this.val, this.count);
   }
+  clone() {
+    const obj = new _StatT();
+    obj.id = this.id;
+    obj.val = this.val;
+    obj.count = this.count;
+    return obj;
+  }
+  equals(other) {
+    if (this.id !== other.id)
+      return false;
+    if (this.val !== other.val)
+      return false;
+    if (this.count !== other.count)
+      return false;
+    return true;
+  }
 };
 
 // my-game/example/test.js
+var flatbuffers9 = __toESM(require("flatbuffers"), 1);
 var Test = class {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers9.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -724,7 +871,7 @@ var Test = class {
     _o.b = this.b();
   }
 };
-var TestT = class {
+var TestT = class _TestT {
   constructor(a = 0, b = 0) {
     this.a = a;
     this.b = b;
@@ -732,12 +879,26 @@ var TestT = class {
   pack(builder) {
     return Test.createTest(builder, this.a, this.b);
   }
+  clone() {
+    const obj = new _TestT();
+    obj.a = this.a;
+    obj.b = this.b;
+    return obj;
+  }
+  equals(other) {
+    if (this.a !== other.a)
+      return false;
+    if (this.b !== other.b)
+      return false;
+    return true;
+  }
 };
 
 // my-game/example/vec3.js
+var flatbuffers10 = __toESM(require("flatbuffers"), 1);
 var Vec3 = class {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers10.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -781,7 +942,7 @@ var Vec3 = class {
     return true;
   }
   test3(obj) {
-    return (obj || new Test()).__init(this.bb_pos + 26, this.bb);
+    return (obj ?? new Test()).__init(this.bb_pos + 26, this.bb);
   }
   static getFullyQualifiedName() {
     return "MyGame.Example.Vec3";
@@ -817,7 +978,7 @@ var Vec3 = class {
     _o.test3 = this.test3() !== null ? this.test3().unpack() : null;
   }
 };
-var Vec3T = class {
+var Vec3T = class _Vec3T {
   constructor(x = 0, y = 0, z = 0, test1 = 0, test2 = Color.Red, test3 = null) {
     this.x = x;
     this.y = y;
@@ -829,12 +990,40 @@ var Vec3T = class {
   pack(builder) {
     return Vec3.createVec3(builder, this.x, this.y, this.z, this.test1, this.test2, this.test3?.a ?? 0, this.test3?.b ?? 0);
   }
+  clone() {
+    const obj = new _Vec3T();
+    obj.x = this.x;
+    obj.y = this.y;
+    obj.z = this.z;
+    obj.test1 = this.test1;
+    obj.test2 = this.test2;
+    obj.test3 = this.test3 !== null ? this.test3.clone() : null;
+    return obj;
+  }
+  equals(other) {
+    if (!Object.is(this.x, other.x))
+      return false;
+    if (!Object.is(this.y, other.y))
+      return false;
+    if (!Object.is(this.z, other.z))
+      return false;
+    if (!Object.is(this.test1, other.test1))
+      return false;
+    if (this.test2 !== other.test2)
+      return false;
+    if (this.test3 !== null && other.test3 !== null) {
+      if (!this.test3.equals(other.test3))
+        return false;
+    } else if (this.test3 !== other.test3)
+      return false;
+    return true;
+  }
 };
 
 // my-game/example/monster.js
 var Monster2 = class _Monster {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers11.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -843,18 +1032,18 @@ var Monster2 = class _Monster {
     return this;
   }
   static getRootAsMonster(bb, obj) {
-    return (obj || new _Monster()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Monster()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsMonster(bb, obj) {
-    bb.setPosition(bb.position() + flatbuffers8.SIZE_PREFIX_LENGTH);
-    return (obj || new _Monster()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    bb.setPosition(bb.position() + flatbuffers11.SIZE_PREFIX_LENGTH);
+    return (obj ?? new _Monster()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static bufferHasIdentifier(bb) {
     return bb.__has_identifier("MONS");
   }
   pos(obj) {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? (obj || new Vec3()).__init(this.bb_pos + offset, this.bb) : null;
+    return offset ? (obj ?? new Vec3()).__init(this.bb_pos + offset, this.bb) : null;
   }
   mana() {
     const offset = this.bb.__offset(this.bb_pos, 6);
@@ -882,7 +1071,7 @@ var Monster2 = class _Monster {
   }
   name(optionalEncoding) {
     const offset = this.bb.__offset(this.bb_pos, 10);
-    return offset ? this.bb.__string(this.bb_pos + offset, optionalEncoding) : null;
+    return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
   inventory(index) {
     const offset = this.bb.__offset(this.bb_pos, 14);
@@ -918,7 +1107,7 @@ var Monster2 = class _Monster {
   }
   test4(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 22);
-    return offset ? (obj || new Test()).__init(this.bb.__vector(this.bb_pos + offset) + index * 4, this.bb) : null;
+    return offset ? (obj ?? new Test()).__init(this.bb.__vector(this.bb_pos + offset) + index * 4, this.bb) : null;
   }
   test4Length() {
     const offset = this.bb.__offset(this.bb_pos, 22);
@@ -938,7 +1127,7 @@ var Monster2 = class _Monster {
    */
   testarrayoftables(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 26);
-    return offset ? (obj || new _Monster()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new _Monster()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   testarrayoftablesLength() {
     const offset = this.bb.__offset(this.bb_pos, 26);
@@ -946,7 +1135,7 @@ var Monster2 = class _Monster {
   }
   enemy(obj) {
     const offset = this.bb.__offset(this.bb_pos, 28);
-    return offset ? (obj || new _Monster()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
+    return offset ? (obj ?? new _Monster()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
   }
   testnestedflatbuffer(index) {
     const offset = this.bb.__offset(this.bb_pos, 30);
@@ -962,7 +1151,7 @@ var Monster2 = class _Monster {
   }
   testempty(obj) {
     const offset = this.bb.__offset(this.bb_pos, 32);
-    return offset ? (obj || new Stat()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
+    return offset ? (obj ?? new Stat()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
   }
   testbool() {
     const offset = this.bb.__offset(this.bb_pos, 34);
@@ -1002,7 +1191,7 @@ var Monster2 = class _Monster {
   }
   testhashs64Fnv1() {
     const offset = this.bb.__offset(this.bb_pos, 40);
-    return offset ? this.bb.readInt64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readInt64(this.bb_pos + offset) : 0n;
   }
   mutate_testhashs64_fnv1(value) {
     const offset = this.bb.__offset(this.bb_pos, 40);
@@ -1014,7 +1203,7 @@ var Monster2 = class _Monster {
   }
   testhashu64Fnv1() {
     const offset = this.bb.__offset(this.bb_pos, 42);
-    return offset ? this.bb.readUint64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
   mutate_testhashu64_fnv1(value) {
     const offset = this.bb.__offset(this.bb_pos, 42);
@@ -1050,7 +1239,7 @@ var Monster2 = class _Monster {
   }
   testhashs64Fnv1a() {
     const offset = this.bb.__offset(this.bb_pos, 48);
-    return offset ? this.bb.readInt64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readInt64(this.bb_pos + offset) : 0n;
   }
   mutate_testhashs64_fnv1a(value) {
     const offset = this.bb.__offset(this.bb_pos, 48);
@@ -1062,7 +1251,7 @@ var Monster2 = class _Monster {
   }
   testhashu64Fnv1a() {
     const offset = this.bb.__offset(this.bb_pos, 50);
-    return offset ? this.bb.readUint64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
   mutate_testhashu64_fnv1a(value) {
     const offset = this.bb.__offset(this.bb_pos, 50);
@@ -1130,7 +1319,7 @@ var Monster2 = class _Monster {
   }
   testarrayofsortedstruct(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 62);
-    return offset ? (obj || new Ability()).__init(this.bb.__vector(this.bb_pos + offset) + index * 8, this.bb) : null;
+    return offset ? (obj ?? new Ability()).__init(this.bb.__vector(this.bb_pos + offset) + index * 8, this.bb) : null;
   }
   testarrayofsortedstructLength() {
     const offset = this.bb.__offset(this.bb_pos, 62);
@@ -1150,7 +1339,7 @@ var Monster2 = class _Monster {
   }
   test5(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 66);
-    return offset ? (obj || new Test()).__init(this.bb.__vector(this.bb_pos + offset) + index * 4, this.bb) : null;
+    return offset ? (obj ?? new Test()).__init(this.bb.__vector(this.bb_pos + offset) + index * 4, this.bb) : null;
   }
   test5Length() {
     const offset = this.bb.__offset(this.bb_pos, 66);
@@ -1158,7 +1347,7 @@ var Monster2 = class _Monster {
   }
   vectorOfLongs(index) {
     const offset = this.bb.__offset(this.bb_pos, 68);
-    return offset ? this.bb.readInt64(this.bb.__vector(this.bb_pos + offset) + index * 8) : BigInt(0);
+    return offset ? this.bb.readInt64(this.bb.__vector(this.bb_pos + offset) + index * 8) : 0n;
   }
   vectorOfLongsLength() {
     const offset = this.bb.__offset(this.bb_pos, 68);
@@ -1178,11 +1367,11 @@ var Monster2 = class _Monster {
   }
   parentNamespaceTest(obj) {
     const offset = this.bb.__offset(this.bb_pos, 72);
-    return offset ? (obj || new InParentNamespace()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
+    return offset ? (obj ?? new InParentNamespace()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
   }
   vectorOfReferrables(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 74);
-    return offset ? (obj || new Referrable()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new Referrable()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   vectorOfReferrablesLength() {
     const offset = this.bb.__offset(this.bb_pos, 74);
@@ -1190,7 +1379,7 @@ var Monster2 = class _Monster {
   }
   singleWeakReference() {
     const offset = this.bb.__offset(this.bb_pos, 76);
-    return offset ? this.bb.readUint64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
   mutate_single_weak_reference(value) {
     const offset = this.bb.__offset(this.bb_pos, 76);
@@ -1202,7 +1391,7 @@ var Monster2 = class _Monster {
   }
   vectorOfWeakReferences(index) {
     const offset = this.bb.__offset(this.bb_pos, 78);
-    return offset ? this.bb.readUint64(this.bb.__vector(this.bb_pos + offset) + index * 8) : BigInt(0);
+    return offset ? this.bb.readUint64(this.bb.__vector(this.bb_pos + offset) + index * 8) : 0n;
   }
   vectorOfWeakReferencesLength() {
     const offset = this.bb.__offset(this.bb_pos, 78);
@@ -1210,7 +1399,7 @@ var Monster2 = class _Monster {
   }
   vectorOfStrongReferrables(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 80);
-    return offset ? (obj || new Referrable()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new Referrable()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   vectorOfStrongReferrablesLength() {
     const offset = this.bb.__offset(this.bb_pos, 80);
@@ -1218,7 +1407,7 @@ var Monster2 = class _Monster {
   }
   coOwningReference() {
     const offset = this.bb.__offset(this.bb_pos, 82);
-    return offset ? this.bb.readUint64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
   mutate_co_owning_reference(value) {
     const offset = this.bb.__offset(this.bb_pos, 82);
@@ -1230,7 +1419,7 @@ var Monster2 = class _Monster {
   }
   vectorOfCoOwningReferences(index) {
     const offset = this.bb.__offset(this.bb_pos, 84);
-    return offset ? this.bb.readUint64(this.bb.__vector(this.bb_pos + offset) + index * 8) : BigInt(0);
+    return offset ? this.bb.readUint64(this.bb.__vector(this.bb_pos + offset) + index * 8) : 0n;
   }
   vectorOfCoOwningReferencesLength() {
     const offset = this.bb.__offset(this.bb_pos, 84);
@@ -1238,7 +1427,7 @@ var Monster2 = class _Monster {
   }
   nonOwningReference() {
     const offset = this.bb.__offset(this.bb_pos, 86);
-    return offset ? this.bb.readUint64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
   mutate_non_owning_reference(value) {
     const offset = this.bb.__offset(this.bb_pos, 86);
@@ -1250,7 +1439,7 @@ var Monster2 = class _Monster {
   }
   vectorOfNonOwningReferences(index) {
     const offset = this.bb.__offset(this.bb_pos, 88);
-    return offset ? this.bb.readUint64(this.bb.__vector(this.bb_pos + offset) + index * 8) : BigInt(0);
+    return offset ? this.bb.readUint64(this.bb.__vector(this.bb_pos + offset) + index * 8) : 0n;
   }
   vectorOfNonOwningReferencesLength() {
     const offset = this.bb.__offset(this.bb_pos, 88);
@@ -1274,7 +1463,7 @@ var Monster2 = class _Monster {
   }
   vectorOfEnums(index) {
     const offset = this.bb.__offset(this.bb_pos, 98);
-    return offset ? this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index) : 0;
+    return offset ? this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index) : null;
   }
   vectorOfEnumsLength() {
     const offset = this.bb.__offset(this.bb_pos, 98);
@@ -1310,7 +1499,7 @@ var Monster2 = class _Monster {
   }
   scalarKeySortedTables(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 104);
-    return offset ? (obj || new Stat()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new Stat()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   scalarKeySortedTablesLength() {
     const offset = this.bb.__offset(this.bb_pos, 104);
@@ -1318,11 +1507,11 @@ var Monster2 = class _Monster {
   }
   nativeInline(obj) {
     const offset = this.bb.__offset(this.bb_pos, 106);
-    return offset ? (obj || new Test()).__init(this.bb_pos + offset, this.bb) : null;
+    return offset ? (obj ?? new Test()).__init(this.bb_pos + offset, this.bb) : null;
   }
   longEnumNonEnumDefault() {
     const offset = this.bb.__offset(this.bb_pos, 108);
-    return offset ? this.bb.readUint64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
   mutate_long_enum_non_enum_default(value) {
     const offset = this.bb.__offset(this.bb_pos, 108);
@@ -1334,7 +1523,7 @@ var Monster2 = class _Monster {
   }
   longEnumNormalDefault() {
     const offset = this.bb.__offset(this.bb_pos, 110);
-    return offset ? this.bb.readUint64(this.bb_pos + offset) : BigInt("2");
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 2n;
   }
   mutate_long_enum_normal_default(value) {
     const offset = this.bb.__offset(this.bb_pos, 110);
@@ -1541,10 +1730,10 @@ var Monster2 = class _Monster {
     builder.addFieldInt32(17, testhashu32Fnv1, 0);
   }
   static addTesthashs64Fnv1(builder, testhashs64Fnv1) {
-    builder.addFieldInt64(18, testhashs64Fnv1, BigInt("0"));
+    builder.addFieldInt64(18, testhashs64Fnv1, 0n);
   }
   static addTesthashu64Fnv1(builder, testhashu64Fnv1) {
-    builder.addFieldInt64(19, testhashu64Fnv1, BigInt("0"));
+    builder.addFieldInt64(19, testhashu64Fnv1, 0n);
   }
   static addTesthashs32Fnv1a(builder, testhashs32Fnv1a) {
     builder.addFieldInt32(20, testhashs32Fnv1a, 0);
@@ -1553,10 +1742,10 @@ var Monster2 = class _Monster {
     builder.addFieldInt32(21, testhashu32Fnv1a, 0);
   }
   static addTesthashs64Fnv1a(builder, testhashs64Fnv1a) {
-    builder.addFieldInt64(22, testhashs64Fnv1a, BigInt("0"));
+    builder.addFieldInt64(22, testhashs64Fnv1a, 0n);
   }
   static addTesthashu64Fnv1a(builder, testhashu64Fnv1a) {
-    builder.addFieldInt64(23, testhashu64Fnv1a, BigInt("0"));
+    builder.addFieldInt64(23, testhashu64Fnv1a, 0n);
   }
   static addTestarrayofbools(builder, testarrayofboolsOffset) {
     builder.addFieldOffset(24, testarrayofboolsOffset, 0);
@@ -1661,7 +1850,7 @@ var Monster2 = class _Monster {
     builder.startVector(4, numElems, 4);
   }
   static addSingleWeakReference(builder, singleWeakReference) {
-    builder.addFieldInt64(36, singleWeakReference, BigInt("0"));
+    builder.addFieldInt64(36, singleWeakReference, 0n);
   }
   static addVectorOfWeakReferences(builder, vectorOfWeakReferencesOffset) {
     builder.addFieldOffset(37, vectorOfWeakReferencesOffset, 0);
@@ -1690,7 +1879,7 @@ var Monster2 = class _Monster {
     builder.startVector(4, numElems, 4);
   }
   static addCoOwningReference(builder, coOwningReference) {
-    builder.addFieldInt64(39, coOwningReference, BigInt("0"));
+    builder.addFieldInt64(39, coOwningReference, 0n);
   }
   static addVectorOfCoOwningReferences(builder, vectorOfCoOwningReferencesOffset) {
     builder.addFieldOffset(40, vectorOfCoOwningReferencesOffset, 0);
@@ -1706,7 +1895,7 @@ var Monster2 = class _Monster {
     builder.startVector(8, numElems, 8);
   }
   static addNonOwningReference(builder, nonOwningReference) {
-    builder.addFieldInt64(41, nonOwningReference, BigInt("0"));
+    builder.addFieldInt64(41, nonOwningReference, 0n);
   }
   static addVectorOfNonOwningReferences(builder, vectorOfNonOwningReferencesOffset) {
     builder.addFieldOffset(42, vectorOfNonOwningReferencesOffset, 0);
@@ -1779,10 +1968,10 @@ var Monster2 = class _Monster {
     builder.addFieldStruct(51, nativeInlineOffset, 0);
   }
   static addLongEnumNonEnumDefault(builder, longEnumNonEnumDefault) {
-    builder.addFieldInt64(52, longEnumNonEnumDefault, BigInt("0"));
+    builder.addFieldInt64(52, longEnumNonEnumDefault, 0n);
   }
   static addLongEnumNormalDefault(builder, longEnumNormalDefault) {
-    builder.addFieldInt64(53, longEnumNormalDefault, BigInt("2"));
+    builder.addFieldInt64(53, longEnumNormalDefault, 2n);
   }
   static addNanDefault(builder, nanDefault) {
     builder.addFieldFloat32(54, nanDefault, NaN);
@@ -1823,7 +2012,7 @@ var Monster2 = class _Monster {
     return this.bb.bytes();
   }
   static deserialize(buffer) {
-    return _Monster.getRootAsMonster(new flatbuffers8.ByteBuffer(buffer));
+    return _Monster.getRootAsMonster(new flatbuffers11.ByteBuffer(buffer));
   }
   unpack() {
     return new MonsterT2(this.pos() !== null ? this.pos().unpack() : null, this.mana(), this.hp(), this.name(), this.bb.createScalarList(this.inventory.bind(this), this.inventoryLength()), this.color(), this.testType(), (() => {
@@ -1927,9 +2116,215 @@ var Monster2 = class _Monster {
     _o.negativeInfinityDefault = this.negativeInfinityDefault();
     _o.doubleInfDefault = this.doubleInfDefault();
   }
+  unpackFields(...fields) {
+    const t = new MonsterT2();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("pos")) {
+      t.pos = this.pos() !== null ? this.pos().unpack() : null;
+    }
+    if (fieldSet.has("mana")) {
+      t.mana = this.mana();
+    }
+    if (fieldSet.has("hp")) {
+      t.hp = this.hp();
+    }
+    if (fieldSet.has("name")) {
+      t.name = this.name();
+    }
+    if (fieldSet.has("inventory")) {
+      t.inventory = this.bb.createScalarList(this.inventory.bind(this), this.inventoryLength());
+    }
+    if (fieldSet.has("color")) {
+      t.color = this.color();
+    }
+    if (fieldSet.has("test_type")) {
+      t.testType = this.testType();
+    }
+    if (fieldSet.has("test")) {
+      t.test = (() => {
+        const temp = unionToAny(this.testType(), this.test.bind(this));
+        if (temp === null) {
+          return null;
+        }
+        return temp.unpack();
+      })();
+    }
+    if (fieldSet.has("test4")) {
+      t.test4 = this.bb.createObjList(this.test4.bind(this), this.test4Length());
+    }
+    if (fieldSet.has("testarrayofstring")) {
+      t.testarrayofstring = this.bb.createScalarList(this.testarrayofstring.bind(this), this.testarrayofstringLength());
+    }
+    if (fieldSet.has("testarrayoftables")) {
+      t.testarrayoftables = this.bb.createObjList(this.testarrayoftables.bind(this), this.testarrayoftablesLength());
+    }
+    if (fieldSet.has("enemy")) {
+      t.enemy = this.enemy() !== null ? this.enemy().unpack() : null;
+    }
+    if (fieldSet.has("testnestedflatbuffer")) {
+      t.testnestedflatbuffer = this.bb.createScalarList(this.testnestedflatbuffer.bind(this), this.testnestedflatbufferLength());
+    }
+    if (fieldSet.has("testempty")) {
+      t.testempty = this.testempty() !== null ? this.testempty().unpack() : null;
+    }
+    if (fieldSet.has("testbool")) {
+      t.testbool = this.testbool();
+    }
+    if (fieldSet.has("testhashs32_fnv1")) {
+      t.testhashs32Fnv1 = this.testhashs32Fnv1();
+    }
+    if (fieldSet.has("testhashu32_fnv1")) {
+      t.testhashu32Fnv1 = this.testhashu32Fnv1();
+    }
+    if (fieldSet.has("testhashs64_fnv1")) {
+      t.testhashs64Fnv1 = this.testhashs64Fnv1();
+    }
+    if (fieldSet.has("testhashu64_fnv1")) {
+      t.testhashu64Fnv1 = this.testhashu64Fnv1();
+    }
+    if (fieldSet.has("testhashs32_fnv1a")) {
+      t.testhashs32Fnv1a = this.testhashs32Fnv1a();
+    }
+    if (fieldSet.has("testhashu32_fnv1a")) {
+      t.testhashu32Fnv1a = this.testhashu32Fnv1a();
+    }
+    if (fieldSet.has("testhashs64_fnv1a")) {
+      t.testhashs64Fnv1a = this.testhashs64Fnv1a();
+    }
+    if (fieldSet.has("testhashu64_fnv1a")) {
+      t.testhashu64Fnv1a = this.testhashu64Fnv1a();
+    }
+    if (fieldSet.has("testarrayofbools")) {
+      t.testarrayofbools = this.bb.createScalarList(this.testarrayofbools.bind(this), this.testarrayofboolsLength());
+    }
+    if (fieldSet.has("testf")) {
+      t.testf = this.testf();
+    }
+    if (fieldSet.has("testf2")) {
+      t.testf2 = this.testf2();
+    }
+    if (fieldSet.has("testf3")) {
+      t.testf3 = this.testf3();
+    }
+    if (fieldSet.has("testarrayofstring2")) {
+      t.testarrayofstring2 = this.bb.createScalarList(this.testarrayofstring2.bind(this), this.testarrayofstring2Length());
+    }
+    if (fieldSet.has("testarrayofsortedstruct")) {
+      t.testarrayofsortedstruct = this.bb.createObjList(this.testarrayofsortedstruct.bind(this), this.testarrayofsortedstructLength());
+    }
+    if (fieldSet.has("flex")) {
+      t.flex = this.bb.createScalarList(this.flex.bind(this), this.flexLength());
+    }
+    if (fieldSet.has("test5")) {
+      t.test5 = this.bb.createObjList(this.test5.bind(this), this.test5Length());
+    }
+    if (fieldSet.has("vector_of_longs")) {
+      t.vectorOfLongs = this.bb.createScalarList(this.vectorOfLongs.bind(this), this.vectorOfLongsLength());
+    }
+    if (fieldSet.has("vector_of_doubles")) {
+      t.vectorOfDoubles = this.bb.createScalarList(this.vectorOfDoubles.bind(this), this.vectorOfDoublesLength());
+    }
+    if (fieldSet.has("parent_namespace_test")) {
+      t.parentNamespaceTest = this.parentNamespaceTest() !== null ? this.parentNamespaceTest().unpack() : null;
+    }
+    if (fieldSet.has("vector_of_referrables")) {
+      t.vectorOfReferrables = this.bb.createObjList(this.vectorOfReferrables.bind(this), this.vectorOfReferrablesLength());
+    }
+    if (fieldSet.has("single_weak_reference")) {
+      t.singleWeakReference = this.singleWeakReference();
+    }
+    if (fieldSet.has("vector_of_weak_references")) {
+      t.vectorOfWeakReferences = this.bb.createScalarList(this.vectorOfWeakReferences.bind(this), this.vectorOfWeakReferencesLength());
+    }
+    if (fieldSet.has("vector_of_strong_referrables")) {
+      t.vectorOfStrongReferrables = this.bb.createObjList(this.vectorOfStrongReferrables.bind(this), this.vectorOfStrongReferrablesLength());
+    }
+    if (fieldSet.has("co_owning_reference")) {
+      t.coOwningReference = this.coOwningReference();
+    }
+    if (fieldSet.has("vector_of_co_owning_references")) {
+      t.vectorOfCoOwningReferences = this.bb.createScalarList(this.vectorOfCoOwningReferences.bind(this), this.vectorOfCoOwningReferencesLength());
+    }
+    if (fieldSet.has("non_owning_reference")) {
+      t.nonOwningReference = this.nonOwningReference();
+    }
+    if (fieldSet.has("vector_of_non_owning_references")) {
+      t.vectorOfNonOwningReferences = this.bb.createScalarList(this.vectorOfNonOwningReferences.bind(this), this.vectorOfNonOwningReferencesLength());
+    }
+    if (fieldSet.has("any_unique_type")) {
+      t.anyUniqueType = this.anyUniqueType();
+    }
+    if (fieldSet.has("any_unique")) {
+      t.anyUnique = (() => {
+        const temp = unionToAnyUniqueAliases(this.anyUniqueType(), this.anyUnique.bind(this));
+        if (temp === null) {
+          return null;
+        }
+        return temp.unpack();
+      })();
+    }
+    if (fieldSet.has("any_ambiguous_type")) {
+      t.anyAmbiguousType = this.anyAmbiguousType();
+    }
+    if (fieldSet.has("any_ambiguous")) {
+      t.anyAmbiguous = (() => {
+        const temp = unionToAnyAmbiguousAliases(this.anyAmbiguousType(), this.anyAmbiguous.bind(this));
+        if (temp === null) {
+          return null;
+        }
+        return temp.unpack();
+      })();
+    }
+    if (fieldSet.has("vector_of_enums")) {
+      t.vectorOfEnums = this.bb.createScalarList(this.vectorOfEnums.bind(this), this.vectorOfEnumsLength());
+    }
+    if (fieldSet.has("signed_enum")) {
+      t.signedEnum = this.signedEnum();
+    }
+    if (fieldSet.has("testrequirednestedflatbuffer")) {
+      t.testrequirednestedflatbuffer = this.bb.createScalarList(this.testrequirednestedflatbuffer.bind(this), this.testrequirednestedflatbufferLength());
+    }
+    if (fieldSet.has("scalar_key_sorted_tables")) {
+      t.scalarKeySortedTables = this.bb.createObjList(this.scalarKeySortedTables.bind(this), this.scalarKeySortedTablesLength());
+    }
+    if (fieldSet.has("native_inline")) {
+      t.nativeInline = this.nativeInline() !== null ? this.nativeInline().unpack() : null;
+    }
+    if (fieldSet.has("long_enum_non_enum_default")) {
+      t.longEnumNonEnumDefault = this.longEnumNonEnumDefault();
+    }
+    if (fieldSet.has("long_enum_normal_default")) {
+      t.longEnumNormalDefault = this.longEnumNormalDefault();
+    }
+    if (fieldSet.has("nan_default")) {
+      t.nanDefault = this.nanDefault();
+    }
+    if (fieldSet.has("inf_default")) {
+      t.infDefault = this.infDefault();
+    }
+    if (fieldSet.has("positive_inf_default")) {
+      t.positiveInfDefault = this.positiveInfDefault();
+    }
+    if (fieldSet.has("infinity_default")) {
+      t.infinityDefault = this.infinityDefault();
+    }
+    if (fieldSet.has("positive_infinity_default")) {
+      t.positiveInfinityDefault = this.positiveInfinityDefault();
+    }
+    if (fieldSet.has("negative_inf_default")) {
+      t.negativeInfDefault = this.negativeInfDefault();
+    }
+    if (fieldSet.has("negative_infinity_default")) {
+      t.negativeInfinityDefault = this.negativeInfinityDefault();
+    }
+    if (fieldSet.has("double_inf_default")) {
+      t.doubleInfDefault = this.doubleInfDefault();
+    }
+    return t;
+  }
 };
-var MonsterT2 = class {
-  constructor(pos = null, mana = 150, hp = 100, name = null, inventory = [], color = Color.Blue, testType = Any.NONE, test = null, test4 = [], testarrayofstring = [], testarrayoftables = [], enemy = null, testnestedflatbuffer = [], testempty = null, testbool = false, testhashs32Fnv1 = 0, testhashu32Fnv1 = 0, testhashs64Fnv1 = BigInt("0"), testhashu64Fnv1 = BigInt("0"), testhashs32Fnv1a = 0, testhashu32Fnv1a = 0, testhashs64Fnv1a = BigInt("0"), testhashu64Fnv1a = BigInt("0"), testarrayofbools = [], testf = 3.14159, testf2 = 3, testf3 = 0, testarrayofstring2 = [], testarrayofsortedstruct = [], flex = [], test5 = [], vectorOfLongs = [], vectorOfDoubles = [], parentNamespaceTest = null, vectorOfReferrables = [], singleWeakReference = BigInt("0"), vectorOfWeakReferences = [], vectorOfStrongReferrables = [], coOwningReference = BigInt("0"), vectorOfCoOwningReferences = [], nonOwningReference = BigInt("0"), vectorOfNonOwningReferences = [], anyUniqueType = AnyUniqueAliases.NONE, anyUnique = null, anyAmbiguousType = AnyAmbiguousAliases.NONE, anyAmbiguous = null, vectorOfEnums = [], signedEnum = Race.None, testrequirednestedflatbuffer = [], scalarKeySortedTables = [], nativeInline = null, longEnumNonEnumDefault = BigInt("0"), longEnumNormalDefault = BigInt("2"), nanDefault = NaN, infDefault = Infinity, positiveInfDefault = Infinity, infinityDefault = Infinity, positiveInfinityDefault = Infinity, negativeInfDefault = -Infinity, negativeInfinityDefault = -Infinity, doubleInfDefault = Infinity) {
+var MonsterT2 = class _MonsterT {
+  constructor(pos = null, mana = 150, hp = 100, name = null, inventory = [], color = Color.Blue, testType = Any.NONE, test = null, test4 = [], testarrayofstring = [], testarrayoftables = [], enemy = null, testnestedflatbuffer = [], testempty = null, testbool = false, testhashs32Fnv1 = 0, testhashu32Fnv1 = 0, testhashs64Fnv1 = 0n, testhashu64Fnv1 = 0n, testhashs32Fnv1a = 0, testhashu32Fnv1a = 0, testhashs64Fnv1a = 0n, testhashu64Fnv1a = 0n, testarrayofbools = [], testf = 3.14159, testf2 = 3, testf3 = 0, testarrayofstring2 = [], testarrayofsortedstruct = [], flex = [], test5 = [], vectorOfLongs = [], vectorOfDoubles = [], parentNamespaceTest = null, vectorOfReferrables = [], singleWeakReference = 0n, vectorOfWeakReferences = [], vectorOfStrongReferrables = [], coOwningReference = 0n, vectorOfCoOwningReferences = [], nonOwningReference = 0n, vectorOfNonOwningReferences = [], anyUniqueType = AnyUniqueAliases.NONE, anyUnique = null, anyAmbiguousType = AnyAmbiguousAliases.NONE, anyAmbiguous = null, vectorOfEnums = [], signedEnum = Race.None, testrequirednestedflatbuffer = [], scalarKeySortedTables = [], nativeInline = null, longEnumNonEnumDefault = 0n, longEnumNormalDefault = 2n, nanDefault = NaN, infDefault = Infinity, positiveInfDefault = Infinity, infinityDefault = Infinity, positiveInfinityDefault = Infinity, negativeInfDefault = -Infinity, negativeInfinityDefault = -Infinity, doubleInfDefault = Infinity) {
     this.pos = pos;
     this.mana = mana;
     this.hp = hp;
@@ -1993,6 +2388,9 @@ var MonsterT2 = class {
     this.doubleInfDefault = doubleInfDefault;
   }
   pack(builder) {
+    if (this.name === null || this.name === void 0) {
+      throw new Error('Required field "name" is not set');
+    }
     const name = this.name !== null ? builder.createString(this.name) : 0;
     const inventory = Monster2.createInventoryVector(builder, this.inventory);
     const test = builder.createObjectOffset(this.test);
@@ -2084,6 +2482,344 @@ var MonsterT2 = class {
     Monster2.addDoubleInfDefault(builder, this.doubleInfDefault);
     return Monster2.endMonster(builder);
   }
+  clone() {
+    const obj = new _MonsterT();
+    obj.pos = this.pos !== null ? this.pos.clone() : null;
+    obj.mana = this.mana;
+    obj.hp = this.hp;
+    obj.name = this.name;
+    obj.inventory = [...this.inventory];
+    obj.color = this.color;
+    obj.testType = this.testType;
+    obj.test = this.test !== null && typeof this.test.clone === "function" ? this.test.clone() : this.test;
+    obj.test4 = this.test4.map((e) => e.clone());
+    obj.testarrayofstring = [...this.testarrayofstring];
+    obj.testarrayoftables = this.testarrayoftables.map((e) => e.clone());
+    obj.enemy = this.enemy !== null ? this.enemy.clone() : null;
+    obj.testnestedflatbuffer = [...this.testnestedflatbuffer];
+    obj.testempty = this.testempty !== null ? this.testempty.clone() : null;
+    obj.testbool = this.testbool;
+    obj.testhashs32Fnv1 = this.testhashs32Fnv1;
+    obj.testhashu32Fnv1 = this.testhashu32Fnv1;
+    obj.testhashs64Fnv1 = this.testhashs64Fnv1;
+    obj.testhashu64Fnv1 = this.testhashu64Fnv1;
+    obj.testhashs32Fnv1a = this.testhashs32Fnv1a;
+    obj.testhashu32Fnv1a = this.testhashu32Fnv1a;
+    obj.testhashs64Fnv1a = this.testhashs64Fnv1a;
+    obj.testhashu64Fnv1a = this.testhashu64Fnv1a;
+    obj.testarrayofbools = [...this.testarrayofbools];
+    obj.testf = this.testf;
+    obj.testf2 = this.testf2;
+    obj.testf3 = this.testf3;
+    obj.testarrayofstring2 = [...this.testarrayofstring2];
+    obj.testarrayofsortedstruct = this.testarrayofsortedstruct.map((e) => e.clone());
+    obj.flex = [...this.flex];
+    obj.test5 = this.test5.map((e) => e.clone());
+    obj.vectorOfLongs = [...this.vectorOfLongs];
+    obj.vectorOfDoubles = [...this.vectorOfDoubles];
+    obj.parentNamespaceTest = this.parentNamespaceTest !== null ? this.parentNamespaceTest.clone() : null;
+    obj.vectorOfReferrables = this.vectorOfReferrables.map((e) => e.clone());
+    obj.singleWeakReference = this.singleWeakReference;
+    obj.vectorOfWeakReferences = [...this.vectorOfWeakReferences];
+    obj.vectorOfStrongReferrables = this.vectorOfStrongReferrables.map((e) => e.clone());
+    obj.coOwningReference = this.coOwningReference;
+    obj.vectorOfCoOwningReferences = [...this.vectorOfCoOwningReferences];
+    obj.nonOwningReference = this.nonOwningReference;
+    obj.vectorOfNonOwningReferences = [...this.vectorOfNonOwningReferences];
+    obj.anyUniqueType = this.anyUniqueType;
+    obj.anyUnique = this.anyUnique !== null && typeof this.anyUnique.clone === "function" ? this.anyUnique.clone() : this.anyUnique;
+    obj.anyAmbiguousType = this.anyAmbiguousType;
+    obj.anyAmbiguous = this.anyAmbiguous !== null && typeof this.anyAmbiguous.clone === "function" ? this.anyAmbiguous.clone() : this.anyAmbiguous;
+    obj.vectorOfEnums = [...this.vectorOfEnums];
+    obj.signedEnum = this.signedEnum;
+    obj.testrequirednestedflatbuffer = [...this.testrequirednestedflatbuffer];
+    obj.scalarKeySortedTables = this.scalarKeySortedTables.map((e) => e.clone());
+    obj.nativeInline = this.nativeInline !== null ? this.nativeInline.clone() : null;
+    obj.longEnumNonEnumDefault = this.longEnumNonEnumDefault;
+    obj.longEnumNormalDefault = this.longEnumNormalDefault;
+    obj.nanDefault = this.nanDefault;
+    obj.infDefault = this.infDefault;
+    obj.positiveInfDefault = this.positiveInfDefault;
+    obj.infinityDefault = this.infinityDefault;
+    obj.positiveInfinityDefault = this.positiveInfinityDefault;
+    obj.negativeInfDefault = this.negativeInfDefault;
+    obj.negativeInfinityDefault = this.negativeInfinityDefault;
+    obj.doubleInfDefault = this.doubleInfDefault;
+    return obj;
+  }
+  equals(other) {
+    if (this.pos !== null && other.pos !== null) {
+      if (!this.pos.equals(other.pos))
+        return false;
+    } else if (this.pos !== other.pos)
+      return false;
+    if (this.mana !== other.mana)
+      return false;
+    if (this.hp !== other.hp)
+      return false;
+    if (this.name !== other.name)
+      return false;
+    if (this.inventory.length !== other.inventory.length)
+      return false;
+    for (let i = 0; i < this.inventory.length; i++) {
+      if (this.inventory[i] !== other.inventory[i])
+        return false;
+    }
+    if (this.color !== other.color)
+      return false;
+    if (this.testType !== other.testType)
+      return false;
+    if (this.test !== null && other.test !== null) {
+      if (typeof this.test.equals === "function") {
+        if (!this.test.equals(other.test))
+          return false;
+      } else if (this.test !== other.test)
+        return false;
+    } else if (this.test !== other.test)
+      return false;
+    if (this.test4.length !== other.test4.length)
+      return false;
+    for (let i = 0; i < this.test4.length; i++) {
+      const a = this.test4[i];
+      const b = other.test4[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.testarrayofstring.length !== other.testarrayofstring.length)
+      return false;
+    for (let i = 0; i < this.testarrayofstring.length; i++) {
+      if (this.testarrayofstring[i] !== other.testarrayofstring[i])
+        return false;
+    }
+    if (this.testarrayoftables.length !== other.testarrayoftables.length)
+      return false;
+    for (let i = 0; i < this.testarrayoftables.length; i++) {
+      const a = this.testarrayoftables[i];
+      const b = other.testarrayoftables[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.enemy !== null && other.enemy !== null) {
+      if (!this.enemy.equals(other.enemy))
+        return false;
+    } else if (this.enemy !== other.enemy)
+      return false;
+    if (this.testnestedflatbuffer.length !== other.testnestedflatbuffer.length)
+      return false;
+    for (let i = 0; i < this.testnestedflatbuffer.length; i++) {
+      if (this.testnestedflatbuffer[i] !== other.testnestedflatbuffer[i])
+        return false;
+    }
+    if (this.testempty !== null && other.testempty !== null) {
+      if (!this.testempty.equals(other.testempty))
+        return false;
+    } else if (this.testempty !== other.testempty)
+      return false;
+    if (this.testbool !== other.testbool)
+      return false;
+    if (this.testhashs32Fnv1 !== other.testhashs32Fnv1)
+      return false;
+    if (this.testhashu32Fnv1 !== other.testhashu32Fnv1)
+      return false;
+    if (this.testhashs64Fnv1 !== other.testhashs64Fnv1)
+      return false;
+    if (this.testhashu64Fnv1 !== other.testhashu64Fnv1)
+      return false;
+    if (this.testhashs32Fnv1a !== other.testhashs32Fnv1a)
+      return false;
+    if (this.testhashu32Fnv1a !== other.testhashu32Fnv1a)
+      return false;
+    if (this.testhashs64Fnv1a !== other.testhashs64Fnv1a)
+      return false;
+    if (this.testhashu64Fnv1a !== other.testhashu64Fnv1a)
+      return false;
+    if (this.testarrayofbools.length !== other.testarrayofbools.length)
+      return false;
+    for (let i = 0; i < this.testarrayofbools.length; i++) {
+      if (this.testarrayofbools[i] !== other.testarrayofbools[i])
+        return false;
+    }
+    if (!Object.is(this.testf, other.testf))
+      return false;
+    if (!Object.is(this.testf2, other.testf2))
+      return false;
+    if (!Object.is(this.testf3, other.testf3))
+      return false;
+    if (this.testarrayofstring2.length !== other.testarrayofstring2.length)
+      return false;
+    for (let i = 0; i < this.testarrayofstring2.length; i++) {
+      if (this.testarrayofstring2[i] !== other.testarrayofstring2[i])
+        return false;
+    }
+    if (this.testarrayofsortedstruct.length !== other.testarrayofsortedstruct.length)
+      return false;
+    for (let i = 0; i < this.testarrayofsortedstruct.length; i++) {
+      const a = this.testarrayofsortedstruct[i];
+      const b = other.testarrayofsortedstruct[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.flex.length !== other.flex.length)
+      return false;
+    for (let i = 0; i < this.flex.length; i++) {
+      if (this.flex[i] !== other.flex[i])
+        return false;
+    }
+    if (this.test5.length !== other.test5.length)
+      return false;
+    for (let i = 0; i < this.test5.length; i++) {
+      const a = this.test5[i];
+      const b = other.test5[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.vectorOfLongs.length !== other.vectorOfLongs.length)
+      return false;
+    for (let i = 0; i < this.vectorOfLongs.length; i++) {
+      if (this.vectorOfLongs[i] !== other.vectorOfLongs[i])
+        return false;
+    }
+    if (this.vectorOfDoubles.length !== other.vectorOfDoubles.length)
+      return false;
+    for (let i = 0; i < this.vectorOfDoubles.length; i++) {
+      if (this.vectorOfDoubles[i] !== other.vectorOfDoubles[i])
+        return false;
+    }
+    if (this.parentNamespaceTest !== null && other.parentNamespaceTest !== null) {
+      if (!this.parentNamespaceTest.equals(other.parentNamespaceTest))
+        return false;
+    } else if (this.parentNamespaceTest !== other.parentNamespaceTest)
+      return false;
+    if (this.vectorOfReferrables.length !== other.vectorOfReferrables.length)
+      return false;
+    for (let i = 0; i < this.vectorOfReferrables.length; i++) {
+      const a = this.vectorOfReferrables[i];
+      const b = other.vectorOfReferrables[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.singleWeakReference !== other.singleWeakReference)
+      return false;
+    if (this.vectorOfWeakReferences.length !== other.vectorOfWeakReferences.length)
+      return false;
+    for (let i = 0; i < this.vectorOfWeakReferences.length; i++) {
+      if (this.vectorOfWeakReferences[i] !== other.vectorOfWeakReferences[i])
+        return false;
+    }
+    if (this.vectorOfStrongReferrables.length !== other.vectorOfStrongReferrables.length)
+      return false;
+    for (let i = 0; i < this.vectorOfStrongReferrables.length; i++) {
+      const a = this.vectorOfStrongReferrables[i];
+      const b = other.vectorOfStrongReferrables[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.coOwningReference !== other.coOwningReference)
+      return false;
+    if (this.vectorOfCoOwningReferences.length !== other.vectorOfCoOwningReferences.length)
+      return false;
+    for (let i = 0; i < this.vectorOfCoOwningReferences.length; i++) {
+      if (this.vectorOfCoOwningReferences[i] !== other.vectorOfCoOwningReferences[i])
+        return false;
+    }
+    if (this.nonOwningReference !== other.nonOwningReference)
+      return false;
+    if (this.vectorOfNonOwningReferences.length !== other.vectorOfNonOwningReferences.length)
+      return false;
+    for (let i = 0; i < this.vectorOfNonOwningReferences.length; i++) {
+      if (this.vectorOfNonOwningReferences[i] !== other.vectorOfNonOwningReferences[i])
+        return false;
+    }
+    if (this.anyUniqueType !== other.anyUniqueType)
+      return false;
+    if (this.anyUnique !== null && other.anyUnique !== null) {
+      if (typeof this.anyUnique.equals === "function") {
+        if (!this.anyUnique.equals(other.anyUnique))
+          return false;
+      } else if (this.anyUnique !== other.anyUnique)
+        return false;
+    } else if (this.anyUnique !== other.anyUnique)
+      return false;
+    if (this.anyAmbiguousType !== other.anyAmbiguousType)
+      return false;
+    if (this.anyAmbiguous !== null && other.anyAmbiguous !== null) {
+      if (typeof this.anyAmbiguous.equals === "function") {
+        if (!this.anyAmbiguous.equals(other.anyAmbiguous))
+          return false;
+      } else if (this.anyAmbiguous !== other.anyAmbiguous)
+        return false;
+    } else if (this.anyAmbiguous !== other.anyAmbiguous)
+      return false;
+    if (this.vectorOfEnums.length !== other.vectorOfEnums.length)
+      return false;
+    for (let i = 0; i < this.vectorOfEnums.length; i++) {
+      if (this.vectorOfEnums[i] !== other.vectorOfEnums[i])
+        return false;
+    }
+    if (this.signedEnum !== other.signedEnum)
+      return false;
+    if (this.testrequirednestedflatbuffer.length !== other.testrequirednestedflatbuffer.length)
+      return false;
+    for (let i = 0; i < this.testrequirednestedflatbuffer.length; i++) {
+      if (this.testrequirednestedflatbuffer[i] !== other.testrequirednestedflatbuffer[i])
+        return false;
+    }
+    if (this.scalarKeySortedTables.length !== other.scalarKeySortedTables.length)
+      return false;
+    for (let i = 0; i < this.scalarKeySortedTables.length; i++) {
+      const a = this.scalarKeySortedTables[i];
+      const b = other.scalarKeySortedTables[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.nativeInline !== null && other.nativeInline !== null) {
+      if (!this.nativeInline.equals(other.nativeInline))
+        return false;
+    } else if (this.nativeInline !== other.nativeInline)
+      return false;
+    if (this.longEnumNonEnumDefault !== other.longEnumNonEnumDefault)
+      return false;
+    if (this.longEnumNormalDefault !== other.longEnumNormalDefault)
+      return false;
+    if (!Object.is(this.nanDefault, other.nanDefault))
+      return false;
+    if (!Object.is(this.infDefault, other.infDefault))
+      return false;
+    if (!Object.is(this.positiveInfDefault, other.positiveInfDefault))
+      return false;
+    if (!Object.is(this.infinityDefault, other.infinityDefault))
+      return false;
+    if (!Object.is(this.positiveInfinityDefault, other.positiveInfinityDefault))
+      return false;
+    if (!Object.is(this.negativeInfDefault, other.negativeInfDefault))
+      return false;
+    if (!Object.is(this.negativeInfinityDefault, other.negativeInfinityDefault))
+      return false;
+    if (!Object.is(this.doubleInfDefault, other.doubleInfDefault))
+      return false;
+    return true;
+  }
 };
 
 // my-game/example/any.js
@@ -2118,9 +2854,10 @@ var LongEnum;
 })(LongEnum || (LongEnum = {}));
 
 // my-game/example/struct-of-structs.js
+var flatbuffers12 = __toESM(require("flatbuffers"), 1);
 var StructOfStructs = class {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers12.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -2129,13 +2866,13 @@ var StructOfStructs = class {
     return this;
   }
   a(obj) {
-    return (obj || new Ability()).__init(this.bb_pos, this.bb);
+    return (obj ?? new Ability()).__init(this.bb_pos, this.bb);
   }
   b(obj) {
-    return (obj || new Test()).__init(this.bb_pos + 8, this.bb);
+    return (obj ?? new Test()).__init(this.bb_pos + 8, this.bb);
   }
   c(obj) {
-    return (obj || new Ability()).__init(this.bb_pos + 12, this.bb);
+    return (obj ?? new Ability()).__init(this.bb_pos + 12, this.bb);
   }
   static getFullyQualifiedName() {
     return "MyGame.Example.StructOfStructs";
@@ -2166,7 +2903,7 @@ var StructOfStructs = class {
     _o.c = this.c() !== null ? this.c().unpack() : null;
   }
 };
-var StructOfStructsT = class {
+var StructOfStructsT = class _StructOfStructsT {
   constructor(a = null, b = null, c = null) {
     this.a = a;
     this.b = b;
@@ -2175,12 +2912,38 @@ var StructOfStructsT = class {
   pack(builder) {
     return StructOfStructs.createStructOfStructs(builder, this.a?.id ?? 0, this.a?.distance ?? 0, this.b?.a ?? 0, this.b?.b ?? 0, this.c?.id ?? 0, this.c?.distance ?? 0);
   }
+  clone() {
+    const obj = new _StructOfStructsT();
+    obj.a = this.a !== null ? this.a.clone() : null;
+    obj.b = this.b !== null ? this.b.clone() : null;
+    obj.c = this.c !== null ? this.c.clone() : null;
+    return obj;
+  }
+  equals(other) {
+    if (this.a !== null && other.a !== null) {
+      if (!this.a.equals(other.a))
+        return false;
+    } else if (this.a !== other.a)
+      return false;
+    if (this.b !== null && other.b !== null) {
+      if (!this.b.equals(other.b))
+        return false;
+    } else if (this.b !== other.b)
+      return false;
+    if (this.c !== null && other.c !== null) {
+      if (!this.c.equals(other.c))
+        return false;
+    } else if (this.c !== other.c)
+      return false;
+    return true;
+  }
 };
 
 // my-game/example/struct-of-structs-of-structs.js
+var flatbuffers13 = __toESM(require("flatbuffers"), 1);
 var StructOfStructsOfStructs = class {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers13.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -2189,7 +2952,7 @@ var StructOfStructsOfStructs = class {
     return this;
   }
   a(obj) {
-    return (obj || new StructOfStructs()).__init(this.bb_pos, this.bb);
+    return (obj ?? new StructOfStructs()).__init(this.bb_pos, this.bb);
   }
   static getFullyQualifiedName() {
     return "MyGame.Example.StructOfStructsOfStructs";
@@ -2219,20 +2982,33 @@ var StructOfStructsOfStructs = class {
     _o.a = this.a() !== null ? this.a().unpack() : null;
   }
 };
-var StructOfStructsOfStructsT = class {
+var StructOfStructsOfStructsT = class _StructOfStructsOfStructsT {
   constructor(a = null) {
     this.a = a;
   }
   pack(builder) {
     return StructOfStructsOfStructs.createStructOfStructsOfStructs(builder, this.a?.a?.id ?? 0, this.a?.a?.distance ?? 0, this.a?.b?.a ?? 0, this.a?.b?.b ?? 0, this.a?.c?.id ?? 0, this.a?.c?.distance ?? 0);
   }
+  clone() {
+    const obj = new _StructOfStructsOfStructsT();
+    obj.a = this.a !== null ? this.a.clone() : null;
+    return obj;
+  }
+  equals(other) {
+    if (this.a !== null && other.a !== null) {
+      if (!this.a.equals(other.a))
+        return false;
+    } else if (this.a !== other.a)
+      return false;
+    return true;
+  }
 };
 
 // my-game/example/type-aliases.js
-var flatbuffers9 = __toESM(require("flatbuffers"), 1);
+var flatbuffers14 = __toESM(require("flatbuffers"), 1);
 var TypeAliases = class _TypeAliases {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers14.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -2241,11 +3017,11 @@ var TypeAliases = class _TypeAliases {
     return this;
   }
   static getRootAsTypeAliases(bb, obj) {
-    return (obj || new _TypeAliases()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _TypeAliases()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsTypeAliases(bb, obj) {
-    bb.setPosition(bb.position() + flatbuffers9.SIZE_PREFIX_LENGTH);
-    return (obj || new _TypeAliases()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    bb.setPosition(bb.position() + flatbuffers14.SIZE_PREFIX_LENGTH);
+    return (obj ?? new _TypeAliases()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   i8() {
     const offset = this.bb.__offset(this.bb_pos, 4);
@@ -2321,7 +3097,7 @@ var TypeAliases = class _TypeAliases {
   }
   i64() {
     const offset = this.bb.__offset(this.bb_pos, 16);
-    return offset ? this.bb.readInt64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readInt64(this.bb_pos + offset) : 0n;
   }
   mutate_i64(value) {
     const offset = this.bb.__offset(this.bb_pos, 16);
@@ -2333,7 +3109,7 @@ var TypeAliases = class _TypeAliases {
   }
   u64() {
     const offset = this.bb.__offset(this.bb_pos, 18);
-    return offset ? this.bb.readUint64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
   mutate_u64(value) {
     const offset = this.bb.__offset(this.bb_pos, 18);
@@ -2416,10 +3192,10 @@ var TypeAliases = class _TypeAliases {
     builder.addFieldInt32(5, u32, 0);
   }
   static addI64(builder, i64) {
-    builder.addFieldInt64(6, i64, BigInt("0"));
+    builder.addFieldInt64(6, i64, 0n);
   }
   static addU64(builder, u64) {
-    builder.addFieldInt64(7, u64, BigInt("0"));
+    builder.addFieldInt64(7, u64, 0n);
   }
   static addF32(builder, f32) {
     builder.addFieldFloat32(8, f32, 0);
@@ -2477,7 +3253,7 @@ var TypeAliases = class _TypeAliases {
     return this.bb.bytes();
   }
   static deserialize(buffer) {
-    return _TypeAliases.getRootAsTypeAliases(new flatbuffers9.ByteBuffer(buffer));
+    return _TypeAliases.getRootAsTypeAliases(new flatbuffers14.ByteBuffer(buffer));
   }
   unpack() {
     return new TypeAliasesT(this.i8(), this.u8(), this.i16(), this.u16(), this.i32(), this.u32(), this.i64(), this.u64(), this.f32(), this.f64(), this.bb.createScalarList(this.v8.bind(this), this.v8Length()), this.bb.createScalarList(this.vf64.bind(this), this.vf64Length()));
@@ -2496,9 +3272,50 @@ var TypeAliases = class _TypeAliases {
     _o.v8 = this.bb.createScalarList(this.v8.bind(this), this.v8Length());
     _o.vf64 = this.bb.createScalarList(this.vf64.bind(this), this.vf64Length());
   }
+  unpackFields(...fields) {
+    const t = new TypeAliasesT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("i8")) {
+      t.i8 = this.i8();
+    }
+    if (fieldSet.has("u8")) {
+      t.u8 = this.u8();
+    }
+    if (fieldSet.has("i16")) {
+      t.i16 = this.i16();
+    }
+    if (fieldSet.has("u16")) {
+      t.u16 = this.u16();
+    }
+    if (fieldSet.has("i32")) {
+      t.i32 = this.i32();
+    }
+    if (fieldSet.has("u32")) {
+      t.u32 = this.u32();
+    }
+    if (fieldSet.has("i64")) {
+      t.i64 = this.i64();
+    }
+    if (fieldSet.has("u64")) {
+      t.u64 = this.u64();
+    }
+    if (fieldSet.has("f32")) {
+      t.f32 = this.f32();
+    }
+    if (fieldSet.has("f64")) {
+      t.f64 = this.f64();
+    }
+    if (fieldSet.has("v8")) {
+      t.v8 = this.bb.createScalarList(this.v8.bind(this), this.v8Length());
+    }
+    if (fieldSet.has("vf64")) {
+      t.vf64 = this.bb.createScalarList(this.vf64.bind(this), this.vf64Length());
+    }
+    return t;
+  }
 };
-var TypeAliasesT = class {
-  constructor(i8 = 0, u8 = 0, i16 = 0, u16 = 0, i32 = 0, u32 = 0, i64 = BigInt("0"), u64 = BigInt("0"), f32 = 0, f64 = 0, v8 = [], vf64 = []) {
+var TypeAliasesT = class _TypeAliasesT {
+  constructor(i8 = 0, u8 = 0, i16 = 0, u16 = 0, i32 = 0, u32 = 0, i64 = 0n, u64 = 0n, f32 = 0, f64 = 0, v8 = [], vf64 = []) {
     this.i8 = i8;
     this.u8 = u8;
     this.i16 = i16;
@@ -2516,6 +3333,57 @@ var TypeAliasesT = class {
     const v8 = TypeAliases.createV8Vector(builder, this.v8);
     const vf64 = TypeAliases.createVf64Vector(builder, this.vf64);
     return TypeAliases.createTypeAliases(builder, this.i8, this.u8, this.i16, this.u16, this.i32, this.u32, this.i64, this.u64, this.f32, this.f64, v8, vf64);
+  }
+  clone() {
+    const obj = new _TypeAliasesT();
+    obj.i8 = this.i8;
+    obj.u8 = this.u8;
+    obj.i16 = this.i16;
+    obj.u16 = this.u16;
+    obj.i32 = this.i32;
+    obj.u32 = this.u32;
+    obj.i64 = this.i64;
+    obj.u64 = this.u64;
+    obj.f32 = this.f32;
+    obj.f64 = this.f64;
+    obj.v8 = [...this.v8];
+    obj.vf64 = [...this.vf64];
+    return obj;
+  }
+  equals(other) {
+    if (this.i8 !== other.i8)
+      return false;
+    if (this.u8 !== other.u8)
+      return false;
+    if (this.i16 !== other.i16)
+      return false;
+    if (this.u16 !== other.u16)
+      return false;
+    if (this.i32 !== other.i32)
+      return false;
+    if (this.u32 !== other.u32)
+      return false;
+    if (this.i64 !== other.i64)
+      return false;
+    if (this.u64 !== other.u64)
+      return false;
+    if (!Object.is(this.f32, other.f32))
+      return false;
+    if (!Object.is(this.f64, other.f64))
+      return false;
+    if (this.v8.length !== other.v8.length)
+      return false;
+    for (let i = 0; i < this.v8.length; i++) {
+      if (this.v8[i] !== other.v8[i])
+        return false;
+    }
+    if (this.vf64.length !== other.vf64.length)
+      return false;
+    for (let i = 0; i < this.vf64.length; i++) {
+      if (this.vf64[i] !== other.vf64[i])
+        return false;
+    }
+    return true;
   }
 };
 
@@ -2543,9 +3411,10 @@ var FromInclude;
 })(FromInclude || (FromInclude = {}));
 
 // my-game/other-name-space/unused.js
+var flatbuffers15 = __toESM(require("flatbuffers"), 1);
 var Unused = class {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers15.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -2578,11 +3447,21 @@ var Unused = class {
     _o.a = this.a();
   }
 };
-var UnusedT = class {
+var UnusedT = class _UnusedT {
   constructor(a = 0) {
     this.a = a;
   }
   pack(builder) {
     return Unused.createUnused(builder, this.a);
+  }
+  clone() {
+    const obj = new _UnusedT();
+    obj.a = this.a;
+    return obj;
+  }
+  equals(other) {
+    if (this.a !== other.a)
+      return false;
+    return true;
   }
 };

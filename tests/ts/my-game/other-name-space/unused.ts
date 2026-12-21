@@ -5,24 +5,24 @@
 import * as flatbuffers from "flatbuffers";
 
 export class Unused implements flatbuffers.IUnpackableObject<UnusedT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Unused {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   a(): number {
-    return this.bb!.readInt32(this.bb_pos);
+    return this.bb.readInt32(this.bb_pos);
   }
 
   mutate_a(value: number): boolean {
-    this.bb!.writeInt32(this.bb_pos + 0, value);
+    this.bb.writeInt32(this.bb_pos + 0, value);
     return true;
   }
 
-  static getFullyQualifiedName(): string {
+  static getFullyQualifiedName(): "MyGame.OtherNameSpace.Unused" {
     return "MyGame.OtherNameSpace.Unused";
   }
 
@@ -53,5 +53,16 @@ export class UnusedT implements flatbuffers.IGeneratedObject {
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
     return Unused.createUnused(builder, this.a);
+  }
+
+  clone(): UnusedT {
+    const obj = new UnusedT();
+    obj.a = this.a;
+    return obj;
+  }
+
+  equals(other: UnusedT): boolean {
+    if (this.a !== other.a) return false;
+    return true;
   }
 }

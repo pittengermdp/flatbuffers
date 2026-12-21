@@ -1,27 +1,27 @@
 import * as flatbuffers from "flatbuffers";
-import { Ability, AbilityT } from "../../my-game/example/ability.js";
-import { AnyAmbiguousAliases } from "../../my-game/example/any-ambiguous-aliases.js";
-import { AnyUniqueAliases } from "../../my-game/example/any-unique-aliases.js";
-import { Any } from "../../my-game/example/any.js";
-import { Color } from "../../my-game/example/color.js";
-import { Race } from "../../my-game/example/race.js";
-import { Referrable, ReferrableT } from "../../my-game/example/referrable.js";
-import { Stat, StatT } from "../../my-game/example/stat.js";
-import { TestSimpleTableWithEnumT } from "../../my-game/example/test-simple-table-with-enum.js";
-import { Test, TestT } from "../../my-game/example/test.js";
-import { Vec3, Vec3T } from "../../my-game/example/vec3.js";
-import { MonsterT as MyGame_Example2_MonsterT } from "../../my-game/example2/monster.js";
+import { MonsterT as MyGame_Example2_MonsterT } from "../example2/monster.js";
+import { Ability, AbilityT } from "./ability.js";
+import { Any } from "./any.js";
+import { AnyAmbiguousAliases } from "./any-ambiguous-aliases.js";
+import { AnyUniqueAliases } from "./any-unique-aliases.js";
+import { Color } from "./color.js";
+import { Race } from "./race.js";
+import { Referrable, ReferrableT } from "./referrable.js";
+import { Stat, StatT } from "./stat.js";
+import { Test, TestT } from "./test.js";
+import { TestSimpleTableWithEnumT } from "./test-simple-table-with-enum.js";
+import { Vec3, Vec3T } from "./vec3.js";
 import {
   InParentNamespace,
   InParentNamespaceT,
-} from "../../my-game/in-parent-namespace.js";
+} from "../in-parent-namespace.js";
 /**
  * an example documentation comment: "monster object"
  */
 export declare class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Monster;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsMonster(bb: flatbuffers.ByteBuffer, obj?: Monster): Monster;
   static getSizePrefixedRootAsMonster(
     bb: flatbuffers.ByteBuffer,
@@ -33,8 +33,8 @@ export declare class Monster implements flatbuffers.IUnpackableObject<MonsterT> 
   mutate_mana(value: number): boolean;
   hp(): number;
   mutate_hp(value: number): boolean;
-  name(): string | null;
-  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+  name(): string;
+  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
   inventory(index: number): number | null;
   inventoryLength(): number;
   inventoryArray(): Uint8Array | null;
@@ -158,7 +158,7 @@ export declare class Monster implements flatbuffers.IUnpackableObject<MonsterT> 
   mutate_negative_infinity_default(value: number): boolean;
   doubleInfDefault(): number;
   mutate_double_inf_default(value: number): boolean;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "MyGame.Example.Monster";
   static startMonster(builder: flatbuffers.Builder): void;
   static addPos(
     builder: flatbuffers.Builder,
@@ -530,6 +530,7 @@ export declare class Monster implements flatbuffers.IUnpackableObject<MonsterT> 
   static deserialize(buffer: Uint8Array): Monster;
   unpack(): MonsterT;
   unpackTo(_o: MonsterT): void;
+  unpackFields(...fields: string[]): MonsterT;
 }
 export declare class MonsterT implements flatbuffers.IGeneratedObject {
   pos: Vec3T | null;
@@ -660,4 +661,14 @@ export declare class MonsterT implements flatbuffers.IGeneratedObject {
     doubleInfDefault?: number,
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): MonsterT;
+  equals(other: MonsterT): boolean;
 }
+export declare function verifyMonster(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;
+export declare function verifyRootAsMonster(
+  buf: DataView,
+  opts?: flatbuffers.VerifierOptions,
+): void;

@@ -1,17 +1,17 @@
 import * as flatbuffers from "flatbuffers";
-import { KeyValue, KeyValueT } from "../reflection/key-value.js";
-import { Type, TypeT } from "../reflection/type.js";
+import { KeyValue, KeyValueT } from "./key-value.js";
+import { Type, TypeT } from "./type.js";
 export declare class EnumVal implements flatbuffers.IUnpackableObject<EnumValT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): EnumVal;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsEnumVal(bb: flatbuffers.ByteBuffer, obj?: EnumVal): EnumVal;
   static getSizePrefixedRootAsEnumVal(
     bb: flatbuffers.ByteBuffer,
     obj?: EnumVal,
   ): EnumVal;
-  name(): string | null;
-  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+  name(): string;
+  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
   value(): bigint;
   mutate_value(value: bigint): boolean;
   unionType(obj?: Type): Type | null;
@@ -23,7 +23,7 @@ export declare class EnumVal implements flatbuffers.IUnpackableObject<EnumValT> 
   documentationLength(): number;
   attributes(index: number, obj?: KeyValue): KeyValue | null;
   attributesLength(): number;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "reflection.EnumVal";
   static startEnumVal(builder: flatbuffers.Builder): void;
   static addName(
     builder: flatbuffers.Builder,
@@ -61,6 +61,7 @@ export declare class EnumVal implements flatbuffers.IUnpackableObject<EnumValT> 
   static endEnumVal(builder: flatbuffers.Builder): flatbuffers.Offset;
   unpack(): EnumValT;
   unpackTo(_o: EnumValT): void;
+  unpackFields(...fields: string[]): EnumValT;
 }
 export declare class EnumValT implements flatbuffers.IGeneratedObject {
   name: string | Uint8Array | null;
@@ -76,4 +77,10 @@ export declare class EnumValT implements flatbuffers.IGeneratedObject {
     attributes?: KeyValueT[],
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): EnumValT;
+  equals(other: EnumValT): boolean;
 }
+export declare function verifyEnumVal(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;

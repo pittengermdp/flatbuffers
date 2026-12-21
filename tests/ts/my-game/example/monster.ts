@@ -42,16 +42,16 @@ import {
  * an example documentation comment: "monster object"
  */
 export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Monster {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   static getRootAsMonster(bb: flatbuffers.ByteBuffer, obj?: Monster): Monster {
-    return (obj || new Monster()).__init(
+    return (obj ?? new Monster()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -62,7 +62,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
     obj?: Monster,
   ): Monster {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new Monster()).__init(
+    return (obj ?? new Monster()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -73,113 +73,113 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
   }
 
   pos(obj?: Vec3): Vec3 | null {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
+    const offset = this.bb.__offset(this.bb_pos, 4);
     return offset
-      ? (obj || new Vec3()).__init(this.bb_pos + offset, this.bb!)
+      ? (obj ?? new Vec3()).__init(this.bb_pos + offset, this.bb)
       : null;
   }
 
   mana(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
-    return offset ? this.bb!.readInt16(this.bb_pos + offset) : 150;
+    const offset = this.bb.__offset(this.bb_pos, 6);
+    return offset ? this.bb.readInt16(this.bb_pos + offset) : 150;
   }
 
   mutate_mana(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
+    const offset = this.bb.__offset(this.bb_pos, 6);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt16(this.bb_pos + offset, value);
+    this.bb.writeInt16(this.bb_pos + offset, value);
     return true;
   }
 
   hp(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
-    return offset ? this.bb!.readInt16(this.bb_pos + offset) : 100;
+    const offset = this.bb.__offset(this.bb_pos, 8);
+    return offset ? this.bb.readInt16(this.bb_pos + offset) : 100;
   }
 
   mutate_hp(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
+    const offset = this.bb.__offset(this.bb_pos, 8);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt16(this.bb_pos + offset, value);
+    this.bb.writeInt16(this.bb_pos + offset, value);
     return true;
   }
 
   name(): string;
   name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
   name(optionalEncoding?: any): string | Uint8Array {
-    const offset = this.bb!.__offset(this.bb_pos, 10);
-    return this.bb!.__string(this.bb_pos + offset, optionalEncoding);
+    const offset = this.bb.__offset(this.bb_pos, 10);
+    return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
 
   inventory(index: number): number | null {
-    const offset = this.bb!.__offset(this.bb_pos, 14);
+    const offset = this.bb.__offset(this.bb_pos, 14);
     return offset
-      ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index)
+      ? this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index)
       : 0;
   }
 
   inventoryLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 14);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 14);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   inventoryArray(): Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 14);
+    const offset = this.bb.__offset(this.bb_pos, 14);
     return offset
       ? new Uint8Array(
-          this.bb!.bytes().buffer,
-          this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset),
-          this.bb!.__vector_len(this.bb_pos + offset),
+          this.bb.bytes().buffer,
+          this.bb.bytes().byteOffset + this.bb.__vector(this.bb_pos + offset),
+          this.bb.__vector_len(this.bb_pos + offset),
         )
       : null;
   }
 
   color(): Color {
-    const offset = this.bb!.__offset(this.bb_pos, 16);
-    return offset ? this.bb!.readUint8(this.bb_pos + offset) : Color.Blue;
+    const offset = this.bb.__offset(this.bb_pos, 16);
+    return offset ? this.bb.readUint8(this.bb_pos + offset) : Color.Blue;
   }
 
   mutate_color(value: Color): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 16);
+    const offset = this.bb.__offset(this.bb_pos, 16);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeUint8(this.bb_pos + offset, value);
+    this.bb.writeUint8(this.bb_pos + offset, value);
     return true;
   }
 
   testType(): Any {
-    const offset = this.bb!.__offset(this.bb_pos, 18);
-    return offset ? this.bb!.readUint8(this.bb_pos + offset) : Any.NONE;
+    const offset = this.bb.__offset(this.bb_pos, 18);
+    return offset ? this.bb.readUint8(this.bb_pos + offset) : Any.NONE;
   }
 
   test<T extends flatbuffers.Table>(obj: any): any | null {
-    const offset = this.bb!.__offset(this.bb_pos, 20);
-    return offset ? this.bb!.__union(obj, this.bb_pos + offset) : null;
+    const offset = this.bb.__offset(this.bb_pos, 20);
+    return offset ? this.bb.__union(obj, this.bb_pos + offset) : null;
   }
 
   test4(index: number, obj?: Test): Test | null {
-    const offset = this.bb!.__offset(this.bb_pos, 22);
+    const offset = this.bb.__offset(this.bb_pos, 22);
     return offset
-      ? (obj || new Test()).__init(
-          this.bb!.__vector(this.bb_pos + offset) + index * 4,
-          this.bb!,
+      ? (obj ?? new Test()).__init(
+          this.bb.__vector(this.bb_pos + offset) + index * 4,
+          this.bb,
         )
       : null;
   }
 
   test4Length(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 22);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 22);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   testarrayofstring(index: number): string;
@@ -191,18 +191,18 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
     index: number,
     optionalEncoding?: any,
   ): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 24);
+    const offset = this.bb.__offset(this.bb_pos, 24);
     return offset
-      ? this.bb!.__string(
-          this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? this.bb.__string(
+          this.bb.__vector(this.bb_pos + offset) + index * 4,
           optionalEncoding,
         )
       : null;
   }
 
   testarrayofstringLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 24);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 24);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   /**
@@ -210,277 +210,277 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
    * multiline too
    */
   testarrayoftables(index: number, obj?: Monster): Monster | null {
-    const offset = this.bb!.__offset(this.bb_pos, 26);
+    const offset = this.bb.__offset(this.bb_pos, 26);
     return offset
-      ? (obj || new Monster()).__init(
-          this.bb!.__indirect(
-            this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? (obj ?? new Monster()).__init(
+          this.bb.__indirect(
+            this.bb.__vector(this.bb_pos + offset) + index * 4,
           ),
-          this.bb!,
+          this.bb,
         )
       : null;
   }
 
   testarrayoftablesLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 26);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 26);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   enemy(obj?: Monster): Monster | null {
-    const offset = this.bb!.__offset(this.bb_pos, 28);
+    const offset = this.bb.__offset(this.bb_pos, 28);
     return offset
-      ? (obj || new Monster()).__init(
-          this.bb!.__indirect(this.bb_pos + offset),
-          this.bb!,
+      ? (obj ?? new Monster()).__init(
+          this.bb.__indirect(this.bb_pos + offset),
+          this.bb,
         )
       : null;
   }
 
   testnestedflatbuffer(index: number): number | null {
-    const offset = this.bb!.__offset(this.bb_pos, 30);
+    const offset = this.bb.__offset(this.bb_pos, 30);
     return offset
-      ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index)
+      ? this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index)
       : 0;
   }
 
   testnestedflatbufferLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 30);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 30);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   testnestedflatbufferArray(): Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 30);
+    const offset = this.bb.__offset(this.bb_pos, 30);
     return offset
       ? new Uint8Array(
-          this.bb!.bytes().buffer,
-          this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset),
-          this.bb!.__vector_len(this.bb_pos + offset),
+          this.bb.bytes().buffer,
+          this.bb.bytes().byteOffset + this.bb.__vector(this.bb_pos + offset),
+          this.bb.__vector_len(this.bb_pos + offset),
         )
       : null;
   }
 
   testempty(obj?: Stat): Stat | null {
-    const offset = this.bb!.__offset(this.bb_pos, 32);
+    const offset = this.bb.__offset(this.bb_pos, 32);
     return offset
-      ? (obj || new Stat()).__init(
-          this.bb!.__indirect(this.bb_pos + offset),
-          this.bb!,
+      ? (obj ?? new Stat()).__init(
+          this.bb.__indirect(this.bb_pos + offset),
+          this.bb,
         )
       : null;
   }
 
   testbool(): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 34);
-    return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+    const offset = this.bb.__offset(this.bb_pos, 34);
+    return offset ? !!this.bb.readInt8(this.bb_pos + offset) : false;
   }
 
   mutate_testbool(value: boolean): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 34);
+    const offset = this.bb.__offset(this.bb_pos, 34);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt8(this.bb_pos + offset, +value);
+    this.bb.writeInt8(this.bb_pos + offset, +value);
     return true;
   }
 
   testhashs32Fnv1(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 36);
-    return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 36);
+    return offset ? this.bb.readInt32(this.bb_pos + offset) : 0;
   }
 
   mutate_testhashs32_fnv1(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 36);
+    const offset = this.bb.__offset(this.bb_pos, 36);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt32(this.bb_pos + offset, value);
+    this.bb.writeInt32(this.bb_pos + offset, value);
     return true;
   }
 
   testhashu32Fnv1(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 38);
-    return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 38);
+    return offset ? this.bb.readUint32(this.bb_pos + offset) : 0;
   }
 
   mutate_testhashu32_fnv1(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 38);
+    const offset = this.bb.__offset(this.bb_pos, 38);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeUint32(this.bb_pos + offset, value);
+    this.bb.writeUint32(this.bb_pos + offset, value);
     return true;
   }
 
   testhashs64Fnv1(): bigint {
-    const offset = this.bb!.__offset(this.bb_pos, 40);
-    return offset ? this.bb!.readInt64(this.bb_pos + offset) : 0n;
+    const offset = this.bb.__offset(this.bb_pos, 40);
+    return offset ? this.bb.readInt64(this.bb_pos + offset) : 0n;
   }
 
   mutate_testhashs64_fnv1(value: bigint): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 40);
+    const offset = this.bb.__offset(this.bb_pos, 40);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt64(this.bb_pos + offset, value);
+    this.bb.writeInt64(this.bb_pos + offset, value);
     return true;
   }
 
   testhashu64Fnv1(): bigint {
-    const offset = this.bb!.__offset(this.bb_pos, 42);
-    return offset ? this.bb!.readUint64(this.bb_pos + offset) : 0n;
+    const offset = this.bb.__offset(this.bb_pos, 42);
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
 
   mutate_testhashu64_fnv1(value: bigint): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 42);
+    const offset = this.bb.__offset(this.bb_pos, 42);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeUint64(this.bb_pos + offset, value);
+    this.bb.writeUint64(this.bb_pos + offset, value);
     return true;
   }
 
   testhashs32Fnv1a(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 44);
-    return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 44);
+    return offset ? this.bb.readInt32(this.bb_pos + offset) : 0;
   }
 
   mutate_testhashs32_fnv1a(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 44);
+    const offset = this.bb.__offset(this.bb_pos, 44);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt32(this.bb_pos + offset, value);
+    this.bb.writeInt32(this.bb_pos + offset, value);
     return true;
   }
 
   testhashu32Fnv1a(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 46);
-    return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 46);
+    return offset ? this.bb.readUint32(this.bb_pos + offset) : 0;
   }
 
   mutate_testhashu32_fnv1a(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 46);
+    const offset = this.bb.__offset(this.bb_pos, 46);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeUint32(this.bb_pos + offset, value);
+    this.bb.writeUint32(this.bb_pos + offset, value);
     return true;
   }
 
   testhashs64Fnv1a(): bigint {
-    const offset = this.bb!.__offset(this.bb_pos, 48);
-    return offset ? this.bb!.readInt64(this.bb_pos + offset) : 0n;
+    const offset = this.bb.__offset(this.bb_pos, 48);
+    return offset ? this.bb.readInt64(this.bb_pos + offset) : 0n;
   }
 
   mutate_testhashs64_fnv1a(value: bigint): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 48);
+    const offset = this.bb.__offset(this.bb_pos, 48);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt64(this.bb_pos + offset, value);
+    this.bb.writeInt64(this.bb_pos + offset, value);
     return true;
   }
 
   testhashu64Fnv1a(): bigint {
-    const offset = this.bb!.__offset(this.bb_pos, 50);
-    return offset ? this.bb!.readUint64(this.bb_pos + offset) : 0n;
+    const offset = this.bb.__offset(this.bb_pos, 50);
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
 
   mutate_testhashu64_fnv1a(value: bigint): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 50);
+    const offset = this.bb.__offset(this.bb_pos, 50);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeUint64(this.bb_pos + offset, value);
+    this.bb.writeUint64(this.bb_pos + offset, value);
     return true;
   }
 
   testarrayofbools(index: number): boolean | null {
-    const offset = this.bb!.__offset(this.bb_pos, 52);
+    const offset = this.bb.__offset(this.bb_pos, 52);
     return offset
-      ? !!this.bb!.readInt8(this.bb!.__vector(this.bb_pos + offset) + index)
+      ? !!this.bb.readInt8(this.bb.__vector(this.bb_pos + offset) + index)
       : false;
   }
 
   testarrayofboolsLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 52);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 52);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   testarrayofboolsArray(): Int8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 52);
+    const offset = this.bb.__offset(this.bb_pos, 52);
     return offset
       ? new Int8Array(
-          this.bb!.bytes().buffer,
-          this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset),
-          this.bb!.__vector_len(this.bb_pos + offset),
+          this.bb.bytes().buffer,
+          this.bb.bytes().byteOffset + this.bb.__vector(this.bb_pos + offset),
+          this.bb.__vector_len(this.bb_pos + offset),
         )
       : null;
   }
 
   testf(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 54);
-    return offset ? this.bb!.readFloat32(this.bb_pos + offset) : 3.14159;
+    const offset = this.bb.__offset(this.bb_pos, 54);
+    return offset ? this.bb.readFloat32(this.bb_pos + offset) : 3.14159;
   }
 
   mutate_testf(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 54);
+    const offset = this.bb.__offset(this.bb_pos, 54);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeFloat32(this.bb_pos + offset, value);
+    this.bb.writeFloat32(this.bb_pos + offset, value);
     return true;
   }
 
   testf2(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 56);
-    return offset ? this.bb!.readFloat32(this.bb_pos + offset) : 3.0;
+    const offset = this.bb.__offset(this.bb_pos, 56);
+    return offset ? this.bb.readFloat32(this.bb_pos + offset) : 3.0;
   }
 
   mutate_testf2(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 56);
+    const offset = this.bb.__offset(this.bb_pos, 56);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeFloat32(this.bb_pos + offset, value);
+    this.bb.writeFloat32(this.bb_pos + offset, value);
     return true;
   }
 
   testf3(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 58);
-    return offset ? this.bb!.readFloat32(this.bb_pos + offset) : 0.0;
+    const offset = this.bb.__offset(this.bb_pos, 58);
+    return offset ? this.bb.readFloat32(this.bb_pos + offset) : 0.0;
   }
 
   mutate_testf3(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 58);
+    const offset = this.bb.__offset(this.bb_pos, 58);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeFloat32(this.bb_pos + offset, value);
+    this.bb.writeFloat32(this.bb_pos + offset, value);
     return true;
   }
 
@@ -493,508 +493,506 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
     index: number,
     optionalEncoding?: any,
   ): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 60);
+    const offset = this.bb.__offset(this.bb_pos, 60);
     return offset
-      ? this.bb!.__string(
-          this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? this.bb.__string(
+          this.bb.__vector(this.bb_pos + offset) + index * 4,
           optionalEncoding,
         )
       : null;
   }
 
   testarrayofstring2Length(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 60);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 60);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   testarrayofsortedstruct(index: number, obj?: Ability): Ability | null {
-    const offset = this.bb!.__offset(this.bb_pos, 62);
+    const offset = this.bb.__offset(this.bb_pos, 62);
     return offset
-      ? (obj || new Ability()).__init(
-          this.bb!.__vector(this.bb_pos + offset) + index * 8,
-          this.bb!,
+      ? (obj ?? new Ability()).__init(
+          this.bb.__vector(this.bb_pos + offset) + index * 8,
+          this.bb,
         )
       : null;
   }
 
   testarrayofsortedstructLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 62);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 62);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   flex(index: number): number | null {
-    const offset = this.bb!.__offset(this.bb_pos, 64);
+    const offset = this.bb.__offset(this.bb_pos, 64);
     return offset
-      ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index)
+      ? this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index)
       : 0;
   }
 
   flexLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 64);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 64);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   flexArray(): Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 64);
+    const offset = this.bb.__offset(this.bb_pos, 64);
     return offset
       ? new Uint8Array(
-          this.bb!.bytes().buffer,
-          this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset),
-          this.bb!.__vector_len(this.bb_pos + offset),
+          this.bb.bytes().buffer,
+          this.bb.bytes().byteOffset + this.bb.__vector(this.bb_pos + offset),
+          this.bb.__vector_len(this.bb_pos + offset),
         )
       : null;
   }
 
   test5(index: number, obj?: Test): Test | null {
-    const offset = this.bb!.__offset(this.bb_pos, 66);
+    const offset = this.bb.__offset(this.bb_pos, 66);
     return offset
-      ? (obj || new Test()).__init(
-          this.bb!.__vector(this.bb_pos + offset) + index * 4,
-          this.bb!,
+      ? (obj ?? new Test()).__init(
+          this.bb.__vector(this.bb_pos + offset) + index * 4,
+          this.bb,
         )
       : null;
   }
 
   test5Length(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 66);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 66);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   vectorOfLongs(index: number): bigint | null {
-    const offset = this.bb!.__offset(this.bb_pos, 68);
+    const offset = this.bb.__offset(this.bb_pos, 68);
     return offset
-      ? this.bb!.readInt64(this.bb!.__vector(this.bb_pos + offset) + index * 8)
+      ? this.bb.readInt64(this.bb.__vector(this.bb_pos + offset) + index * 8)
       : 0n;
   }
 
   vectorOfLongsLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 68);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 68);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   vectorOfDoubles(index: number): number | null {
-    const offset = this.bb!.__offset(this.bb_pos, 70);
+    const offset = this.bb.__offset(this.bb_pos, 70);
     return offset
-      ? this.bb!.readFloat64(
-          this.bb!.__vector(this.bb_pos + offset) + index * 8,
-        )
+      ? this.bb.readFloat64(this.bb.__vector(this.bb_pos + offset) + index * 8)
       : 0;
   }
 
   vectorOfDoublesLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 70);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 70);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   vectorOfDoublesArray(): Float64Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 70);
+    const offset = this.bb.__offset(this.bb_pos, 70);
     return offset
       ? new Float64Array(
-          this.bb!.bytes().buffer,
-          this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset),
-          this.bb!.__vector_len(this.bb_pos + offset),
+          this.bb.bytes().buffer,
+          this.bb.bytes().byteOffset + this.bb.__vector(this.bb_pos + offset),
+          this.bb.__vector_len(this.bb_pos + offset),
         )
       : null;
   }
 
   parentNamespaceTest(obj?: InParentNamespace): InParentNamespace | null {
-    const offset = this.bb!.__offset(this.bb_pos, 72);
+    const offset = this.bb.__offset(this.bb_pos, 72);
     return offset
-      ? (obj || new InParentNamespace()).__init(
-          this.bb!.__indirect(this.bb_pos + offset),
-          this.bb!,
+      ? (obj ?? new InParentNamespace()).__init(
+          this.bb.__indirect(this.bb_pos + offset),
+          this.bb,
         )
       : null;
   }
 
   vectorOfReferrables(index: number, obj?: Referrable): Referrable | null {
-    const offset = this.bb!.__offset(this.bb_pos, 74);
+    const offset = this.bb.__offset(this.bb_pos, 74);
     return offset
-      ? (obj || new Referrable()).__init(
-          this.bb!.__indirect(
-            this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? (obj ?? new Referrable()).__init(
+          this.bb.__indirect(
+            this.bb.__vector(this.bb_pos + offset) + index * 4,
           ),
-          this.bb!,
+          this.bb,
         )
       : null;
   }
 
   vectorOfReferrablesLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 74);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 74);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   singleWeakReference(): bigint {
-    const offset = this.bb!.__offset(this.bb_pos, 76);
-    return offset ? this.bb!.readUint64(this.bb_pos + offset) : 0n;
+    const offset = this.bb.__offset(this.bb_pos, 76);
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
 
   mutate_single_weak_reference(value: bigint): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 76);
+    const offset = this.bb.__offset(this.bb_pos, 76);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeUint64(this.bb_pos + offset, value);
+    this.bb.writeUint64(this.bb_pos + offset, value);
     return true;
   }
 
   vectorOfWeakReferences(index: number): bigint | null {
-    const offset = this.bb!.__offset(this.bb_pos, 78);
+    const offset = this.bb.__offset(this.bb_pos, 78);
     return offset
-      ? this.bb!.readUint64(this.bb!.__vector(this.bb_pos + offset) + index * 8)
+      ? this.bb.readUint64(this.bb.__vector(this.bb_pos + offset) + index * 8)
       : 0n;
   }
 
   vectorOfWeakReferencesLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 78);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 78);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   vectorOfStrongReferrables(
     index: number,
     obj?: Referrable,
   ): Referrable | null {
-    const offset = this.bb!.__offset(this.bb_pos, 80);
+    const offset = this.bb.__offset(this.bb_pos, 80);
     return offset
-      ? (obj || new Referrable()).__init(
-          this.bb!.__indirect(
-            this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? (obj ?? new Referrable()).__init(
+          this.bb.__indirect(
+            this.bb.__vector(this.bb_pos + offset) + index * 4,
           ),
-          this.bb!,
+          this.bb,
         )
       : null;
   }
 
   vectorOfStrongReferrablesLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 80);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 80);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   coOwningReference(): bigint {
-    const offset = this.bb!.__offset(this.bb_pos, 82);
-    return offset ? this.bb!.readUint64(this.bb_pos + offset) : 0n;
+    const offset = this.bb.__offset(this.bb_pos, 82);
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
 
   mutate_co_owning_reference(value: bigint): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 82);
+    const offset = this.bb.__offset(this.bb_pos, 82);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeUint64(this.bb_pos + offset, value);
+    this.bb.writeUint64(this.bb_pos + offset, value);
     return true;
   }
 
   vectorOfCoOwningReferences(index: number): bigint | null {
-    const offset = this.bb!.__offset(this.bb_pos, 84);
+    const offset = this.bb.__offset(this.bb_pos, 84);
     return offset
-      ? this.bb!.readUint64(this.bb!.__vector(this.bb_pos + offset) + index * 8)
+      ? this.bb.readUint64(this.bb.__vector(this.bb_pos + offset) + index * 8)
       : 0n;
   }
 
   vectorOfCoOwningReferencesLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 84);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 84);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   nonOwningReference(): bigint {
-    const offset = this.bb!.__offset(this.bb_pos, 86);
-    return offset ? this.bb!.readUint64(this.bb_pos + offset) : 0n;
+    const offset = this.bb.__offset(this.bb_pos, 86);
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
 
   mutate_non_owning_reference(value: bigint): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 86);
+    const offset = this.bb.__offset(this.bb_pos, 86);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeUint64(this.bb_pos + offset, value);
+    this.bb.writeUint64(this.bb_pos + offset, value);
     return true;
   }
 
   vectorOfNonOwningReferences(index: number): bigint | null {
-    const offset = this.bb!.__offset(this.bb_pos, 88);
+    const offset = this.bb.__offset(this.bb_pos, 88);
     return offset
-      ? this.bb!.readUint64(this.bb!.__vector(this.bb_pos + offset) + index * 8)
+      ? this.bb.readUint64(this.bb.__vector(this.bb_pos + offset) + index * 8)
       : 0n;
   }
 
   vectorOfNonOwningReferencesLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 88);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 88);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   anyUniqueType(): AnyUniqueAliases {
-    const offset = this.bb!.__offset(this.bb_pos, 90);
+    const offset = this.bb.__offset(this.bb_pos, 90);
     return offset
-      ? this.bb!.readUint8(this.bb_pos + offset)
+      ? this.bb.readUint8(this.bb_pos + offset)
       : AnyUniqueAliases.NONE;
   }
 
   anyUnique<T extends flatbuffers.Table>(obj: any): any | null {
-    const offset = this.bb!.__offset(this.bb_pos, 92);
-    return offset ? this.bb!.__union(obj, this.bb_pos + offset) : null;
+    const offset = this.bb.__offset(this.bb_pos, 92);
+    return offset ? this.bb.__union(obj, this.bb_pos + offset) : null;
   }
 
   anyAmbiguousType(): AnyAmbiguousAliases {
-    const offset = this.bb!.__offset(this.bb_pos, 94);
+    const offset = this.bb.__offset(this.bb_pos, 94);
     return offset
-      ? this.bb!.readUint8(this.bb_pos + offset)
+      ? this.bb.readUint8(this.bb_pos + offset)
       : AnyAmbiguousAliases.NONE;
   }
 
   anyAmbiguous<T extends flatbuffers.Table>(obj: any): any | null {
-    const offset = this.bb!.__offset(this.bb_pos, 96);
-    return offset ? this.bb!.__union(obj, this.bb_pos + offset) : null;
+    const offset = this.bb.__offset(this.bb_pos, 96);
+    return offset ? this.bb.__union(obj, this.bb_pos + offset) : null;
   }
 
   vectorOfEnums(index: number): Color | null {
-    const offset = this.bb!.__offset(this.bb_pos, 98);
+    const offset = this.bb.__offset(this.bb_pos, 98);
     return offset
-      ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index)
+      ? this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index)
       : null;
   }
 
   vectorOfEnumsLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 98);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 98);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   vectorOfEnumsArray(): Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 98);
+    const offset = this.bb.__offset(this.bb_pos, 98);
     return offset
       ? new Uint8Array(
-          this.bb!.bytes().buffer,
-          this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset),
-          this.bb!.__vector_len(this.bb_pos + offset),
+          this.bb.bytes().buffer,
+          this.bb.bytes().byteOffset + this.bb.__vector(this.bb_pos + offset),
+          this.bb.__vector_len(this.bb_pos + offset),
         )
       : null;
   }
 
   signedEnum(): Race {
-    const offset = this.bb!.__offset(this.bb_pos, 100);
-    return offset ? this.bb!.readInt8(this.bb_pos + offset) : Race.None;
+    const offset = this.bb.__offset(this.bb_pos, 100);
+    return offset ? this.bb.readInt8(this.bb_pos + offset) : Race.None;
   }
 
   mutate_signed_enum(value: Race): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 100);
+    const offset = this.bb.__offset(this.bb_pos, 100);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt8(this.bb_pos + offset, value);
+    this.bb.writeInt8(this.bb_pos + offset, value);
     return true;
   }
 
   testrequirednestedflatbuffer(index: number): number | null {
-    const offset = this.bb!.__offset(this.bb_pos, 102);
+    const offset = this.bb.__offset(this.bb_pos, 102);
     return offset
-      ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index)
+      ? this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index)
       : 0;
   }
 
   testrequirednestedflatbufferLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 102);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 102);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   testrequirednestedflatbufferArray(): Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 102);
+    const offset = this.bb.__offset(this.bb_pos, 102);
     return offset
       ? new Uint8Array(
-          this.bb!.bytes().buffer,
-          this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset),
-          this.bb!.__vector_len(this.bb_pos + offset),
+          this.bb.bytes().buffer,
+          this.bb.bytes().byteOffset + this.bb.__vector(this.bb_pos + offset),
+          this.bb.__vector_len(this.bb_pos + offset),
         )
       : null;
   }
 
   scalarKeySortedTables(index: number, obj?: Stat): Stat | null {
-    const offset = this.bb!.__offset(this.bb_pos, 104);
+    const offset = this.bb.__offset(this.bb_pos, 104);
     return offset
-      ? (obj || new Stat()).__init(
-          this.bb!.__indirect(
-            this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? (obj ?? new Stat()).__init(
+          this.bb.__indirect(
+            this.bb.__vector(this.bb_pos + offset) + index * 4,
           ),
-          this.bb!,
+          this.bb,
         )
       : null;
   }
 
   scalarKeySortedTablesLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 104);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 104);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   nativeInline(obj?: Test): Test | null {
-    const offset = this.bb!.__offset(this.bb_pos, 106);
+    const offset = this.bb.__offset(this.bb_pos, 106);
     return offset
-      ? (obj || new Test()).__init(this.bb_pos + offset, this.bb!)
+      ? (obj ?? new Test()).__init(this.bb_pos + offset, this.bb)
       : null;
   }
 
   longEnumNonEnumDefault(): bigint {
-    const offset = this.bb!.__offset(this.bb_pos, 108);
-    return offset ? this.bb!.readUint64(this.bb_pos + offset) : 0n;
+    const offset = this.bb.__offset(this.bb_pos, 108);
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
 
   mutate_long_enum_non_enum_default(value: bigint): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 108);
+    const offset = this.bb.__offset(this.bb_pos, 108);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeUint64(this.bb_pos + offset, value);
+    this.bb.writeUint64(this.bb_pos + offset, value);
     return true;
   }
 
   longEnumNormalDefault(): bigint {
-    const offset = this.bb!.__offset(this.bb_pos, 110);
-    return offset ? this.bb!.readUint64(this.bb_pos + offset) : 2n;
+    const offset = this.bb.__offset(this.bb_pos, 110);
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 2n;
   }
 
   mutate_long_enum_normal_default(value: bigint): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 110);
+    const offset = this.bb.__offset(this.bb_pos, 110);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeUint64(this.bb_pos + offset, value);
+    this.bb.writeUint64(this.bb_pos + offset, value);
     return true;
   }
 
   nanDefault(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 112);
-    return offset ? this.bb!.readFloat32(this.bb_pos + offset) : NaN;
+    const offset = this.bb.__offset(this.bb_pos, 112);
+    return offset ? this.bb.readFloat32(this.bb_pos + offset) : NaN;
   }
 
   mutate_nan_default(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 112);
+    const offset = this.bb.__offset(this.bb_pos, 112);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeFloat32(this.bb_pos + offset, value);
+    this.bb.writeFloat32(this.bb_pos + offset, value);
     return true;
   }
 
   infDefault(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 114);
-    return offset ? this.bb!.readFloat32(this.bb_pos + offset) : Infinity;
+    const offset = this.bb.__offset(this.bb_pos, 114);
+    return offset ? this.bb.readFloat32(this.bb_pos + offset) : Infinity;
   }
 
   mutate_inf_default(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 114);
+    const offset = this.bb.__offset(this.bb_pos, 114);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeFloat32(this.bb_pos + offset, value);
+    this.bb.writeFloat32(this.bb_pos + offset, value);
     return true;
   }
 
   positiveInfDefault(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 116);
-    return offset ? this.bb!.readFloat32(this.bb_pos + offset) : Infinity;
+    const offset = this.bb.__offset(this.bb_pos, 116);
+    return offset ? this.bb.readFloat32(this.bb_pos + offset) : Infinity;
   }
 
   mutate_positive_inf_default(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 116);
+    const offset = this.bb.__offset(this.bb_pos, 116);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeFloat32(this.bb_pos + offset, value);
+    this.bb.writeFloat32(this.bb_pos + offset, value);
     return true;
   }
 
   infinityDefault(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 118);
-    return offset ? this.bb!.readFloat32(this.bb_pos + offset) : Infinity;
+    const offset = this.bb.__offset(this.bb_pos, 118);
+    return offset ? this.bb.readFloat32(this.bb_pos + offset) : Infinity;
   }
 
   mutate_infinity_default(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 118);
+    const offset = this.bb.__offset(this.bb_pos, 118);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeFloat32(this.bb_pos + offset, value);
+    this.bb.writeFloat32(this.bb_pos + offset, value);
     return true;
   }
 
   positiveInfinityDefault(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 120);
-    return offset ? this.bb!.readFloat32(this.bb_pos + offset) : Infinity;
+    const offset = this.bb.__offset(this.bb_pos, 120);
+    return offset ? this.bb.readFloat32(this.bb_pos + offset) : Infinity;
   }
 
   mutate_positive_infinity_default(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 120);
+    const offset = this.bb.__offset(this.bb_pos, 120);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeFloat32(this.bb_pos + offset, value);
+    this.bb.writeFloat32(this.bb_pos + offset, value);
     return true;
   }
 
   negativeInfDefault(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 122);
-    return offset ? this.bb!.readFloat32(this.bb_pos + offset) : -Infinity;
+    const offset = this.bb.__offset(this.bb_pos, 122);
+    return offset ? this.bb.readFloat32(this.bb_pos + offset) : -Infinity;
   }
 
   mutate_negative_inf_default(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 122);
+    const offset = this.bb.__offset(this.bb_pos, 122);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeFloat32(this.bb_pos + offset, value);
+    this.bb.writeFloat32(this.bb_pos + offset, value);
     return true;
   }
 
   negativeInfinityDefault(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 124);
-    return offset ? this.bb!.readFloat32(this.bb_pos + offset) : -Infinity;
+    const offset = this.bb.__offset(this.bb_pos, 124);
+    return offset ? this.bb.readFloat32(this.bb_pos + offset) : -Infinity;
   }
 
   mutate_negative_infinity_default(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 124);
+    const offset = this.bb.__offset(this.bb_pos, 124);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeFloat32(this.bb_pos + offset, value);
+    this.bb.writeFloat32(this.bb_pos + offset, value);
     return true;
   }
 
   doubleInfDefault(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 126);
-    return offset ? this.bb!.readFloat64(this.bb_pos + offset) : Infinity;
+    const offset = this.bb.__offset(this.bb_pos, 126);
+    return offset ? this.bb.readFloat64(this.bb_pos + offset) : Infinity;
   }
 
   mutate_double_inf_default(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 126);
+    const offset = this.bb.__offset(this.bb_pos, 126);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeFloat64(this.bb_pos + offset, value);
+    this.bb.writeFloat64(this.bb_pos + offset, value);
     return true;
   }
 
@@ -1735,7 +1733,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
   }
 
   serialize(): Uint8Array {
-    return this.bb!.bytes();
+    return this.bb.bytes();
   }
 
   static deserialize(buffer: Uint8Array): Monster {
@@ -1748,7 +1746,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       this.mana(),
       this.hp(),
       this.name(),
-      this.bb!.createScalarList<number>(
+      this.bb.createScalarList<number>(
         this.inventory.bind(this),
         this.inventoryLength(),
       ),
@@ -1761,20 +1759,20 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
         }
         return temp.unpack();
       })(),
-      this.bb!.createObjList<Test, TestT>(
+      this.bb.createObjList<Test, TestT>(
         this.test4.bind(this),
         this.test4Length(),
       ),
-      this.bb!.createScalarList<string>(
+      this.bb.createScalarList<string>(
         this.testarrayofstring.bind(this),
         this.testarrayofstringLength(),
       ),
-      this.bb!.createObjList<Monster, MonsterT>(
+      this.bb.createObjList<Monster, MonsterT>(
         this.testarrayoftables.bind(this),
         this.testarrayoftablesLength(),
       ),
       this.enemy() !== null ? this.enemy()!.unpack() : null,
-      this.bb!.createScalarList<number>(
+      this.bb.createScalarList<number>(
         this.testnestedflatbuffer.bind(this),
         this.testnestedflatbufferLength(),
       ),
@@ -1788,60 +1786,57 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       this.testhashu32Fnv1a(),
       this.testhashs64Fnv1a(),
       this.testhashu64Fnv1a(),
-      this.bb!.createScalarList<boolean>(
+      this.bb.createScalarList<boolean>(
         this.testarrayofbools.bind(this),
         this.testarrayofboolsLength(),
       ),
       this.testf(),
       this.testf2(),
       this.testf3(),
-      this.bb!.createScalarList<string>(
+      this.bb.createScalarList<string>(
         this.testarrayofstring2.bind(this),
         this.testarrayofstring2Length(),
       ),
-      this.bb!.createObjList<Ability, AbilityT>(
+      this.bb.createObjList<Ability, AbilityT>(
         this.testarrayofsortedstruct.bind(this),
         this.testarrayofsortedstructLength(),
       ),
-      this.bb!.createScalarList<number>(
-        this.flex.bind(this),
-        this.flexLength(),
-      ),
-      this.bb!.createObjList<Test, TestT>(
+      this.bb.createScalarList<number>(this.flex.bind(this), this.flexLength()),
+      this.bb.createObjList<Test, TestT>(
         this.test5.bind(this),
         this.test5Length(),
       ),
-      this.bb!.createScalarList<bigint>(
+      this.bb.createScalarList<bigint>(
         this.vectorOfLongs.bind(this),
         this.vectorOfLongsLength(),
       ),
-      this.bb!.createScalarList<number>(
+      this.bb.createScalarList<number>(
         this.vectorOfDoubles.bind(this),
         this.vectorOfDoublesLength(),
       ),
       this.parentNamespaceTest() !== null
         ? this.parentNamespaceTest()!.unpack()
         : null,
-      this.bb!.createObjList<Referrable, ReferrableT>(
+      this.bb.createObjList<Referrable, ReferrableT>(
         this.vectorOfReferrables.bind(this),
         this.vectorOfReferrablesLength(),
       ),
       this.singleWeakReference(),
-      this.bb!.createScalarList<bigint>(
+      this.bb.createScalarList<bigint>(
         this.vectorOfWeakReferences.bind(this),
         this.vectorOfWeakReferencesLength(),
       ),
-      this.bb!.createObjList<Referrable, ReferrableT>(
+      this.bb.createObjList<Referrable, ReferrableT>(
         this.vectorOfStrongReferrables.bind(this),
         this.vectorOfStrongReferrablesLength(),
       ),
       this.coOwningReference(),
-      this.bb!.createScalarList<bigint>(
+      this.bb.createScalarList<bigint>(
         this.vectorOfCoOwningReferences.bind(this),
         this.vectorOfCoOwningReferencesLength(),
       ),
       this.nonOwningReference(),
-      this.bb!.createScalarList<bigint>(
+      this.bb.createScalarList<bigint>(
         this.vectorOfNonOwningReferences.bind(this),
         this.vectorOfNonOwningReferencesLength(),
       ),
@@ -1867,16 +1862,16 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
         }
         return temp.unpack();
       })(),
-      this.bb!.createScalarList<Color>(
+      this.bb.createScalarList<Color>(
         this.vectorOfEnums.bind(this),
         this.vectorOfEnumsLength(),
       ),
       this.signedEnum(),
-      this.bb!.createScalarList<number>(
+      this.bb.createScalarList<number>(
         this.testrequirednestedflatbuffer.bind(this),
         this.testrequirednestedflatbufferLength(),
       ),
-      this.bb!.createObjList<Stat, StatT>(
+      this.bb.createObjList<Stat, StatT>(
         this.scalarKeySortedTables.bind(this),
         this.scalarKeySortedTablesLength(),
       ),
@@ -1899,7 +1894,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
     _o.mana = this.mana();
     _o.hp = this.hp();
     _o.name = this.name();
-    _o.inventory = this.bb!.createScalarList<number>(
+    _o.inventory = this.bb.createScalarList<number>(
       this.inventory.bind(this),
       this.inventoryLength(),
     );
@@ -1912,20 +1907,20 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       }
       return temp.unpack();
     })();
-    _o.test4 = this.bb!.createObjList<Test, TestT>(
+    _o.test4 = this.bb.createObjList<Test, TestT>(
       this.test4.bind(this),
       this.test4Length(),
     );
-    _o.testarrayofstring = this.bb!.createScalarList<string>(
+    _o.testarrayofstring = this.bb.createScalarList<string>(
       this.testarrayofstring.bind(this),
       this.testarrayofstringLength(),
     );
-    _o.testarrayoftables = this.bb!.createObjList<Monster, MonsterT>(
+    _o.testarrayoftables = this.bb.createObjList<Monster, MonsterT>(
       this.testarrayoftables.bind(this),
       this.testarrayoftablesLength(),
     );
     _o.enemy = this.enemy() !== null ? this.enemy()!.unpack() : null;
-    _o.testnestedflatbuffer = this.bb!.createScalarList<number>(
+    _o.testnestedflatbuffer = this.bb.createScalarList<number>(
       this.testnestedflatbuffer.bind(this),
       this.testnestedflatbufferLength(),
     );
@@ -1940,34 +1935,34 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
     _o.testhashu32Fnv1a = this.testhashu32Fnv1a();
     _o.testhashs64Fnv1a = this.testhashs64Fnv1a();
     _o.testhashu64Fnv1a = this.testhashu64Fnv1a();
-    _o.testarrayofbools = this.bb!.createScalarList<boolean>(
+    _o.testarrayofbools = this.bb.createScalarList<boolean>(
       this.testarrayofbools.bind(this),
       this.testarrayofboolsLength(),
     );
     _o.testf = this.testf();
     _o.testf2 = this.testf2();
     _o.testf3 = this.testf3();
-    _o.testarrayofstring2 = this.bb!.createScalarList<string>(
+    _o.testarrayofstring2 = this.bb.createScalarList<string>(
       this.testarrayofstring2.bind(this),
       this.testarrayofstring2Length(),
     );
-    _o.testarrayofsortedstruct = this.bb!.createObjList<Ability, AbilityT>(
+    _o.testarrayofsortedstruct = this.bb.createObjList<Ability, AbilityT>(
       this.testarrayofsortedstruct.bind(this),
       this.testarrayofsortedstructLength(),
     );
-    _o.flex = this.bb!.createScalarList<number>(
+    _o.flex = this.bb.createScalarList<number>(
       this.flex.bind(this),
       this.flexLength(),
     );
-    _o.test5 = this.bb!.createObjList<Test, TestT>(
+    _o.test5 = this.bb.createObjList<Test, TestT>(
       this.test5.bind(this),
       this.test5Length(),
     );
-    _o.vectorOfLongs = this.bb!.createScalarList<bigint>(
+    _o.vectorOfLongs = this.bb.createScalarList<bigint>(
       this.vectorOfLongs.bind(this),
       this.vectorOfLongsLength(),
     );
-    _o.vectorOfDoubles = this.bb!.createScalarList<number>(
+    _o.vectorOfDoubles = this.bb.createScalarList<number>(
       this.vectorOfDoubles.bind(this),
       this.vectorOfDoublesLength(),
     );
@@ -1975,16 +1970,16 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       this.parentNamespaceTest() !== null
         ? this.parentNamespaceTest()!.unpack()
         : null;
-    _o.vectorOfReferrables = this.bb!.createObjList<Referrable, ReferrableT>(
+    _o.vectorOfReferrables = this.bb.createObjList<Referrable, ReferrableT>(
       this.vectorOfReferrables.bind(this),
       this.vectorOfReferrablesLength(),
     );
     _o.singleWeakReference = this.singleWeakReference();
-    _o.vectorOfWeakReferences = this.bb!.createScalarList<bigint>(
+    _o.vectorOfWeakReferences = this.bb.createScalarList<bigint>(
       this.vectorOfWeakReferences.bind(this),
       this.vectorOfWeakReferencesLength(),
     );
-    _o.vectorOfStrongReferrables = this.bb!.createObjList<
+    _o.vectorOfStrongReferrables = this.bb.createObjList<
       Referrable,
       ReferrableT
     >(
@@ -1992,12 +1987,12 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       this.vectorOfStrongReferrablesLength(),
     );
     _o.coOwningReference = this.coOwningReference();
-    _o.vectorOfCoOwningReferences = this.bb!.createScalarList<bigint>(
+    _o.vectorOfCoOwningReferences = this.bb.createScalarList<bigint>(
       this.vectorOfCoOwningReferences.bind(this),
       this.vectorOfCoOwningReferencesLength(),
     );
     _o.nonOwningReference = this.nonOwningReference();
-    _o.vectorOfNonOwningReferences = this.bb!.createScalarList<bigint>(
+    _o.vectorOfNonOwningReferences = this.bb.createScalarList<bigint>(
       this.vectorOfNonOwningReferences.bind(this),
       this.vectorOfNonOwningReferencesLength(),
     );
@@ -2023,16 +2018,16 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       }
       return temp.unpack();
     })();
-    _o.vectorOfEnums = this.bb!.createScalarList<Color>(
+    _o.vectorOfEnums = this.bb.createScalarList<Color>(
       this.vectorOfEnums.bind(this),
       this.vectorOfEnumsLength(),
     );
     _o.signedEnum = this.signedEnum();
-    _o.testrequirednestedflatbuffer = this.bb!.createScalarList<number>(
+    _o.testrequirednestedflatbuffer = this.bb.createScalarList<number>(
       this.testrequirednestedflatbuffer.bind(this),
       this.testrequirednestedflatbufferLength(),
     );
-    _o.scalarKeySortedTables = this.bb!.createObjList<Stat, StatT>(
+    _o.scalarKeySortedTables = this.bb.createObjList<Stat, StatT>(
       this.scalarKeySortedTables.bind(this),
       this.scalarKeySortedTablesLength(),
     );
@@ -2066,7 +2061,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       t.name = this.name();
     }
     if (fieldSet.has("inventory")) {
-      t.inventory = this.bb!.createScalarList<number>(
+      t.inventory = this.bb.createScalarList<number>(
         this.inventory.bind(this),
         this.inventoryLength(),
       );
@@ -2087,19 +2082,19 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       })();
     }
     if (fieldSet.has("test4")) {
-      t.test4 = this.bb!.createObjList<Test, TestT>(
+      t.test4 = this.bb.createObjList<Test, TestT>(
         this.test4.bind(this),
         this.test4Length(),
       );
     }
     if (fieldSet.has("testarrayofstring")) {
-      t.testarrayofstring = this.bb!.createScalarList<string>(
+      t.testarrayofstring = this.bb.createScalarList<string>(
         this.testarrayofstring.bind(this),
         this.testarrayofstringLength(),
       );
     }
     if (fieldSet.has("testarrayoftables")) {
-      t.testarrayoftables = this.bb!.createObjList<Monster, MonsterT>(
+      t.testarrayoftables = this.bb.createObjList<Monster, MonsterT>(
         this.testarrayoftables.bind(this),
         this.testarrayoftablesLength(),
       );
@@ -2108,7 +2103,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       t.enemy = this.enemy() !== null ? this.enemy()!.unpack() : null;
     }
     if (fieldSet.has("testnestedflatbuffer")) {
-      t.testnestedflatbuffer = this.bb!.createScalarList<number>(
+      t.testnestedflatbuffer = this.bb.createScalarList<number>(
         this.testnestedflatbuffer.bind(this),
         this.testnestedflatbufferLength(),
       );
@@ -2145,7 +2140,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       t.testhashu64Fnv1a = this.testhashu64Fnv1a();
     }
     if (fieldSet.has("testarrayofbools")) {
-      t.testarrayofbools = this.bb!.createScalarList<boolean>(
+      t.testarrayofbools = this.bb.createScalarList<boolean>(
         this.testarrayofbools.bind(this),
         this.testarrayofboolsLength(),
       );
@@ -2160,37 +2155,37 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       t.testf3 = this.testf3();
     }
     if (fieldSet.has("testarrayofstring2")) {
-      t.testarrayofstring2 = this.bb!.createScalarList<string>(
+      t.testarrayofstring2 = this.bb.createScalarList<string>(
         this.testarrayofstring2.bind(this),
         this.testarrayofstring2Length(),
       );
     }
     if (fieldSet.has("testarrayofsortedstruct")) {
-      t.testarrayofsortedstruct = this.bb!.createObjList<Ability, AbilityT>(
+      t.testarrayofsortedstruct = this.bb.createObjList<Ability, AbilityT>(
         this.testarrayofsortedstruct.bind(this),
         this.testarrayofsortedstructLength(),
       );
     }
     if (fieldSet.has("flex")) {
-      t.flex = this.bb!.createScalarList<number>(
+      t.flex = this.bb.createScalarList<number>(
         this.flex.bind(this),
         this.flexLength(),
       );
     }
     if (fieldSet.has("test5")) {
-      t.test5 = this.bb!.createObjList<Test, TestT>(
+      t.test5 = this.bb.createObjList<Test, TestT>(
         this.test5.bind(this),
         this.test5Length(),
       );
     }
     if (fieldSet.has("vector_of_longs")) {
-      t.vectorOfLongs = this.bb!.createScalarList<bigint>(
+      t.vectorOfLongs = this.bb.createScalarList<bigint>(
         this.vectorOfLongs.bind(this),
         this.vectorOfLongsLength(),
       );
     }
     if (fieldSet.has("vector_of_doubles")) {
-      t.vectorOfDoubles = this.bb!.createScalarList<number>(
+      t.vectorOfDoubles = this.bb.createScalarList<number>(
         this.vectorOfDoubles.bind(this),
         this.vectorOfDoublesLength(),
       );
@@ -2202,7 +2197,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
           : null;
     }
     if (fieldSet.has("vector_of_referrables")) {
-      t.vectorOfReferrables = this.bb!.createObjList<Referrable, ReferrableT>(
+      t.vectorOfReferrables = this.bb.createObjList<Referrable, ReferrableT>(
         this.vectorOfReferrables.bind(this),
         this.vectorOfReferrablesLength(),
       );
@@ -2211,13 +2206,13 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       t.singleWeakReference = this.singleWeakReference();
     }
     if (fieldSet.has("vector_of_weak_references")) {
-      t.vectorOfWeakReferences = this.bb!.createScalarList<bigint>(
+      t.vectorOfWeakReferences = this.bb.createScalarList<bigint>(
         this.vectorOfWeakReferences.bind(this),
         this.vectorOfWeakReferencesLength(),
       );
     }
     if (fieldSet.has("vector_of_strong_referrables")) {
-      t.vectorOfStrongReferrables = this.bb!.createObjList<
+      t.vectorOfStrongReferrables = this.bb.createObjList<
         Referrable,
         ReferrableT
       >(
@@ -2229,7 +2224,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       t.coOwningReference = this.coOwningReference();
     }
     if (fieldSet.has("vector_of_co_owning_references")) {
-      t.vectorOfCoOwningReferences = this.bb!.createScalarList<bigint>(
+      t.vectorOfCoOwningReferences = this.bb.createScalarList<bigint>(
         this.vectorOfCoOwningReferences.bind(this),
         this.vectorOfCoOwningReferencesLength(),
       );
@@ -2238,7 +2233,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       t.nonOwningReference = this.nonOwningReference();
     }
     if (fieldSet.has("vector_of_non_owning_references")) {
-      t.vectorOfNonOwningReferences = this.bb!.createScalarList<bigint>(
+      t.vectorOfNonOwningReferences = this.bb.createScalarList<bigint>(
         this.vectorOfNonOwningReferences.bind(this),
         this.vectorOfNonOwningReferencesLength(),
       );
@@ -2274,7 +2269,7 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       })();
     }
     if (fieldSet.has("vector_of_enums")) {
-      t.vectorOfEnums = this.bb!.createScalarList<Color>(
+      t.vectorOfEnums = this.bb.createScalarList<Color>(
         this.vectorOfEnums.bind(this),
         this.vectorOfEnumsLength(),
       );
@@ -2283,13 +2278,13 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
       t.signedEnum = this.signedEnum();
     }
     if (fieldSet.has("testrequirednestedflatbuffer")) {
-      t.testrequirednestedflatbuffer = this.bb!.createScalarList<number>(
+      t.testrequirednestedflatbuffer = this.bb.createScalarList<number>(
         this.testrequirednestedflatbuffer.bind(this),
         this.testrequirednestedflatbufferLength(),
       );
     }
     if (fieldSet.has("scalar_key_sorted_tables")) {
-      t.scalarKeySortedTables = this.bb!.createObjList<Stat, StatT>(
+      t.scalarKeySortedTables = this.bb.createObjList<Stat, StatT>(
         this.scalarKeySortedTables.bind(this),
         this.scalarKeySortedTablesLength(),
       );

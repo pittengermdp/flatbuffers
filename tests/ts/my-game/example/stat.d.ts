@@ -1,8 +1,8 @@
 import * as flatbuffers from "flatbuffers";
 export declare class Stat implements flatbuffers.IUnpackableObject<StatT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Stat;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsStat(bb: flatbuffers.ByteBuffer, obj?: Stat): Stat;
   static getSizePrefixedRootAsStat(
     bb: flatbuffers.ByteBuffer,
@@ -14,7 +14,7 @@ export declare class Stat implements flatbuffers.IUnpackableObject<StatT> {
   mutate_val(value: bigint): boolean;
   count(): number;
   mutate_count(value: number): boolean;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "MyGame.Example.Stat";
   static startStat(builder: flatbuffers.Builder): void;
   static addId(
     builder: flatbuffers.Builder,
@@ -33,6 +33,7 @@ export declare class Stat implements flatbuffers.IUnpackableObject<StatT> {
   static deserialize(buffer: Uint8Array): Stat;
   unpack(): StatT;
   unpackTo(_o: StatT): void;
+  unpackFields(...fields: string[]): StatT;
 }
 export declare class StatT implements flatbuffers.IGeneratedObject {
   id: string | Uint8Array | null;
@@ -40,4 +41,10 @@ export declare class StatT implements flatbuffers.IGeneratedObject {
   count: number;
   constructor(id?: string | Uint8Array | null, val?: bigint, count?: number);
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): StatT;
+  equals(other: StatT): boolean;
 }
+export declare function verifyStat(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;

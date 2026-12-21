@@ -4,20 +4,20 @@
 
 import * as flatbuffers from "flatbuffers";
 
-import { Field, FieldT } from "../reflection/field.js";
-import { KeyValue, KeyValueT } from "../reflection/key-value.js";
+import { Field, FieldT, verifyField } from "./field.js";
+import { KeyValue, KeyValueT, verifyKeyValue } from "./key-value.js";
 
 export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Object_ {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   static getRootAsObject(bb: flatbuffers.ByteBuffer, obj?: Object_): Object_ {
-    return (obj || new Object_()).__init(
+    return (obj ?? new Object_()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -28,101 +28,99 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
     obj?: Object_,
   ): Object_ {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new Object_()).__init(
+    return (obj ?? new Object_()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
   }
 
-  name(): string | null;
-  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
-  name(optionalEncoding?: any): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
-    return offset
-      ? this.bb!.__string(this.bb_pos + offset, optionalEncoding)
-      : null;
+  name(): string;
+  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
+  name(optionalEncoding?: any): string | Uint8Array {
+    const offset = this.bb.__offset(this.bb_pos, 4);
+    return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
 
   fields(index: number, obj?: Field): Field | null {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
+    const offset = this.bb.__offset(this.bb_pos, 6);
     return offset
-      ? (obj || new Field()).__init(
-          this.bb!.__indirect(
-            this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? (obj ?? new Field()).__init(
+          this.bb.__indirect(
+            this.bb.__vector(this.bb_pos + offset) + index * 4,
           ),
-          this.bb!,
+          this.bb,
         )
       : null;
   }
 
   fieldsLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 6);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   isStruct(): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
-    return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+    const offset = this.bb.__offset(this.bb_pos, 8);
+    return offset ? !!this.bb.readInt8(this.bb_pos + offset) : false;
   }
 
   mutate_is_struct(value: boolean): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
+    const offset = this.bb.__offset(this.bb_pos, 8);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt8(this.bb_pos + offset, +value);
+    this.bb.writeInt8(this.bb_pos + offset, +value);
     return true;
   }
 
   minalign(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 10);
-    return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 10);
+    return offset ? this.bb.readInt32(this.bb_pos + offset) : 0;
   }
 
   mutate_minalign(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 10);
+    const offset = this.bb.__offset(this.bb_pos, 10);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt32(this.bb_pos + offset, value);
+    this.bb.writeInt32(this.bb_pos + offset, value);
     return true;
   }
 
   bytesize(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 12);
-    return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 12);
+    return offset ? this.bb.readInt32(this.bb_pos + offset) : 0;
   }
 
   mutate_bytesize(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 12);
+    const offset = this.bb.__offset(this.bb_pos, 12);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt32(this.bb_pos + offset, value);
+    this.bb.writeInt32(this.bb_pos + offset, value);
     return true;
   }
 
   attributes(index: number, obj?: KeyValue): KeyValue | null {
-    const offset = this.bb!.__offset(this.bb_pos, 14);
+    const offset = this.bb.__offset(this.bb_pos, 14);
     return offset
-      ? (obj || new KeyValue()).__init(
-          this.bb!.__indirect(
-            this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? (obj ?? new KeyValue()).__init(
+          this.bb.__indirect(
+            this.bb.__vector(this.bb_pos + offset) + index * 4,
           ),
-          this.bb!,
+          this.bb,
         )
       : null;
   }
 
   attributesLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 14);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 14);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   documentation(index: number): string;
@@ -134,18 +132,18 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
     index: number,
     optionalEncoding?: any,
   ): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 16);
+    const offset = this.bb.__offset(this.bb_pos, 16);
     return offset
-      ? this.bb!.__string(
-          this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? this.bb.__string(
+          this.bb.__vector(this.bb_pos + offset) + index * 4,
           optionalEncoding,
         )
       : null;
   }
 
   documentationLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 16);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 16);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   /**
@@ -156,13 +154,13 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
     optionalEncoding: flatbuffers.Encoding,
   ): string | Uint8Array | null;
   declarationFile(optionalEncoding?: any): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 18);
+    const offset = this.bb.__offset(this.bb_pos, 18);
     return offset
-      ? this.bb!.__string(this.bb_pos + offset, optionalEncoding)
+      ? this.bb.__string(this.bb_pos + offset, optionalEncoding)
       : null;
   }
 
-  static getFullyQualifiedName(): string {
+  static getFullyQualifiedName(): "reflection.Object" {
     return "reflection.Object";
   }
 
@@ -295,18 +293,18 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
   unpack(): Object_T {
     return new Object_T(
       this.name(),
-      this.bb!.createObjList<Field, FieldT>(
+      this.bb.createObjList<Field, FieldT>(
         this.fields.bind(this),
         this.fieldsLength(),
       ),
       this.isStruct(),
       this.minalign(),
       this.bytesize(),
-      this.bb!.createObjList<KeyValue, KeyValueT>(
+      this.bb.createObjList<KeyValue, KeyValueT>(
         this.attributes.bind(this),
         this.attributesLength(),
       ),
-      this.bb!.createScalarList<string>(
+      this.bb.createScalarList<string>(
         this.documentation.bind(this),
         this.documentationLength(),
       ),
@@ -316,22 +314,61 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
 
   unpackTo(_o: Object_T): void {
     _o.name = this.name();
-    _o.fields = this.bb!.createObjList<Field, FieldT>(
+    _o.fields = this.bb.createObjList<Field, FieldT>(
       this.fields.bind(this),
       this.fieldsLength(),
     );
     _o.isStruct = this.isStruct();
     _o.minalign = this.minalign();
     _o.bytesize = this.bytesize();
-    _o.attributes = this.bb!.createObjList<KeyValue, KeyValueT>(
+    _o.attributes = this.bb.createObjList<KeyValue, KeyValueT>(
       this.attributes.bind(this),
       this.attributesLength(),
     );
-    _o.documentation = this.bb!.createScalarList<string>(
+    _o.documentation = this.bb.createScalarList<string>(
       this.documentation.bind(this),
       this.documentationLength(),
     );
     _o.declarationFile = this.declarationFile();
+  }
+
+  unpackFields(...fields: string[]): Object_T {
+    const t = new Object_T();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("name")) {
+      t.name = this.name();
+    }
+    if (fieldSet.has("fields")) {
+      t.fields = this.bb.createObjList<Field, FieldT>(
+        this.fields.bind(this),
+        this.fieldsLength(),
+      );
+    }
+    if (fieldSet.has("is_struct")) {
+      t.isStruct = this.isStruct();
+    }
+    if (fieldSet.has("minalign")) {
+      t.minalign = this.minalign();
+    }
+    if (fieldSet.has("bytesize")) {
+      t.bytesize = this.bytesize();
+    }
+    if (fieldSet.has("attributes")) {
+      t.attributes = this.bb.createObjList<KeyValue, KeyValueT>(
+        this.attributes.bind(this),
+        this.attributesLength(),
+      );
+    }
+    if (fieldSet.has("documentation")) {
+      t.documentation = this.bb.createScalarList<string>(
+        this.documentation.bind(this),
+        this.documentationLength(),
+      );
+    }
+    if (fieldSet.has("declaration_file")) {
+      t.declarationFile = this.declarationFile();
+    }
+    return t;
   }
 }
 
@@ -348,6 +385,12 @@ export class Object_T implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
+    if (this.name === null || this.name === undefined) {
+      throw new Error('Required field "name" is not set');
+    }
+    if (this.fields === null || this.fields === undefined) {
+      throw new Error('Required field "fields" is not set');
+    }
     const name = this.name !== null ? builder.createString(this.name!) : 0;
     const fields = Object_.createFieldsVector(
       builder,
@@ -377,5 +420,101 @@ export class Object_T implements flatbuffers.IGeneratedObject {
       documentation,
       declarationFile,
     );
+  }
+
+  clone(): Object_T {
+    const obj = new Object_T();
+    obj.name = this.name;
+    obj.fields = this.fields.map((e) => e.clone());
+    obj.isStruct = this.isStruct;
+    obj.minalign = this.minalign;
+    obj.bytesize = this.bytesize;
+    obj.attributes = this.attributes.map((e) => e.clone());
+    obj.documentation = [...this.documentation];
+    obj.declarationFile = this.declarationFile;
+    return obj;
+  }
+
+  equals(other: Object_T): boolean {
+    if (this.name !== other.name) return false;
+    if (this.fields.length !== other.fields.length) return false;
+    for (let i = 0; i < this.fields.length; i++) {
+      const a = this.fields[i];
+      const b = other.fields[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b)) return false;
+      } else if (a !== b) return false;
+    }
+    if (this.isStruct !== other.isStruct) return false;
+    if (this.minalign !== other.minalign) return false;
+    if (this.bytesize !== other.bytesize) return false;
+    if (this.attributes.length !== other.attributes.length) return false;
+    for (let i = 0; i < this.attributes.length; i++) {
+      const a = this.attributes[i];
+      const b = other.attributes[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b)) return false;
+      } else if (a !== b) return false;
+    }
+    if (this.documentation.length !== other.documentation.length) return false;
+    for (let i = 0; i < this.documentation.length; i++) {
+      if (this.documentation[i] !== other.documentation[i]) return false;
+    }
+    if (this.declarationFile !== other.declarationFile) return false;
+    return true;
+  }
+}
+
+export function verifyObject_(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void {
+  verifier.checkTable(tablePos);
+  try {
+    {
+      const pos = verifier.checkOffsetField(tablePos, 4);
+      if (pos !== 0) {
+        verifier.checkString(pos);
+      }
+    }
+    verifier.checkRequiredField(tablePos, 4, "name");
+    {
+      const pos = verifier.checkOffsetField(tablePos, 6);
+      if (pos !== 0) {
+        verifier.checkVectorOfTables(pos, verifyField);
+      }
+    }
+    verifier.checkRequiredField(tablePos, 6, "fields");
+    verifier.checkScalarField(tablePos, 8, 1);
+    verifier.checkScalarField(tablePos, 10, 4);
+    verifier.checkScalarField(tablePos, 12, 4);
+    {
+      const pos = verifier.checkOffsetField(tablePos, 14);
+      if (pos !== 0) {
+        verifier.checkVectorOfTables(pos, verifyKeyValue);
+      }
+    }
+    {
+      const pos = verifier.checkOffsetField(tablePos, 16);
+      if (pos !== 0) {
+        const len = verifier.checkVector(pos, 4);
+        if (len > 0) {
+          const vecStart = pos + verifier.readInt32(pos);
+          const dataStart = vecStart + 4;
+          for (let i = 0; i < len; i++) {
+            const strPos = dataStart + i * 4;
+            verifier.checkString(strPos);
+          }
+        }
+      }
+    }
+    {
+      const pos = verifier.checkOffsetField(tablePos, 18);
+      if (pos !== 0) {
+        verifier.checkString(pos);
+      }
+    }
+  } finally {
+    verifier.popDepth();
   }
 }

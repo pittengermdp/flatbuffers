@@ -118,7 +118,7 @@ var flatbuffers3 = __toESM(require("flatbuffers"), 1);
 var flatbuffers = __toESM(require("flatbuffers"), 1);
 var KeyValue = class _KeyValue {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -127,15 +127,15 @@ var KeyValue = class _KeyValue {
     return this;
   }
   static getRootAsKeyValue(bb, obj) {
-    return (obj || new _KeyValue()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _KeyValue()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsKeyValue(bb, obj) {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new _KeyValue()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _KeyValue()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   key(optionalEncoding) {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? this.bb.__string(this.bb_pos + offset, optionalEncoding) : null;
+    return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
   value(optionalEncoding) {
     const offset = this.bb.__offset(this.bb_pos, 6);
@@ -171,16 +171,43 @@ var KeyValue = class _KeyValue {
     _o.key = this.key();
     _o.value = this.value();
   }
+  unpackFields(...fields) {
+    const t = new KeyValueT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("key")) {
+      t.key = this.key();
+    }
+    if (fieldSet.has("value")) {
+      t.value = this.value();
+    }
+    return t;
+  }
 };
-var KeyValueT = class {
+var KeyValueT = class _KeyValueT {
   constructor(key = null, value = null) {
     this.key = key;
     this.value = value;
   }
   pack(builder) {
+    if (this.key === null || this.key === void 0) {
+      throw new Error('Required field "key" is not set');
+    }
     const key = this.key !== null ? builder.createString(this.key) : 0;
     const value = this.value !== null ? builder.createString(this.value) : 0;
     return KeyValue.createKeyValue(builder, key, value);
+  }
+  clone() {
+    const obj = new _KeyValueT();
+    obj.key = this.key;
+    obj.value = this.value;
+    return obj;
+  }
+  equals(other) {
+    if (this.key !== other.key)
+      return false;
+    if (this.value !== other.value)
+      return false;
+    return true;
   }
 };
 
@@ -188,7 +215,7 @@ var KeyValueT = class {
 var flatbuffers2 = __toESM(require("flatbuffers"), 1);
 var Type = class _Type {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers2.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -197,11 +224,11 @@ var Type = class _Type {
     return this;
   }
   static getRootAsType(bb, obj) {
-    return (obj || new _Type()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Type()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsType(bb, obj) {
     bb.setPosition(bb.position() + flatbuffers2.SIZE_PREFIX_LENGTH);
-    return (obj || new _Type()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Type()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   baseType() {
     const offset = this.bb.__offset(this.bb_pos, 4);
@@ -330,8 +357,31 @@ var Type = class _Type {
     _o.baseSize = this.baseSize();
     _o.elementSize = this.elementSize();
   }
+  unpackFields(...fields) {
+    const t = new TypeT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("base_type")) {
+      t.baseType = this.baseType();
+    }
+    if (fieldSet.has("element")) {
+      t.element = this.element();
+    }
+    if (fieldSet.has("index")) {
+      t.index = this.index();
+    }
+    if (fieldSet.has("fixed_length")) {
+      t.fixedLength = this.fixedLength();
+    }
+    if (fieldSet.has("base_size")) {
+      t.baseSize = this.baseSize();
+    }
+    if (fieldSet.has("element_size")) {
+      t.elementSize = this.elementSize();
+    }
+    return t;
+  }
 };
-var TypeT = class {
+var TypeT = class _TypeT {
   constructor(baseType = BaseType.None, element = BaseType.None, index = -1, fixedLength = 0, baseSize = 4, elementSize = 0) {
     this.baseType = baseType;
     this.element = element;
@@ -343,12 +393,37 @@ var TypeT = class {
   pack(builder) {
     return Type.createType(builder, this.baseType, this.element, this.index, this.fixedLength, this.baseSize, this.elementSize);
   }
+  clone() {
+    const obj = new _TypeT();
+    obj.baseType = this.baseType;
+    obj.element = this.element;
+    obj.index = this.index;
+    obj.fixedLength = this.fixedLength;
+    obj.baseSize = this.baseSize;
+    obj.elementSize = this.elementSize;
+    return obj;
+  }
+  equals(other) {
+    if (this.baseType !== other.baseType)
+      return false;
+    if (this.element !== other.element)
+      return false;
+    if (this.index !== other.index)
+      return false;
+    if (this.fixedLength !== other.fixedLength)
+      return false;
+    if (this.baseSize !== other.baseSize)
+      return false;
+    if (this.elementSize !== other.elementSize)
+      return false;
+    return true;
+  }
 };
 
 // reflection/enum-val.js
 var EnumVal = class _EnumVal {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers3.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -357,19 +432,19 @@ var EnumVal = class _EnumVal {
     return this;
   }
   static getRootAsEnumVal(bb, obj) {
-    return (obj || new _EnumVal()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _EnumVal()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsEnumVal(bb, obj) {
     bb.setPosition(bb.position() + flatbuffers3.SIZE_PREFIX_LENGTH);
-    return (obj || new _EnumVal()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _EnumVal()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   name(optionalEncoding) {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? this.bb.__string(this.bb_pos + offset, optionalEncoding) : null;
+    return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
   value() {
     const offset = this.bb.__offset(this.bb_pos, 6);
-    return offset ? this.bb.readInt64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readInt64(this.bb_pos + offset) : 0n;
   }
   mutate_value(value) {
     const offset = this.bb.__offset(this.bb_pos, 6);
@@ -381,7 +456,7 @@ var EnumVal = class _EnumVal {
   }
   unionType(obj) {
     const offset = this.bb.__offset(this.bb_pos, 10);
-    return offset ? (obj || new Type()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
+    return offset ? (obj ?? new Type()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
   }
   documentation(index, optionalEncoding) {
     const offset = this.bb.__offset(this.bb_pos, 12);
@@ -393,7 +468,7 @@ var EnumVal = class _EnumVal {
   }
   attributes(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 14);
-    return offset ? (obj || new KeyValue()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new KeyValue()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   attributesLength() {
     const offset = this.bb.__offset(this.bb_pos, 14);
@@ -409,7 +484,7 @@ var EnumVal = class _EnumVal {
     builder.addFieldOffset(0, nameOffset, 0);
   }
   static addValue(builder, value) {
-    builder.addFieldInt64(1, value, BigInt("0"));
+    builder.addFieldInt64(1, value, 0n);
   }
   static addUnionType(builder, unionTypeOffset) {
     builder.addFieldOffset(3, unionTypeOffset, 0);
@@ -455,9 +530,29 @@ var EnumVal = class _EnumVal {
     _o.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
     _o.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
   }
+  unpackFields(...fields) {
+    const t = new EnumValT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("name")) {
+      t.name = this.name();
+    }
+    if (fieldSet.has("value")) {
+      t.value = this.value();
+    }
+    if (fieldSet.has("union_type")) {
+      t.unionType = this.unionType() !== null ? this.unionType().unpack() : null;
+    }
+    if (fieldSet.has("documentation")) {
+      t.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
+    }
+    if (fieldSet.has("attributes")) {
+      t.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
+    }
+    return t;
+  }
 };
-var EnumValT = class {
-  constructor(name = null, value = BigInt("0"), unionType = null, documentation = [], attributes = []) {
+var EnumValT = class _EnumValT {
+  constructor(name = null, value = 0n, unionType = null, documentation = [], attributes = []) {
     this.name = name;
     this.value = value;
     this.unionType = unionType;
@@ -465,6 +560,9 @@ var EnumValT = class {
     this.attributes = attributes;
   }
   pack(builder) {
+    if (this.name === null || this.name === void 0) {
+      throw new Error('Required field "name" is not set');
+    }
     const name = this.name !== null ? builder.createString(this.name) : 0;
     const unionType = this.unionType !== null ? this.unionType.pack(builder) : 0;
     const documentation = EnumVal.createDocumentationVector(builder, builder.createObjectOffsetList(this.documentation));
@@ -477,12 +575,50 @@ var EnumValT = class {
     EnumVal.addAttributes(builder, attributes);
     return EnumVal.endEnumVal(builder);
   }
+  clone() {
+    const obj = new _EnumValT();
+    obj.name = this.name;
+    obj.value = this.value;
+    obj.unionType = this.unionType !== null ? this.unionType.clone() : null;
+    obj.documentation = [...this.documentation];
+    obj.attributes = this.attributes.map((e) => e.clone());
+    return obj;
+  }
+  equals(other) {
+    if (this.name !== other.name)
+      return false;
+    if (this.value !== other.value)
+      return false;
+    if (this.unionType !== null && other.unionType !== null) {
+      if (!this.unionType.equals(other.unionType))
+        return false;
+    } else if (this.unionType !== other.unionType)
+      return false;
+    if (this.documentation.length !== other.documentation.length)
+      return false;
+    for (let i = 0; i < this.documentation.length; i++) {
+      if (this.documentation[i] !== other.documentation[i])
+        return false;
+    }
+    if (this.attributes.length !== other.attributes.length)
+      return false;
+    for (let i = 0; i < this.attributes.length; i++) {
+      const a = this.attributes[i];
+      const b = other.attributes[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    return true;
+  }
 };
 
 // reflection/enum.js
 var Enum = class _Enum {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers4.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -491,19 +627,19 @@ var Enum = class _Enum {
     return this;
   }
   static getRootAsEnum(bb, obj) {
-    return (obj || new _Enum()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Enum()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsEnum(bb, obj) {
     bb.setPosition(bb.position() + flatbuffers4.SIZE_PREFIX_LENGTH);
-    return (obj || new _Enum()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Enum()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   name(optionalEncoding) {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? this.bb.__string(this.bb_pos + offset, optionalEncoding) : null;
+    return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
   values(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 6);
-    return offset ? (obj || new EnumVal()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new EnumVal()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   valuesLength() {
     const offset = this.bb.__offset(this.bb_pos, 6);
@@ -523,11 +659,11 @@ var Enum = class _Enum {
   }
   underlyingType(obj) {
     const offset = this.bb.__offset(this.bb_pos, 10);
-    return offset ? (obj || new Type()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
+    return offset ? (obj ?? new Type()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
   }
   attributes(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 12);
-    return offset ? (obj || new KeyValue()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new KeyValue()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   attributesLength() {
     const offset = this.bb.__offset(this.bb_pos, 12);
@@ -621,8 +757,34 @@ var Enum = class _Enum {
     _o.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
     _o.declarationFile = this.declarationFile();
   }
+  unpackFields(...fields) {
+    const t = new EnumT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("name")) {
+      t.name = this.name();
+    }
+    if (fieldSet.has("values")) {
+      t.values = this.bb.createObjList(this.values.bind(this), this.valuesLength());
+    }
+    if (fieldSet.has("is_union")) {
+      t.isUnion = this.isUnion();
+    }
+    if (fieldSet.has("underlying_type")) {
+      t.underlyingType = this.underlyingType() !== null ? this.underlyingType().unpack() : null;
+    }
+    if (fieldSet.has("attributes")) {
+      t.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
+    }
+    if (fieldSet.has("documentation")) {
+      t.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
+    }
+    if (fieldSet.has("declaration_file")) {
+      t.declarationFile = this.declarationFile();
+    }
+    return t;
+  }
 };
-var EnumT = class {
+var EnumT = class _EnumT {
   constructor(name = null, values = [], isUnion = false, underlyingType = null, attributes = [], documentation = [], declarationFile = null) {
     this.name = name;
     this.values = values;
@@ -633,6 +795,15 @@ var EnumT = class {
     this.declarationFile = declarationFile;
   }
   pack(builder) {
+    if (this.name === null || this.name === void 0) {
+      throw new Error('Required field "name" is not set');
+    }
+    if (this.values === null || this.values === void 0) {
+      throw new Error('Required field "values" is not set');
+    }
+    if (this.underlyingType === null || this.underlyingType === void 0) {
+      throw new Error('Required field "underlying_type" is not set');
+    }
     const name = this.name !== null ? builder.createString(this.name) : 0;
     const values = Enum.createValuesVector(builder, builder.createObjectOffsetList(this.values));
     const underlyingType = this.underlyingType !== null ? this.underlyingType.pack(builder) : 0;
@@ -649,13 +820,66 @@ var EnumT = class {
     Enum.addDeclarationFile(builder, declarationFile);
     return Enum.endEnum(builder);
   }
+  clone() {
+    const obj = new _EnumT();
+    obj.name = this.name;
+    obj.values = this.values.map((e) => e.clone());
+    obj.isUnion = this.isUnion;
+    obj.underlyingType = this.underlyingType !== null ? this.underlyingType.clone() : null;
+    obj.attributes = this.attributes.map((e) => e.clone());
+    obj.documentation = [...this.documentation];
+    obj.declarationFile = this.declarationFile;
+    return obj;
+  }
+  equals(other) {
+    if (this.name !== other.name)
+      return false;
+    if (this.values.length !== other.values.length)
+      return false;
+    for (let i = 0; i < this.values.length; i++) {
+      const a = this.values[i];
+      const b = other.values[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.isUnion !== other.isUnion)
+      return false;
+    if (this.underlyingType !== null && other.underlyingType !== null) {
+      if (!this.underlyingType.equals(other.underlyingType))
+        return false;
+    } else if (this.underlyingType !== other.underlyingType)
+      return false;
+    if (this.attributes.length !== other.attributes.length)
+      return false;
+    for (let i = 0; i < this.attributes.length; i++) {
+      const a = this.attributes[i];
+      const b = other.attributes[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.documentation.length !== other.documentation.length)
+      return false;
+    for (let i = 0; i < this.documentation.length; i++) {
+      if (this.documentation[i] !== other.documentation[i])
+        return false;
+    }
+    if (this.declarationFile !== other.declarationFile)
+      return false;
+    return true;
+  }
 };
 
 // reflection/field.js
 var flatbuffers5 = __toESM(require("flatbuffers"), 1);
 var Field = class _Field {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers5.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -664,19 +888,19 @@ var Field = class _Field {
     return this;
   }
   static getRootAsField(bb, obj) {
-    return (obj || new _Field()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Field()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsField(bb, obj) {
     bb.setPosition(bb.position() + flatbuffers5.SIZE_PREFIX_LENGTH);
-    return (obj || new _Field()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Field()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   name(optionalEncoding) {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? this.bb.__string(this.bb_pos + offset, optionalEncoding) : null;
+    return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
   type(obj) {
     const offset = this.bb.__offset(this.bb_pos, 6);
-    return offset ? (obj || new Type()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
+    return offset ? (obj ?? new Type()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
   }
   id() {
     const offset = this.bb.__offset(this.bb_pos, 8);
@@ -704,7 +928,7 @@ var Field = class _Field {
   }
   defaultInteger() {
     const offset = this.bb.__offset(this.bb_pos, 12);
-    return offset ? this.bb.readInt64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readInt64(this.bb_pos + offset) : 0n;
   }
   mutate_default_integer(value) {
     const offset = this.bb.__offset(this.bb_pos, 12);
@@ -764,7 +988,7 @@ var Field = class _Field {
   }
   attributes(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 22);
-    return offset ? (obj || new KeyValue()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new KeyValue()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   attributesLength() {
     const offset = this.bb.__offset(this.bb_pos, 22);
@@ -839,7 +1063,7 @@ var Field = class _Field {
     builder.addFieldInt16(3, offset, 0);
   }
   static addDefaultInteger(builder, defaultInteger) {
-    builder.addFieldInt64(4, defaultInteger, BigInt("0"));
+    builder.addFieldInt64(4, defaultInteger, 0n);
   }
   static addDefaultReal(builder, defaultReal) {
     builder.addFieldFloat64(5, defaultReal, 0);
@@ -913,9 +1137,56 @@ var Field = class _Field {
     _o.padding = this.padding();
     _o.offset64 = this.offset64();
   }
+  unpackFields(...fields) {
+    const t = new FieldT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("name")) {
+      t.name = this.name();
+    }
+    if (fieldSet.has("type")) {
+      t.type = this.type() !== null ? this.type().unpack() : null;
+    }
+    if (fieldSet.has("id")) {
+      t.id = this.id();
+    }
+    if (fieldSet.has("offset")) {
+      t.offset = this.offset();
+    }
+    if (fieldSet.has("default_integer")) {
+      t.defaultInteger = this.defaultInteger();
+    }
+    if (fieldSet.has("default_real")) {
+      t.defaultReal = this.defaultReal();
+    }
+    if (fieldSet.has("deprecated")) {
+      t.deprecated = this.deprecated();
+    }
+    if (fieldSet.has("required")) {
+      t.required = this.required();
+    }
+    if (fieldSet.has("key")) {
+      t.key = this.key();
+    }
+    if (fieldSet.has("attributes")) {
+      t.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
+    }
+    if (fieldSet.has("documentation")) {
+      t.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
+    }
+    if (fieldSet.has("optional")) {
+      t.optional = this.optional();
+    }
+    if (fieldSet.has("padding")) {
+      t.padding = this.padding();
+    }
+    if (fieldSet.has("offset64")) {
+      t.offset64 = this.offset64();
+    }
+    return t;
+  }
 };
-var FieldT = class {
-  constructor(name = null, type = null, id = 0, offset = 0, defaultInteger = BigInt("0"), defaultReal = 0, deprecated = false, required = false, key = false, attributes = [], documentation = [], optional = false, padding = 0, offset64 = false) {
+var FieldT = class _FieldT {
+  constructor(name = null, type = null, id = 0, offset = 0, defaultInteger = 0n, defaultReal = 0, deprecated = false, required = false, key = false, attributes = [], documentation = [], optional = false, padding = 0, offset64 = false) {
     this.name = name;
     this.type = type;
     this.id = id;
@@ -932,6 +1203,12 @@ var FieldT = class {
     this.offset64 = offset64;
   }
   pack(builder) {
+    if (this.name === null || this.name === void 0) {
+      throw new Error('Required field "name" is not set');
+    }
+    if (this.type === null || this.type === void 0) {
+      throw new Error('Required field "type" is not set');
+    }
     const name = this.name !== null ? builder.createString(this.name) : 0;
     const type = this.type !== null ? this.type.pack(builder) : 0;
     const attributes = Field.createAttributesVector(builder, builder.createObjectOffsetList(this.attributes));
@@ -953,13 +1230,78 @@ var FieldT = class {
     Field.addOffset64(builder, this.offset64);
     return Field.endField(builder);
   }
+  clone() {
+    const obj = new _FieldT();
+    obj.name = this.name;
+    obj.type = this.type !== null ? this.type.clone() : null;
+    obj.id = this.id;
+    obj.offset = this.offset;
+    obj.defaultInteger = this.defaultInteger;
+    obj.defaultReal = this.defaultReal;
+    obj.deprecated = this.deprecated;
+    obj.required = this.required;
+    obj.key = this.key;
+    obj.attributes = this.attributes.map((e) => e.clone());
+    obj.documentation = [...this.documentation];
+    obj.optional = this.optional;
+    obj.padding = this.padding;
+    obj.offset64 = this.offset64;
+    return obj;
+  }
+  equals(other) {
+    if (this.name !== other.name)
+      return false;
+    if (this.type !== null && other.type !== null) {
+      if (!this.type.equals(other.type))
+        return false;
+    } else if (this.type !== other.type)
+      return false;
+    if (this.id !== other.id)
+      return false;
+    if (this.offset !== other.offset)
+      return false;
+    if (this.defaultInteger !== other.defaultInteger)
+      return false;
+    if (!Object.is(this.defaultReal, other.defaultReal))
+      return false;
+    if (this.deprecated !== other.deprecated)
+      return false;
+    if (this.required !== other.required)
+      return false;
+    if (this.key !== other.key)
+      return false;
+    if (this.attributes.length !== other.attributes.length)
+      return false;
+    for (let i = 0; i < this.attributes.length; i++) {
+      const a = this.attributes[i];
+      const b = other.attributes[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.documentation.length !== other.documentation.length)
+      return false;
+    for (let i = 0; i < this.documentation.length; i++) {
+      if (this.documentation[i] !== other.documentation[i])
+        return false;
+    }
+    if (this.optional !== other.optional)
+      return false;
+    if (this.padding !== other.padding)
+      return false;
+    if (this.offset64 !== other.offset64)
+      return false;
+    return true;
+  }
 };
 
 // reflection/object.js
 var flatbuffers6 = __toESM(require("flatbuffers"), 1);
 var Object_ = class _Object_ {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers6.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -968,19 +1310,19 @@ var Object_ = class _Object_ {
     return this;
   }
   static getRootAsObject(bb, obj) {
-    return (obj || new _Object_()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Object_()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsObject(bb, obj) {
     bb.setPosition(bb.position() + flatbuffers6.SIZE_PREFIX_LENGTH);
-    return (obj || new _Object_()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Object_()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   name(optionalEncoding) {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? this.bb.__string(this.bb_pos + offset, optionalEncoding) : null;
+    return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
   fields(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 6);
-    return offset ? (obj || new Field()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new Field()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   fieldsLength() {
     const offset = this.bb.__offset(this.bb_pos, 6);
@@ -1024,7 +1366,7 @@ var Object_ = class _Object_ {
   }
   attributes(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 14);
-    return offset ? (obj || new KeyValue()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new KeyValue()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   attributesLength() {
     const offset = this.bb.__offset(this.bb_pos, 14);
@@ -1133,8 +1475,37 @@ var Object_ = class _Object_ {
     _o.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
     _o.declarationFile = this.declarationFile();
   }
+  unpackFields(...fields) {
+    const t = new Object_T();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("name")) {
+      t.name = this.name();
+    }
+    if (fieldSet.has("fields")) {
+      t.fields = this.bb.createObjList(this.fields.bind(this), this.fieldsLength());
+    }
+    if (fieldSet.has("is_struct")) {
+      t.isStruct = this.isStruct();
+    }
+    if (fieldSet.has("minalign")) {
+      t.minalign = this.minalign();
+    }
+    if (fieldSet.has("bytesize")) {
+      t.bytesize = this.bytesize();
+    }
+    if (fieldSet.has("attributes")) {
+      t.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
+    }
+    if (fieldSet.has("documentation")) {
+      t.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
+    }
+    if (fieldSet.has("declaration_file")) {
+      t.declarationFile = this.declarationFile();
+    }
+    return t;
+  }
 };
-var Object_T = class {
+var Object_T = class _Object_T {
   constructor(name = null, fields = [], isStruct = false, minalign = 0, bytesize = 0, attributes = [], documentation = [], declarationFile = null) {
     this.name = name;
     this.fields = fields;
@@ -1146,6 +1517,12 @@ var Object_T = class {
     this.declarationFile = declarationFile;
   }
   pack(builder) {
+    if (this.name === null || this.name === void 0) {
+      throw new Error('Required field "name" is not set');
+    }
+    if (this.fields === null || this.fields === void 0) {
+      throw new Error('Required field "fields" is not set');
+    }
     const name = this.name !== null ? builder.createString(this.name) : 0;
     const fields = Object_.createFieldsVector(builder, builder.createObjectOffsetList(this.fields));
     const attributes = Object_.createAttributesVector(builder, builder.createObjectOffsetList(this.attributes));
@@ -1153,13 +1530,66 @@ var Object_T = class {
     const declarationFile = this.declarationFile !== null ? builder.createString(this.declarationFile) : 0;
     return Object_.createObject(builder, name, fields, this.isStruct, this.minalign, this.bytesize, attributes, documentation, declarationFile);
   }
+  clone() {
+    const obj = new _Object_T();
+    obj.name = this.name;
+    obj.fields = this.fields.map((e) => e.clone());
+    obj.isStruct = this.isStruct;
+    obj.minalign = this.minalign;
+    obj.bytesize = this.bytesize;
+    obj.attributes = this.attributes.map((e) => e.clone());
+    obj.documentation = [...this.documentation];
+    obj.declarationFile = this.declarationFile;
+    return obj;
+  }
+  equals(other) {
+    if (this.name !== other.name)
+      return false;
+    if (this.fields.length !== other.fields.length)
+      return false;
+    for (let i = 0; i < this.fields.length; i++) {
+      const a = this.fields[i];
+      const b = other.fields[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.isStruct !== other.isStruct)
+      return false;
+    if (this.minalign !== other.minalign)
+      return false;
+    if (this.bytesize !== other.bytesize)
+      return false;
+    if (this.attributes.length !== other.attributes.length)
+      return false;
+    for (let i = 0; i < this.attributes.length; i++) {
+      const a = this.attributes[i];
+      const b = other.attributes[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.documentation.length !== other.documentation.length)
+      return false;
+    for (let i = 0; i < this.documentation.length; i++) {
+      if (this.documentation[i] !== other.documentation[i])
+        return false;
+    }
+    if (this.declarationFile !== other.declarationFile)
+      return false;
+    return true;
+  }
 };
 
 // reflection/rpccall.js
 var flatbuffers7 = __toESM(require("flatbuffers"), 1);
 var RPCCall = class _RPCCall {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers7.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -1168,27 +1598,27 @@ var RPCCall = class _RPCCall {
     return this;
   }
   static getRootAsRPCCall(bb, obj) {
-    return (obj || new _RPCCall()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _RPCCall()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsRPCCall(bb, obj) {
     bb.setPosition(bb.position() + flatbuffers7.SIZE_PREFIX_LENGTH);
-    return (obj || new _RPCCall()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _RPCCall()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   name(optionalEncoding) {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? this.bb.__string(this.bb_pos + offset, optionalEncoding) : null;
+    return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
   request(obj) {
     const offset = this.bb.__offset(this.bb_pos, 6);
-    return offset ? (obj || new Object_()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
+    return offset ? (obj ?? new Object_()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
   }
   response(obj) {
     const offset = this.bb.__offset(this.bb_pos, 8);
-    return offset ? (obj || new Object_()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
+    return offset ? (obj ?? new Object_()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
   }
   attributes(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 10);
-    return offset ? (obj || new KeyValue()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new KeyValue()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   attributesLength() {
     const offset = this.bb.__offset(this.bb_pos, 10);
@@ -1260,8 +1690,28 @@ var RPCCall = class _RPCCall {
     _o.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
     _o.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
   }
+  unpackFields(...fields) {
+    const t = new RPCCallT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("name")) {
+      t.name = this.name();
+    }
+    if (fieldSet.has("request")) {
+      t.request = this.request() !== null ? this.request().unpack() : null;
+    }
+    if (fieldSet.has("response")) {
+      t.response = this.response() !== null ? this.response().unpack() : null;
+    }
+    if (fieldSet.has("attributes")) {
+      t.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
+    }
+    if (fieldSet.has("documentation")) {
+      t.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
+    }
+    return t;
+  }
 };
-var RPCCallT = class {
+var RPCCallT = class _RPCCallT {
   constructor(name = null, request = null, response = null, attributes = [], documentation = []) {
     this.name = name;
     this.request = request;
@@ -1270,6 +1720,15 @@ var RPCCallT = class {
     this.documentation = documentation;
   }
   pack(builder) {
+    if (this.name === null || this.name === void 0) {
+      throw new Error('Required field "name" is not set');
+    }
+    if (this.request === null || this.request === void 0) {
+      throw new Error('Required field "request" is not set');
+    }
+    if (this.response === null || this.response === void 0) {
+      throw new Error('Required field "response" is not set');
+    }
     const name = this.name !== null ? builder.createString(this.name) : 0;
     const request = this.request !== null ? this.request.pack(builder) : 0;
     const response = this.response !== null ? this.response.pack(builder) : 0;
@@ -1283,6 +1742,47 @@ var RPCCallT = class {
     RPCCall.addDocumentation(builder, documentation);
     return RPCCall.endRPCCall(builder);
   }
+  clone() {
+    const obj = new _RPCCallT();
+    obj.name = this.name;
+    obj.request = this.request !== null ? this.request.clone() : null;
+    obj.response = this.response !== null ? this.response.clone() : null;
+    obj.attributes = this.attributes.map((e) => e.clone());
+    obj.documentation = [...this.documentation];
+    return obj;
+  }
+  equals(other) {
+    if (this.name !== other.name)
+      return false;
+    if (this.request !== null && other.request !== null) {
+      if (!this.request.equals(other.request))
+        return false;
+    } else if (this.request !== other.request)
+      return false;
+    if (this.response !== null && other.response !== null) {
+      if (!this.response.equals(other.response))
+        return false;
+    } else if (this.response !== other.response)
+      return false;
+    if (this.attributes.length !== other.attributes.length)
+      return false;
+    for (let i = 0; i < this.attributes.length; i++) {
+      const a = this.attributes[i];
+      const b = other.attributes[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.documentation.length !== other.documentation.length)
+      return false;
+    for (let i = 0; i < this.documentation.length; i++) {
+      if (this.documentation[i] !== other.documentation[i])
+        return false;
+    }
+    return true;
+  }
 };
 
 // reflection/schema.js
@@ -1292,7 +1792,7 @@ var flatbuffers10 = __toESM(require("flatbuffers"), 1);
 var flatbuffers8 = __toESM(require("flatbuffers"), 1);
 var SchemaFile = class _SchemaFile {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers8.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -1301,15 +1801,15 @@ var SchemaFile = class _SchemaFile {
     return this;
   }
   static getRootAsSchemaFile(bb, obj) {
-    return (obj || new _SchemaFile()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _SchemaFile()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsSchemaFile(bb, obj) {
     bb.setPosition(bb.position() + flatbuffers8.SIZE_PREFIX_LENGTH);
-    return (obj || new _SchemaFile()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _SchemaFile()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   filename(optionalEncoding) {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? this.bb.__string(this.bb_pos + offset, optionalEncoding) : null;
+    return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
   includedFilenames(index, optionalEncoding) {
     const offset = this.bb.__offset(this.bb_pos, 6);
@@ -1359,16 +1859,47 @@ var SchemaFile = class _SchemaFile {
     _o.filename = this.filename();
     _o.includedFilenames = this.bb.createScalarList(this.includedFilenames.bind(this), this.includedFilenamesLength());
   }
+  unpackFields(...fields) {
+    const t = new SchemaFileT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("filename")) {
+      t.filename = this.filename();
+    }
+    if (fieldSet.has("included_filenames")) {
+      t.includedFilenames = this.bb.createScalarList(this.includedFilenames.bind(this), this.includedFilenamesLength());
+    }
+    return t;
+  }
 };
-var SchemaFileT = class {
+var SchemaFileT = class _SchemaFileT {
   constructor(filename = null, includedFilenames = []) {
     this.filename = filename;
     this.includedFilenames = includedFilenames;
   }
   pack(builder) {
+    if (this.filename === null || this.filename === void 0) {
+      throw new Error('Required field "filename" is not set');
+    }
     const filename = this.filename !== null ? builder.createString(this.filename) : 0;
     const includedFilenames = SchemaFile.createIncludedFilenamesVector(builder, builder.createObjectOffsetList(this.includedFilenames));
     return SchemaFile.createSchemaFile(builder, filename, includedFilenames);
+  }
+  clone() {
+    const obj = new _SchemaFileT();
+    obj.filename = this.filename;
+    obj.includedFilenames = [...this.includedFilenames];
+    return obj;
+  }
+  equals(other) {
+    if (this.filename !== other.filename)
+      return false;
+    if (this.includedFilenames.length !== other.includedFilenames.length)
+      return false;
+    for (let i = 0; i < this.includedFilenames.length; i++) {
+      if (this.includedFilenames[i] !== other.includedFilenames[i])
+        return false;
+    }
+    return true;
   }
 };
 
@@ -1376,7 +1907,7 @@ var SchemaFileT = class {
 var flatbuffers9 = __toESM(require("flatbuffers"), 1);
 var Service = class _Service {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers9.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -1385,19 +1916,19 @@ var Service = class _Service {
     return this;
   }
   static getRootAsService(bb, obj) {
-    return (obj || new _Service()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Service()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsService(bb, obj) {
     bb.setPosition(bb.position() + flatbuffers9.SIZE_PREFIX_LENGTH);
-    return (obj || new _Service()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Service()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   name(optionalEncoding) {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? this.bb.__string(this.bb_pos + offset, optionalEncoding) : null;
+    return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
   calls(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 6);
-    return offset ? (obj || new RPCCall()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new RPCCall()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   callsLength() {
     const offset = this.bb.__offset(this.bb_pos, 6);
@@ -1405,7 +1936,7 @@ var Service = class _Service {
   }
   attributes(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 8);
-    return offset ? (obj || new KeyValue()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new KeyValue()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   attributesLength() {
     const offset = this.bb.__offset(this.bb_pos, 8);
@@ -1498,8 +2029,28 @@ var Service = class _Service {
     _o.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
     _o.declarationFile = this.declarationFile();
   }
+  unpackFields(...fields) {
+    const t = new ServiceT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("name")) {
+      t.name = this.name();
+    }
+    if (fieldSet.has("calls")) {
+      t.calls = this.bb.createObjList(this.calls.bind(this), this.callsLength());
+    }
+    if (fieldSet.has("attributes")) {
+      t.attributes = this.bb.createObjList(this.attributes.bind(this), this.attributesLength());
+    }
+    if (fieldSet.has("documentation")) {
+      t.documentation = this.bb.createScalarList(this.documentation.bind(this), this.documentationLength());
+    }
+    if (fieldSet.has("declaration_file")) {
+      t.declarationFile = this.declarationFile();
+    }
+    return t;
+  }
 };
-var ServiceT = class {
+var ServiceT = class _ServiceT {
   constructor(name = null, calls = [], attributes = [], documentation = [], declarationFile = null) {
     this.name = name;
     this.calls = calls;
@@ -1508,6 +2059,9 @@ var ServiceT = class {
     this.declarationFile = declarationFile;
   }
   pack(builder) {
+    if (this.name === null || this.name === void 0) {
+      throw new Error('Required field "name" is not set');
+    }
     const name = this.name !== null ? builder.createString(this.name) : 0;
     const calls = Service.createCallsVector(builder, builder.createObjectOffsetList(this.calls));
     const attributes = Service.createAttributesVector(builder, builder.createObjectOffsetList(this.attributes));
@@ -1515,12 +2069,56 @@ var ServiceT = class {
     const declarationFile = this.declarationFile !== null ? builder.createString(this.declarationFile) : 0;
     return Service.createService(builder, name, calls, attributes, documentation, declarationFile);
   }
+  clone() {
+    const obj = new _ServiceT();
+    obj.name = this.name;
+    obj.calls = this.calls.map((e) => e.clone());
+    obj.attributes = this.attributes.map((e) => e.clone());
+    obj.documentation = [...this.documentation];
+    obj.declarationFile = this.declarationFile;
+    return obj;
+  }
+  equals(other) {
+    if (this.name !== other.name)
+      return false;
+    if (this.calls.length !== other.calls.length)
+      return false;
+    for (let i = 0; i < this.calls.length; i++) {
+      const a = this.calls[i];
+      const b = other.calls[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.attributes.length !== other.attributes.length)
+      return false;
+    for (let i = 0; i < this.attributes.length; i++) {
+      const a = this.attributes[i];
+      const b = other.attributes[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.documentation.length !== other.documentation.length)
+      return false;
+    for (let i = 0; i < this.documentation.length; i++) {
+      if (this.documentation[i] !== other.documentation[i])
+        return false;
+    }
+    if (this.declarationFile !== other.declarationFile)
+      return false;
+    return true;
+  }
 };
 
 // reflection/schema.js
 var Schema = class _Schema {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers10.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -1529,18 +2127,18 @@ var Schema = class _Schema {
     return this;
   }
   static getRootAsSchema(bb, obj) {
-    return (obj || new _Schema()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Schema()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsSchema(bb, obj) {
     bb.setPosition(bb.position() + flatbuffers10.SIZE_PREFIX_LENGTH);
-    return (obj || new _Schema()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Schema()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static bufferHasIdentifier(bb) {
     return bb.__has_identifier("BFBS");
   }
   objects(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? (obj || new Object_()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new Object_()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   objectsLength() {
     const offset = this.bb.__offset(this.bb_pos, 4);
@@ -1548,7 +2146,7 @@ var Schema = class _Schema {
   }
   enums(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 6);
-    return offset ? (obj || new Enum()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new Enum()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   enumsLength() {
     const offset = this.bb.__offset(this.bb_pos, 6);
@@ -1564,11 +2162,11 @@ var Schema = class _Schema {
   }
   rootTable(obj) {
     const offset = this.bb.__offset(this.bb_pos, 12);
-    return offset ? (obj || new Object_()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
+    return offset ? (obj ?? new Object_()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
   }
   services(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 14);
-    return offset ? (obj || new Service()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new Service()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   servicesLength() {
     const offset = this.bb.__offset(this.bb_pos, 14);
@@ -1576,7 +2174,7 @@ var Schema = class _Schema {
   }
   advancedFeatures() {
     const offset = this.bb.__offset(this.bb_pos, 16);
-    return offset ? this.bb.readUint64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
   mutate_advanced_features(value) {
     const offset = this.bb.__offset(this.bb_pos, 16);
@@ -1592,7 +2190,7 @@ var Schema = class _Schema {
    */
   fbsFiles(index, obj) {
     const offset = this.bb.__offset(this.bb_pos, 18);
-    return offset ? (obj || new SchemaFile()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
+    return offset ? (obj ?? new SchemaFile()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
   }
   fbsFilesLength() {
     const offset = this.bb.__offset(this.bb_pos, 18);
@@ -1653,7 +2251,7 @@ var Schema = class _Schema {
     builder.startVector(4, numElems, 4);
   }
   static addAdvancedFeatures(builder, advancedFeatures) {
-    builder.addFieldInt64(6, advancedFeatures, BigInt("0"));
+    builder.addFieldInt64(6, advancedFeatures, 0n);
   }
   static addFbsFiles(builder, fbsFilesOffset) {
     builder.addFieldOffset(7, fbsFilesOffset, 0);
@@ -1693,9 +2291,38 @@ var Schema = class _Schema {
     _o.advancedFeatures = this.advancedFeatures();
     _o.fbsFiles = this.bb.createObjList(this.fbsFiles.bind(this), this.fbsFilesLength());
   }
+  unpackFields(...fields) {
+    const t = new SchemaT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("objects")) {
+      t.objects = this.bb.createObjList(this.objects.bind(this), this.objectsLength());
+    }
+    if (fieldSet.has("enums")) {
+      t.enums = this.bb.createObjList(this.enums.bind(this), this.enumsLength());
+    }
+    if (fieldSet.has("file_ident")) {
+      t.fileIdent = this.fileIdent();
+    }
+    if (fieldSet.has("file_ext")) {
+      t.fileExt = this.fileExt();
+    }
+    if (fieldSet.has("root_table")) {
+      t.rootTable = this.rootTable() !== null ? this.rootTable().unpack() : null;
+    }
+    if (fieldSet.has("services")) {
+      t.services = this.bb.createObjList(this.services.bind(this), this.servicesLength());
+    }
+    if (fieldSet.has("advanced_features")) {
+      t.advancedFeatures = this.advancedFeatures();
+    }
+    if (fieldSet.has("fbs_files")) {
+      t.fbsFiles = this.bb.createObjList(this.fbsFiles.bind(this), this.fbsFilesLength());
+    }
+    return t;
+  }
 };
-var SchemaT = class {
-  constructor(objects = [], enums = [], fileIdent = null, fileExt = null, rootTable = null, services = [], advancedFeatures = BigInt("0"), fbsFiles = []) {
+var SchemaT = class _SchemaT {
+  constructor(objects = [], enums = [], fileIdent = null, fileExt = null, rootTable = null, services = [], advancedFeatures = 0n, fbsFiles = []) {
     this.objects = objects;
     this.enums = enums;
     this.fileIdent = fileIdent;
@@ -1706,6 +2333,12 @@ var SchemaT = class {
     this.fbsFiles = fbsFiles;
   }
   pack(builder) {
+    if (this.objects === null || this.objects === void 0) {
+      throw new Error('Required field "objects" is not set');
+    }
+    if (this.enums === null || this.enums === void 0) {
+      throw new Error('Required field "enums" is not set');
+    }
     const objects = Schema.createObjectsVector(builder, builder.createObjectOffsetList(this.objects));
     const enums = Schema.createEnumsVector(builder, builder.createObjectOffsetList(this.enums));
     const fileIdent = this.fileIdent !== null ? builder.createString(this.fileIdent) : 0;
@@ -1723,6 +2356,76 @@ var SchemaT = class {
     Schema.addAdvancedFeatures(builder, this.advancedFeatures);
     Schema.addFbsFiles(builder, fbsFiles);
     return Schema.endSchema(builder);
+  }
+  clone() {
+    const obj = new _SchemaT();
+    obj.objects = this.objects.map((e) => e.clone());
+    obj.enums = this.enums.map((e) => e.clone());
+    obj.fileIdent = this.fileIdent;
+    obj.fileExt = this.fileExt;
+    obj.rootTable = this.rootTable !== null ? this.rootTable.clone() : null;
+    obj.services = this.services.map((e) => e.clone());
+    obj.advancedFeatures = this.advancedFeatures;
+    obj.fbsFiles = this.fbsFiles.map((e) => e.clone());
+    return obj;
+  }
+  equals(other) {
+    if (this.objects.length !== other.objects.length)
+      return false;
+    for (let i = 0; i < this.objects.length; i++) {
+      const a = this.objects[i];
+      const b = other.objects[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.enums.length !== other.enums.length)
+      return false;
+    for (let i = 0; i < this.enums.length; i++) {
+      const a = this.enums[i];
+      const b = other.enums[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.fileIdent !== other.fileIdent)
+      return false;
+    if (this.fileExt !== other.fileExt)
+      return false;
+    if (this.rootTable !== null && other.rootTable !== null) {
+      if (!this.rootTable.equals(other.rootTable))
+        return false;
+    } else if (this.rootTable !== other.rootTable)
+      return false;
+    if (this.services.length !== other.services.length)
+      return false;
+    for (let i = 0; i < this.services.length; i++) {
+      const a = this.services[i];
+      const b = other.services[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    if (this.advancedFeatures !== other.advancedFeatures)
+      return false;
+    if (this.fbsFiles.length !== other.fbsFiles.length)
+      return false;
+    for (let i = 0; i < this.fbsFiles.length; i++) {
+      const a = this.fbsFiles[i];
+      const b = other.fbsFiles[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b))
+          return false;
+      } else if (a !== b)
+        return false;
+    }
+    return true;
   }
 };
 
@@ -1752,7 +2455,7 @@ var class_2;
 // typescript/object.js
 var Object_2 = class _Object_ {
   constructor() {
-    this.bb = null;
+    this.bb = flatbuffers11.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -1761,11 +2464,11 @@ var Object_2 = class _Object_ {
     return this;
   }
   static getRootAsObject(bb, obj) {
-    return (obj || new _Object_()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Object_()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsObject(bb, obj) {
     bb.setPosition(bb.position() + flatbuffers11.SIZE_PREFIX_LENGTH);
-    return (obj || new _Object_()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _Object_()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   return_() {
     const offset = this.bb.__offset(this.bb_pos, 4);
@@ -1841,7 +2544,7 @@ var Object_2 = class _Object_ {
   }
   reflect(obj) {
     const offset = this.bb.__offset(this.bb_pos, 16);
-    return offset ? (obj || new Schema()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
+    return offset ? (obj ?? new Schema()).__init(this.bb.__indirect(this.bb_pos + offset), this.bb) : null;
   }
   static getFullyQualifiedName() {
     return "typescript.Object";
@@ -1886,8 +2589,34 @@ var Object_2 = class _Object_ {
     _o.enum3 = this.enum3();
     _o.reflect = this.reflect() !== null ? this.reflect().unpack() : null;
   }
+  unpackFields(...fields) {
+    const t = new Object_T2();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("return")) {
+      t.return_ = this.return_();
+    }
+    if (fieldSet.has("if")) {
+      t.if_ = this.if_();
+    }
+    if (fieldSet.has("switch")) {
+      t.switch_ = this.switch_();
+    }
+    if (fieldSet.has("enum")) {
+      t.enum_ = this.enum_();
+    }
+    if (fieldSet.has("enum2")) {
+      t.enum2 = this.enum2();
+    }
+    if (fieldSet.has("enum3")) {
+      t.enum3 = this.enum3();
+    }
+    if (fieldSet.has("reflect")) {
+      t.reflect = this.reflect() !== null ? this.reflect().unpack() : null;
+    }
+    return t;
+  }
 };
-var Object_T2 = class {
+var Object_T2 = class _Object_T {
   constructor(return_ = 0, if_ = 0, switch_ = 0, enum_ = class_2.new_, enum2 = class_.arguments_, enum3 = Abc.a, reflect = null) {
     this.return_ = return_;
     this.if_ = if_;
@@ -1908,5 +2637,36 @@ var Object_T2 = class {
     Object_2.addEnum3(builder, this.enum3);
     Object_2.addReflect(builder, reflect);
     return Object_2.endObject(builder);
+  }
+  clone() {
+    const obj = new _Object_T();
+    obj.return_ = this.return_;
+    obj.if_ = this.if_;
+    obj.switch_ = this.switch_;
+    obj.enum_ = this.enum_;
+    obj.enum2 = this.enum2;
+    obj.enum3 = this.enum3;
+    obj.reflect = this.reflect !== null ? this.reflect.clone() : null;
+    return obj;
+  }
+  equals(other) {
+    if (this.return_ !== other.return_)
+      return false;
+    if (this.if_ !== other.if_)
+      return false;
+    if (this.switch_ !== other.switch_)
+      return false;
+    if (this.enum_ !== other.enum_)
+      return false;
+    if (this.enum2 !== other.enum2)
+      return false;
+    if (this.enum3 !== other.enum3)
+      return false;
+    if (this.reflect !== null && other.reflect !== null) {
+      if (!this.reflect.equals(other.reflect))
+        return false;
+    } else if (this.reflect !== other.reflect)
+      return false;
+    return true;
   }
 };

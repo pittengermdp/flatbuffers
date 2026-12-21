@@ -5,16 +5,16 @@
 import * as flatbuffers from "flatbuffers";
 
 export class A implements flatbuffers.IUnpackableObject<AT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): A {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   static getRootAsA(bb: flatbuffers.ByteBuffer, obj?: A): A {
-    return (obj || new A()).__init(
+    return (obj ?? new A()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -22,29 +22,29 @@ export class A implements flatbuffers.IUnpackableObject<AT> {
 
   static getSizePrefixedRootAsA(bb: flatbuffers.ByteBuffer, obj?: A): A {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new A()).__init(
+    return (obj ?? new A()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
   }
 
   a(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
-    return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 4);
+    return offset ? this.bb.readInt32(this.bb_pos + offset) : 0;
   }
 
   mutate_a(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
+    const offset = this.bb.__offset(this.bb_pos, 4);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt32(this.bb_pos + offset, value);
+    this.bb.writeInt32(this.bb_pos + offset, value);
     return true;
   }
 
-  static getFullyQualifiedName(): string {
+  static getFullyQualifiedName(): "UnionUnderlyingType.A" {
     return "UnionUnderlyingType.A";
   }
 
@@ -74,6 +74,15 @@ export class A implements flatbuffers.IUnpackableObject<AT> {
   unpackTo(_o: AT): void {
     _o.a = this.a();
   }
+
+  unpackFields(...fields: string[]): AT {
+    const t = new AT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("a")) {
+      t.a = this.a();
+    }
+    return t;
+  }
 }
 
 export class AT implements flatbuffers.IGeneratedObject {
@@ -81,5 +90,28 @@ export class AT implements flatbuffers.IGeneratedObject {
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
     return A.createA(builder, this.a);
+  }
+
+  clone(): AT {
+    const obj = new AT();
+    obj.a = this.a;
+    return obj;
+  }
+
+  equals(other: AT): boolean {
+    if (this.a !== other.a) return false;
+    return true;
+  }
+}
+
+export function verifyA(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void {
+  verifier.checkTable(tablePos);
+  try {
+    verifier.checkScalarField(tablePos, 4, 4);
+  } finally {
+    verifier.popDepth();
   }
 }

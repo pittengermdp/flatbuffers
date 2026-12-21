@@ -6,20 +6,20 @@ import * as flatbuffers from "flatbuffers";
 
 import { Abc } from "../foobar/abc.js";
 import { class_ as foobar_class_ } from "../foobar/class.js";
-import { Schema, SchemaT } from "../reflection/schema.js";
-import { class_ } from "../typescript/class.js";
+import { Schema, SchemaT, verifySchema } from "../reflection/schema.js";
+import { class_ } from "./class.js";
 
 export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Object_ {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   static getRootAsObject(bb: flatbuffers.ByteBuffer, obj?: Object_): Object_ {
-    return (obj || new Object_()).__init(
+    return (obj ?? new Object_()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -30,121 +30,121 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
     obj?: Object_,
   ): Object_ {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new Object_()).__init(
+    return (obj ?? new Object_()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
   }
 
   return_(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
-    return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 4);
+    return offset ? this.bb.readInt32(this.bb_pos + offset) : 0;
   }
 
   mutate_return(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
+    const offset = this.bb.__offset(this.bb_pos, 4);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt32(this.bb_pos + offset, value);
+    this.bb.writeInt32(this.bb_pos + offset, value);
     return true;
   }
 
   if_(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
-    return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 6);
+    return offset ? this.bb.readInt32(this.bb_pos + offset) : 0;
   }
 
   mutate_if(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
+    const offset = this.bb.__offset(this.bb_pos, 6);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt32(this.bb_pos + offset, value);
+    this.bb.writeInt32(this.bb_pos + offset, value);
     return true;
   }
 
   switch_(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
-    return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 8);
+    return offset ? this.bb.readInt32(this.bb_pos + offset) : 0;
   }
 
   mutate_switch(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
+    const offset = this.bb.__offset(this.bb_pos, 8);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt32(this.bb_pos + offset, value);
+    this.bb.writeInt32(this.bb_pos + offset, value);
     return true;
   }
 
   enum_(): class_ {
-    const offset = this.bb!.__offset(this.bb_pos, 10);
-    return offset ? this.bb!.readInt32(this.bb_pos + offset) : class_.new_;
+    const offset = this.bb.__offset(this.bb_pos, 10);
+    return offset ? this.bb.readInt32(this.bb_pos + offset) : class_.new_;
   }
 
   mutate_enum(value: class_): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 10);
+    const offset = this.bb.__offset(this.bb_pos, 10);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt32(this.bb_pos + offset, value);
+    this.bb.writeInt32(this.bb_pos + offset, value);
     return true;
   }
 
   enum2(): foobar_class_ {
-    const offset = this.bb!.__offset(this.bb_pos, 12);
+    const offset = this.bb.__offset(this.bb_pos, 12);
     return offset
-      ? this.bb!.readInt32(this.bb_pos + offset)
+      ? this.bb.readInt32(this.bb_pos + offset)
       : foobar_class_.arguments_;
   }
 
   mutate_enum2(value: foobar_class_): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 12);
+    const offset = this.bb.__offset(this.bb_pos, 12);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt32(this.bb_pos + offset, value);
+    this.bb.writeInt32(this.bb_pos + offset, value);
     return true;
   }
 
   enum3(): Abc {
-    const offset = this.bb!.__offset(this.bb_pos, 14);
-    return offset ? this.bb!.readInt32(this.bb_pos + offset) : Abc.a;
+    const offset = this.bb.__offset(this.bb_pos, 14);
+    return offset ? this.bb.readInt32(this.bb_pos + offset) : Abc.a;
   }
 
   mutate_enum3(value: Abc): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 14);
+    const offset = this.bb.__offset(this.bb_pos, 14);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt32(this.bb_pos + offset, value);
+    this.bb.writeInt32(this.bb_pos + offset, value);
     return true;
   }
 
   reflect(obj?: Schema): Schema | null {
-    const offset = this.bb!.__offset(this.bb_pos, 16);
+    const offset = this.bb.__offset(this.bb_pos, 16);
     return offset
-      ? (obj || new Schema()).__init(
-          this.bb!.__indirect(this.bb_pos + offset),
-          this.bb!,
+      ? (obj ?? new Schema()).__init(
+          this.bb.__indirect(this.bb_pos + offset),
+          this.bb,
         )
       : null;
   }
 
-  static getFullyQualifiedName(): string {
+  static getFullyQualifiedName(): "typescript.Object" {
     return "typescript.Object";
   }
 
@@ -209,6 +209,33 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
     _o.enum3 = this.enum3();
     _o.reflect = this.reflect() !== null ? this.reflect()!.unpack() : null;
   }
+
+  unpackFields(...fields: string[]): Object_T {
+    const t = new Object_T();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("return")) {
+      t.return_ = this.return_();
+    }
+    if (fieldSet.has("if")) {
+      t.if_ = this.if_();
+    }
+    if (fieldSet.has("switch")) {
+      t.switch_ = this.switch_();
+    }
+    if (fieldSet.has("enum")) {
+      t.enum_ = this.enum_();
+    }
+    if (fieldSet.has("enum2")) {
+      t.enum2 = this.enum2();
+    }
+    if (fieldSet.has("enum3")) {
+      t.enum3 = this.enum3();
+    }
+    if (fieldSet.has("reflect")) {
+      t.reflect = this.reflect() !== null ? this.reflect()!.unpack() : null;
+    }
+    return t;
+  }
 }
 
 export class Object_T implements flatbuffers.IGeneratedObject {
@@ -235,5 +262,54 @@ export class Object_T implements flatbuffers.IGeneratedObject {
     Object_.addReflect(builder, reflect);
 
     return Object_.endObject(builder);
+  }
+
+  clone(): Object_T {
+    const obj = new Object_T();
+    obj.return_ = this.return_;
+    obj.if_ = this.if_;
+    obj.switch_ = this.switch_;
+    obj.enum_ = this.enum_;
+    obj.enum2 = this.enum2;
+    obj.enum3 = this.enum3;
+    obj.reflect = this.reflect !== null ? this.reflect!.clone() : null;
+    return obj;
+  }
+
+  equals(other: Object_T): boolean {
+    if (this.return_ !== other.return_) return false;
+    if (this.if_ !== other.if_) return false;
+    if (this.switch_ !== other.switch_) return false;
+    if (this.enum_ !== other.enum_) return false;
+    if (this.enum2 !== other.enum2) return false;
+    if (this.enum3 !== other.enum3) return false;
+    if (this.reflect !== null && other.reflect !== null) {
+      if (!this.reflect!.equals(other.reflect!)) return false;
+    } else if (this.reflect !== other.reflect) return false;
+    return true;
+  }
+}
+
+export function verifyObject_(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void {
+  verifier.checkTable(tablePos);
+  try {
+    verifier.checkScalarField(tablePos, 4, 4);
+    verifier.checkScalarField(tablePos, 6, 4);
+    verifier.checkScalarField(tablePos, 8, 4);
+    verifier.checkScalarField(tablePos, 10, 4);
+    verifier.checkScalarField(tablePos, 12, 4);
+    verifier.checkScalarField(tablePos, 14, 4);
+    {
+      const fieldPos = verifier.checkOffsetField(tablePos, 16);
+      if (fieldPos !== 0) {
+        const tableOffset = verifier.readInt32(fieldPos);
+        verifySchema(verifier, fieldPos + tableOffset);
+      }
+    }
+  } finally {
+    verifier.popDepth();
   }
 }

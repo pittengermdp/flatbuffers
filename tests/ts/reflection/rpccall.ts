@@ -4,20 +4,20 @@
 
 import * as flatbuffers from "flatbuffers";
 
-import { KeyValue, KeyValueT } from "../reflection/key-value.js";
-import { Object_, Object_T } from "../reflection/object.js";
+import { KeyValue, KeyValueT, verifyKeyValue } from "./key-value.js";
+import { Object_, Object_T, verifyObject_ } from "./object.js";
 
 export class RPCCall implements flatbuffers.IUnpackableObject<RPCCallT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): RPCCall {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   static getRootAsRPCCall(bb: flatbuffers.ByteBuffer, obj?: RPCCall): RPCCall {
-    return (obj || new RPCCall()).__init(
+    return (obj ?? new RPCCall()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -28,56 +28,54 @@ export class RPCCall implements flatbuffers.IUnpackableObject<RPCCallT> {
     obj?: RPCCall,
   ): RPCCall {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new RPCCall()).__init(
+    return (obj ?? new RPCCall()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
   }
 
-  name(): string | null;
-  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
-  name(optionalEncoding?: any): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
-    return offset
-      ? this.bb!.__string(this.bb_pos + offset, optionalEncoding)
-      : null;
+  name(): string;
+  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
+  name(optionalEncoding?: any): string | Uint8Array {
+    const offset = this.bb.__offset(this.bb_pos, 4);
+    return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
 
   request(obj?: Object_): Object_ | null {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
+    const offset = this.bb.__offset(this.bb_pos, 6);
     return offset
-      ? (obj || new Object_()).__init(
-          this.bb!.__indirect(this.bb_pos + offset),
-          this.bb!,
+      ? (obj ?? new Object_()).__init(
+          this.bb.__indirect(this.bb_pos + offset),
+          this.bb,
         )
       : null;
   }
 
   response(obj?: Object_): Object_ | null {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
+    const offset = this.bb.__offset(this.bb_pos, 8);
     return offset
-      ? (obj || new Object_()).__init(
-          this.bb!.__indirect(this.bb_pos + offset),
-          this.bb!,
+      ? (obj ?? new Object_()).__init(
+          this.bb.__indirect(this.bb_pos + offset),
+          this.bb,
         )
       : null;
   }
 
   attributes(index: number, obj?: KeyValue): KeyValue | null {
-    const offset = this.bb!.__offset(this.bb_pos, 10);
+    const offset = this.bb.__offset(this.bb_pos, 10);
     return offset
-      ? (obj || new KeyValue()).__init(
-          this.bb!.__indirect(
-            this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? (obj ?? new KeyValue()).__init(
+          this.bb.__indirect(
+            this.bb.__vector(this.bb_pos + offset) + index * 4,
           ),
-          this.bb!,
+          this.bb,
         )
       : null;
   }
 
   attributesLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 10);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 10);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   documentation(index: number): string;
@@ -89,21 +87,21 @@ export class RPCCall implements flatbuffers.IUnpackableObject<RPCCallT> {
     index: number,
     optionalEncoding?: any,
   ): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 12);
+    const offset = this.bb.__offset(this.bb_pos, 12);
     return offset
-      ? this.bb!.__string(
-          this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? this.bb.__string(
+          this.bb.__vector(this.bb_pos + offset) + index * 4,
           optionalEncoding,
         )
       : null;
   }
 
   documentationLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 12);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 12);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
-  static getFullyQualifiedName(): string {
+  static getFullyQualifiedName(): "reflection.RPCCall" {
     return "reflection.RPCCall";
   }
 
@@ -189,11 +187,11 @@ export class RPCCall implements flatbuffers.IUnpackableObject<RPCCallT> {
       this.name(),
       this.request() !== null ? this.request()!.unpack() : null,
       this.response() !== null ? this.response()!.unpack() : null,
-      this.bb!.createObjList<KeyValue, KeyValueT>(
+      this.bb.createObjList<KeyValue, KeyValueT>(
         this.attributes.bind(this),
         this.attributesLength(),
       ),
-      this.bb!.createScalarList<string>(
+      this.bb.createScalarList<string>(
         this.documentation.bind(this),
         this.documentationLength(),
       ),
@@ -204,14 +202,41 @@ export class RPCCall implements flatbuffers.IUnpackableObject<RPCCallT> {
     _o.name = this.name();
     _o.request = this.request() !== null ? this.request()!.unpack() : null;
     _o.response = this.response() !== null ? this.response()!.unpack() : null;
-    _o.attributes = this.bb!.createObjList<KeyValue, KeyValueT>(
+    _o.attributes = this.bb.createObjList<KeyValue, KeyValueT>(
       this.attributes.bind(this),
       this.attributesLength(),
     );
-    _o.documentation = this.bb!.createScalarList<string>(
+    _o.documentation = this.bb.createScalarList<string>(
       this.documentation.bind(this),
       this.documentationLength(),
     );
+  }
+
+  unpackFields(...fields: string[]): RPCCallT {
+    const t = new RPCCallT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("name")) {
+      t.name = this.name();
+    }
+    if (fieldSet.has("request")) {
+      t.request = this.request() !== null ? this.request()!.unpack() : null;
+    }
+    if (fieldSet.has("response")) {
+      t.response = this.response() !== null ? this.response()!.unpack() : null;
+    }
+    if (fieldSet.has("attributes")) {
+      t.attributes = this.bb.createObjList<KeyValue, KeyValueT>(
+        this.attributes.bind(this),
+        this.attributesLength(),
+      );
+    }
+    if (fieldSet.has("documentation")) {
+      t.documentation = this.bb.createScalarList<string>(
+        this.documentation.bind(this),
+        this.documentationLength(),
+      );
+    }
+    return t;
   }
 }
 
@@ -225,6 +250,15 @@ export class RPCCallT implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
+    if (this.name === null || this.name === undefined) {
+      throw new Error('Required field "name" is not set');
+    }
+    if (this.request === null || this.request === undefined) {
+      throw new Error('Required field "request" is not set');
+    }
+    if (this.response === null || this.response === undefined) {
+      throw new Error('Required field "response" is not set');
+    }
     const name = this.name !== null ? builder.createString(this.name!) : 0;
     const request = this.request !== null ? this.request!.pack(builder) : 0;
     const response = this.response !== null ? this.response!.pack(builder) : 0;
@@ -245,5 +279,92 @@ export class RPCCallT implements flatbuffers.IGeneratedObject {
     RPCCall.addDocumentation(builder, documentation);
 
     return RPCCall.endRPCCall(builder);
+  }
+
+  clone(): RPCCallT {
+    const obj = new RPCCallT();
+    obj.name = this.name;
+    obj.request = this.request !== null ? this.request!.clone() : null;
+    obj.response = this.response !== null ? this.response!.clone() : null;
+    obj.attributes = this.attributes.map((e) => e.clone());
+    obj.documentation = [...this.documentation];
+    return obj;
+  }
+
+  equals(other: RPCCallT): boolean {
+    if (this.name !== other.name) return false;
+    if (this.request !== null && other.request !== null) {
+      if (!this.request!.equals(other.request!)) return false;
+    } else if (this.request !== other.request) return false;
+    if (this.response !== null && other.response !== null) {
+      if (!this.response!.equals(other.response!)) return false;
+    } else if (this.response !== other.response) return false;
+    if (this.attributes.length !== other.attributes.length) return false;
+    for (let i = 0; i < this.attributes.length; i++) {
+      const a = this.attributes[i];
+      const b = other.attributes[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b)) return false;
+      } else if (a !== b) return false;
+    }
+    if (this.documentation.length !== other.documentation.length) return false;
+    for (let i = 0; i < this.documentation.length; i++) {
+      if (this.documentation[i] !== other.documentation[i]) return false;
+    }
+    return true;
+  }
+}
+
+export function verifyRPCCall(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void {
+  verifier.checkTable(tablePos);
+  try {
+    {
+      const pos = verifier.checkOffsetField(tablePos, 4);
+      if (pos !== 0) {
+        verifier.checkString(pos);
+      }
+    }
+    verifier.checkRequiredField(tablePos, 4, "name");
+    {
+      const fieldPos = verifier.checkOffsetField(tablePos, 6);
+      if (fieldPos !== 0) {
+        const tableOffset = verifier.readInt32(fieldPos);
+        verifyObject_(verifier, fieldPos + tableOffset);
+      }
+    }
+    verifier.checkRequiredField(tablePos, 6, "request");
+    {
+      const fieldPos = verifier.checkOffsetField(tablePos, 8);
+      if (fieldPos !== 0) {
+        const tableOffset = verifier.readInt32(fieldPos);
+        verifyObject_(verifier, fieldPos + tableOffset);
+      }
+    }
+    verifier.checkRequiredField(tablePos, 8, "response");
+    {
+      const pos = verifier.checkOffsetField(tablePos, 10);
+      if (pos !== 0) {
+        verifier.checkVectorOfTables(pos, verifyKeyValue);
+      }
+    }
+    {
+      const pos = verifier.checkOffsetField(tablePos, 12);
+      if (pos !== 0) {
+        const len = verifier.checkVector(pos, 4);
+        if (len > 0) {
+          const vecStart = pos + verifier.readInt32(pos);
+          const dataStart = vecStart + 4;
+          for (let i = 0; i < len; i++) {
+            const strPos = dataStart + i * 4;
+            verifier.checkString(strPos);
+          }
+        }
+      }
+    }
+  } finally {
+    verifier.popDepth();
   }
 }

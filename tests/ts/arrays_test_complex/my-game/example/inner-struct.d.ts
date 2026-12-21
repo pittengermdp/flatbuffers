@@ -1,18 +1,18 @@
 import * as flatbuffers from "flatbuffers";
 export declare class InnerStruct implements flatbuffers.IUnpackableObject<InnerStructT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): InnerStruct;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   a(): number;
   b(index: number): number | null;
   c(): number;
   dUnderscore(): bigint;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "MyGame.Example.InnerStruct";
   static sizeOf(): number;
   static createInnerStruct(
     builder: flatbuffers.Builder,
     a: number,
-    b: number[] | null,
+    b: number[],
     c: number,
     d_underscore: bigint,
   ): flatbuffers.Offset;
@@ -26,4 +26,6 @@ export declare class InnerStructT implements flatbuffers.IGeneratedObject {
   dUnderscore: bigint;
   constructor(a?: number, b?: number[], c?: number, dUnderscore?: bigint);
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): InnerStructT;
+  equals(other: InnerStructT): boolean;
 }

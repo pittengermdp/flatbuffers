@@ -1,8 +1,8 @@
 import * as flatbuffers from "flatbuffers";
 export declare class Attacker implements flatbuffers.IUnpackableObject<AttackerT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Attacker;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsAttacker(
     bb: flatbuffers.ByteBuffer,
     obj?: Attacker,
@@ -13,7 +13,7 @@ export declare class Attacker implements flatbuffers.IUnpackableObject<AttackerT
   ): Attacker;
   swordAttackDamage(): number;
   mutate_sword_attack_damage(value: number): boolean;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "Attacker";
   static startAttacker(builder: flatbuffers.Builder): void;
   static addSwordAttackDamage(
     builder: flatbuffers.Builder,
@@ -26,9 +26,16 @@ export declare class Attacker implements flatbuffers.IUnpackableObject<AttackerT
   ): flatbuffers.Offset;
   unpack(): AttackerT;
   unpackTo(_o: AttackerT): void;
+  unpackFields(...fields: string[]): AttackerT;
 }
 export declare class AttackerT implements flatbuffers.IGeneratedObject {
   swordAttackDamage: number;
   constructor(swordAttackDamage?: number);
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): AttackerT;
+  equals(other: AttackerT): boolean;
 }
+export declare function verifyAttacker(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;

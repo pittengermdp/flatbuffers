@@ -5,29 +5,29 @@
 import * as flatbuffers from "flatbuffers";
 
 export class Test implements flatbuffers.IUnpackableObject<TestT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Test {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   a(): number {
-    return this.bb!.readInt16(this.bb_pos);
+    return this.bb.readInt16(this.bb_pos);
   }
 
   mutate_a(value: number): boolean {
-    this.bb!.writeInt16(this.bb_pos + 0, value);
+    this.bb.writeInt16(this.bb_pos + 0, value);
     return true;
   }
 
   b(): number {
-    return this.bb!.readInt8(this.bb_pos + 2);
+    return this.bb.readInt8(this.bb_pos + 2);
   }
 
   mutate_b(value: number): boolean {
-    this.bb!.writeInt8(this.bb_pos + 2, value);
+    this.bb.writeInt8(this.bb_pos + 2, value);
     return true;
   }
 

@@ -1,6 +1,6 @@
-import { Attacker } from "./attacker.js";
-import { BookReader } from "./book-reader.js";
-import { Rapunzel } from "./rapunzel.js";
+import { Attacker, AttackerT } from "./attacker.js";
+import { BookReader, BookReaderT } from "./book-reader.js";
+import { Rapunzel, RapunzelT } from "./rapunzel.js";
 export declare enum Character {
   NONE = 0,
   MuLan = 1,
@@ -24,3 +24,32 @@ export declare function unionListToCharacter(
   ) => Attacker | BookReader | Rapunzel | string | null,
   index: number,
 ): Attacker | BookReader | Rapunzel | string | null;
+export type CharacterT =
+  | {
+      type: "NONE";
+      value: null;
+    }
+  | {
+      type: "MuLan";
+      value: AttackerT;
+    }
+  | {
+      type: "Rapunzel";
+      value: RapunzelT;
+    }
+  | {
+      type: "Belle";
+      value: BookReaderT;
+    }
+  | {
+      type: "BookFan";
+      value: BookReaderT;
+    }
+  | {
+      type: "Other";
+      value: string;
+    }
+  | {
+      type: "Unused";
+      value: string;
+    };

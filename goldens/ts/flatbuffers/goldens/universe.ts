@@ -8,36 +8,36 @@ import { Galaxy, verifyGalaxy } from './galaxy.js';
 
 
 export class Universe {
-  bb: flatbuffers.ByteBuffer|null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i:number, bb:flatbuffers.ByteBuffer):Universe {
+  __init(i:number, bb:flatbuffers.ByteBuffer):this {
   this.bb_pos = i;
   this.bb = bb;
   return this;
 }
 
 static getRootAsUniverse(bb:flatbuffers.ByteBuffer, obj?:Universe):Universe {
-  return (obj || new Universe()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+  return (obj ?? new Universe()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
 }
 
 static getSizePrefixedRootAsUniverse(bb:flatbuffers.ByteBuffer, obj?:Universe):Universe {
   bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-  return (obj || new Universe()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+  return (obj ?? new Universe()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
 }
 
 age():number {
-  const offset = this.bb!.__offset(this.bb_pos, 4);
-  return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+  const offset = this.bb.__offset(this.bb_pos, 4);
+  return offset ? this.bb.readFloat64(this.bb_pos + offset) : 0.0;
 }
 
 galaxies(index: number, obj?:Galaxy):Galaxy|null {
-  const offset = this.bb!.__offset(this.bb_pos, 6);
-  return offset ? (obj || new Galaxy()).__init(this.bb!.__indirect(this.bb!.__vector(this.bb_pos + offset) + index * 4), this.bb!) : null;
+  const offset = this.bb.__offset(this.bb_pos, 6);
+  return offset ? (obj ?? new Galaxy()).__init(this.bb.__indirect(this.bb.__vector(this.bb_pos + offset) + index * 4), this.bb) : null;
 }
 
 galaxiesLength():number {
-  const offset = this.bb!.__offset(this.bb_pos, 6);
-  return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+  const offset = this.bb.__offset(this.bb_pos, 6);
+  return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
 }
 
 static startUniverse(builder:flatbuffers.Builder) {

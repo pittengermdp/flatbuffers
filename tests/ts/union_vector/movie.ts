@@ -14,16 +14,16 @@ import {
 import { Rapunzel, RapunzelT } from "./rapunzel.js";
 
 export class Movie implements flatbuffers.IUnpackableObject<MovieT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Movie {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   static getRootAsMovie(bb: flatbuffers.ByteBuffer, obj?: Movie): Movie {
-    return (obj || new Movie()).__init(
+    return (obj ?? new Movie()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -34,7 +34,7 @@ export class Movie implements flatbuffers.IUnpackableObject<MovieT> {
     obj?: Movie,
   ): Movie {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new Movie()).__init(
+    return (obj ?? new Movie()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -45,55 +45,55 @@ export class Movie implements flatbuffers.IUnpackableObject<MovieT> {
   }
 
   mainCharacterType(): Character {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
-    return offset ? this.bb!.readUint8(this.bb_pos + offset) : Character.NONE;
+    const offset = this.bb.__offset(this.bb_pos, 4);
+    return offset ? this.bb.readUint8(this.bb_pos + offset) : Character.NONE;
   }
 
   mainCharacter<T extends flatbuffers.Table>(
     obj: any | string,
   ): any | string | null {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
+    const offset = this.bb.__offset(this.bb_pos, 6);
     return offset
-      ? this.bb!.__union_with_string(obj, this.bb_pos + offset)
+      ? this.bb.__union_with_string(obj, this.bb_pos + offset)
       : null;
   }
 
   charactersType(index: number): Character | null {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
+    const offset = this.bb.__offset(this.bb_pos, 8);
     return offset
-      ? this.bb!.readUint8(this.bb!.__vector(this.bb_pos + offset) + index)
+      ? this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index)
       : null;
   }
 
   charactersTypeLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 8);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   charactersTypeArray(): Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
+    const offset = this.bb.__offset(this.bb_pos, 8);
     return offset
       ? new Uint8Array(
-          this.bb!.bytes().buffer,
-          this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset),
-          this.bb!.__vector_len(this.bb_pos + offset),
+          this.bb.bytes().buffer,
+          this.bb.bytes().byteOffset + this.bb.__vector(this.bb_pos + offset),
+          this.bb.__vector_len(this.bb_pos + offset),
         )
       : null;
   }
 
   characters(index: number, obj: any | string): any | string | null {
-    const offset = this.bb!.__offset(this.bb_pos, 10);
+    const offset = this.bb.__offset(this.bb_pos, 10);
     return offset
-      ? this.bb!.__union_with_string(
+      ? this.bb.__union_with_string(
           obj,
-          this.bb!.__vector(this.bb_pos + offset) + index * 4,
+          this.bb.__vector(this.bb_pos + offset) + index * 4,
         )
       : null;
   }
 
   charactersLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 10);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 10);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   static getFullyQualifiedName(): "Movie" {
@@ -215,7 +215,7 @@ export class Movie implements flatbuffers.IUnpackableObject<MovieT> {
         }
         return temp.unpack();
       })(),
-      this.bb!.createScalarList<Character>(
+      this.bb.createScalarList<Character>(
         this.charactersType.bind(this),
         this.charactersTypeLength(),
       ),
@@ -265,7 +265,7 @@ export class Movie implements flatbuffers.IUnpackableObject<MovieT> {
       }
       return temp.unpack();
     })();
-    _o.charactersType = this.bb!.createScalarList<Character>(
+    _o.charactersType = this.bb.createScalarList<Character>(
       this.charactersType.bind(this),
       this.charactersTypeLength(),
     );
@@ -321,7 +321,7 @@ export class Movie implements flatbuffers.IUnpackableObject<MovieT> {
       })();
     }
     if (fieldSet.has("characters_type")) {
-      t.charactersType = this.bb!.createScalarList<Character>(
+      t.charactersType = this.bb.createScalarList<Character>(
         this.charactersType.bind(this),
         this.charactersTypeLength(),
       );

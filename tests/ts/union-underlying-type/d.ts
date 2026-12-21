@@ -4,26 +4,22 @@
 
 import * as flatbuffers from "flatbuffers";
 
-import { A, AT } from "../union-underlying-type/a.js";
-import {
-  ABC,
-  unionListToAbc,
-  unionToAbc,
-} from "../union-underlying-type/abc.js";
-import { B, BT } from "../union-underlying-type/b.js";
-import { C, CT } from "../union-underlying-type/c.js";
+import { A, AT, verifyA } from "./a.js";
+import { ABC, unionToAbc, unionListToAbc } from "./abc.js";
+import { B, BT, verifyB } from "./b.js";
+import { C, CT, verifyC } from "./c.js";
 
 export class D implements flatbuffers.IUnpackableObject<DT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): D {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   static getRootAsD(bb: flatbuffers.ByteBuffer, obj?: D): D {
-    return (obj || new D()).__init(
+    return (obj ?? new D()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -31,61 +27,58 @@ export class D implements flatbuffers.IUnpackableObject<DT> {
 
   static getSizePrefixedRootAsD(bb: flatbuffers.ByteBuffer, obj?: D): D {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new D()).__init(
+    return (obj ?? new D()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
   }
 
   testUnionType(): ABC {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
-    return offset ? this.bb!.readInt32(this.bb_pos + offset) : ABC.NONE;
+    const offset = this.bb.__offset(this.bb_pos, 4);
+    return offset ? this.bb.readInt32(this.bb_pos + offset) : ABC.NONE;
   }
 
   testUnion<T extends flatbuffers.Table>(obj: any): any | null {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
-    return offset ? this.bb!.__union(obj, this.bb_pos + offset) : null;
+    const offset = this.bb.__offset(this.bb_pos, 6);
+    return offset ? this.bb.__union(obj, this.bb_pos + offset) : null;
   }
 
   testVectorOfUnionType(index: number): ABC | null {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
+    const offset = this.bb.__offset(this.bb_pos, 8);
     return offset
-      ? this.bb!.readInt32(this.bb!.__vector(this.bb_pos + offset) + index * 4)
+      ? this.bb.readInt32(this.bb.__vector(this.bb_pos + offset) + index * 4)
       : null;
   }
 
   testVectorOfUnionTypeLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 8);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   testVectorOfUnionTypeArray(): Int32Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
+    const offset = this.bb.__offset(this.bb_pos, 8);
     return offset
       ? new Int32Array(
-          this.bb!.bytes().buffer,
-          this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset),
-          this.bb!.__vector_len(this.bb_pos + offset),
+          this.bb.bytes().buffer,
+          this.bb.bytes().byteOffset + this.bb.__vector(this.bb_pos + offset),
+          this.bb.__vector_len(this.bb_pos + offset),
         )
       : null;
   }
 
   testVectorOfUnion(index: number, obj: any): any | null {
-    const offset = this.bb!.__offset(this.bb_pos, 10);
+    const offset = this.bb.__offset(this.bb_pos, 10);
     return offset
-      ? this.bb!.__union(
-          obj,
-          this.bb!.__vector(this.bb_pos + offset) + index * 4,
-        )
+      ? this.bb.__union(obj, this.bb.__vector(this.bb_pos + offset) + index * 4)
       : null;
   }
 
   testVectorOfUnionLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 10);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 10);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
-  static getFullyQualifiedName(): string {
+  static getFullyQualifiedName(): "UnionUnderlyingType.D" {
     return "UnionUnderlyingType.D";
   }
 
@@ -187,7 +180,7 @@ export class D implements flatbuffers.IUnpackableObject<DT> {
         }
         return temp.unpack();
       })(),
-      this.bb!.createScalarList<ABC>(
+      this.bb.createScalarList<ABC>(
         this.testVectorOfUnionType.bind(this),
         this.testVectorOfUnionTypeLength(),
       ),
@@ -227,7 +220,7 @@ export class D implements flatbuffers.IUnpackableObject<DT> {
       }
       return temp.unpack();
     })();
-    _o.testVectorOfUnionType = this.bb!.createScalarList<ABC>(
+    _o.testVectorOfUnionType = this.bb.createScalarList<ABC>(
       this.testVectorOfUnionType.bind(this),
       this.testVectorOfUnionTypeLength(),
     );
@@ -255,6 +248,59 @@ export class D implements flatbuffers.IUnpackableObject<DT> {
       }
       return ret;
     })();
+  }
+
+  unpackFields(...fields: string[]): DT {
+    const t = new DT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("test_union_type")) {
+      t.testUnionType = this.testUnionType();
+    }
+    if (fieldSet.has("test_union")) {
+      t.testUnion = (() => {
+        const temp = unionToAbc(
+          this.testUnionType(),
+          this.testUnion.bind(this),
+        );
+        if (temp === null) {
+          return null;
+        }
+        return temp.unpack();
+      })();
+    }
+    if (fieldSet.has("test_vector_of_union_type")) {
+      t.testVectorOfUnionType = this.bb.createScalarList<ABC>(
+        this.testVectorOfUnionType.bind(this),
+        this.testVectorOfUnionTypeLength(),
+      );
+    }
+    if (fieldSet.has("test_vector_of_union")) {
+      t.testVectorOfUnion = (() => {
+        const ret: (AT | BT | CT)[] = [];
+        for (
+          let targetEnumIndex = 0;
+          targetEnumIndex < this.testVectorOfUnionTypeLength();
+          ++targetEnumIndex
+        ) {
+          const targetEnum = this.testVectorOfUnionType(targetEnumIndex);
+          if (targetEnum === null || ABC[targetEnum!] === "NONE") {
+            continue;
+          }
+
+          const temp = unionListToAbc(
+            targetEnum,
+            this.testVectorOfUnion.bind(this),
+            targetEnumIndex,
+          );
+          if (temp === null) {
+            continue;
+          }
+          ret.push(temp.unpack());
+        }
+        return ret;
+      })();
+    }
+    return t;
   }
 }
 
@@ -284,5 +330,93 @@ export class DT implements flatbuffers.IGeneratedObject {
       testVectorOfUnionType,
       testVectorOfUnion,
     );
+  }
+
+  clone(): DT {
+    const obj = new DT();
+    obj.testUnionType = this.testUnionType;
+    obj.testUnion =
+      this.testUnion !== null &&
+      typeof (this.testUnion as any).clone === "function"
+        ? (this.testUnion as any).clone()
+        : this.testUnion;
+    obj.testVectorOfUnionType = [...this.testVectorOfUnionType];
+    obj.testVectorOfUnion = [...this.testVectorOfUnion];
+    return obj;
+  }
+
+  equals(other: DT): boolean {
+    if (this.testUnionType !== other.testUnionType) return false;
+    if (this.testUnion !== null && other.testUnion !== null) {
+      if (typeof (this.testUnion as any).equals === "function") {
+        if (!(this.testUnion as any).equals(other.testUnion)) return false;
+      } else if (this.testUnion !== other.testUnion) return false;
+    } else if (this.testUnion !== other.testUnion) return false;
+    if (
+      this.testVectorOfUnionType.length !== other.testVectorOfUnionType.length
+    )
+      return false;
+    for (let i = 0; i < this.testVectorOfUnionType.length; i++) {
+      if (this.testVectorOfUnionType[i] !== other.testVectorOfUnionType[i])
+        return false;
+    }
+    if (this.testVectorOfUnion.length !== other.testVectorOfUnion.length)
+      return false;
+    for (let i = 0; i < this.testVectorOfUnion.length; i++) {
+      if (this.testVectorOfUnion[i] !== other.testVectorOfUnion[i])
+        return false;
+    }
+    return true;
+  }
+}
+
+export function verifyD(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void {
+  verifier.checkTable(tablePos);
+  try {
+    verifier.checkScalarField(tablePos, 4, 1);
+    verifier.checkUnionConsistency(tablePos, 4, 6, "test_union");
+    {
+      const pos = verifier.checkOffsetField(tablePos, 6);
+      if (pos !== 0) {
+        const uType = verifier.readFieldUint8(tablePos, 4);
+        switch (uType) {
+          case 555: // A
+            {
+              const o = verifier.readInt32(pos);
+              verifyA(verifier, pos + o);
+            }
+            break;
+          case 666: // B
+            {
+              const o = verifier.readInt32(pos);
+              verifyB(verifier, pos + o);
+            }
+            break;
+          case 777: // C
+            {
+              const o = verifier.readInt32(pos);
+              verifyC(verifier, pos + o);
+            }
+            break;
+        }
+      }
+    }
+    {
+      const pos = verifier.checkOffsetField(tablePos, 8);
+      if (pos !== 0) {
+        verifier.checkVector(pos, 1);
+      }
+    }
+    {
+      const pos = verifier.checkOffsetField(tablePos, 10);
+      if (pos !== 0) {
+        verifier.checkVector(pos, 4);
+      }
+    }
+  } finally {
+    verifier.popDepth();
   }
 }

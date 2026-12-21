@@ -5,20 +5,20 @@
 import * as flatbuffers from "flatbuffers";
 
 export class FallingTub implements flatbuffers.IUnpackableObject<FallingTubT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): FallingTub {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   weight(): number {
-    return this.bb!.readInt32(this.bb_pos);
+    return this.bb.readInt32(this.bb_pos);
   }
 
   mutate_weight(value: number): boolean {
-    this.bb!.writeInt32(this.bb_pos + 0, value);
+    this.bb.writeInt32(this.bb_pos + 0, value);
     return true;
   }
 

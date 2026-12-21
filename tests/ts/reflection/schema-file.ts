@@ -10,9 +10,9 @@ import * as flatbuffers from "flatbuffers";
  * symbols and examining the `declaration_file` field.
  */
 export class SchemaFile implements flatbuffers.IUnpackableObject<SchemaFileT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): SchemaFile {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
@@ -22,7 +22,7 @@ export class SchemaFile implements flatbuffers.IUnpackableObject<SchemaFileT> {
     bb: flatbuffers.ByteBuffer,
     obj?: SchemaFile,
   ): SchemaFile {
-    return (obj || new SchemaFile()).__init(
+    return (obj ?? new SchemaFile()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -33,7 +33,7 @@ export class SchemaFile implements flatbuffers.IUnpackableObject<SchemaFileT> {
     obj?: SchemaFile,
   ): SchemaFile {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new SchemaFile()).__init(
+    return (obj ?? new SchemaFile()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -42,13 +42,11 @@ export class SchemaFile implements flatbuffers.IUnpackableObject<SchemaFileT> {
   /**
    * Filename, relative to project root.
    */
-  filename(): string | null;
-  filename(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
-  filename(optionalEncoding?: any): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
-    return offset
-      ? this.bb!.__string(this.bb_pos + offset, optionalEncoding)
-      : null;
+  filename(): string;
+  filename(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
+  filename(optionalEncoding?: any): string | Uint8Array {
+    const offset = this.bb.__offset(this.bb_pos, 4);
+    return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
 
   /**
@@ -63,21 +61,21 @@ export class SchemaFile implements flatbuffers.IUnpackableObject<SchemaFileT> {
     index: number,
     optionalEncoding?: any,
   ): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
+    const offset = this.bb.__offset(this.bb_pos, 6);
     return offset
-      ? this.bb!.__string(
-          this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? this.bb.__string(
+          this.bb.__vector(this.bb_pos + offset) + index * 4,
           optionalEncoding,
         )
       : null;
   }
 
   includedFilenamesLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 6);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
-  static getFullyQualifiedName(): string {
+  static getFullyQualifiedName(): "reflection.SchemaFile" {
     return "reflection.SchemaFile";
   }
 
@@ -137,7 +135,7 @@ export class SchemaFile implements flatbuffers.IUnpackableObject<SchemaFileT> {
   unpack(): SchemaFileT {
     return new SchemaFileT(
       this.filename(),
-      this.bb!.createScalarList<string>(
+      this.bb.createScalarList<string>(
         this.includedFilenames.bind(this),
         this.includedFilenamesLength(),
       ),
@@ -146,10 +144,25 @@ export class SchemaFile implements flatbuffers.IUnpackableObject<SchemaFileT> {
 
   unpackTo(_o: SchemaFileT): void {
     _o.filename = this.filename();
-    _o.includedFilenames = this.bb!.createScalarList<string>(
+    _o.includedFilenames = this.bb.createScalarList<string>(
       this.includedFilenames.bind(this),
       this.includedFilenamesLength(),
     );
+  }
+
+  unpackFields(...fields: string[]): SchemaFileT {
+    const t = new SchemaFileT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("filename")) {
+      t.filename = this.filename();
+    }
+    if (fieldSet.has("included_filenames")) {
+      t.includedFilenames = this.bb.createScalarList<string>(
+        this.includedFilenames.bind(this),
+        this.includedFilenamesLength(),
+      );
+    }
+    return t;
   }
 }
 
@@ -160,6 +173,9 @@ export class SchemaFileT implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
+    if (this.filename === null || this.filename === undefined) {
+      throw new Error('Required field "filename" is not set');
+    }
     const filename =
       this.filename !== null ? builder.createString(this.filename!) : 0;
     const includedFilenames = SchemaFile.createIncludedFilenamesVector(
@@ -168,5 +184,55 @@ export class SchemaFileT implements flatbuffers.IGeneratedObject {
     );
 
     return SchemaFile.createSchemaFile(builder, filename, includedFilenames);
+  }
+
+  clone(): SchemaFileT {
+    const obj = new SchemaFileT();
+    obj.filename = this.filename;
+    obj.includedFilenames = [...this.includedFilenames];
+    return obj;
+  }
+
+  equals(other: SchemaFileT): boolean {
+    if (this.filename !== other.filename) return false;
+    if (this.includedFilenames.length !== other.includedFilenames.length)
+      return false;
+    for (let i = 0; i < this.includedFilenames.length; i++) {
+      if (this.includedFilenames[i] !== other.includedFilenames[i])
+        return false;
+    }
+    return true;
+  }
+}
+
+export function verifySchemaFile(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void {
+  verifier.checkTable(tablePos);
+  try {
+    {
+      const pos = verifier.checkOffsetField(tablePos, 4);
+      if (pos !== 0) {
+        verifier.checkString(pos);
+      }
+    }
+    verifier.checkRequiredField(tablePos, 4, "filename");
+    {
+      const pos = verifier.checkOffsetField(tablePos, 6);
+      if (pos !== 0) {
+        const len = verifier.checkVector(pos, 4);
+        if (len > 0) {
+          const vecStart = pos + verifier.readInt32(pos);
+          const dataStart = vecStart + 4;
+          for (let i = 0; i < len; i++) {
+            const strPos = dataStart + i * 4;
+            verifier.checkString(strPos);
+          }
+        }
+      }
+    }
+  } finally {
+    verifier.popDepth();
   }
 }

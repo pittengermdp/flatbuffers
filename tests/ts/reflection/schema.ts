@@ -4,22 +4,22 @@
 
 import * as flatbuffers from "flatbuffers";
 
-import { Enum, EnumT } from "../reflection/enum.js";
-import { Object_, Object_T } from "../reflection/object.js";
-import { SchemaFile, SchemaFileT } from "../reflection/schema-file.js";
-import { Service, ServiceT } from "../reflection/service.js";
+import { Enum, EnumT, verifyEnum } from "./enum.js";
+import { Object_, Object_T, verifyObject_ } from "./object.js";
+import { SchemaFile, SchemaFileT, verifySchemaFile } from "./schema-file.js";
+import { Service, ServiceT, verifyService } from "./service.js";
 
 export class Schema implements flatbuffers.IUnpackableObject<SchemaT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Schema {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   static getRootAsSchema(bb: flatbuffers.ByteBuffer, obj?: Schema): Schema {
-    return (obj || new Schema()).__init(
+    return (obj ?? new Schema()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -30,7 +30,7 @@ export class Schema implements flatbuffers.IUnpackableObject<SchemaT> {
     obj?: Schema,
   ): Schema {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new Schema()).__init(
+    return (obj ?? new Schema()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -41,97 +41,97 @@ export class Schema implements flatbuffers.IUnpackableObject<SchemaT> {
   }
 
   objects(index: number, obj?: Object_): Object_ | null {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
+    const offset = this.bb.__offset(this.bb_pos, 4);
     return offset
-      ? (obj || new Object_()).__init(
-          this.bb!.__indirect(
-            this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? (obj ?? new Object_()).__init(
+          this.bb.__indirect(
+            this.bb.__vector(this.bb_pos + offset) + index * 4,
           ),
-          this.bb!,
+          this.bb,
         )
       : null;
   }
 
   objectsLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 4);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   enums(index: number, obj?: Enum): Enum | null {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
+    const offset = this.bb.__offset(this.bb_pos, 6);
     return offset
-      ? (obj || new Enum()).__init(
-          this.bb!.__indirect(
-            this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? (obj ?? new Enum()).__init(
+          this.bb.__indirect(
+            this.bb.__vector(this.bb_pos + offset) + index * 4,
           ),
-          this.bb!,
+          this.bb,
         )
       : null;
   }
 
   enumsLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 6);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   fileIdent(): string | null;
   fileIdent(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
   fileIdent(optionalEncoding?: any): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
+    const offset = this.bb.__offset(this.bb_pos, 8);
     return offset
-      ? this.bb!.__string(this.bb_pos + offset, optionalEncoding)
+      ? this.bb.__string(this.bb_pos + offset, optionalEncoding)
       : null;
   }
 
   fileExt(): string | null;
   fileExt(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
   fileExt(optionalEncoding?: any): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 10);
+    const offset = this.bb.__offset(this.bb_pos, 10);
     return offset
-      ? this.bb!.__string(this.bb_pos + offset, optionalEncoding)
+      ? this.bb.__string(this.bb_pos + offset, optionalEncoding)
       : null;
   }
 
   rootTable(obj?: Object_): Object_ | null {
-    const offset = this.bb!.__offset(this.bb_pos, 12);
+    const offset = this.bb.__offset(this.bb_pos, 12);
     return offset
-      ? (obj || new Object_()).__init(
-          this.bb!.__indirect(this.bb_pos + offset),
-          this.bb!,
+      ? (obj ?? new Object_()).__init(
+          this.bb.__indirect(this.bb_pos + offset),
+          this.bb,
         )
       : null;
   }
 
   services(index: number, obj?: Service): Service | null {
-    const offset = this.bb!.__offset(this.bb_pos, 14);
+    const offset = this.bb.__offset(this.bb_pos, 14);
     return offset
-      ? (obj || new Service()).__init(
-          this.bb!.__indirect(
-            this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? (obj ?? new Service()).__init(
+          this.bb.__indirect(
+            this.bb.__vector(this.bb_pos + offset) + index * 4,
           ),
-          this.bb!,
+          this.bb,
         )
       : null;
   }
 
   servicesLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 14);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 14);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   advancedFeatures(): bigint {
-    const offset = this.bb!.__offset(this.bb_pos, 16);
-    return offset ? this.bb!.readUint64(this.bb_pos + offset) : BigInt("0");
+    const offset = this.bb.__offset(this.bb_pos, 16);
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
 
   mutate_advanced_features(value: bigint): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 16);
+    const offset = this.bb.__offset(this.bb_pos, 16);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeUint64(this.bb_pos + offset, value);
+    this.bb.writeUint64(this.bb_pos + offset, value);
     return true;
   }
 
@@ -140,23 +140,23 @@ export class Schema implements flatbuffers.IUnpackableObject<SchemaT> {
    * flatc was invoked.
    */
   fbsFiles(index: number, obj?: SchemaFile): SchemaFile | null {
-    const offset = this.bb!.__offset(this.bb_pos, 18);
+    const offset = this.bb.__offset(this.bb_pos, 18);
     return offset
-      ? (obj || new SchemaFile()).__init(
-          this.bb!.__indirect(
-            this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? (obj ?? new SchemaFile()).__init(
+          this.bb.__indirect(
+            this.bb.__vector(this.bb_pos + offset) + index * 4,
           ),
-          this.bb!,
+          this.bb,
         )
       : null;
   }
 
   fbsFilesLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 18);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 18);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
-  static getFullyQualifiedName(): string {
+  static getFullyQualifiedName(): "reflection.Schema" {
     return "reflection.Schema";
   }
 
@@ -255,7 +255,7 @@ export class Schema implements flatbuffers.IUnpackableObject<SchemaT> {
     builder: flatbuffers.Builder,
     advancedFeatures: bigint,
   ) {
-    builder.addFieldInt64(6, advancedFeatures, BigInt("0"));
+    builder.addFieldInt64(6, advancedFeatures, 0n);
   }
 
   static addFbsFiles(
@@ -303,23 +303,23 @@ export class Schema implements flatbuffers.IUnpackableObject<SchemaT> {
 
   unpack(): SchemaT {
     return new SchemaT(
-      this.bb!.createObjList<Object_, Object_T>(
+      this.bb.createObjList<Object_, Object_T>(
         this.objects.bind(this),
         this.objectsLength(),
       ),
-      this.bb!.createObjList<Enum, EnumT>(
+      this.bb.createObjList<Enum, EnumT>(
         this.enums.bind(this),
         this.enumsLength(),
       ),
       this.fileIdent(),
       this.fileExt(),
       this.rootTable() !== null ? this.rootTable()!.unpack() : null,
-      this.bb!.createObjList<Service, ServiceT>(
+      this.bb.createObjList<Service, ServiceT>(
         this.services.bind(this),
         this.servicesLength(),
       ),
       this.advancedFeatures(),
-      this.bb!.createObjList<SchemaFile, SchemaFileT>(
+      this.bb.createObjList<SchemaFile, SchemaFileT>(
         this.fbsFiles.bind(this),
         this.fbsFilesLength(),
       ),
@@ -327,11 +327,11 @@ export class Schema implements flatbuffers.IUnpackableObject<SchemaT> {
   }
 
   unpackTo(_o: SchemaT): void {
-    _o.objects = this.bb!.createObjList<Object_, Object_T>(
+    _o.objects = this.bb.createObjList<Object_, Object_T>(
       this.objects.bind(this),
       this.objectsLength(),
     );
-    _o.enums = this.bb!.createObjList<Enum, EnumT>(
+    _o.enums = this.bb.createObjList<Enum, EnumT>(
       this.enums.bind(this),
       this.enumsLength(),
     );
@@ -339,15 +339,58 @@ export class Schema implements flatbuffers.IUnpackableObject<SchemaT> {
     _o.fileExt = this.fileExt();
     _o.rootTable =
       this.rootTable() !== null ? this.rootTable()!.unpack() : null;
-    _o.services = this.bb!.createObjList<Service, ServiceT>(
+    _o.services = this.bb.createObjList<Service, ServiceT>(
       this.services.bind(this),
       this.servicesLength(),
     );
     _o.advancedFeatures = this.advancedFeatures();
-    _o.fbsFiles = this.bb!.createObjList<SchemaFile, SchemaFileT>(
+    _o.fbsFiles = this.bb.createObjList<SchemaFile, SchemaFileT>(
       this.fbsFiles.bind(this),
       this.fbsFilesLength(),
     );
+  }
+
+  unpackFields(...fields: string[]): SchemaT {
+    const t = new SchemaT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("objects")) {
+      t.objects = this.bb.createObjList<Object_, Object_T>(
+        this.objects.bind(this),
+        this.objectsLength(),
+      );
+    }
+    if (fieldSet.has("enums")) {
+      t.enums = this.bb.createObjList<Enum, EnumT>(
+        this.enums.bind(this),
+        this.enumsLength(),
+      );
+    }
+    if (fieldSet.has("file_ident")) {
+      t.fileIdent = this.fileIdent();
+    }
+    if (fieldSet.has("file_ext")) {
+      t.fileExt = this.fileExt();
+    }
+    if (fieldSet.has("root_table")) {
+      t.rootTable =
+        this.rootTable() !== null ? this.rootTable()!.unpack() : null;
+    }
+    if (fieldSet.has("services")) {
+      t.services = this.bb.createObjList<Service, ServiceT>(
+        this.services.bind(this),
+        this.servicesLength(),
+      );
+    }
+    if (fieldSet.has("advanced_features")) {
+      t.advancedFeatures = this.advancedFeatures();
+    }
+    if (fieldSet.has("fbs_files")) {
+      t.fbsFiles = this.bb.createObjList<SchemaFile, SchemaFileT>(
+        this.fbsFiles.bind(this),
+        this.fbsFilesLength(),
+      );
+    }
+    return t;
   }
 }
 
@@ -359,11 +402,17 @@ export class SchemaT implements flatbuffers.IGeneratedObject {
     public fileExt: string | Uint8Array | null = null,
     public rootTable: Object_T | null = null,
     public services: ServiceT[] = [],
-    public advancedFeatures: bigint = BigInt("0"),
+    public advancedFeatures: bigint = 0n,
     public fbsFiles: SchemaFileT[] = [],
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
+    if (this.objects === null || this.objects === undefined) {
+      throw new Error('Required field "objects" is not set');
+    }
+    if (this.enums === null || this.enums === undefined) {
+      throw new Error('Required field "enums" is not set');
+    }
     const objects = Schema.createObjectsVector(
       builder,
       builder.createObjectOffsetList(this.objects),
@@ -399,4 +448,125 @@ export class SchemaT implements flatbuffers.IGeneratedObject {
 
     return Schema.endSchema(builder);
   }
+
+  clone(): SchemaT {
+    const obj = new SchemaT();
+    obj.objects = this.objects.map((e) => e.clone());
+    obj.enums = this.enums.map((e) => e.clone());
+    obj.fileIdent = this.fileIdent;
+    obj.fileExt = this.fileExt;
+    obj.rootTable = this.rootTable !== null ? this.rootTable!.clone() : null;
+    obj.services = this.services.map((e) => e.clone());
+    obj.advancedFeatures = this.advancedFeatures;
+    obj.fbsFiles = this.fbsFiles.map((e) => e.clone());
+    return obj;
+  }
+
+  equals(other: SchemaT): boolean {
+    if (this.objects.length !== other.objects.length) return false;
+    for (let i = 0; i < this.objects.length; i++) {
+      const a = this.objects[i];
+      const b = other.objects[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b)) return false;
+      } else if (a !== b) return false;
+    }
+    if (this.enums.length !== other.enums.length) return false;
+    for (let i = 0; i < this.enums.length; i++) {
+      const a = this.enums[i];
+      const b = other.enums[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b)) return false;
+      } else if (a !== b) return false;
+    }
+    if (this.fileIdent !== other.fileIdent) return false;
+    if (this.fileExt !== other.fileExt) return false;
+    if (this.rootTable !== null && other.rootTable !== null) {
+      if (!this.rootTable!.equals(other.rootTable!)) return false;
+    } else if (this.rootTable !== other.rootTable) return false;
+    if (this.services.length !== other.services.length) return false;
+    for (let i = 0; i < this.services.length; i++) {
+      const a = this.services[i];
+      const b = other.services[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b)) return false;
+      } else if (a !== b) return false;
+    }
+    if (this.advancedFeatures !== other.advancedFeatures) return false;
+    if (this.fbsFiles.length !== other.fbsFiles.length) return false;
+    for (let i = 0; i < this.fbsFiles.length; i++) {
+      const a = this.fbsFiles[i];
+      const b = other.fbsFiles[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b)) return false;
+      } else if (a !== b) return false;
+    }
+    return true;
+  }
+}
+
+export function verifySchema(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void {
+  verifier.checkTable(tablePos);
+  try {
+    {
+      const pos = verifier.checkOffsetField(tablePos, 4);
+      if (pos !== 0) {
+        verifier.checkVectorOfTables(pos, verifyObject_);
+      }
+    }
+    verifier.checkRequiredField(tablePos, 4, "objects");
+    {
+      const pos = verifier.checkOffsetField(tablePos, 6);
+      if (pos !== 0) {
+        verifier.checkVectorOfTables(pos, verifyEnum);
+      }
+    }
+    verifier.checkRequiredField(tablePos, 6, "enums");
+    {
+      const pos = verifier.checkOffsetField(tablePos, 8);
+      if (pos !== 0) {
+        verifier.checkString(pos);
+      }
+    }
+    {
+      const pos = verifier.checkOffsetField(tablePos, 10);
+      if (pos !== 0) {
+        verifier.checkString(pos);
+      }
+    }
+    {
+      const fieldPos = verifier.checkOffsetField(tablePos, 12);
+      if (fieldPos !== 0) {
+        const tableOffset = verifier.readInt32(fieldPos);
+        verifyObject_(verifier, fieldPos + tableOffset);
+      }
+    }
+    {
+      const pos = verifier.checkOffsetField(tablePos, 14);
+      if (pos !== 0) {
+        verifier.checkVectorOfTables(pos, verifyService);
+      }
+    }
+    verifier.checkScalarField(tablePos, 16, 8);
+    {
+      const pos = verifier.checkOffsetField(tablePos, 18);
+      if (pos !== 0) {
+        verifier.checkVectorOfTables(pos, verifySchemaFile);
+      }
+    }
+  } finally {
+    verifier.popDepth();
+  }
+}
+
+export function verifyRootAsSchema(
+  buf: DataView,
+  opts?: flatbuffers.VerifierOptions,
+): void {
+  const verifier = new flatbuffers.Verifier(buf, opts);
+  const tablePos = verifier.readUint32(0);
+  verifySchema(verifier, tablePos);
 }

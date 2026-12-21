@@ -1,8 +1,8 @@
 import * as flatbuffers from "flatbuffers";
 export declare class TypeAliases implements flatbuffers.IUnpackableObject<TypeAliasesT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): TypeAliases;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsTypeAliases(
     bb: flatbuffers.ByteBuffer,
     obj?: TypeAliases,
@@ -37,7 +37,7 @@ export declare class TypeAliases implements flatbuffers.IUnpackableObject<TypeAl
   vf64(index: number): number | null;
   vf64Length(): number;
   vf64Array(): Float64Array | null;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "MyGame.Example.TypeAliases";
   static startTypeAliases(builder: flatbuffers.Builder): void;
   static addI8(builder: flatbuffers.Builder, i8: number): void;
   static addU8(builder: flatbuffers.Builder, u8: number): void;
@@ -101,6 +101,7 @@ export declare class TypeAliases implements flatbuffers.IUnpackableObject<TypeAl
   static deserialize(buffer: Uint8Array): TypeAliases;
   unpack(): TypeAliasesT;
   unpackTo(_o: TypeAliasesT): void;
+  unpackFields(...fields: string[]): TypeAliasesT;
 }
 export declare class TypeAliasesT implements flatbuffers.IGeneratedObject {
   i8: number;
@@ -130,4 +131,10 @@ export declare class TypeAliasesT implements flatbuffers.IGeneratedObject {
     vf64?: number[],
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): TypeAliasesT;
+  equals(other: TypeAliasesT): boolean;
 }
+export declare function verifyTypeAliases(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;

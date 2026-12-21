@@ -4,21 +4,21 @@
 
 import * as flatbuffers from "flatbuffers";
 
-import { EnumVal, EnumValT } from "../reflection/enum-val.js";
-import { KeyValue, KeyValueT } from "../reflection/key-value.js";
-import { Type, TypeT } from "../reflection/type.js";
+import { EnumVal, EnumValT, verifyEnumVal } from "./enum-val.js";
+import { KeyValue, KeyValueT, verifyKeyValue } from "./key-value.js";
+import { Type, TypeT, verifyType } from "./type.js";
 
 export class Enum implements flatbuffers.IUnpackableObject<EnumT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Enum {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   static getRootAsEnum(bb: flatbuffers.ByteBuffer, obj?: Enum): Enum {
-    return (obj || new Enum()).__init(
+    return (obj ?? new Enum()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -29,79 +29,77 @@ export class Enum implements flatbuffers.IUnpackableObject<EnumT> {
     obj?: Enum,
   ): Enum {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new Enum()).__init(
+    return (obj ?? new Enum()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
   }
 
-  name(): string | null;
-  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
-  name(optionalEncoding?: any): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
-    return offset
-      ? this.bb!.__string(this.bb_pos + offset, optionalEncoding)
-      : null;
+  name(): string;
+  name(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
+  name(optionalEncoding?: any): string | Uint8Array {
+    const offset = this.bb.__offset(this.bb_pos, 4);
+    return this.bb.__string(this.bb_pos + offset, optionalEncoding);
   }
 
   values(index: number, obj?: EnumVal): EnumVal | null {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
+    const offset = this.bb.__offset(this.bb_pos, 6);
     return offset
-      ? (obj || new EnumVal()).__init(
-          this.bb!.__indirect(
-            this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? (obj ?? new EnumVal()).__init(
+          this.bb.__indirect(
+            this.bb.__vector(this.bb_pos + offset) + index * 4,
           ),
-          this.bb!,
+          this.bb,
         )
       : null;
   }
 
   valuesLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 6);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   isUnion(): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
-    return offset ? !!this.bb!.readInt8(this.bb_pos + offset) : false;
+    const offset = this.bb.__offset(this.bb_pos, 8);
+    return offset ? !!this.bb.readInt8(this.bb_pos + offset) : false;
   }
 
   mutate_is_union(value: boolean): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
+    const offset = this.bb.__offset(this.bb_pos, 8);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt8(this.bb_pos + offset, +value);
+    this.bb.writeInt8(this.bb_pos + offset, +value);
     return true;
   }
 
   underlyingType(obj?: Type): Type | null {
-    const offset = this.bb!.__offset(this.bb_pos, 10);
+    const offset = this.bb.__offset(this.bb_pos, 10);
     return offset
-      ? (obj || new Type()).__init(
-          this.bb!.__indirect(this.bb_pos + offset),
-          this.bb!,
+      ? (obj ?? new Type()).__init(
+          this.bb.__indirect(this.bb_pos + offset),
+          this.bb,
         )
       : null;
   }
 
   attributes(index: number, obj?: KeyValue): KeyValue | null {
-    const offset = this.bb!.__offset(this.bb_pos, 12);
+    const offset = this.bb.__offset(this.bb_pos, 12);
     return offset
-      ? (obj || new KeyValue()).__init(
-          this.bb!.__indirect(
-            this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? (obj ?? new KeyValue()).__init(
+          this.bb.__indirect(
+            this.bb.__vector(this.bb_pos + offset) + index * 4,
           ),
-          this.bb!,
+          this.bb,
         )
       : null;
   }
 
   attributesLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 12);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 12);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   documentation(index: number): string;
@@ -113,18 +111,18 @@ export class Enum implements flatbuffers.IUnpackableObject<EnumT> {
     index: number,
     optionalEncoding?: any,
   ): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 14);
+    const offset = this.bb.__offset(this.bb_pos, 14);
     return offset
-      ? this.bb!.__string(
-          this.bb!.__vector(this.bb_pos + offset) + index * 4,
+      ? this.bb.__string(
+          this.bb.__vector(this.bb_pos + offset) + index * 4,
           optionalEncoding,
         )
       : null;
   }
 
   documentationLength(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 14);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 14);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   /**
@@ -135,13 +133,13 @@ export class Enum implements flatbuffers.IUnpackableObject<EnumT> {
     optionalEncoding: flatbuffers.Encoding,
   ): string | Uint8Array | null;
   declarationFile(optionalEncoding?: any): string | Uint8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 16);
+    const offset = this.bb.__offset(this.bb_pos, 16);
     return offset
-      ? this.bb!.__string(this.bb_pos + offset, optionalEncoding)
+      ? this.bb.__string(this.bb_pos + offset, optionalEncoding)
       : null;
   }
 
-  static getFullyQualifiedName(): string {
+  static getFullyQualifiedName(): "reflection.Enum" {
     return "reflection.Enum";
   }
 
@@ -251,17 +249,17 @@ export class Enum implements flatbuffers.IUnpackableObject<EnumT> {
   unpack(): EnumT {
     return new EnumT(
       this.name(),
-      this.bb!.createObjList<EnumVal, EnumValT>(
+      this.bb.createObjList<EnumVal, EnumValT>(
         this.values.bind(this),
         this.valuesLength(),
       ),
       this.isUnion(),
       this.underlyingType() !== null ? this.underlyingType()!.unpack() : null,
-      this.bb!.createObjList<KeyValue, KeyValueT>(
+      this.bb.createObjList<KeyValue, KeyValueT>(
         this.attributes.bind(this),
         this.attributesLength(),
       ),
-      this.bb!.createScalarList<string>(
+      this.bb.createScalarList<string>(
         this.documentation.bind(this),
         this.documentationLength(),
       ),
@@ -271,22 +269,59 @@ export class Enum implements flatbuffers.IUnpackableObject<EnumT> {
 
   unpackTo(_o: EnumT): void {
     _o.name = this.name();
-    _o.values = this.bb!.createObjList<EnumVal, EnumValT>(
+    _o.values = this.bb.createObjList<EnumVal, EnumValT>(
       this.values.bind(this),
       this.valuesLength(),
     );
     _o.isUnion = this.isUnion();
     _o.underlyingType =
       this.underlyingType() !== null ? this.underlyingType()!.unpack() : null;
-    _o.attributes = this.bb!.createObjList<KeyValue, KeyValueT>(
+    _o.attributes = this.bb.createObjList<KeyValue, KeyValueT>(
       this.attributes.bind(this),
       this.attributesLength(),
     );
-    _o.documentation = this.bb!.createScalarList<string>(
+    _o.documentation = this.bb.createScalarList<string>(
       this.documentation.bind(this),
       this.documentationLength(),
     );
     _o.declarationFile = this.declarationFile();
+  }
+
+  unpackFields(...fields: string[]): EnumT {
+    const t = new EnumT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("name")) {
+      t.name = this.name();
+    }
+    if (fieldSet.has("values")) {
+      t.values = this.bb.createObjList<EnumVal, EnumValT>(
+        this.values.bind(this),
+        this.valuesLength(),
+      );
+    }
+    if (fieldSet.has("is_union")) {
+      t.isUnion = this.isUnion();
+    }
+    if (fieldSet.has("underlying_type")) {
+      t.underlyingType =
+        this.underlyingType() !== null ? this.underlyingType()!.unpack() : null;
+    }
+    if (fieldSet.has("attributes")) {
+      t.attributes = this.bb.createObjList<KeyValue, KeyValueT>(
+        this.attributes.bind(this),
+        this.attributesLength(),
+      );
+    }
+    if (fieldSet.has("documentation")) {
+      t.documentation = this.bb.createScalarList<string>(
+        this.documentation.bind(this),
+        this.documentationLength(),
+      );
+    }
+    if (fieldSet.has("declaration_file")) {
+      t.declarationFile = this.declarationFile();
+    }
+    return t;
   }
 }
 
@@ -302,6 +337,15 @@ export class EnumT implements flatbuffers.IGeneratedObject {
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
+    if (this.name === null || this.name === undefined) {
+      throw new Error('Required field "name" is not set');
+    }
+    if (this.values === null || this.values === undefined) {
+      throw new Error('Required field "values" is not set');
+    }
+    if (this.underlyingType === null || this.underlyingType === undefined) {
+      throw new Error('Required field "underlying_type" is not set');
+    }
     const name = this.name !== null ? builder.createString(this.name!) : 0;
     const values = Enum.createValuesVector(
       builder,
@@ -332,5 +376,108 @@ export class EnumT implements flatbuffers.IGeneratedObject {
     Enum.addDeclarationFile(builder, declarationFile);
 
     return Enum.endEnum(builder);
+  }
+
+  clone(): EnumT {
+    const obj = new EnumT();
+    obj.name = this.name;
+    obj.values = this.values.map((e) => e.clone());
+    obj.isUnion = this.isUnion;
+    obj.underlyingType =
+      this.underlyingType !== null ? this.underlyingType!.clone() : null;
+    obj.attributes = this.attributes.map((e) => e.clone());
+    obj.documentation = [...this.documentation];
+    obj.declarationFile = this.declarationFile;
+    return obj;
+  }
+
+  equals(other: EnumT): boolean {
+    if (this.name !== other.name) return false;
+    if (this.values.length !== other.values.length) return false;
+    for (let i = 0; i < this.values.length; i++) {
+      const a = this.values[i];
+      const b = other.values[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b)) return false;
+      } else if (a !== b) return false;
+    }
+    if (this.isUnion !== other.isUnion) return false;
+    if (this.underlyingType !== null && other.underlyingType !== null) {
+      if (!this.underlyingType!.equals(other.underlyingType!)) return false;
+    } else if (this.underlyingType !== other.underlyingType) return false;
+    if (this.attributes.length !== other.attributes.length) return false;
+    for (let i = 0; i < this.attributes.length; i++) {
+      const a = this.attributes[i];
+      const b = other.attributes[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b)) return false;
+      } else if (a !== b) return false;
+    }
+    if (this.documentation.length !== other.documentation.length) return false;
+    for (let i = 0; i < this.documentation.length; i++) {
+      if (this.documentation[i] !== other.documentation[i]) return false;
+    }
+    if (this.declarationFile !== other.declarationFile) return false;
+    return true;
+  }
+}
+
+export function verifyEnum(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void {
+  verifier.checkTable(tablePos);
+  try {
+    {
+      const pos = verifier.checkOffsetField(tablePos, 4);
+      if (pos !== 0) {
+        verifier.checkString(pos);
+      }
+    }
+    verifier.checkRequiredField(tablePos, 4, "name");
+    {
+      const pos = verifier.checkOffsetField(tablePos, 6);
+      if (pos !== 0) {
+        verifier.checkVectorOfTables(pos, verifyEnumVal);
+      }
+    }
+    verifier.checkRequiredField(tablePos, 6, "values");
+    verifier.checkScalarField(tablePos, 8, 1);
+    {
+      const fieldPos = verifier.checkOffsetField(tablePos, 10);
+      if (fieldPos !== 0) {
+        const tableOffset = verifier.readInt32(fieldPos);
+        verifyType(verifier, fieldPos + tableOffset);
+      }
+    }
+    verifier.checkRequiredField(tablePos, 10, "underlying_type");
+    {
+      const pos = verifier.checkOffsetField(tablePos, 12);
+      if (pos !== 0) {
+        verifier.checkVectorOfTables(pos, verifyKeyValue);
+      }
+    }
+    {
+      const pos = verifier.checkOffsetField(tablePos, 14);
+      if (pos !== 0) {
+        const len = verifier.checkVector(pos, 4);
+        if (len > 0) {
+          const vecStart = pos + verifier.readInt32(pos);
+          const dataStart = vecStart + 4;
+          for (let i = 0; i < len; i++) {
+            const strPos = dataStart + i * 4;
+            verifier.checkString(strPos);
+          }
+        }
+      }
+    }
+    {
+      const pos = verifier.checkOffsetField(tablePos, 16);
+      if (pos !== 0) {
+        verifier.checkString(pos);
+      }
+    }
+  } finally {
+    verifier.popDepth();
   }
 }

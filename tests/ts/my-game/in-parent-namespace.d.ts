@@ -1,8 +1,8 @@
 import * as flatbuffers from "flatbuffers";
 export declare class InParentNamespace implements flatbuffers.IUnpackableObject<InParentNamespaceT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): InParentNamespace;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsInParentNamespace(
     bb: flatbuffers.ByteBuffer,
     obj?: InParentNamespace,
@@ -11,7 +11,7 @@ export declare class InParentNamespace implements flatbuffers.IUnpackableObject<
     bb: flatbuffers.ByteBuffer,
     obj?: InParentNamespace,
   ): InParentNamespace;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "MyGame.InParentNamespace";
   static startInParentNamespace(builder: flatbuffers.Builder): void;
   static endInParentNamespace(builder: flatbuffers.Builder): flatbuffers.Offset;
   static createInParentNamespace(
@@ -21,10 +21,17 @@ export declare class InParentNamespace implements flatbuffers.IUnpackableObject<
   static deserialize(buffer: Uint8Array): InParentNamespace;
   unpack(): InParentNamespaceT;
   unpackTo(_o: InParentNamespaceT): void;
+  unpackFields(...fields: string[]): InParentNamespaceT;
 }
 export declare class InParentNamespaceT
   implements flatbuffers.IGeneratedObject
 {
   constructor();
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): InParentNamespaceT;
+  equals(other: InParentNamespaceT): boolean;
 }
+export declare function verifyInParentNamespace(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;

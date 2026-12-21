@@ -4,45 +4,42 @@
 
 import * as flatbuffers from "flatbuffers";
 
-import {
-  OuterStruct,
-  OuterStructT,
-} from "../../my-game/example/outer-struct.js";
-import { TestEnum } from "../../my-game/example/test-enum.js";
+import { OuterStruct, OuterStructT } from "./outer-struct.js";
+import { TestEnum } from "./test-enum.js";
 
 export class NestedStruct implements flatbuffers.IUnpackableObject<NestedStructT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): NestedStruct {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   a(index: number): number | null {
-    return this.bb!.readInt32(this.bb_pos + 0 + index * 4);
+    return this.bb.readInt32(this.bb_pos + 0 + index * 4);
   }
 
   b(): TestEnum {
-    return this.bb!.readInt8(this.bb_pos + 8);
+    return this.bb.readInt8(this.bb_pos + 8);
   }
 
   cUnderscore(index: number): TestEnum | null {
-    return this.bb!.readInt8(this.bb_pos + 9 + index);
+    return this.bb.readInt8(this.bb_pos + 9 + index);
   }
 
   dOuter(index: number, obj?: OuterStruct): OuterStruct | null {
-    return (obj || new OuterStruct()).__init(
+    return (obj ?? new OuterStruct()).__init(
       this.bb_pos + 16 + index * 208,
-      this.bb!,
+      this.bb,
     );
   }
 
   e(index: number): bigint | null {
-    return this.bb!.readInt64(this.bb_pos + 1056 + index * 8);
+    return this.bb.readInt64(this.bb_pos + 1056 + index * 8);
   }
 
-  static getFullyQualifiedName(): string {
+  static getFullyQualifiedName(): "MyGame.Example.NestedStruct" {
     return "MyGame.Example.NestedStruct";
   }
 
@@ -52,11 +49,11 @@ export class NestedStruct implements flatbuffers.IUnpackableObject<NestedStructT
 
   static createNestedStruct(
     builder: flatbuffers.Builder,
-    a: number[] | null,
+    a: number[],
     b: TestEnum,
-    c_underscore: number[] | null,
-    d_outer: (any | OuterStructT)[] | null,
-    e: bigint[] | null,
+    c_underscore: number[],
+    d_outer: (any | OuterStructT)[],
+    e: bigint[],
   ): flatbuffers.Offset {
     builder.prep(8, 1072);
 
@@ -79,12 +76,12 @@ export class NestedStruct implements flatbuffers.IUnpackableObject<NestedStructT
         item?.cUnderscore?.a ?? 0,
         item?.cUnderscore?.b ?? [],
         item?.cUnderscore?.c ?? 0,
-        item?.cUnderscore?.dUnderscore ?? BigInt(0),
+        item?.cUnderscore?.dUnderscore ?? 0n,
         item?.d,
         item?.e?.a ?? 0,
         item?.e?.b ?? [],
         item?.e?.c ?? 0,
-        item?.e?.dUnderscore ?? BigInt(0),
+        item?.e?.dUnderscore ?? 0n,
         item?.f,
       );
     }
@@ -106,29 +103,29 @@ export class NestedStruct implements flatbuffers.IUnpackableObject<NestedStructT
 
   unpack(): NestedStructT {
     return new NestedStructT(
-      this.bb!.createScalarList<number>(this.a.bind(this), 2),
+      this.bb.createScalarList<number>(this.a.bind(this), 2),
       this.b(),
-      this.bb!.createScalarList<TestEnum>(this.cUnderscore.bind(this), 2),
-      this.bb!.createObjList<OuterStruct, OuterStructT>(
+      this.bb.createScalarList<TestEnum>(this.cUnderscore.bind(this), 2),
+      this.bb.createObjList<OuterStruct, OuterStructT>(
         this.dOuter.bind(this),
         5,
       ),
-      this.bb!.createScalarList<bigint>(this.e.bind(this), 2),
+      this.bb.createScalarList<bigint>(this.e.bind(this), 2),
     );
   }
 
   unpackTo(_o: NestedStructT): void {
-    _o.a = this.bb!.createScalarList<number>(this.a.bind(this), 2);
+    _o.a = this.bb.createScalarList<number>(this.a.bind(this), 2);
     _o.b = this.b();
-    _o.cUnderscore = this.bb!.createScalarList<TestEnum>(
+    _o.cUnderscore = this.bb.createScalarList<TestEnum>(
       this.cUnderscore.bind(this),
       2,
     );
-    _o.dOuter = this.bb!.createObjList<OuterStruct, OuterStructT>(
+    _o.dOuter = this.bb.createObjList<OuterStruct, OuterStructT>(
       this.dOuter.bind(this),
       5,
     );
-    _o.e = this.bb!.createScalarList<bigint>(this.e.bind(this), 2);
+    _o.e = this.bb.createScalarList<bigint>(this.e.bind(this), 2);
   }
 }
 
@@ -150,5 +147,40 @@ export class NestedStructT implements flatbuffers.IGeneratedObject {
       this.dOuter,
       this.e,
     );
+  }
+
+  clone(): NestedStructT {
+    const obj = new NestedStructT();
+    obj.a = [...this.a];
+    obj.b = this.b;
+    obj.cUnderscore = [...this.cUnderscore];
+    obj.dOuter = this.dOuter.map((e) => e.clone());
+    obj.e = [...this.e];
+    return obj;
+  }
+
+  equals(other: NestedStructT): boolean {
+    if (this.a.length !== other.a.length) return false;
+    for (let i = 0; i < this.a.length; i++) {
+      if (this.a[i] !== other.a[i]) return false;
+    }
+    if (this.b !== other.b) return false;
+    if (this.cUnderscore.length !== other.cUnderscore.length) return false;
+    for (let i = 0; i < this.cUnderscore.length; i++) {
+      if (this.cUnderscore[i] !== other.cUnderscore[i]) return false;
+    }
+    if (this.dOuter.length !== other.dOuter.length) return false;
+    for (let i = 0; i < this.dOuter.length; i++) {
+      const a = this.dOuter[i];
+      const b = other.dOuter[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b)) return false;
+      } else if (a !== b) return false;
+    }
+    if (this.e.length !== other.e.length) return false;
+    for (let i = 0; i < this.e.length; i++) {
+      if (this.e[i] !== other.e[i]) return false;
+    }
+    return true;
   }
 }

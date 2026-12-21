@@ -5,9 +5,9 @@
 import * as flatbuffers from "flatbuffers";
 
 export class Referrable implements flatbuffers.IUnpackableObject<ReferrableT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Referrable {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
@@ -17,7 +17,7 @@ export class Referrable implements flatbuffers.IUnpackableObject<ReferrableT> {
     bb: flatbuffers.ByteBuffer,
     obj?: Referrable,
   ): Referrable {
-    return (obj || new Referrable()).__init(
+    return (obj ?? new Referrable()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -28,25 +28,25 @@ export class Referrable implements flatbuffers.IUnpackableObject<ReferrableT> {
     obj?: Referrable,
   ): Referrable {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new Referrable()).__init(
+    return (obj ?? new Referrable()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
   }
 
   id(): bigint {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
-    return offset ? this.bb!.readUint64(this.bb_pos + offset) : 0n;
+    const offset = this.bb.__offset(this.bb_pos, 4);
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
 
   mutate_id(value: bigint): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
+    const offset = this.bb.__offset(this.bb_pos, 4);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeUint64(this.bb_pos + offset, value);
+    this.bb.writeUint64(this.bb_pos + offset, value);
     return true;
   }
 
@@ -77,7 +77,7 @@ export class Referrable implements flatbuffers.IUnpackableObject<ReferrableT> {
   }
 
   serialize(): Uint8Array {
-    return this.bb!.bytes();
+    return this.bb.bytes();
   }
 
   static deserialize(buffer: Uint8Array): Referrable {

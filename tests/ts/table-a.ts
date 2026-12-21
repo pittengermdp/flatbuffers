@@ -4,19 +4,23 @@
 
 import * as flatbuffers from "flatbuffers";
 
-import { TableB, TableBT } from "./my-game/other-name-space/table-b.js";
+import {
+  TableB,
+  TableBT,
+  verifyTableB,
+} from "./my-game/other-name-space/table-b.js";
 
 export class TableA implements flatbuffers.IUnpackableObject<TableAT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): TableA {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   static getRootAsTableA(bb: flatbuffers.ByteBuffer, obj?: TableA): TableA {
-    return (obj || new TableA()).__init(
+    return (obj ?? new TableA()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -27,23 +31,23 @@ export class TableA implements flatbuffers.IUnpackableObject<TableAT> {
     obj?: TableA,
   ): TableA {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new TableA()).__init(
+    return (obj ?? new TableA()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
   }
 
   b(obj?: TableB): TableB | null {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
+    const offset = this.bb.__offset(this.bb_pos, 4);
     return offset
-      ? (obj || new TableB()).__init(
-          this.bb!.__indirect(this.bb_pos + offset),
-          this.bb!,
+      ? (obj ?? new TableB()).__init(
+          this.bb.__indirect(this.bb_pos + offset),
+          this.bb,
         )
       : null;
   }
 
-  static getFullyQualifiedName(): string {
+  static getFullyQualifiedName(): "TableA" {
     return "TableA";
   }
 
@@ -70,7 +74,7 @@ export class TableA implements flatbuffers.IUnpackableObject<TableAT> {
   }
 
   serialize(): Uint8Array {
-    return this.bb!.bytes();
+    return this.bb.bytes();
   }
 
   static deserialize(buffer: Uint8Array): TableA {
@@ -84,6 +88,15 @@ export class TableA implements flatbuffers.IUnpackableObject<TableAT> {
   unpackTo(_o: TableAT): void {
     _o.b = this.b() !== null ? this.b()!.unpack() : null;
   }
+
+  unpackFields(...fields: string[]): TableAT {
+    const t = new TableAT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("b")) {
+      t.b = this.b() !== null ? this.b()!.unpack() : null;
+    }
+    return t;
+  }
 }
 
 export class TableAT implements flatbuffers.IGeneratedObject {
@@ -93,5 +106,36 @@ export class TableAT implements flatbuffers.IGeneratedObject {
     const b = this.b !== null ? this.b!.pack(builder) : 0;
 
     return TableA.createTableA(builder, b);
+  }
+
+  clone(): TableAT {
+    const obj = new TableAT();
+    obj.b = this.b !== null ? this.b!.clone() : null;
+    return obj;
+  }
+
+  equals(other: TableAT): boolean {
+    if (this.b !== null && other.b !== null) {
+      if (!this.b!.equals(other.b!)) return false;
+    } else if (this.b !== other.b) return false;
+    return true;
+  }
+}
+
+export function verifyTableA(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void {
+  verifier.checkTable(tablePos);
+  try {
+    {
+      const fieldPos = verifier.checkOffsetField(tablePos, 4);
+      if (fieldPos !== 0) {
+        const tableOffset = verifier.readInt32(fieldPos);
+        verifyTableB(verifier, fieldPos + tableOffset);
+      }
+    }
+  } finally {
+    verifier.popDepth();
   }
 }

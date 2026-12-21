@@ -5,29 +5,29 @@
 import * as flatbuffers from "flatbuffers";
 
 export class Ability implements flatbuffers.IUnpackableObject<AbilityT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Ability {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   id(): number {
-    return this.bb!.readUint32(this.bb_pos);
+    return this.bb.readUint32(this.bb_pos);
   }
 
   mutate_id(value: number): boolean {
-    this.bb!.writeUint32(this.bb_pos + 0, value);
+    this.bb.writeUint32(this.bb_pos + 0, value);
     return true;
   }
 
   distance(): number {
-    return this.bb!.readUint32(this.bb_pos + 4);
+    return this.bb.readUint32(this.bb_pos + 4);
   }
 
   mutate_distance(value: number): boolean {
-    this.bb!.writeUint32(this.bb_pos + 4, value);
+    this.bb.writeUint32(this.bb_pos + 4, value);
     return true;
   }
 

@@ -5,9 +5,9 @@
 import * as flatbuffers from "flatbuffers";
 
 export class TypeAliases implements flatbuffers.IUnpackableObject<TypeAliasesT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): TypeAliases {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
@@ -17,7 +17,7 @@ export class TypeAliases implements flatbuffers.IUnpackableObject<TypeAliasesT> 
     bb: flatbuffers.ByteBuffer,
     obj?: TypeAliases,
   ): TypeAliases {
-    return (obj || new TypeAliases()).__init(
+    return (obj ?? new TypeAliases()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
@@ -28,216 +28,214 @@ export class TypeAliases implements flatbuffers.IUnpackableObject<TypeAliasesT> 
     obj?: TypeAliases,
   ): TypeAliases {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new TypeAliases()).__init(
+    return (obj ?? new TypeAliases()).__init(
       bb.readInt32(bb.position()) + bb.position(),
       bb,
     );
   }
 
   i8(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
-    return offset ? this.bb!.readInt8(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 4);
+    return offset ? this.bb.readInt8(this.bb_pos + offset) : 0;
   }
 
   mutate_i8(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 4);
+    const offset = this.bb.__offset(this.bb_pos, 4);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt8(this.bb_pos + offset, value);
+    this.bb.writeInt8(this.bb_pos + offset, value);
     return true;
   }
 
   u8(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
-    return offset ? this.bb!.readUint8(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 6);
+    return offset ? this.bb.readUint8(this.bb_pos + offset) : 0;
   }
 
   mutate_u8(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 6);
+    const offset = this.bb.__offset(this.bb_pos, 6);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeUint8(this.bb_pos + offset, value);
+    this.bb.writeUint8(this.bb_pos + offset, value);
     return true;
   }
 
   i16(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
-    return offset ? this.bb!.readInt16(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 8);
+    return offset ? this.bb.readInt16(this.bb_pos + offset) : 0;
   }
 
   mutate_i16(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 8);
+    const offset = this.bb.__offset(this.bb_pos, 8);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt16(this.bb_pos + offset, value);
+    this.bb.writeInt16(this.bb_pos + offset, value);
     return true;
   }
 
   u16(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 10);
-    return offset ? this.bb!.readUint16(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 10);
+    return offset ? this.bb.readUint16(this.bb_pos + offset) : 0;
   }
 
   mutate_u16(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 10);
+    const offset = this.bb.__offset(this.bb_pos, 10);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeUint16(this.bb_pos + offset, value);
+    this.bb.writeUint16(this.bb_pos + offset, value);
     return true;
   }
 
   i32(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 12);
-    return offset ? this.bb!.readInt32(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 12);
+    return offset ? this.bb.readInt32(this.bb_pos + offset) : 0;
   }
 
   mutate_i32(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 12);
+    const offset = this.bb.__offset(this.bb_pos, 12);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt32(this.bb_pos + offset, value);
+    this.bb.writeInt32(this.bb_pos + offset, value);
     return true;
   }
 
   u32(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 14);
-    return offset ? this.bb!.readUint32(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 14);
+    return offset ? this.bb.readUint32(this.bb_pos + offset) : 0;
   }
 
   mutate_u32(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 14);
+    const offset = this.bb.__offset(this.bb_pos, 14);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeUint32(this.bb_pos + offset, value);
+    this.bb.writeUint32(this.bb_pos + offset, value);
     return true;
   }
 
   i64(): bigint {
-    const offset = this.bb!.__offset(this.bb_pos, 16);
-    return offset ? this.bb!.readInt64(this.bb_pos + offset) : 0n;
+    const offset = this.bb.__offset(this.bb_pos, 16);
+    return offset ? this.bb.readInt64(this.bb_pos + offset) : 0n;
   }
 
   mutate_i64(value: bigint): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 16);
+    const offset = this.bb.__offset(this.bb_pos, 16);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeInt64(this.bb_pos + offset, value);
+    this.bb.writeInt64(this.bb_pos + offset, value);
     return true;
   }
 
   u64(): bigint {
-    const offset = this.bb!.__offset(this.bb_pos, 18);
-    return offset ? this.bb!.readUint64(this.bb_pos + offset) : 0n;
+    const offset = this.bb.__offset(this.bb_pos, 18);
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
 
   mutate_u64(value: bigint): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 18);
+    const offset = this.bb.__offset(this.bb_pos, 18);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeUint64(this.bb_pos + offset, value);
+    this.bb.writeUint64(this.bb_pos + offset, value);
     return true;
   }
 
   f32(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 20);
-    return offset ? this.bb!.readFloat32(this.bb_pos + offset) : 0.0;
+    const offset = this.bb.__offset(this.bb_pos, 20);
+    return offset ? this.bb.readFloat32(this.bb_pos + offset) : 0.0;
   }
 
   mutate_f32(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 20);
+    const offset = this.bb.__offset(this.bb_pos, 20);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeFloat32(this.bb_pos + offset, value);
+    this.bb.writeFloat32(this.bb_pos + offset, value);
     return true;
   }
 
   f64(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 22);
-    return offset ? this.bb!.readFloat64(this.bb_pos + offset) : 0.0;
+    const offset = this.bb.__offset(this.bb_pos, 22);
+    return offset ? this.bb.readFloat64(this.bb_pos + offset) : 0.0;
   }
 
   mutate_f64(value: number): boolean {
-    const offset = this.bb!.__offset(this.bb_pos, 22);
+    const offset = this.bb.__offset(this.bb_pos, 22);
 
     if (offset === 0) {
       return false;
     }
 
-    this.bb!.writeFloat64(this.bb_pos + offset, value);
+    this.bb.writeFloat64(this.bb_pos + offset, value);
     return true;
   }
 
   v8(index: number): number | null {
-    const offset = this.bb!.__offset(this.bb_pos, 24);
+    const offset = this.bb.__offset(this.bb_pos, 24);
     return offset
-      ? this.bb!.readInt8(this.bb!.__vector(this.bb_pos + offset) + index)
+      ? this.bb.readInt8(this.bb.__vector(this.bb_pos + offset) + index)
       : 0;
   }
 
   v8Length(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 24);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 24);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   v8Array(): Int8Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 24);
+    const offset = this.bb.__offset(this.bb_pos, 24);
     return offset
       ? new Int8Array(
-          this.bb!.bytes().buffer,
-          this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset),
-          this.bb!.__vector_len(this.bb_pos + offset),
+          this.bb.bytes().buffer,
+          this.bb.bytes().byteOffset + this.bb.__vector(this.bb_pos + offset),
+          this.bb.__vector_len(this.bb_pos + offset),
         )
       : null;
   }
 
   vf64(index: number): number | null {
-    const offset = this.bb!.__offset(this.bb_pos, 26);
+    const offset = this.bb.__offset(this.bb_pos, 26);
     return offset
-      ? this.bb!.readFloat64(
-          this.bb!.__vector(this.bb_pos + offset) + index * 8,
-        )
+      ? this.bb.readFloat64(this.bb.__vector(this.bb_pos + offset) + index * 8)
       : 0;
   }
 
   vf64Length(): number {
-    const offset = this.bb!.__offset(this.bb_pos, 26);
-    return offset ? this.bb!.__vector_len(this.bb_pos + offset) : 0;
+    const offset = this.bb.__offset(this.bb_pos, 26);
+    return offset ? this.bb.__vector_len(this.bb_pos + offset) : 0;
   }
 
   vf64Array(): Float64Array | null {
-    const offset = this.bb!.__offset(this.bb_pos, 26);
+    const offset = this.bb.__offset(this.bb_pos, 26);
     return offset
       ? new Float64Array(
-          this.bb!.bytes().buffer,
-          this.bb!.bytes().byteOffset + this.bb!.__vector(this.bb_pos + offset),
-          this.bb!.__vector_len(this.bb_pos + offset),
+          this.bb.bytes().buffer,
+          this.bb.bytes().byteOffset + this.bb.__vector(this.bb_pos + offset),
+          this.bb.__vector_len(this.bb_pos + offset),
         )
       : null;
   }
@@ -387,7 +385,7 @@ export class TypeAliases implements flatbuffers.IUnpackableObject<TypeAliasesT> 
   }
 
   serialize(): Uint8Array {
-    return this.bb!.bytes();
+    return this.bb.bytes();
   }
 
   static deserialize(buffer: Uint8Array): TypeAliases {
@@ -406,11 +404,8 @@ export class TypeAliases implements flatbuffers.IUnpackableObject<TypeAliasesT> 
       this.u64(),
       this.f32(),
       this.f64(),
-      this.bb!.createScalarList<number>(this.v8.bind(this), this.v8Length()),
-      this.bb!.createScalarList<number>(
-        this.vf64.bind(this),
-        this.vf64Length(),
-      ),
+      this.bb.createScalarList<number>(this.v8.bind(this), this.v8Length()),
+      this.bb.createScalarList<number>(this.vf64.bind(this), this.vf64Length()),
     );
   }
 
@@ -425,11 +420,11 @@ export class TypeAliases implements flatbuffers.IUnpackableObject<TypeAliasesT> 
     _o.u64 = this.u64();
     _o.f32 = this.f32();
     _o.f64 = this.f64();
-    _o.v8 = this.bb!.createScalarList<number>(
+    _o.v8 = this.bb.createScalarList<number>(
       this.v8.bind(this),
       this.v8Length(),
     );
-    _o.vf64 = this.bb!.createScalarList<number>(
+    _o.vf64 = this.bb.createScalarList<number>(
       this.vf64.bind(this),
       this.vf64Length(),
     );
@@ -469,13 +464,13 @@ export class TypeAliases implements flatbuffers.IUnpackableObject<TypeAliasesT> 
       t.f64 = this.f64();
     }
     if (fieldSet.has("v8")) {
-      t.v8 = this.bb!.createScalarList<number>(
+      t.v8 = this.bb.createScalarList<number>(
         this.v8.bind(this),
         this.v8Length(),
       );
     }
     if (fieldSet.has("vf64")) {
-      t.vf64 = this.bb!.createScalarList<number>(
+      t.vf64 = this.bb.createScalarList<number>(
         this.vf64.bind(this),
         this.vf64Length(),
       );

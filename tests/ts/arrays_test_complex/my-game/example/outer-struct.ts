@@ -4,48 +4,45 @@
 
 import * as flatbuffers from "flatbuffers";
 
-import {
-  InnerStruct,
-  InnerStructT,
-} from "../../my-game/example/inner-struct.js";
+import { InnerStruct, InnerStructT } from "./inner-struct.js";
 
 export class OuterStruct implements flatbuffers.IUnpackableObject<OuterStructT> {
-  bb: flatbuffers.ByteBuffer | null = null;
+  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;
   bb_pos = 0;
-  __init(i: number, bb: flatbuffers.ByteBuffer): OuterStruct {
+  __init(i: number, bb: flatbuffers.ByteBuffer): this {
     this.bb_pos = i;
     this.bb = bb;
     return this;
   }
 
   a(): boolean {
-    return !!this.bb!.readInt8(this.bb_pos);
+    return !!this.bb.readInt8(this.bb_pos);
   }
 
   b(): number {
-    return this.bb!.readFloat64(this.bb_pos + 8);
+    return this.bb.readFloat64(this.bb_pos + 8);
   }
 
   cUnderscore(obj?: InnerStruct): InnerStruct | null {
-    return (obj || new InnerStruct()).__init(this.bb_pos + 16, this.bb!);
+    return (obj ?? new InnerStruct()).__init(this.bb_pos + 16, this.bb);
   }
 
   d(index: number, obj?: InnerStruct): InnerStruct | null {
-    return (obj || new InnerStruct()).__init(
+    return (obj ?? new InnerStruct()).__init(
       this.bb_pos + 48 + index * 32,
-      this.bb!,
+      this.bb,
     );
   }
 
   e(obj?: InnerStruct): InnerStruct | null {
-    return (obj || new InnerStruct()).__init(this.bb_pos + 144, this.bb!);
+    return (obj ?? new InnerStruct()).__init(this.bb_pos + 144, this.bb);
   }
 
   f(index: number): number | null {
-    return this.bb!.readFloat64(this.bb_pos + 176 + index * 8);
+    return this.bb.readFloat64(this.bb_pos + 176 + index * 8);
   }
 
-  static getFullyQualifiedName(): string {
+  static getFullyQualifiedName(): "MyGame.Example.OuterStruct" {
     return "MyGame.Example.OuterStruct";
   }
 
@@ -58,15 +55,15 @@ export class OuterStruct implements flatbuffers.IUnpackableObject<OuterStructT> 
     a: boolean,
     b: number,
     c_underscore_a: number,
-    c_underscore_b: number[] | null,
+    c_underscore_b: number[],
     c_underscore_c: number,
     c_underscore_d_underscore: bigint,
-    d: (any | InnerStructT)[] | null,
+    d: (any | InnerStructT)[],
     e_a: number,
-    e_b: number[] | null,
+    e_b: number[],
     e_c: number,
     e_d_underscore: bigint,
-    f: number[] | null,
+    f: number[],
   ): flatbuffers.Offset {
     builder.prep(8, 208);
 
@@ -123,9 +120,9 @@ export class OuterStruct implements flatbuffers.IUnpackableObject<OuterStructT> 
       this.a(),
       this.b(),
       this.cUnderscore() !== null ? this.cUnderscore()!.unpack() : null,
-      this.bb!.createObjList<InnerStruct, InnerStructT>(this.d.bind(this), 3),
+      this.bb.createObjList<InnerStruct, InnerStructT>(this.d.bind(this), 3),
       this.e() !== null ? this.e()!.unpack() : null,
-      this.bb!.createScalarList<number>(this.f.bind(this), 4),
+      this.bb.createScalarList<number>(this.f.bind(this), 4),
     );
   }
 
@@ -134,12 +131,12 @@ export class OuterStruct implements flatbuffers.IUnpackableObject<OuterStructT> 
     _o.b = this.b();
     _o.cUnderscore =
       this.cUnderscore() !== null ? this.cUnderscore()!.unpack() : null;
-    _o.d = this.bb!.createObjList<InnerStruct, InnerStructT>(
+    _o.d = this.bb.createObjList<InnerStruct, InnerStructT>(
       this.d.bind(this),
       3,
     );
     _o.e = this.e() !== null ? this.e()!.unpack() : null;
-    _o.f = this.bb!.createScalarList<number>(this.f.bind(this), 4);
+    _o.f = this.bb.createScalarList<number>(this.f.bind(this), 4);
   }
 }
 
@@ -161,13 +158,49 @@ export class OuterStructT implements flatbuffers.IGeneratedObject {
       this.cUnderscore?.a ?? 0,
       this.cUnderscore?.b ?? [],
       this.cUnderscore?.c ?? 0,
-      this.cUnderscore?.dUnderscore ?? BigInt(0),
+      this.cUnderscore?.dUnderscore ?? 0n,
       this.d,
       this.e?.a ?? 0,
       this.e?.b ?? [],
       this.e?.c ?? 0,
-      this.e?.dUnderscore ?? BigInt(0),
+      this.e?.dUnderscore ?? 0n,
       this.f,
     );
+  }
+
+  clone(): OuterStructT {
+    const obj = new OuterStructT();
+    obj.a = this.a;
+    obj.b = this.b;
+    obj.cUnderscore =
+      this.cUnderscore !== null ? this.cUnderscore!.clone() : null;
+    obj.d = this.d.map((e) => e.clone());
+    obj.e = this.e !== null ? this.e!.clone() : null;
+    obj.f = [...this.f];
+    return obj;
+  }
+
+  equals(other: OuterStructT): boolean {
+    if (this.a !== other.a) return false;
+    if (!Object.is(this.b, other.b)) return false;
+    if (this.cUnderscore !== null && other.cUnderscore !== null) {
+      if (!this.cUnderscore!.equals(other.cUnderscore!)) return false;
+    } else if (this.cUnderscore !== other.cUnderscore) return false;
+    if (this.d.length !== other.d.length) return false;
+    for (let i = 0; i < this.d.length; i++) {
+      const a = this.d[i];
+      const b = other.d[i];
+      if (a !== null && b !== null) {
+        if (!a.equals(b)) return false;
+      } else if (a !== b) return false;
+    }
+    if (this.e !== null && other.e !== null) {
+      if (!this.e!.equals(other.e!)) return false;
+    } else if (this.e !== other.e) return false;
+    if (this.f.length !== other.f.length) return false;
+    for (let i = 0; i < this.f.length; i++) {
+      if (this.f[i] !== other.f[i]) return false;
+    }
+    return true;
   }
 }

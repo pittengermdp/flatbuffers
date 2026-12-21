@@ -4,9 +4,9 @@ import { BookReaderT } from "./book-reader.js";
 import { Character } from "./character.js";
 import { RapunzelT } from "./rapunzel.js";
 export declare class Movie implements flatbuffers.IUnpackableObject<MovieT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Movie;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsMovie(bb: flatbuffers.ByteBuffer, obj?: Movie): Movie;
   static getSizePrefixedRootAsMovie(
     bb: flatbuffers.ByteBuffer,
@@ -22,7 +22,7 @@ export declare class Movie implements flatbuffers.IUnpackableObject<MovieT> {
   charactersTypeArray(): Uint8Array | null;
   characters(index: number, obj: any | string): any | string | null;
   charactersLength(): number;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "Movie";
   static startMovie(builder: flatbuffers.Builder): void;
   static addMainCharacterType(
     builder: flatbuffers.Builder,
@@ -74,6 +74,7 @@ export declare class Movie implements flatbuffers.IUnpackableObject<MovieT> {
   ): flatbuffers.Offset;
   unpack(): MovieT;
   unpackTo(_o: MovieT): void;
+  unpackFields(...fields: string[]): MovieT;
 }
 export declare class MovieT implements flatbuffers.IGeneratedObject {
   mainCharacterType: Character;
@@ -87,4 +88,14 @@ export declare class MovieT implements flatbuffers.IGeneratedObject {
     characters?: (AttackerT | BookReaderT | RapunzelT | string)[],
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): MovieT;
+  equals(other: MovieT): boolean;
 }
+export declare function verifyMovie(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;
+export declare function verifyRootAsMovie(
+  buf: DataView,
+  opts?: flatbuffers.VerifierOptions,
+): void;
