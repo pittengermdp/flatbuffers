@@ -147,6 +147,16 @@ type __Map_Bits_int_Entry struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of __Map_Bits_int_Entry: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFields__Map_Bits_int_Entry = 2
+	vt__Map_Bits_int_EntryKey     = 4
+	slot__Map_Bits_int_EntryKey   = 0
+	vt__Map_Bits_int_EntryValue   = 6
+	slot__Map_Bits_int_EntryValue = 1
+)
+
 func GetRootAs__Map_Bits_int_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *__Map_Bits_int_Entry {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &__Map_Bits_int_Entry{}
@@ -200,11 +210,11 @@ func verify__Map_Bits_int_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 1); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vt__Map_Bits_int_EntryKey, flatbuffers.SizeByte); err_ != nil {
 		return err_
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, 6, 4); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vt__Map_Bits_int_EntryValue, flatbuffers.SizeInt32); err_ != nil {
 		return err_
 	}
 
@@ -221,7 +231,7 @@ func (rcv_ *__Map_Bits_int_Entry) Table() flatbuffers.Table {
 }
 
 func (rcv_ *__Map_Bits_int_Entry) Key() Bits {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vt__Map_Bits_int_EntryKey))
 	if o_ != 0 {
 		return Bits(rcv_._tab.GetByte(o_ + rcv_._tab.Pos))
 	}
@@ -230,7 +240,7 @@ func (rcv_ *__Map_Bits_int_Entry) Key() Bits {
 }
 
 func (rcv_ *__Map_Bits_int_Entry) MutateKey(n_ Bits) bool {
-	return rcv_._tab.MutateByteSlot(4, byte(n_))
+	return rcv_._tab.MutateByteSlot(vt__Map_Bits_int_EntryKey, byte(n_))
 }
 
 func __Map_Bits_int_EntryKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byte) bool {
@@ -276,7 +286,7 @@ func (rcv_ *__Map_Bits_int_Entry) LookupByKey(key_ Bits, vectorLocation_ flatbuf
 }
 
 func (rcv_ *__Map_Bits_int_Entry) Value() int32 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vt__Map_Bits_int_EntryValue))
 	if o_ != 0 {
 		return rcv_._tab.GetInt32(o_ + rcv_._tab.Pos)
 	}
@@ -285,17 +295,17 @@ func (rcv_ *__Map_Bits_int_Entry) Value() int32 {
 }
 
 func (rcv_ *__Map_Bits_int_Entry) MutateValue(n_ int32) bool {
-	return rcv_._tab.MutateInt32Slot(6, n_)
+	return rcv_._tab.MutateInt32Slot(vt__Map_Bits_int_EntryValue, n_)
 }
 
 func __Map_Bits_int_EntryStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(2)
+	builder_.StartObject(numFields__Map_Bits_int_Entry)
 }
 func __Map_Bits_int_EntryAddKey(builder_ *flatbuffers.Builder, keyArg_ Bits) {
-	builder_.PrependByteSlot(0, byte(keyArg_), 0)
+	builder_.PrependByteSlot(slot__Map_Bits_int_EntryKey, byte(keyArg_), 0)
 }
 func __Map_Bits_int_EntryAddValue(builder_ *flatbuffers.Builder, valueArg_ int32) {
-	builder_.PrependInt32Slot(1, valueArg_, 0)
+	builder_.PrependInt32Slot(slot__Map_Bits_int_EntryValue, valueArg_, 0)
 }
 func __Map_Bits_int_EntryEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

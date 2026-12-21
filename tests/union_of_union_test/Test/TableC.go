@@ -61,6 +61,14 @@ type TableC struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of TableC: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsTableC = 1
+	vtTableCZ       = 4
+	slotTableCZ     = 0
+)
+
 func GetRootAsTableC(buf_ []byte, offset_ flatbuffers.UOffsetT) *TableC {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &TableC{}
@@ -114,7 +122,7 @@ func verifyTableC(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 4); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtTableCZ, flatbuffers.SizeFloat32); err_ != nil {
 		return err_
 	}
 
@@ -131,7 +139,7 @@ func (rcv_ *TableC) Table() flatbuffers.Table {
 }
 
 func (rcv_ *TableC) Z() float32 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTableCZ))
 	if o_ != 0 {
 		return rcv_._tab.GetFloat32(o_ + rcv_._tab.Pos)
 	}
@@ -140,14 +148,14 @@ func (rcv_ *TableC) Z() float32 {
 }
 
 func (rcv_ *TableC) MutateZ(n_ float32) bool {
-	return rcv_._tab.MutateFloat32Slot(4, n_)
+	return rcv_._tab.MutateFloat32Slot(vtTableCZ, n_)
 }
 
 func TableCStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsTableC)
 }
 func TableCAddZ(builder_ *flatbuffers.Builder, zArg_ float32) {
-	builder_.PrependFloat32Slot(0, zArg_, 0.0)
+	builder_.PrependFloat32Slot(slotTableCZ, zArg_, 0.0)
 }
 func TableCEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

@@ -105,6 +105,22 @@ type TableInFirstNS struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of TableInFirstNS: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsTableInFirstNS        = 5
+	vtTableInFirstNSFooTable       = 4
+	slotTableInFirstNSFooTable     = 0
+	vtTableInFirstNSFooEnum        = 6
+	slotTableInFirstNSFooEnum      = 1
+	vtTableInFirstNSFooUnionType   = 8
+	slotTableInFirstNSFooUnionType = 2
+	vtTableInFirstNSFooUnion       = 10
+	slotTableInFirstNSFooUnion     = 3
+	vtTableInFirstNSFooStruct      = 12
+	slotTableInFirstNSFooStruct    = 4
+)
+
 func GetRootAsTableInFirstNS(buf_ []byte, offset_ flatbuffers.UOffsetT) *TableInFirstNS {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &TableInFirstNS{}
@@ -158,7 +174,7 @@ func verifyTableInFirstNS(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTableInFirstNSFooTable); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := NamespaceA__NamespaceB.VerifyTableInNestedNS(v_, pos_); err_ != nil {
@@ -166,22 +182,27 @@ func verifyTableInFirstNS(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, 6, 1); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtTableInFirstNSFooEnum, flatbuffers.SizeInt8); err_ != nil {
 		return err_
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, 8, 1); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtTableInFirstNSFooUnionType, flatbuffers.SizeByte); err_ != nil {
 		return err_
 	}
 
-	if err_ := v_.CheckUnionConsistency(tablePos_, 8, 10, "foo_union"); err_ != nil {
+	if err_ := v_.CheckUnionConsistency(
+		tablePos_,
+		vtTableInFirstNSFooUnionType,
+		vtTableInFirstNSFooUnion,
+		"foo_union",
+	); err_ != nil {
 		return err_
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 10); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTableInFirstNSFooUnion); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		uType_, err_ := v_.ReadFieldByte(tablePos_, 8)
+		uType_, err_ := v_.ReadFieldByte(tablePos_, vtTableInFirstNSFooUnionType)
 		if err_ != nil {
 			return err_
 		}
@@ -194,7 +215,7 @@ func verifyTableInFirstNS(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, 12, 8); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtTableInFirstNSFooStruct, 8); err_ != nil {
 		return err_
 	}
 
@@ -211,7 +232,7 @@ func (rcv_ *TableInFirstNS) Table() flatbuffers.Table {
 }
 
 func (rcv_ *TableInFirstNS) FooTable(obj_ *NamespaceA__NamespaceB.TableInNestedNS) *NamespaceA__NamespaceB.TableInNestedNS {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTableInFirstNSFooTable))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
 
@@ -228,7 +249,7 @@ func (rcv_ *TableInFirstNS) FooTable(obj_ *NamespaceA__NamespaceB.TableInNestedN
 }
 
 func (rcv_ *TableInFirstNS) FooEnum() NamespaceA__NamespaceB.EnumInNestedNS {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTableInFirstNSFooEnum))
 	if o_ != 0 {
 		return NamespaceA__NamespaceB.EnumInNestedNS(rcv_._tab.GetInt8(o_ + rcv_._tab.Pos))
 	}
@@ -237,11 +258,11 @@ func (rcv_ *TableInFirstNS) FooEnum() NamespaceA__NamespaceB.EnumInNestedNS {
 }
 
 func (rcv_ *TableInFirstNS) MutateFooEnum(n_ NamespaceA__NamespaceB.EnumInNestedNS) bool {
-	return rcv_._tab.MutateInt8Slot(6, int8(n_))
+	return rcv_._tab.MutateInt8Slot(vtTableInFirstNSFooEnum, int8(n_))
 }
 
 func (rcv_ *TableInFirstNS) FooUnionType() NamespaceA__NamespaceB.UnionInNestedNS {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(8))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTableInFirstNSFooUnionType))
 	if o_ != 0 {
 		return NamespaceA__NamespaceB.UnionInNestedNS(rcv_._tab.GetByte(o_ + rcv_._tab.Pos))
 	}
@@ -250,11 +271,11 @@ func (rcv_ *TableInFirstNS) FooUnionType() NamespaceA__NamespaceB.UnionInNestedN
 }
 
 func (rcv_ *TableInFirstNS) MutateFooUnionType(n_ NamespaceA__NamespaceB.UnionInNestedNS) bool {
-	return rcv_._tab.MutateByteSlot(8, byte(n_))
+	return rcv_._tab.MutateByteSlot(vtTableInFirstNSFooUnionType, byte(n_))
 }
 
 func (rcv_ *TableInFirstNS) FooUnion(obj_ *flatbuffers.Table) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(10))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTableInFirstNSFooUnion))
 	if o_ != 0 {
 		rcv_._tab.Union(obj_, o_)
 		return true
@@ -264,7 +285,7 @@ func (rcv_ *TableInFirstNS) FooUnion(obj_ *flatbuffers.Table) bool {
 }
 
 func (rcv_ *TableInFirstNS) FooStruct(obj_ *NamespaceA__NamespaceB.StructInNestedNS) *NamespaceA__NamespaceB.StructInNestedNS {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(12))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTableInFirstNSFooStruct))
 	if o_ != 0 {
 		x_ := o_ + rcv_._tab.Pos
 
@@ -281,22 +302,22 @@ func (rcv_ *TableInFirstNS) FooStruct(obj_ *NamespaceA__NamespaceB.StructInNeste
 }
 
 func TableInFirstNSStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(5)
+	builder_.StartObject(numFieldsTableInFirstNS)
 }
 func TableInFirstNSAddFooTable(builder_ *flatbuffers.Builder, fooTableArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(fooTableArg_), 0)
+	builder_.PrependUOffsetTSlot(slotTableInFirstNSFooTable, flatbuffers.UOffsetT(fooTableArg_), 0)
 }
 func TableInFirstNSAddFooEnum(builder_ *flatbuffers.Builder, fooEnumArg_ NamespaceA__NamespaceB.EnumInNestedNS) {
-	builder_.PrependInt8Slot(1, int8(fooEnumArg_), 0)
+	builder_.PrependInt8Slot(slotTableInFirstNSFooEnum, int8(fooEnumArg_), 0)
 }
 func TableInFirstNSAddFooUnionType(builder_ *flatbuffers.Builder, fooUnionTypeArg_ NamespaceA__NamespaceB.UnionInNestedNS) {
-	builder_.PrependByteSlot(2, byte(fooUnionTypeArg_), 0)
+	builder_.PrependByteSlot(slotTableInFirstNSFooUnionType, byte(fooUnionTypeArg_), 0)
 }
 func TableInFirstNSAddFooUnion(builder_ *flatbuffers.Builder, fooUnionArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(3, flatbuffers.UOffsetT(fooUnionArg_), 0)
+	builder_.PrependUOffsetTSlot(slotTableInFirstNSFooUnion, flatbuffers.UOffsetT(fooUnionArg_), 0)
 }
 func TableInFirstNSAddFooStruct(builder_ *flatbuffers.Builder, fooStructArg_ flatbuffers.UOffsetT) {
-	builder_.PrependStructSlot(4, flatbuffers.UOffsetT(fooStructArg_), 0)
+	builder_.PrependStructSlot(slotTableInFirstNSFooStruct, flatbuffers.UOffsetT(fooStructArg_), 0)
 }
 func TableInFirstNSEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

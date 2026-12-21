@@ -50,6 +50,12 @@ type Monster struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Monster: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsMonster = 0
+)
+
 func GetRootAsMonster(buf_ []byte, offset_ flatbuffers.UOffsetT) *Monster {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Monster{}
@@ -116,7 +122,7 @@ func (rcv_ *Monster) Table() flatbuffers.Table {
 }
 
 func MonsterStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(0)
+	builder_.StartObject(numFieldsMonster)
 }
 func MonsterEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

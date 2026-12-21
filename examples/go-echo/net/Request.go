@@ -66,6 +66,14 @@ type Request struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Request: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsRequest  = 1
+	vtRequestPlayer   = 4
+	slotRequestPlayer = 0
+)
+
 func GetRootAsRequest(buf_ []byte, offset_ flatbuffers.UOffsetT) *Request {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Request{}
@@ -119,7 +127,7 @@ func verifyRequest(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRequestPlayer); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := hero.VerifyWarrior(v_, pos_); err_ != nil {
@@ -140,7 +148,7 @@ func (rcv_ *Request) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Request) Player(obj_ *hero.Warrior) *hero.Warrior {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRequestPlayer))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
 
@@ -157,10 +165,10 @@ func (rcv_ *Request) Player(obj_ *hero.Warrior) *hero.Warrior {
 }
 
 func RequestStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsRequest)
 }
 func RequestAddPlayer(builder_ *flatbuffers.Builder, playerArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(playerArg_), 0)
+	builder_.PrependUOffsetTSlot(slotRequestPlayer, flatbuffers.UOffsetT(playerArg_), 0)
 }
 func RequestEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

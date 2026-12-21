@@ -128,6 +128,14 @@ type __Set_ulong_Entry struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of __Set_ulong_Entry: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFields__Set_ulong_Entry = 1
+	vt__Set_ulong_EntryKey     = 4
+	slot__Set_ulong_EntryKey   = 0
+)
+
 func GetRootAs__Set_ulong_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *__Set_ulong_Entry {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &__Set_ulong_Entry{}
@@ -181,7 +189,7 @@ func verify__Set_ulong_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 8); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vt__Set_ulong_EntryKey, flatbuffers.SizeUint64); err_ != nil {
 		return err_
 	}
 
@@ -198,7 +206,7 @@ func (rcv_ *__Set_ulong_Entry) Table() flatbuffers.Table {
 }
 
 func (rcv_ *__Set_ulong_Entry) Key() uint64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vt__Set_ulong_EntryKey))
 	if o_ != 0 {
 		return rcv_._tab.GetUint64(o_ + rcv_._tab.Pos)
 	}
@@ -207,7 +215,7 @@ func (rcv_ *__Set_ulong_Entry) Key() uint64 {
 }
 
 func (rcv_ *__Set_ulong_Entry) MutateKey(n_ uint64) bool {
-	return rcv_._tab.MutateUint64Slot(4, n_)
+	return rcv_._tab.MutateUint64Slot(vt__Set_ulong_EntryKey, n_)
 }
 
 func __Set_ulong_EntryKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byte) bool {
@@ -253,10 +261,10 @@ func (rcv_ *__Set_ulong_Entry) LookupByKey(key_ uint64, vectorLocation_ flatbuff
 }
 
 func __Set_ulong_EntryStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFields__Set_ulong_Entry)
 }
 func __Set_ulong_EntryAddKey(builder_ *flatbuffers.Builder, keyArg_ uint64) {
-	builder_.PrependUint64Slot(0, keyArg_, 0)
+	builder_.PrependUint64Slot(slot__Set_ulong_EntryKey, keyArg_, 0)
 }
 func __Set_ulong_EntryEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

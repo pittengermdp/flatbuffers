@@ -83,6 +83,18 @@ type Stat struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Stat: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsStat = 3
+	vtStatId      = 4
+	slotStatId    = 0
+	vtStatVal     = 6
+	slotStatVal   = 1
+	vtStatCount   = 8
+	slotStatCount = 2
+)
+
 func GetRootAsStat(buf_ []byte, offset_ flatbuffers.UOffsetT) *Stat {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Stat{}
@@ -136,7 +148,7 @@ func verifyStat(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtStatId); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
@@ -144,11 +156,11 @@ func verifyStat(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, 6, 8); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtStatVal, flatbuffers.SizeInt64); err_ != nil {
 		return err_
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, 8, 2); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtStatCount, flatbuffers.SizeUint16); err_ != nil {
 		return err_
 	}
 
@@ -165,7 +177,7 @@ func (rcv_ *Stat) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Stat) Id() []byte {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtStatId))
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
 	}
@@ -174,7 +186,7 @@ func (rcv_ *Stat) Id() []byte {
 }
 
 func (rcv_ *Stat) Val() int64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtStatVal))
 	if o_ != 0 {
 		return rcv_._tab.GetInt64(o_ + rcv_._tab.Pos)
 	}
@@ -183,11 +195,11 @@ func (rcv_ *Stat) Val() int64 {
 }
 
 func (rcv_ *Stat) MutateVal(n_ int64) bool {
-	return rcv_._tab.MutateInt64Slot(6, n_)
+	return rcv_._tab.MutateInt64Slot(vtStatVal, n_)
 }
 
 func (rcv_ *Stat) Count() uint16 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(8))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtStatCount))
 	if o_ != 0 {
 		return rcv_._tab.GetUint16(o_ + rcv_._tab.Pos)
 	}
@@ -196,7 +208,7 @@ func (rcv_ *Stat) Count() uint16 {
 }
 
 func (rcv_ *Stat) MutateCount(n_ uint16) bool {
-	return rcv_._tab.MutateUint16Slot(8, n_)
+	return rcv_._tab.MutateUint16Slot(vtStatCount, n_)
 }
 
 func StatKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byte) bool {
@@ -242,16 +254,16 @@ func (rcv_ *Stat) LookupByKey(key_ uint16, vectorLocation_ flatbuffers.UOffsetT,
 }
 
 func StatStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(3)
+	builder_.StartObject(numFieldsStat)
 }
 func StatAddId(builder_ *flatbuffers.Builder, idArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(idArg_), 0)
+	builder_.PrependUOffsetTSlot(slotStatId, flatbuffers.UOffsetT(idArg_), 0)
 }
 func StatAddVal(builder_ *flatbuffers.Builder, valArg_ int64) {
-	builder_.PrependInt64Slot(1, valArg_, 0)
+	builder_.PrependInt64Slot(slotStatVal, valArg_, 0)
 }
 func StatAddCount(builder_ *flatbuffers.Builder, countArg_ uint16) {
-	builder_.PrependUint16Slot(2, countArg_, 0)
+	builder_.PrependUint16Slot(slotStatCount, countArg_, 0)
 }
 func StatEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

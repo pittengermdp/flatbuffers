@@ -151,6 +151,16 @@ type Node struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Node: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsNode = 2
+	vtNodeLeft    = 4
+	slotNodeLeft  = 0
+	vtNodeRight   = 6
+	slotNodeRight = 1
+)
+
 func GetRootAsNode(buf_ []byte, offset_ flatbuffers.UOffsetT) *Node {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Node{}
@@ -204,7 +214,7 @@ func verifyNode(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtNodeLeft); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := verifyNode(v_, pos_); err_ != nil {
@@ -212,7 +222,7 @@ func verifyNode(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 6); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtNodeRight); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := verifyNode(v_, pos_); err_ != nil {
@@ -233,7 +243,7 @@ func (rcv_ *Node) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Node) Left(obj_ *Node) *Node {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtNodeLeft))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
 
@@ -250,7 +260,7 @@ func (rcv_ *Node) Left(obj_ *Node) *Node {
 }
 
 func (rcv_ *Node) Right(obj_ *Node) *Node {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtNodeRight))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
 
@@ -267,13 +277,13 @@ func (rcv_ *Node) Right(obj_ *Node) *Node {
 }
 
 func NodeStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(2)
+	builder_.StartObject(numFieldsNode)
 }
 func NodeAddLeft(builder_ *flatbuffers.Builder, leftArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(leftArg_), 0)
+	builder_.PrependUOffsetTSlot(slotNodeLeft, flatbuffers.UOffsetT(leftArg_), 0)
 }
 func NodeAddRight(builder_ *flatbuffers.Builder, rightArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(1, flatbuffers.UOffsetT(rightArg_), 0)
+	builder_.PrependUOffsetTSlot(slotNodeRight, flatbuffers.UOffsetT(rightArg_), 0)
 }
 func NodeEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

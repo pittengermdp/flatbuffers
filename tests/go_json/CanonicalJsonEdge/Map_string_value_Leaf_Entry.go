@@ -154,6 +154,16 @@ type __Map_string_value_Leaf_Entry struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of __Map_string_value_Leaf_Entry: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFields__Map_string_value_Leaf_Entry = 2
+	vt__Map_string_value_Leaf_EntryKey     = 4
+	slot__Map_string_value_Leaf_EntryKey   = 0
+	vt__Map_string_value_Leaf_EntryValue   = 6
+	slot__Map_string_value_Leaf_EntryValue = 1
+)
+
 func GetRootAs__Map_string_value_Leaf_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *__Map_string_value_Leaf_Entry {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &__Map_string_value_Leaf_Entry{}
@@ -207,7 +217,7 @@ func verify__Map_string_value_Leaf_Entry(v_ *flatbuffers.Verifier, tablePos_ int
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vt__Map_string_value_Leaf_EntryKey); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
@@ -215,11 +225,11 @@ func verify__Map_string_value_Leaf_Entry(v_ *flatbuffers.Verifier, tablePos_ int
 		}
 	}
 
-	if err_ := v_.CheckRequiredField(tablePos_, 4, "key"); err_ != nil {
+	if err_ := v_.CheckRequiredField(tablePos_, vt__Map_string_value_Leaf_EntryKey, "key"); err_ != nil {
 		return err_
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 6); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vt__Map_string_value_Leaf_EntryValue); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := value.VerifyLeaf(v_, pos_); err_ != nil {
@@ -240,7 +250,7 @@ func (rcv_ *__Map_string_value_Leaf_Entry) Table() flatbuffers.Table {
 }
 
 func (rcv_ *__Map_string_value_Leaf_Entry) Key() []byte {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vt__Map_string_value_Leaf_EntryKey))
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
 	}
@@ -285,7 +295,7 @@ func (rcv_ *__Map_string_value_Leaf_Entry) LookupByKey(key_ string, vectorLocati
 }
 
 func (rcv_ *__Map_string_value_Leaf_Entry) Value(obj_ *value.Leaf) *value.Leaf {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vt__Map_string_value_Leaf_EntryValue))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
 
@@ -302,13 +312,13 @@ func (rcv_ *__Map_string_value_Leaf_Entry) Value(obj_ *value.Leaf) *value.Leaf {
 }
 
 func __Map_string_value_Leaf_EntryStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(2)
+	builder_.StartObject(numFields__Map_string_value_Leaf_Entry)
 }
 func __Map_string_value_Leaf_EntryAddKey(builder_ *flatbuffers.Builder, keyArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(keyArg_), 0)
+	builder_.PrependUOffsetTSlot(slot__Map_string_value_Leaf_EntryKey, flatbuffers.UOffsetT(keyArg_), 0)
 }
 func __Map_string_value_Leaf_EntryAddValue(builder_ *flatbuffers.Builder, valueArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(1, flatbuffers.UOffsetT(valueArg_), 0)
+	builder_.PrependUOffsetTSlot(slot__Map_string_value_Leaf_EntryValue, flatbuffers.UOffsetT(valueArg_), 0)
 }
 func __Map_string_value_Leaf_EntryEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

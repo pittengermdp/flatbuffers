@@ -50,6 +50,12 @@ type InParentNamespace struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of InParentNamespace: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsInParentNamespace = 0
+)
+
 func GetRootAsInParentNamespace(buf_ []byte, offset_ flatbuffers.UOffsetT) *InParentNamespace {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &InParentNamespace{}
@@ -116,7 +122,7 @@ func (rcv_ *InParentNamespace) Table() flatbuffers.Table {
 }
 
 func InParentNamespaceStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(0)
+	builder_.StartObject(numFieldsInParentNamespace)
 }
 func InParentNamespaceEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

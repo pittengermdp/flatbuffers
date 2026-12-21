@@ -74,6 +74,16 @@ type Food struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Food: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsFood     = 2
+	vtFoodPizza       = 4
+	slotFoodPizza     = 0
+	vtFoodPizzaTest   = 6
+	slotFoodPizzaTest = 1
+)
+
 func GetRootAsFood(buf_ []byte, offset_ flatbuffers.UOffsetT) *Food {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Food{}
@@ -127,7 +137,7 @@ func verifyFood(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtFoodPizza); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := Pizza.VerifyPizza(v_, pos_); err_ != nil {
@@ -135,7 +145,7 @@ func verifyFood(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 6); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtFoodPizzaTest); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := Pizza.VerifyPizza(v_, pos_); err_ != nil {
@@ -156,7 +166,7 @@ func (rcv_ *Food) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Food) Pizza(obj_ *Pizza.Pizza) *Pizza.Pizza {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtFoodPizza))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
 
@@ -173,7 +183,7 @@ func (rcv_ *Food) Pizza(obj_ *Pizza.Pizza) *Pizza.Pizza {
 }
 
 func (rcv_ *Food) PizzaTest(obj_ *Pizza.Pizza) *Pizza.Pizza {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtFoodPizzaTest))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
 
@@ -190,13 +200,13 @@ func (rcv_ *Food) PizzaTest(obj_ *Pizza.Pizza) *Pizza.Pizza {
 }
 
 func FoodStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(2)
+	builder_.StartObject(numFieldsFood)
 }
 func FoodAddPizza(builder_ *flatbuffers.Builder, pizzaArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(pizzaArg_), 0)
+	builder_.PrependUOffsetTSlot(slotFoodPizza, flatbuffers.UOffsetT(pizzaArg_), 0)
 }
 func FoodAddPizzaTest(builder_ *flatbuffers.Builder, pizzaTestArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(1, flatbuffers.UOffsetT(pizzaTestArg_), 0)
+	builder_.PrependUOffsetTSlot(slotFoodPizzaTest, flatbuffers.UOffsetT(pizzaTestArg_), 0)
 }
 func FoodEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

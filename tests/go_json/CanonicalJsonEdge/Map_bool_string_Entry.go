@@ -153,6 +153,16 @@ type __Map_bool_string_Entry struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of __Map_bool_string_Entry: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFields__Map_bool_string_Entry = 2
+	vt__Map_bool_string_EntryKey     = 4
+	slot__Map_bool_string_EntryKey   = 0
+	vt__Map_bool_string_EntryValue   = 6
+	slot__Map_bool_string_EntryValue = 1
+)
+
 func GetRootAs__Map_bool_string_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *__Map_bool_string_Entry {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &__Map_bool_string_Entry{}
@@ -206,11 +216,11 @@ func verify__Map_bool_string_Entry(v_ *flatbuffers.Verifier, tablePos_ int) erro
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 1); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vt__Map_bool_string_EntryKey, flatbuffers.SizeBool); err_ != nil {
 		return err_
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 6); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vt__Map_bool_string_EntryValue); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
@@ -231,7 +241,7 @@ func (rcv_ *__Map_bool_string_Entry) Table() flatbuffers.Table {
 }
 
 func (rcv_ *__Map_bool_string_Entry) Key() bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vt__Map_bool_string_EntryKey))
 	if o_ != 0 {
 		return rcv_._tab.GetBool(o_ + rcv_._tab.Pos)
 	}
@@ -240,7 +250,7 @@ func (rcv_ *__Map_bool_string_Entry) Key() bool {
 }
 
 func (rcv_ *__Map_bool_string_Entry) MutateKey(n_ bool) bool {
-	return rcv_._tab.MutateBoolSlot(4, n_)
+	return rcv_._tab.MutateBoolSlot(vt__Map_bool_string_EntryKey, n_)
 }
 
 func __Map_bool_string_EntryKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byte) bool {
@@ -286,7 +296,7 @@ func (rcv_ *__Map_bool_string_Entry) LookupByKey(key_ bool, vectorLocation_ flat
 }
 
 func (rcv_ *__Map_bool_string_Entry) Value() []byte {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vt__Map_bool_string_EntryValue))
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
 	}
@@ -295,13 +305,13 @@ func (rcv_ *__Map_bool_string_Entry) Value() []byte {
 }
 
 func __Map_bool_string_EntryStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(2)
+	builder_.StartObject(numFields__Map_bool_string_Entry)
 }
 func __Map_bool_string_EntryAddKey(builder_ *flatbuffers.Builder, keyArg_ bool) {
-	builder_.PrependBoolSlot(0, keyArg_, false)
+	builder_.PrependBoolSlot(slot__Map_bool_string_EntryKey, keyArg_, false)
 }
 func __Map_bool_string_EntryAddValue(builder_ *flatbuffers.Builder, valueArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(1, flatbuffers.UOffsetT(valueArg_), 0)
+	builder_.PrependUOffsetTSlot(slot__Map_bool_string_EntryValue, flatbuffers.UOffsetT(valueArg_), 0)
 }
 func __Map_bool_string_EntryEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

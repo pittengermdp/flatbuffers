@@ -65,6 +65,14 @@ type SecondTableInA struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of SecondTableInA: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsSecondTableInA    = 1
+	vtSecondTableInAReferToC   = 4
+	slotSecondTableInAReferToC = 0
+)
+
 func GetRootAsSecondTableInA(buf_ []byte, offset_ flatbuffers.UOffsetT) *SecondTableInA {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &SecondTableInA{}
@@ -118,7 +126,7 @@ func verifySecondTableInA(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtSecondTableInAReferToC); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := NamespaceC.VerifyTableInC(v_, pos_); err_ != nil {
@@ -139,7 +147,7 @@ func (rcv_ *SecondTableInA) Table() flatbuffers.Table {
 }
 
 func (rcv_ *SecondTableInA) ReferToC(obj_ *NamespaceC.TableInC) *NamespaceC.TableInC {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtSecondTableInAReferToC))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
 
@@ -156,10 +164,10 @@ func (rcv_ *SecondTableInA) ReferToC(obj_ *NamespaceC.TableInC) *NamespaceC.Tabl
 }
 
 func SecondTableInAStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsSecondTableInA)
 }
 func SecondTableInAAddReferToC(builder_ *flatbuffers.Builder, referToCArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(referToCArg_), 0)
+	builder_.PrependUOffsetTSlot(slotSecondTableInAReferToC, flatbuffers.UOffsetT(referToCArg_), 0)
 }
 func SecondTableInAEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

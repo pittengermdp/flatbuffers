@@ -61,6 +61,14 @@ type Referrable struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Referrable: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsReferrable = 1
+	vtReferrableId      = 4
+	slotReferrableId    = 0
+)
+
 func GetRootAsReferrable(buf_ []byte, offset_ flatbuffers.UOffsetT) *Referrable {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Referrable{}
@@ -114,7 +122,7 @@ func verifyReferrable(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 8); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtReferrableId, flatbuffers.SizeUint64); err_ != nil {
 		return err_
 	}
 
@@ -131,7 +139,7 @@ func (rcv_ *Referrable) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Referrable) Id() uint64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtReferrableId))
 	if o_ != 0 {
 		return rcv_._tab.GetUint64(o_ + rcv_._tab.Pos)
 	}
@@ -140,7 +148,7 @@ func (rcv_ *Referrable) Id() uint64 {
 }
 
 func (rcv_ *Referrable) MutateId(n_ uint64) bool {
-	return rcv_._tab.MutateUint64Slot(4, n_)
+	return rcv_._tab.MutateUint64Slot(vtReferrableId, n_)
 }
 
 func ReferrableKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byte) bool {
@@ -186,10 +194,10 @@ func (rcv_ *Referrable) LookupByKey(key_ uint64, vectorLocation_ flatbuffers.UOf
 }
 
 func ReferrableStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsReferrable)
 }
 func ReferrableAddId(builder_ *flatbuffers.Builder, idArg_ uint64) {
-	builder_.PrependUint64Slot(0, idArg_, 0)
+	builder_.PrependUint64Slot(slotReferrableId, idArg_, 0)
 }
 func ReferrableEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

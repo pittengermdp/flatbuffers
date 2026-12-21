@@ -513,7 +513,7 @@ func (t_ *EdgeT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 		w_.Float64(t_.Z)
 	}
 
-	if t_.Top != 18446744073709551615 {
+	if t_.Top != defEdgeTop {
 		w_.Key("top")
 		w_.UintString(t_.Top)
 	}
@@ -645,7 +645,7 @@ func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	*t_ = EdgeT{}
 	t_.NanF = float32(math.NaN())
 	t_.NanD = float64(math.NaN())
-	t_.Top = 18446744073709551615
+	t_.Top = defEdgeTop
 	t_.Flag = true
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "must"); ok_ {
@@ -871,6 +871,47 @@ type Edge struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Edge: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsEdge       = 17
+	vtEdgeMust          = 4
+	slotEdgeMust        = 0
+	vtEdgeNanF          = 6
+	slotEdgeNanF        = 1
+	vtEdgeNanD          = 8
+	slotEdgeNanD        = 2
+	vtEdgeZ             = 10
+	slotEdgeZ           = 3
+	vtEdgeTop           = 12
+	slotEdgeTop         = 4
+	defEdgeTop          = 18446744073709551615
+	vtEdgeFlag          = 14
+	slotEdgeFlag        = 5
+	vtEdgeWide          = 16
+	slotEdgeWide        = 6
+	vtEdgePair          = 18
+	slotEdgePair        = 7
+	vtEdgeByBits        = 20
+	slotEdgeByBits      = 8
+	vtEdgePairs         = 22
+	slotEdgePairs       = 9
+	vtEdgeByBool        = 24
+	slotEdgeByBool      = 10
+	vtEdgeBools         = 26
+	slotEdgeBools       = 11
+	vtEdgeLeaves        = 28
+	slotEdgeLeaves      = 12
+	vtEdgeReq           = 30
+	slotEdgeReq         = 13
+	vtEdgeNothingType   = 32
+	slotEdgeNothingType = 14
+	vtEdgeNothing       = 34
+	slotEdgeNothing     = 15
+	vtEdgeNode          = 36
+	slotEdgeNode        = 16
+)
+
 func GetRootAsEdge(buf_ []byte, offset_ flatbuffers.UOffsetT) *Edge {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Edge{}
@@ -924,7 +965,7 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeMust); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := value.VerifyLeaf(v_, pos_); err_ != nil {
@@ -932,39 +973,39 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if err_ := v_.CheckRequiredField(tablePos_, 4, "must"); err_ != nil {
+	if err_ := v_.CheckRequiredField(tablePos_, vtEdgeMust, "must"); err_ != nil {
 		return err_
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, 6, 4); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgeNanF, flatbuffers.SizeFloat32); err_ != nil {
 		return err_
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, 8, 8); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgeNanD, flatbuffers.SizeFloat64); err_ != nil {
 		return err_
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, 10, 8); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgeZ, flatbuffers.SizeFloat64); err_ != nil {
 		return err_
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, 12, 8); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgeTop, flatbuffers.SizeUint64); err_ != nil {
 		return err_
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, 14, 1); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgeFlag, flatbuffers.SizeBool); err_ != nil {
 		return err_
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, 16, 8); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgeWide, flatbuffers.SizeUint64); err_ != nil {
 		return err_
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, 18, 8); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgePair, 8); err_ != nil {
 		return err_
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 20); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeByBits); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_Bits_int_Entry); err_ != nil {
@@ -972,7 +1013,7 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 22); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgePairs); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_string_Pair_Entry); err_ != nil {
@@ -980,7 +1021,7 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 24); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeByBool); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_bool_string_Entry); err_ != nil {
@@ -988,7 +1029,7 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 26); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeBools); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Set_bool_Entry); err_ != nil {
@@ -996,7 +1037,7 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 28); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeLeaves); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_string_value_Leaf_Entry); err_ != nil {
@@ -1004,7 +1045,7 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 30); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeReq); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if _, err_ := v_.CheckVector(pos_, 4); err_ != nil {
@@ -1012,22 +1053,22 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if err_ := v_.CheckRequiredField(tablePos_, 30, "req"); err_ != nil {
+	if err_ := v_.CheckRequiredField(tablePos_, vtEdgeReq, "req"); err_ != nil {
 		return err_
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, 32, 1); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgeNothingType, flatbuffers.SizeByte); err_ != nil {
 		return err_
 	}
 
-	if err_ := v_.CheckUnionConsistency(tablePos_, 32, 34, "nothing"); err_ != nil {
+	if err_ := v_.CheckUnionConsistency(tablePos_, vtEdgeNothingType, vtEdgeNothing, "nothing"); err_ != nil {
 		return err_
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 34); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeNothing); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		uType_, err_ := v_.ReadFieldByte(tablePos_, 32)
+		uType_, err_ := v_.ReadFieldByte(tablePos_, vtEdgeNothingType)
 		if err_ != nil {
 			return err_
 		}
@@ -1036,7 +1077,7 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 36); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeNode); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := verifyNode(v_, pos_); err_ != nil {
@@ -1057,7 +1098,7 @@ func (rcv_ *Edge) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Edge) Must(obj_ *value.Leaf) *value.Leaf {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeMust))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
 
@@ -1074,7 +1115,7 @@ func (rcv_ *Edge) Must(obj_ *value.Leaf) *value.Leaf {
 }
 
 func (rcv_ *Edge) NanF() float32 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeNanF))
 	if o_ != 0 {
 		return rcv_._tab.GetFloat32(o_ + rcv_._tab.Pos)
 	}
@@ -1083,11 +1124,11 @@ func (rcv_ *Edge) NanF() float32 {
 }
 
 func (rcv_ *Edge) MutateNanF(n_ float32) bool {
-	return rcv_._tab.MutateFloat32Slot(6, n_)
+	return rcv_._tab.MutateFloat32Slot(vtEdgeNanF, n_)
 }
 
 func (rcv_ *Edge) NanD() float64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(8))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeNanD))
 	if o_ != 0 {
 		return rcv_._tab.GetFloat64(o_ + rcv_._tab.Pos)
 	}
@@ -1096,11 +1137,11 @@ func (rcv_ *Edge) NanD() float64 {
 }
 
 func (rcv_ *Edge) MutateNanD(n_ float64) bool {
-	return rcv_._tab.MutateFloat64Slot(8, n_)
+	return rcv_._tab.MutateFloat64Slot(vtEdgeNanD, n_)
 }
 
 func (rcv_ *Edge) Z() float64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(10))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeZ))
 	if o_ != 0 {
 		return rcv_._tab.GetFloat64(o_ + rcv_._tab.Pos)
 	}
@@ -1109,24 +1150,24 @@ func (rcv_ *Edge) Z() float64 {
 }
 
 func (rcv_ *Edge) MutateZ(n_ float64) bool {
-	return rcv_._tab.MutateFloat64Slot(10, n_)
+	return rcv_._tab.MutateFloat64Slot(vtEdgeZ, n_)
 }
 
 func (rcv_ *Edge) Top() uint64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(12))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeTop))
 	if o_ != 0 {
 		return rcv_._tab.GetUint64(o_ + rcv_._tab.Pos)
 	}
 
-	return 18446744073709551615
+	return defEdgeTop
 }
 
 func (rcv_ *Edge) MutateTop(n_ uint64) bool {
-	return rcv_._tab.MutateUint64Slot(12, n_)
+	return rcv_._tab.MutateUint64Slot(vtEdgeTop, n_)
 }
 
 func (rcv_ *Edge) Flag() bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(14))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeFlag))
 	if o_ != 0 {
 		return rcv_._tab.GetBool(o_ + rcv_._tab.Pos)
 	}
@@ -1135,11 +1176,11 @@ func (rcv_ *Edge) Flag() bool {
 }
 
 func (rcv_ *Edge) MutateFlag(n_ bool) bool {
-	return rcv_._tab.MutateBoolSlot(14, n_)
+	return rcv_._tab.MutateBoolSlot(vtEdgeFlag, n_)
 }
 
 func (rcv_ *Edge) Wide() Wide {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(16))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeWide))
 	if o_ != 0 {
 		return Wide(rcv_._tab.GetUint64(o_ + rcv_._tab.Pos))
 	}
@@ -1148,11 +1189,11 @@ func (rcv_ *Edge) Wide() Wide {
 }
 
 func (rcv_ *Edge) MutateWide(n_ Wide) bool {
-	return rcv_._tab.MutateUint64Slot(16, uint64(n_))
+	return rcv_._tab.MutateUint64Slot(vtEdgeWide, uint64(n_))
 }
 
 func (rcv_ *Edge) Pair(obj_ *Pair) *Pair {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(18))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgePair))
 	if o_ != 0 {
 		x_ := o_ + rcv_._tab.Pos
 
@@ -1169,7 +1210,7 @@ func (rcv_ *Edge) Pair(obj_ *Pair) *Pair {
 }
 
 func (rcv_ *Edge) ByBits(obj_ *__Map_Bits_int_Entry, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(20))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeByBits))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		x_ += flatbuffers.UOffsetT(j_) * 4
@@ -1183,7 +1224,7 @@ func (rcv_ *Edge) ByBits(obj_ *__Map_Bits_int_Entry, j_ int) bool {
 }
 
 func (rcv_ *Edge) ByBitsByKey(obj_ *__Map_Bits_int_Entry, key_ Bits) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(20))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeByBits))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		return obj_.LookupByKey(key_, x_, rcv_._tab.Bytes)
@@ -1193,7 +1234,7 @@ func (rcv_ *Edge) ByBitsByKey(obj_ *__Map_Bits_int_Entry, key_ Bits) bool {
 }
 
 func (rcv_ *Edge) ByBitsLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(20))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeByBits))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
@@ -1202,7 +1243,7 @@ func (rcv_ *Edge) ByBitsLength() int {
 }
 
 func (rcv_ *Edge) Pairs(obj_ *__Map_string_Pair_Entry, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(22))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgePairs))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		x_ += flatbuffers.UOffsetT(j_) * 4
@@ -1216,7 +1257,7 @@ func (rcv_ *Edge) Pairs(obj_ *__Map_string_Pair_Entry, j_ int) bool {
 }
 
 func (rcv_ *Edge) PairsByKey(obj_ *__Map_string_Pair_Entry, key_ string) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(22))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgePairs))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		return obj_.LookupByKey(key_, x_, rcv_._tab.Bytes)
@@ -1226,7 +1267,7 @@ func (rcv_ *Edge) PairsByKey(obj_ *__Map_string_Pair_Entry, key_ string) bool {
 }
 
 func (rcv_ *Edge) PairsLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(22))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgePairs))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
@@ -1235,7 +1276,7 @@ func (rcv_ *Edge) PairsLength() int {
 }
 
 func (rcv_ *Edge) ByBool(obj_ *__Map_bool_string_Entry, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(24))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeByBool))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		x_ += flatbuffers.UOffsetT(j_) * 4
@@ -1249,7 +1290,7 @@ func (rcv_ *Edge) ByBool(obj_ *__Map_bool_string_Entry, j_ int) bool {
 }
 
 func (rcv_ *Edge) ByBoolByKey(obj_ *__Map_bool_string_Entry, key_ bool) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(24))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeByBool))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		return obj_.LookupByKey(key_, x_, rcv_._tab.Bytes)
@@ -1259,7 +1300,7 @@ func (rcv_ *Edge) ByBoolByKey(obj_ *__Map_bool_string_Entry, key_ bool) bool {
 }
 
 func (rcv_ *Edge) ByBoolLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(24))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeByBool))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
@@ -1268,7 +1309,7 @@ func (rcv_ *Edge) ByBoolLength() int {
 }
 
 func (rcv_ *Edge) Bools(obj_ *__Set_bool_Entry, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(26))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeBools))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		x_ += flatbuffers.UOffsetT(j_) * 4
@@ -1282,7 +1323,7 @@ func (rcv_ *Edge) Bools(obj_ *__Set_bool_Entry, j_ int) bool {
 }
 
 func (rcv_ *Edge) BoolsByKey(obj_ *__Set_bool_Entry, key_ bool) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(26))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeBools))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		return obj_.LookupByKey(key_, x_, rcv_._tab.Bytes)
@@ -1292,7 +1333,7 @@ func (rcv_ *Edge) BoolsByKey(obj_ *__Set_bool_Entry, key_ bool) bool {
 }
 
 func (rcv_ *Edge) BoolsLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(26))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeBools))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
@@ -1301,7 +1342,7 @@ func (rcv_ *Edge) BoolsLength() int {
 }
 
 func (rcv_ *Edge) Leaves(obj_ *__Map_string_value_Leaf_Entry, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(28))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeLeaves))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		x_ += flatbuffers.UOffsetT(j_) * 4
@@ -1315,7 +1356,7 @@ func (rcv_ *Edge) Leaves(obj_ *__Map_string_value_Leaf_Entry, j_ int) bool {
 }
 
 func (rcv_ *Edge) LeavesByKey(obj_ *__Map_string_value_Leaf_Entry, key_ string) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(28))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeLeaves))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		return obj_.LookupByKey(key_, x_, rcv_._tab.Bytes)
@@ -1325,7 +1366,7 @@ func (rcv_ *Edge) LeavesByKey(obj_ *__Map_string_value_Leaf_Entry, key_ string) 
 }
 
 func (rcv_ *Edge) LeavesLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(28))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeLeaves))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
@@ -1334,7 +1375,7 @@ func (rcv_ *Edge) LeavesLength() int {
 }
 
 func (rcv_ *Edge) Req(j_ int) int32 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(30))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeReq))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
 		return rcv_._tab.GetInt32(a_ + flatbuffers.UOffsetT(j_*4))
@@ -1344,7 +1385,7 @@ func (rcv_ *Edge) Req(j_ int) int32 {
 }
 
 func (rcv_ *Edge) ReqLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(30))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeReq))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
@@ -1353,7 +1394,7 @@ func (rcv_ *Edge) ReqLength() int {
 }
 
 func (rcv_ *Edge) MutateReq(j_ int, n_ int32) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(30))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeReq))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
 		return rcv_._tab.MutateInt32(a_+flatbuffers.UOffsetT(j_*4), n_)
@@ -1363,7 +1404,7 @@ func (rcv_ *Edge) MutateReq(j_ int, n_ int32) bool {
 }
 
 func (rcv_ *Edge) NothingType() Empty {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(32))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeNothingType))
 	if o_ != 0 {
 		return Empty(rcv_._tab.GetByte(o_ + rcv_._tab.Pos))
 	}
@@ -1372,11 +1413,11 @@ func (rcv_ *Edge) NothingType() Empty {
 }
 
 func (rcv_ *Edge) MutateNothingType(n_ Empty) bool {
-	return rcv_._tab.MutateByteSlot(32, byte(n_))
+	return rcv_._tab.MutateByteSlot(vtEdgeNothingType, byte(n_))
 }
 
 func (rcv_ *Edge) Nothing(obj_ *flatbuffers.Table) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(34))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeNothing))
 	if o_ != 0 {
 		rcv_._tab.Union(obj_, o_)
 		return true
@@ -1386,7 +1427,7 @@ func (rcv_ *Edge) Nothing(obj_ *flatbuffers.Table) bool {
 }
 
 func (rcv_ *Edge) Node(obj_ *Node) *Node {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(36))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeNode))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
 
@@ -1403,76 +1444,76 @@ func (rcv_ *Edge) Node(obj_ *Node) *Node {
 }
 
 func EdgeStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(17)
+	builder_.StartObject(numFieldsEdge)
 }
 func EdgeAddMust(builder_ *flatbuffers.Builder, mustArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(mustArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgeMust, flatbuffers.UOffsetT(mustArg_), 0)
 }
 func EdgeAddNanF(builder_ *flatbuffers.Builder, nanFArg_ float32) {
-	builder_.PrependFloat32Slot(1, nanFArg_, float32(math.NaN()))
+	builder_.PrependFloat32Slot(slotEdgeNanF, nanFArg_, float32(math.NaN()))
 }
 func EdgeAddNanD(builder_ *flatbuffers.Builder, nanDArg_ float64) {
-	builder_.PrependFloat64Slot(2, nanDArg_, float64(math.NaN()))
+	builder_.PrependFloat64Slot(slotEdgeNanD, nanDArg_, float64(math.NaN()))
 }
 func EdgeAddZ(builder_ *flatbuffers.Builder, zArg_ float64) {
-	builder_.PrependFloat64Slot(3, zArg_, 0.0)
+	builder_.PrependFloat64Slot(slotEdgeZ, zArg_, 0.0)
 }
 func EdgeAddTop(builder_ *flatbuffers.Builder, topArg_ uint64) {
-	builder_.PrependUint64Slot(4, topArg_, 18446744073709551615)
+	builder_.PrependUint64Slot(slotEdgeTop, topArg_, defEdgeTop)
 }
 func EdgeAddFlag(builder_ *flatbuffers.Builder, flagArg_ bool) {
-	builder_.PrependBoolSlot(5, flagArg_, true)
+	builder_.PrependBoolSlot(slotEdgeFlag, flagArg_, true)
 }
 func EdgeAddWide(builder_ *flatbuffers.Builder, wideArg_ Wide) {
-	builder_.PrependUint64Slot(6, uint64(wideArg_), 0)
+	builder_.PrependUint64Slot(slotEdgeWide, uint64(wideArg_), 0)
 }
 func EdgeAddPair(builder_ *flatbuffers.Builder, pairArg_ flatbuffers.UOffsetT) {
-	builder_.PrependStructSlot(7, flatbuffers.UOffsetT(pairArg_), 0)
+	builder_.PrependStructSlot(slotEdgePair, flatbuffers.UOffsetT(pairArg_), 0)
 }
 func EdgeAddByBits(builder_ *flatbuffers.Builder, byBitsArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(8, flatbuffers.UOffsetT(byBitsArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgeByBits, flatbuffers.UOffsetT(byBitsArg_), 0)
 }
 func EdgeStartByBitsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
 	return builder_.StartVector(4, numElems_, 4)
 }
 func EdgeAddPairs(builder_ *flatbuffers.Builder, pairsArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(9, flatbuffers.UOffsetT(pairsArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgePairs, flatbuffers.UOffsetT(pairsArg_), 0)
 }
 func EdgeStartPairsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
 	return builder_.StartVector(4, numElems_, 4)
 }
 func EdgeAddByBool(builder_ *flatbuffers.Builder, byBoolArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(10, flatbuffers.UOffsetT(byBoolArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgeByBool, flatbuffers.UOffsetT(byBoolArg_), 0)
 }
 func EdgeStartByBoolVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
 	return builder_.StartVector(4, numElems_, 4)
 }
 func EdgeAddBools(builder_ *flatbuffers.Builder, boolsArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(11, flatbuffers.UOffsetT(boolsArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgeBools, flatbuffers.UOffsetT(boolsArg_), 0)
 }
 func EdgeStartBoolsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
 	return builder_.StartVector(4, numElems_, 4)
 }
 func EdgeAddLeaves(builder_ *flatbuffers.Builder, leavesArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(12, flatbuffers.UOffsetT(leavesArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgeLeaves, flatbuffers.UOffsetT(leavesArg_), 0)
 }
 func EdgeStartLeavesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
 	return builder_.StartVector(4, numElems_, 4)
 }
 func EdgeAddReq(builder_ *flatbuffers.Builder, reqArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(13, flatbuffers.UOffsetT(reqArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgeReq, flatbuffers.UOffsetT(reqArg_), 0)
 }
 func EdgeStartReqVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
 	return builder_.StartVector(4, numElems_, 4)
 }
 func EdgeAddNothingType(builder_ *flatbuffers.Builder, nothingTypeArg_ Empty) {
-	builder_.PrependByteSlot(14, byte(nothingTypeArg_), 0)
+	builder_.PrependByteSlot(slotEdgeNothingType, byte(nothingTypeArg_), 0)
 }
 func EdgeAddNothing(builder_ *flatbuffers.Builder, nothingArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(15, flatbuffers.UOffsetT(nothingArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgeNothing, flatbuffers.UOffsetT(nothingArg_), 0)
 }
 func EdgeAddNode(builder_ *flatbuffers.Builder, nodeArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(16, flatbuffers.UOffsetT(nodeArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgeNode, flatbuffers.UOffsetT(nodeArg_), 0)
 }
 func EdgeEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

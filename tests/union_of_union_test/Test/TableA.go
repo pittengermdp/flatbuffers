@@ -61,6 +61,14 @@ type TableA struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of TableA: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsTableA = 1
+	vtTableAX       = 4
+	slotTableAX     = 0
+)
+
 func GetRootAsTableA(buf_ []byte, offset_ flatbuffers.UOffsetT) *TableA {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &TableA{}
@@ -114,7 +122,7 @@ func verifyTableA(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 4); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtTableAX, flatbuffers.SizeInt32); err_ != nil {
 		return err_
 	}
 
@@ -131,7 +139,7 @@ func (rcv_ *TableA) Table() flatbuffers.Table {
 }
 
 func (rcv_ *TableA) X() int32 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTableAX))
 	if o_ != 0 {
 		return rcv_._tab.GetInt32(o_ + rcv_._tab.Pos)
 	}
@@ -140,14 +148,14 @@ func (rcv_ *TableA) X() int32 {
 }
 
 func (rcv_ *TableA) MutateX(n_ int32) bool {
-	return rcv_._tab.MutateInt32Slot(4, n_)
+	return rcv_._tab.MutateInt32Slot(vtTableAX, n_)
 }
 
 func TableAStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsTableA)
 }
 func TableAAddX(builder_ *flatbuffers.Builder, xArg_ int32) {
-	builder_.PrependInt32Slot(0, xArg_, 0)
+	builder_.PrependInt32Slot(slotTableAX, xArg_, 0)
 }
 func TableAEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

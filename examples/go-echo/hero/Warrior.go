@@ -75,6 +75,16 @@ type Warrior struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Warrior: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsWarrior = 2
+	vtWarriorName    = 4
+	slotWarriorName  = 0
+	vtWarriorHp      = 6
+	slotWarriorHp    = 1
+)
+
 func GetRootAsWarrior(buf_ []byte, offset_ flatbuffers.UOffsetT) *Warrior {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Warrior{}
@@ -128,7 +138,7 @@ func verifyWarrior(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtWarriorName); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
@@ -136,7 +146,7 @@ func verifyWarrior(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, 6, 4); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtWarriorHp, flatbuffers.SizeUint32); err_ != nil {
 		return err_
 	}
 
@@ -153,7 +163,7 @@ func (rcv_ *Warrior) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Warrior) Name() []byte {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtWarriorName))
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
 	}
@@ -162,7 +172,7 @@ func (rcv_ *Warrior) Name() []byte {
 }
 
 func (rcv_ *Warrior) Hp() uint32 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtWarriorHp))
 	if o_ != 0 {
 		return rcv_._tab.GetUint32(o_ + rcv_._tab.Pos)
 	}
@@ -171,17 +181,17 @@ func (rcv_ *Warrior) Hp() uint32 {
 }
 
 func (rcv_ *Warrior) MutateHp(n_ uint32) bool {
-	return rcv_._tab.MutateUint32Slot(6, n_)
+	return rcv_._tab.MutateUint32Slot(vtWarriorHp, n_)
 }
 
 func WarriorStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(2)
+	builder_.StartObject(numFieldsWarrior)
 }
 func WarriorAddName(builder_ *flatbuffers.Builder, nameArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(nameArg_), 0)
+	builder_.PrependUOffsetTSlot(slotWarriorName, flatbuffers.UOffsetT(nameArg_), 0)
 }
 func WarriorAddHp(builder_ *flatbuffers.Builder, hpArg_ uint32) {
-	builder_.PrependUint32Slot(1, hpArg_, 0)
+	builder_.PrependUint32Slot(slotWarriorHp, hpArg_, 0)
 }
 func WarriorEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

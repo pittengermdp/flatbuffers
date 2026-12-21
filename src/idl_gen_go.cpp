@@ -21,6 +21,7 @@
 #include <algorithm>
 #include <cmath>
 #include <iostream>
+#include <map>
 #include <set>
 #include <sstream>
 #include <string>
@@ -228,6 +229,12 @@ bool OpensGoStatementBlock(const std::string& s) {
     if (StartsWithGoWord(s, keyword)) return true;
   }
   if (StartsWithGoWord(s, "} else") || StartsWithText(s, "default:")) {
+    return true;
+  }
+  // `); err_ != nil {`: the end of an if or for header whose call GoWrap
+  // spread over several lines.
+  if (StartsWithText(s, ")") && s.back() == '{' &&
+      (s.find("; ") != std::string::npos)) {
     return true;
   }
   for (size_t pos = s.find("func"); pos != std::string::npos;
@@ -487,6 +494,10 @@ class GoGenerator : public BaseGenerator {
       std::cerr << "error: " << json_error_ << "\n";
       return false;
     }
+    if (!name_error_.empty()) {
+      std::cerr << "error: " << name_error_ << "\n";
+      return false;
+    }
 
     if (parser_.opts.one_file) {
       std::string code = "";
@@ -644,11 +655,132 @@ class GoGenerator : public BaseGenerator {
     return namer_.Variable(field) + "Arg_";
   }
 
+  // `head` + `items` joined by ", " + `tail` as one line at `indent`, ending
+  // in a newline, if it fits in the linter's 120 columns (a tab counts as one
+  // column). Otherwise the items go one per line, one tab deeper, each with a
+  // trailing comma, and `tail` starts the last line. `head` ends where the
+  // list opens and `tail` starts where it closes: "f(" and ")", "T{" and "}".
+  static std::string GoWrap(const std::string& indent, const std::string& head,
+                            const std::vector<std::string>& items,
+                            const std::string& tail) {
+    static const size_t kMaxLineLength = 120;
+    std::string line = indent + head;
+    for (size_t i = 0; i < items.size(); ++i) {
+      if (i > 0) line += ", ";
+      line += items[i];
+    }
+    line += tail;
+    if (line.size() <= kMaxLineLength || items.empty()) return line + "\n";
+    std::string wrapped = indent + head + "\n";
+    for (const std::string& item : items) {
+      wrapped += indent + "\t" + item + ",\n";
+    }
+    return wrapped + indent + tail + "\n";
+  }
+
   // Most field accessors need to retrieve and test the field offset first,
   // this is the prefix code for that.
-  std::string OffsetPrefix(const FieldDef& field) {
+  std::string OffsetPrefix(const StructDef& struct_def, const FieldDef& field) {
     return "{\n\to_ := flatbuffers.UOffsetT(rcv_._tab.Offset(" +
-           NumToString(field.value.offset) + "))\n\tif o_ != 0 {\n";
+           VtConst(struct_def, field) + "))\n\tif o_ != 0 {\n";
+  }
+
+  // ── Layout constants ────────────────────────────────────────────────
+  //
+  // The numbers that describe a table's layout -- each field's vtable
+  // offset and builder slot, the number of fields, and the scalar defaults
+  // other than 0 and 1 -- are named by unexported, file-local constants
+  // (vt<Type><Field>, slot<Type><Field>, numFields<Type>, def<Type><Field>),
+  // declared after the table's type, so the code that uses them carries no
+  // magic numbers. The values, and so the wire format, are unchanged.
+
+  std::string VtConst(const StructDef& struct_def, const FieldDef& field) {
+    return "vt" + namer_.Type(struct_def) + namer_.Field(field);
+  }
+
+  std::string SlotConst(const StructDef& struct_def, const FieldDef& field) {
+    return "slot" + namer_.Type(struct_def) + namer_.Field(field);
+  }
+
+  std::string NumFieldsConst(const StructDef& struct_def) {
+    return "numFields" + namer_.Type(struct_def);
+  }
+
+  // A table field's default gets a constant when it is a number other than
+  // 0 and 1, the two numbers the linter accepts as they are.
+  static bool HasDefaultConst(const FieldDef& field) {
+    if (field.IsScalarOptional()) return false;
+    const BaseType base = field.value.type.base_type;
+    if (!IsInteger(base) && !IsFloat(base)) return false;
+    const std::string& constant = field.value.constant;
+    if (IsFloat(base) && (StringIsFlatbufferNan(constant) ||
+                          StringIsFlatbufferPositiveInfinity(constant) ||
+                          StringIsFlatbufferNegativeInfinity(constant))) {
+      return false;
+    }
+    double value = 0;
+    if (!StringToNumber(constant.c_str(), &value)) return true;
+    return value != 0 && value != 1;
+  }
+
+  std::string DefaultConst(const StructDef& struct_def, const FieldDef& field) {
+    return "def" + namer_.Type(struct_def) + namer_.Field(field);
+  }
+
+  // The Go expression for a table field's default value.
+  std::string DefaultValue(const StructDef& struct_def, const FieldDef& field) {
+    return HasDefaultConst(field) ? DefaultConst(struct_def, field)
+                                  : GenConstant(field);
+  }
+
+  // Records `name`, a package-level identifier generated for `def`, and fails
+  // generation if another definition of the same Go package already
+  // generated it: two names built by concatenation can meet (vtABC from
+  // table AB's field c and from table A's field b_c), and the Go would not
+  // compile.
+  void ClaimName(const Definition& def, const std::string& name) {
+    const Namespace& ns = go_namespace_.components.empty()
+                              ? *def.defined_namespace
+                              : go_namespace_;
+    const std::string package = namer_.Directories(ns);
+    auto inserted =
+        claimed_names_[package].insert(std::make_pair(name, def.name));
+    if (!inserted.second && inserted.first->second != def.name &&
+        name_error_.empty()) {
+      name_error_ = "the Go identifier " + name + " generated for " + def.name +
+                    " is also generated for " + inserted.first->second +
+                    " in the same package; rename a type or field";
+    } else if (!inserted.second && name_error_.empty()) {
+      name_error_ = "the Go identifier " + name + " is generated twice for " +
+                    def.name + "; rename a field";
+    }
+  }
+
+  // The constant block naming a table's layout. See "Layout constants".
+  void GenTableLayoutConsts(const StructDef& struct_def,
+                            std::string* code_ptr) {
+    std::string& code = *code_ptr;
+    std::string consts;
+    const auto add = [&](const std::string& name, const std::string& value) {
+      ClaimName(struct_def, name);
+      consts += "\t" + name + " = " + value + "\n";
+    };
+    add(NumFieldsConst(struct_def), NumToString(struct_def.fields.vec.size()));
+    for (auto it = struct_def.fields.vec.begin();
+         it != struct_def.fields.vec.end(); ++it) {
+      const FieldDef& field = **it;
+      if (field.deprecated) continue;
+      add(VtConst(struct_def, field), NumToString(field.value.offset));
+      add(SlotConst(struct_def, field),
+          NumToString(it - struct_def.fields.vec.begin()));
+      if (HasDefaultConst(field)) {
+        add(DefaultConst(struct_def, field), GenConstant(field));
+      }
+    }
+    code += "// The layout of " + namer_.Type(struct_def) +
+            ": its number of fields, each field's vtable offset (vt*) and\n";
+    code += "// builder slot (slot*), and the scalar defaults (def*).\n";
+    code += "const (\n" + consts + ")\n\n";
   }
 
   // Begin a class declaration.
@@ -662,6 +794,7 @@ class GoGenerator : public BaseGenerator {
     code += "_tab ";
     code += struct_def.fixed ? "flatbuffers.Struct" : "flatbuffers.Table";
     code += "\n}\n\n";
+    if (!struct_def.fixed) GenTableLayoutConsts(struct_def, code_ptr);
   }
 
   // Construct the name of the type for this enum.
@@ -860,7 +993,7 @@ class GoGenerator : public BaseGenerator {
 
     GenReceiver(struct_def, code_ptr);
     code += " " + namer_.Function(field) + "Length(";
-    code += ") int " + OffsetPrefix(field);
+    code += ") int " + OffsetPrefix(struct_def, field);
     code += "\t\treturn rcv_._tab.VectorLen(o_)\n\t}\n";
     code += "\treturn 0\n}\n\n";
   }
@@ -872,7 +1005,7 @@ class GoGenerator : public BaseGenerator {
 
     GenReceiver(struct_def, code_ptr);
     code += " " + namer_.Function(field) + "Bytes(";
-    code += ") []byte " + OffsetPrefix(field);
+    code += ") []byte " + OffsetPrefix(struct_def, field);
     code += "\t\treturn rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)\n\t}\n";
     code += "\treturn nil\n}\n\n";
   }
@@ -900,7 +1033,7 @@ class GoGenerator : public BaseGenerator {
     GenReceiver(struct_def, code_ptr);
     code += " " + namer_.Function(field);
     code += "() " + TypeName(field) + " ";
-    code += OffsetPrefix(field);
+    code += OffsetPrefix(struct_def, field);
     if (field.IsScalarOptional()) {
       code += "\t\tv_ := ";
     } else {
@@ -911,7 +1044,7 @@ class GoGenerator : public BaseGenerator {
       code += "\n\t\treturn &v_";
     }
     code += "\n\t}\n";
-    code += "\treturn " + GenConstant(field) + "\n";
+    code += "\treturn " + DefaultValue(struct_def, field) + "\n";
     code += "}\n\n";
   }
 
@@ -943,7 +1076,7 @@ class GoGenerator : public BaseGenerator {
     code += " " + namer_.Function(field);
     code += "(obj_ *";
     code += TypeName(field);
-    code += ") *" + TypeName(field) + " " + OffsetPrefix(field);
+    code += ") *" + TypeName(field) + " " + OffsetPrefix(struct_def, field);
     if (field.value.type.struct_def->fixed) {
       code += "\t\tx_ := o_ + rcv_._tab.Pos\n";
     } else {
@@ -964,7 +1097,8 @@ class GoGenerator : public BaseGenerator {
     GenReceiver(struct_def, code_ptr);
     code += " " + namer_.Function(field);
     code += "() " + TypeName(field) + " ";
-    code += OffsetPrefix(field) + "\t\treturn " + GenGetter(field.value.type);
+    code += OffsetPrefix(struct_def, field) + "\t\treturn " +
+            GenGetter(field.value.type);
     code += "(o_ + rcv_._tab.Pos)\n\t}\n\treturn nil\n";
     code += "}\n\n";
   }
@@ -976,7 +1110,7 @@ class GoGenerator : public BaseGenerator {
     GenReceiver(struct_def, code_ptr);
     code += " " + namer_.Function(field) + "(";
     code += "obj_ " + GenTypePointer(field.value.type) + ") bool ";
-    code += OffsetPrefix(field);
+    code += OffsetPrefix(struct_def, field);
     code += "\t\t" + GenGetter(field.value.type);
     code += "(obj_, o_)\n\t\treturn true\n\t}\n";
     code += "\treturn false\n";
@@ -992,7 +1126,7 @@ class GoGenerator : public BaseGenerator {
     GenReceiver(struct_def, code_ptr);
     code += " " + namer_.Function(field);
     code += "(obj_ *" + TypeName(field);
-    code += ", j_ int) bool " + OffsetPrefix(field);
+    code += ", j_ int) bool " + OffsetPrefix(struct_def, field);
     code += "\t\tx_ := rcv_._tab.Vector(o_)\n";
     code += "\t\tx_ += flatbuffers.UOffsetT(j_) * ";
     code += NumToString(InlineSize(vectortype)) + "\n";
@@ -1026,7 +1160,7 @@ class GoGenerator : public BaseGenerator {
     code += " " + namer_.Field(field) + "ByKey";
     code += "(obj_ *" + TypeName(field);
     code += ", key_ " + NativeType(key_field.value.type) + ") bool " +
-            OffsetPrefix(field);
+            OffsetPrefix(struct_def, field);
     code += "\t\tx_ := rcv_._tab.Vector(o_)\n";
     code += "\t\treturn ";
     code += "obj_.LookupByKey(key_, x_, rcv_._tab.Bytes)\n";
@@ -1045,7 +1179,7 @@ class GoGenerator : public BaseGenerator {
     GenReceiver(struct_def, code_ptr);
     code += " " + namer_.Function(field);
     code += "(j_ int) " + TypeName(field) + " ";
-    code += OffsetPrefix(field);
+    code += OffsetPrefix(struct_def, field);
     code += "\t\ta_ := rcv_._tab.Vector(o_)\n";
     code += "\t\treturn " +
             CastToEnum(field.value.type,
@@ -1137,14 +1271,12 @@ class GoGenerator : public BaseGenerator {
     std::string& code = *code_ptr;
     code += "func " + namer_.Type(struct_def) + "Start";
     code += "(builder_ *flatbuffers.Builder) {\n";
-    code += "\tbuilder_.StartObject(";
-    code += NumToString(struct_def.fields.vec.size());
-    code += ")\n}\n";
+    code += "\tbuilder_.StartObject(" + NumFieldsConst(struct_def) + ")\n}\n";
   }
 
   // Set the value of a table's field.
   void BuildFieldOfTable(const StructDef& struct_def, const FieldDef& field,
-                         const size_t offset, std::string* code_ptr) {
+                         std::string* code_ptr) {
     std::string& code = *code_ptr;
     const std::string field_var = FieldArg(field);
     code += "func " + namer_.Type(struct_def) + "Add" + namer_.Function(field);
@@ -1155,27 +1287,20 @@ class GoGenerator : public BaseGenerator {
     } else {
       code += GenTypeGet(field.value.type);
     }
-    code += ") {\n\t";
-    code += "builder_.Prepend";
-    code += GenMethod(field);
+    code += ") {\n";
+    const std::string value =
+        !IsScalar(field.value.type.base_type) && !struct_def.fixed
+            ? "flatbuffers.UOffsetT(" + field_var + ")"
+            : CastToBaseType(field.value.type, field_var);
     if (field.IsScalarOptional()) {
-      code += "(";
+      code += "\tbuilder_.Prepend" + GenMethod(field) + "(" + value + ")\n";
+      code += "\tbuilder_.Slot(" + SlotConst(struct_def, field) + ")\n";
     } else {
-      code += "Slot(" + NumToString(offset) + ", ";
+      code += GoWrap("\t", "builder_.Prepend" + GenMethod(field) + "Slot(",
+                     {SlotConst(struct_def, field), value,
+                      DefaultValue(struct_def, field)},
+                     ")");
     }
-    if (!IsScalar(field.value.type.base_type) && (!struct_def.fixed)) {
-      code += "flatbuffers.UOffsetT";
-      code += "(" + field_var + ")";
-    } else {
-      code += CastToBaseType(field.value.type, field_var);
-    }
-    if (field.IsScalarOptional()) {
-      code += ")\n";
-      code += "\tbuilder_.Slot(" + NumToString(offset);
-    } else {
-      code += ", " + GenConstant(field);
-    }
-    code += ")\n";
     code += "}\n";
   }
 
@@ -1285,7 +1410,7 @@ class GoGenerator : public BaseGenerator {
     GenReceiver(struct_def, code_ptr);
     code += " Mutate" + namer_.Function(field);
     code += "(n_ " + GenTypeGet(field.value.type) + ") bool {\n\treturn ";
-    code += setter + "(" + NumToString(field.value.offset) + ", ";
+    code += setter + "(" + VtConst(struct_def, field) + ", ";
     code += CastToBaseType(field.value.type, "n_") + ")\n";
     code += "}\n\n";
   }
@@ -1301,7 +1426,7 @@ class GoGenerator : public BaseGenerator {
     GenReceiver(struct_def, code_ptr);
     code += " Mutate" + namer_.Function(field);
     code += "(j_ int, n_ " + TypeName(field) + ") bool ";
-    code += OffsetPrefix(field);
+    code += OffsetPrefix(struct_def, field);
     code += "\t\ta_ := rcv_._tab.Vector(o_)\n";
     code += "\t\treturn " + setter + "(";
     code += "a_+flatbuffers.UOffsetT(j_*";
@@ -1371,22 +1496,23 @@ class GoGenerator : public BaseGenerator {
       const FieldDef& field = **it;
       if (field.deprecated) continue;
 
-      const std::string voffset = NumToString(field.value.offset);
-      const std::string field_name = namer_.Field(field);
+      const std::string voffset = VtConst(struct_def, field);
+      const std::string check_offset =
+          GoWrap("\t", "if pos_, err_ := v_.CheckOffsetField(",
+                 {"tablePos_", voffset}, "); err_ != nil {");
 
       if (IsScalar(field.value.type.base_type)) {
         // Scalar field (includes union type discriminant enum fields).
         const std::string scalar_size =
-            NumToString(SizeOf(field.value.type.base_type));
-        code += "\tif err_ := v_.CheckScalarField(tablePos_, " + voffset +
-                ", " + scalar_size + "); err_ != nil {\n";
+            "flatbuffers.Size" + namer_.Method(GenTypeBasic(field.value.type));
+        code += GoWrap("\t", "if err_ := v_.CheckScalarField(",
+                       {"tablePos_", voffset, scalar_size}, "); err_ != nil {");
         code += "\t\treturn err_\n";
         code += "\t}\n";
       } else {
         switch (field.value.type.base_type) {
           case BASE_TYPE_STRING: {
-            code += "\tif pos_, err_ := v_.CheckOffsetField(tablePos_, " +
-                    voffset + "); err_ != nil {\n";
+            code += check_offset;
             code += "\t\treturn err_\n";
             code += "\t} else if pos_ != 0 {\n";
             code += "\t\tif err_ := v_.CheckString(pos_); err_ != nil {\n";
@@ -1400,16 +1526,16 @@ class GoGenerator : public BaseGenerator {
               // Inline fixed struct — treat like a scalar block.
               const std::string struct_size =
                   NumToString(field.value.type.struct_def->bytesize);
-              code += "\tif err_ := v_.CheckScalarField(tablePos_, " + voffset +
-                      ", " + struct_size + "); err_ != nil {\n";
+              code += GoWrap("\t", "if err_ := v_.CheckScalarField(",
+                             {"tablePos_", voffset, struct_size},
+                             "); err_ != nil {");
               code += "\t\treturn err_\n";
               code += "\t}\n";
             } else {
               // Nested table.
               const std::string verify_call =
                   VerifyFuncForTable(field.value.type.struct_def);
-              code += "\tif pos_, err_ := v_.CheckOffsetField(tablePos_, " +
-                      voffset + "); err_ != nil {\n";
+              code += check_offset;
               code += "\t\treturn err_\n";
               code += "\t} else if pos_ != 0 {\n";
               code += "\t\tif err_ := " + verify_call +
@@ -1422,8 +1548,7 @@ class GoGenerator : public BaseGenerator {
           }
           case BASE_TYPE_VECTOR: {
             const Type vector_type = field.value.type.VectorType();
-            code += "\tif pos_, err_ := v_.CheckOffsetField(tablePos_, " +
-                    voffset + "); err_ != nil {\n";
+            code += check_offset;
             code += "\t\treturn err_\n";
             code += "\t} else if pos_ != 0 {\n";
             if (IsScalar(vector_type.base_type)) {
@@ -1477,22 +1602,21 @@ class GoGenerator : public BaseGenerator {
             const FieldDef* type_field =
                 struct_def.fields.Lookup(field.name + UnionTypeFieldSuffix());
             FLATBUFFERS_ASSERT(type_field);  // Guaranteed by ParseField().
-            const std::string type_voffset =
-                NumToString(type_field->value.offset);
+            const std::string type_voffset = VtConst(struct_def, *type_field);
             // Verify type and value are both present or both absent.
-            code += "\tif err_ := v_.CheckUnionConsistency(tablePos_, " +
-                    type_voffset + ", " + voffset + ", \"" + field.name +
-                    "\"); err_ != nil {\n";
+            code += GoWrap(
+                "\t", "if err_ := v_.CheckUnionConsistency(",
+                {"tablePos_", type_voffset, voffset, "\"" + field.name + "\""},
+                "); err_ != nil {");
             code += "\t\treturn err_\n";
             code += "\t}\n";
             // Follow the value offset to get the union data position.
-            code += "\tif pos_, err_ := v_.CheckOffsetField(tablePos_, " +
-                    voffset + "); err_ != nil {\n";
+            code += check_offset;
             code += "\t\treturn err_\n";
             code += "\t} else if pos_ != 0 {\n";
             // Read the type discriminant byte.
-            code += "\t\tuType_, err_ := v_.ReadFieldByte(tablePos_, " +
-                    type_voffset + ")\n";
+            code += GoWrap("\t\t", "uType_, err_ := v_.ReadFieldByte(",
+                           {"tablePos_", type_voffset}, ")");
             code += "\t\tif err_ != nil {\n";
             code += "\t\t\treturn err_\n";
             code += "\t\t}\n";
@@ -1538,8 +1662,9 @@ class GoGenerator : public BaseGenerator {
 
       // Required field check (emitted after the content check for the field).
       if (field.IsRequired()) {
-        code += "\tif err_ := v_.CheckRequiredField(tablePos_, " + voffset +
-                ", \"" + field.name + "\"); err_ != nil {\n";
+        code += GoWrap("\t", "if err_ := v_.CheckRequiredField(",
+                       {"tablePos_", voffset, "\"" + field.name + "\""},
+                       "); err_ != nil {");
         code += "\t\treturn err_\n";
         code += "\t}\n";
       }
@@ -1558,8 +1683,7 @@ class GoGenerator : public BaseGenerator {
       auto& field = **it;
       if (field.deprecated) continue;
 
-      auto offset = it - struct_def.fields.vec.begin();
-      BuildFieldOfTable(struct_def, field, offset, code_ptr);
+      BuildFieldOfTable(struct_def, field, code_ptr);
       if (IsVector(field.value.type)) {
         BuildVectorOfTable(struct_def, field, code_ptr);
       }
@@ -2659,6 +2783,11 @@ class GoGenerator : public BaseGenerator {
 
   std::string json_error_;
 
+  // Package-level identifiers generated so far, per Go package (its
+  // directory), with the definition each was generated for. See ClaimName.
+  std::map<std::string, std::map<std::string, std::string>> claimed_names_;
+  std::string name_error_;
+
   void JSONUnsupported(const StructDef& struct_def, const FieldDef& field,
                        const std::string& what) {
     if (json_error_.empty()) {
@@ -2819,13 +2948,14 @@ class GoGenerator : public BaseGenerator {
   // The Go condition under which a scalar table field differs from its
   // default and so is written. NaN equals nothing, itself included, so a NaN
   // default is matched by math.IsNaN instead of !=.
-  std::string GenJSONNotDefault(const FieldDef& field, const std::string& f) {
+  std::string GenJSONNotDefault(const StructDef& struct_def,
+                                const FieldDef& field, const std::string& f) {
     if (IsFloat(field.value.type.base_type) &&
         StringIsFlatbufferNan(field.value.constant)) {
       needs_math_import_ = true;
       return "!math.IsNaN(float64(" + f + "))";
     }
-    return f + " != " + GenConstant(field);
+    return f + " != " + DefaultValue(struct_def, field);
   }
 
   void GenJSONWriteField(const StructDef& struct_def, const FieldDef& field,
@@ -2846,7 +2976,7 @@ class GoGenerator : public BaseGenerator {
       if (struct_def.fixed) {
         code += "\t" + write_key + "\t" + GenJSONWrite(type, f) + "\n";
       } else {
-        code += "\tif " + GenJSONNotDefault(field, f) + " {\n\t\t" +
+        code += "\tif " + GenJSONNotDefault(struct_def, field, f) + " {\n\t\t" +
                 write_key + "\t\t" + GenJSONWrite(type, f) + "\n\t}\n";
       }
     } else if (IsString(type)) {
@@ -3061,7 +3191,8 @@ class GoGenerator : public BaseGenerator {
         if (constant == "0" || constant == "false" || constant == "0.0") {
           continue;
         }
-        code += "\tt_." + namer_.Field(*field) + " = " + constant + "\n";
+        code += "\tt_." + namer_.Field(*field) + " = " +
+                DefaultValue(struct_def, *field) + "\n";
       }
     }
     code += "\n";

@@ -8,6 +8,14 @@ type HelloReply struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of HelloReply: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsHelloReply = 1
+	vtHelloReplyMessage = 4
+	slotHelloReplyMessage = 0
+)
+
 func GetRootAsHelloReply(buf_ []byte, offset_ flatbuffers.UOffsetT) *HelloReply {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &HelloReply{}
@@ -61,7 +69,7 @@ func verifyHelloReply(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtHelloReplyMessage); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
@@ -82,7 +90,7 @@ func (rcv_ *HelloReply) Table() flatbuffers.Table {
 }
 
 func (rcv_ *HelloReply) Message() []byte {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtHelloReplyMessage))
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
 	}
@@ -91,10 +99,10 @@ func (rcv_ *HelloReply) Message() []byte {
 }
 
 func HelloReplyStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsHelloReply)
 }
 func HelloReplyAddMessage(builder_ *flatbuffers.Builder, messageArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(messageArg_), 0)
+	builder_.PrependUOffsetTSlot(slotHelloReplyMessage, flatbuffers.UOffsetT(messageArg_), 0)
 }
 func HelloReplyEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

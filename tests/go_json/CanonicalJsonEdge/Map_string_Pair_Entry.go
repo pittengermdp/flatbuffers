@@ -153,6 +153,16 @@ type __Map_string_Pair_Entry struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of __Map_string_Pair_Entry: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFields__Map_string_Pair_Entry = 2
+	vt__Map_string_Pair_EntryKey     = 4
+	slot__Map_string_Pair_EntryKey   = 0
+	vt__Map_string_Pair_EntryValue   = 6
+	slot__Map_string_Pair_EntryValue = 1
+)
+
 func GetRootAs__Map_string_Pair_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *__Map_string_Pair_Entry {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &__Map_string_Pair_Entry{}
@@ -206,7 +216,7 @@ func verify__Map_string_Pair_Entry(v_ *flatbuffers.Verifier, tablePos_ int) erro
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vt__Map_string_Pair_EntryKey); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
@@ -214,11 +224,11 @@ func verify__Map_string_Pair_Entry(v_ *flatbuffers.Verifier, tablePos_ int) erro
 		}
 	}
 
-	if err_ := v_.CheckRequiredField(tablePos_, 4, "key"); err_ != nil {
+	if err_ := v_.CheckRequiredField(tablePos_, vt__Map_string_Pair_EntryKey, "key"); err_ != nil {
 		return err_
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, 6, 8); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vt__Map_string_Pair_EntryValue, 8); err_ != nil {
 		return err_
 	}
 
@@ -235,7 +245,7 @@ func (rcv_ *__Map_string_Pair_Entry) Table() flatbuffers.Table {
 }
 
 func (rcv_ *__Map_string_Pair_Entry) Key() []byte {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vt__Map_string_Pair_EntryKey))
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
 	}
@@ -280,7 +290,7 @@ func (rcv_ *__Map_string_Pair_Entry) LookupByKey(key_ string, vectorLocation_ fl
 }
 
 func (rcv_ *__Map_string_Pair_Entry) Value(obj_ *Pair) *Pair {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vt__Map_string_Pair_EntryValue))
 	if o_ != 0 {
 		x_ := o_ + rcv_._tab.Pos
 
@@ -297,13 +307,13 @@ func (rcv_ *__Map_string_Pair_Entry) Value(obj_ *Pair) *Pair {
 }
 
 func __Map_string_Pair_EntryStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(2)
+	builder_.StartObject(numFields__Map_string_Pair_Entry)
 }
 func __Map_string_Pair_EntryAddKey(builder_ *flatbuffers.Builder, keyArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(keyArg_), 0)
+	builder_.PrependUOffsetTSlot(slot__Map_string_Pair_EntryKey, flatbuffers.UOffsetT(keyArg_), 0)
 }
 func __Map_string_Pair_EntryAddValue(builder_ *flatbuffers.Builder, valueArg_ flatbuffers.UOffsetT) {
-	builder_.PrependStructSlot(1, flatbuffers.UOffsetT(valueArg_), 0)
+	builder_.PrependStructSlot(slot__Map_string_Pair_EntryValue, flatbuffers.UOffsetT(valueArg_), 0)
 }
 func __Map_string_Pair_EntryEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

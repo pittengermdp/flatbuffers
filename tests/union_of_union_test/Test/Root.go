@@ -74,6 +74,16 @@ type Root struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Root: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsRoot       = 2
+	vtRootContentType   = 4
+	slotRootContentType = 0
+	vtRootContent       = 6
+	slotRootContent     = 1
+)
+
 func GetRootAsRoot(buf_ []byte, offset_ flatbuffers.UOffsetT) *Root {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Root{}
@@ -127,18 +137,18 @@ func verifyRoot(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 1); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtRootContentType, flatbuffers.SizeByte); err_ != nil {
 		return err_
 	}
 
-	if err_ := v_.CheckUnionConsistency(tablePos_, 4, 6, "content"); err_ != nil {
+	if err_ := v_.CheckUnionConsistency(tablePos_, vtRootContentType, vtRootContent, "content"); err_ != nil {
 		return err_
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 6); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootContent); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		uType_, err_ := v_.ReadFieldByte(tablePos_, 4)
+		uType_, err_ := v_.ReadFieldByte(tablePos_, vtRootContentType)
 		if err_ != nil {
 			return err_
 		}
@@ -172,7 +182,7 @@ func (rcv_ *Root) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Root) ContentType() Outer {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootContentType))
 	if o_ != 0 {
 		return Outer(rcv_._tab.GetByte(o_ + rcv_._tab.Pos))
 	}
@@ -181,11 +191,11 @@ func (rcv_ *Root) ContentType() Outer {
 }
 
 func (rcv_ *Root) MutateContentType(n_ Outer) bool {
-	return rcv_._tab.MutateByteSlot(4, byte(n_))
+	return rcv_._tab.MutateByteSlot(vtRootContentType, byte(n_))
 }
 
 func (rcv_ *Root) Content(obj_ *flatbuffers.Table) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootContent))
 	if o_ != 0 {
 		rcv_._tab.Union(obj_, o_)
 		return true
@@ -195,13 +205,13 @@ func (rcv_ *Root) Content(obj_ *flatbuffers.Table) bool {
 }
 
 func RootStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(2)
+	builder_.StartObject(numFieldsRoot)
 }
 func RootAddContentType(builder_ *flatbuffers.Builder, contentTypeArg_ Outer) {
-	builder_.PrependByteSlot(0, byte(contentTypeArg_), 0)
+	builder_.PrependByteSlot(slotRootContentType, byte(contentTypeArg_), 0)
 }
 func RootAddContent(builder_ *flatbuffers.Builder, contentArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(1, flatbuffers.UOffsetT(contentArg_), 0)
+	builder_.PrependUOffsetTSlot(slotRootContent, flatbuffers.UOffsetT(contentArg_), 0)
 }
 func RootEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

@@ -67,6 +67,14 @@ type TableB struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of TableB: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsTableB = 1
+	vtTableBY       = 4
+	slotTableBY     = 0
+)
+
 func GetRootAsTableB(buf_ []byte, offset_ flatbuffers.UOffsetT) *TableB {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &TableB{}
@@ -120,7 +128,7 @@ func verifyTableB(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTableBY); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
@@ -141,7 +149,7 @@ func (rcv_ *TableB) Table() flatbuffers.Table {
 }
 
 func (rcv_ *TableB) Y() []byte {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTableBY))
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
 	}
@@ -150,10 +158,10 @@ func (rcv_ *TableB) Y() []byte {
 }
 
 func TableBStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsTableB)
 }
 func TableBAddY(builder_ *flatbuffers.Builder, yArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(yArg_), 0)
+	builder_.PrependUOffsetTSlot(slotTableBY, flatbuffers.UOffsetT(yArg_), 0)
 }
 func TableBEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

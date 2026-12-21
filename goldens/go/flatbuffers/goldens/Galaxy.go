@@ -8,6 +8,14 @@ type Galaxy struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Galaxy: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsGalaxy = 1
+	vtGalaxyNumStars = 4
+	slotGalaxyNumStars = 0
+)
+
 func GetRootAsGalaxy(buf_ []byte, offset_ flatbuffers.UOffsetT) *Galaxy {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Galaxy{}
@@ -61,7 +69,7 @@ func verifyGalaxy(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 8); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtGalaxyNumStars, flatbuffers.SizeInt64); err_ != nil {
 		return err_
 	}
 
@@ -78,7 +86,7 @@ func (rcv_ *Galaxy) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Galaxy) NumStars() int64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtGalaxyNumStars))
 	if o_ != 0 {
 		return rcv_._tab.GetInt64(o_ + rcv_._tab.Pos)
 	}
@@ -87,14 +95,14 @@ func (rcv_ *Galaxy) NumStars() int64 {
 }
 
 func (rcv_ *Galaxy) MutateNumStars(n_ int64) bool {
-	return rcv_._tab.MutateInt64Slot(4, n_)
+	return rcv_._tab.MutateInt64Slot(vtGalaxyNumStars, n_)
 }
 
 func GalaxyStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsGalaxy)
 }
 func GalaxyAddNumStars(builder_ *flatbuffers.Builder, numStarsArg_ int64) {
-	builder_.PrependInt64Slot(0, numStarsArg_, 0)
+	builder_.PrependInt64Slot(slotGalaxyNumStars, numStarsArg_, 0)
 }
 func GalaxyEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

@@ -8,6 +8,16 @@ type Universe struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Universe: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsUniverse = 2
+	vtUniverseAge = 4
+	slotUniverseAge = 0
+	vtUniverseGalaxies = 6
+	slotUniverseGalaxies = 1
+)
+
 func GetRootAsUniverse(buf_ []byte, offset_ flatbuffers.UOffsetT) *Universe {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Universe{}
@@ -61,11 +71,11 @@ func verifyUniverse(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 8); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtUniverseAge, flatbuffers.SizeFloat64); err_ != nil {
 		return err_
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 6); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtUniverseGalaxies); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verifyGalaxy); err_ != nil {
@@ -86,7 +96,7 @@ func (rcv_ *Universe) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Universe) Age() float64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtUniverseAge))
 	if o_ != 0 {
 		return rcv_._tab.GetFloat64(o_ + rcv_._tab.Pos)
 	}
@@ -95,11 +105,11 @@ func (rcv_ *Universe) Age() float64 {
 }
 
 func (rcv_ *Universe) MutateAge(n_ float64) bool {
-	return rcv_._tab.MutateFloat64Slot(4, n_)
+	return rcv_._tab.MutateFloat64Slot(vtUniverseAge, n_)
 }
 
 func (rcv_ *Universe) Galaxies(obj_ *Galaxy, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtUniverseGalaxies))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		x_ += flatbuffers.UOffsetT(j_) * 4
@@ -113,7 +123,7 @@ func (rcv_ *Universe) Galaxies(obj_ *Galaxy, j_ int) bool {
 }
 
 func (rcv_ *Universe) GalaxiesLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtUniverseGalaxies))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
@@ -122,13 +132,13 @@ func (rcv_ *Universe) GalaxiesLength() int {
 }
 
 func UniverseStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(2)
+	builder_.StartObject(numFieldsUniverse)
 }
 func UniverseAddAge(builder_ *flatbuffers.Builder, ageArg_ float64) {
-	builder_.PrependFloat64Slot(0, ageArg_, 0.0)
+	builder_.PrependFloat64Slot(slotUniverseAge, ageArg_, 0.0)
 }
 func UniverseAddGalaxies(builder_ *flatbuffers.Builder, galaxiesArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(1, flatbuffers.UOffsetT(galaxiesArg_), 0)
+	builder_.PrependUOffsetTSlot(slotUniverseGalaxies, flatbuffers.UOffsetT(galaxiesArg_), 0)
 }
 func UniverseStartGalaxiesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
 	return builder_.StartVector(4, numElems_, 4)

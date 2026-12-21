@@ -128,6 +128,14 @@ type __Set_bool_Entry struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of __Set_bool_Entry: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFields__Set_bool_Entry = 1
+	vt__Set_bool_EntryKey     = 4
+	slot__Set_bool_EntryKey   = 0
+)
+
 func GetRootAs__Set_bool_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *__Set_bool_Entry {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &__Set_bool_Entry{}
@@ -181,7 +189,7 @@ func verify__Set_bool_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 1); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vt__Set_bool_EntryKey, flatbuffers.SizeBool); err_ != nil {
 		return err_
 	}
 
@@ -198,7 +206,7 @@ func (rcv_ *__Set_bool_Entry) Table() flatbuffers.Table {
 }
 
 func (rcv_ *__Set_bool_Entry) Key() bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vt__Set_bool_EntryKey))
 	if o_ != 0 {
 		return rcv_._tab.GetBool(o_ + rcv_._tab.Pos)
 	}
@@ -207,7 +215,7 @@ func (rcv_ *__Set_bool_Entry) Key() bool {
 }
 
 func (rcv_ *__Set_bool_Entry) MutateKey(n_ bool) bool {
-	return rcv_._tab.MutateBoolSlot(4, n_)
+	return rcv_._tab.MutateBoolSlot(vt__Set_bool_EntryKey, n_)
 }
 
 func __Set_bool_EntryKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byte) bool {
@@ -253,10 +261,10 @@ func (rcv_ *__Set_bool_Entry) LookupByKey(key_ bool, vectorLocation_ flatbuffers
 }
 
 func __Set_bool_EntryStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFields__Set_bool_Entry)
 }
 func __Set_bool_EntryAddKey(builder_ *flatbuffers.Builder, keyArg_ bool) {
-	builder_.PrependBoolSlot(0, keyArg_, false)
+	builder_.PrependBoolSlot(slot__Set_bool_EntryKey, keyArg_, false)
 }
 func __Set_bool_EntryEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

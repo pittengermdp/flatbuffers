@@ -8,6 +8,14 @@ type HelloRequest struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of HelloRequest: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsHelloRequest = 1
+	vtHelloRequestName = 4
+	slotHelloRequestName = 0
+)
+
 func GetRootAsHelloRequest(buf_ []byte, offset_ flatbuffers.UOffsetT) *HelloRequest {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &HelloRequest{}
@@ -61,7 +69,7 @@ func verifyHelloRequest(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtHelloRequestName); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
@@ -82,7 +90,7 @@ func (rcv_ *HelloRequest) Table() flatbuffers.Table {
 }
 
 func (rcv_ *HelloRequest) Name() []byte {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtHelloRequestName))
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
 	}
@@ -91,10 +99,10 @@ func (rcv_ *HelloRequest) Name() []byte {
 }
 
 func HelloRequestStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsHelloRequest)
 }
 func HelloRequestAddName(builder_ *flatbuffers.Builder, nameArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(nameArg_), 0)
+	builder_.PrependUOffsetTSlot(slotHelloRequestName, flatbuffers.UOffsetT(nameArg_), 0)
 }
 func HelloRequestEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

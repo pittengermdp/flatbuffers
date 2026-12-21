@@ -128,6 +128,14 @@ type Leaf struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Leaf: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), and the scalar defaults (def*).
+const (
+	numFieldsLeaf = 1
+	vtLeafId      = 4
+	slotLeafId    = 0
+)
+
 func GetRootAsLeaf(buf_ []byte, offset_ flatbuffers.UOffsetT) *Leaf {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Leaf{}
@@ -181,7 +189,7 @@ func verifyLeaf(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 4); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtLeafId, flatbuffers.SizeInt32); err_ != nil {
 		return err_
 	}
 
@@ -198,7 +206,7 @@ func (rcv_ *Leaf) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Leaf) Id() int32 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtLeafId))
 	if o_ != 0 {
 		return rcv_._tab.GetInt32(o_ + rcv_._tab.Pos)
 	}
@@ -207,14 +215,14 @@ func (rcv_ *Leaf) Id() int32 {
 }
 
 func (rcv_ *Leaf) MutateId(n_ int32) bool {
-	return rcv_._tab.MutateInt32Slot(4, n_)
+	return rcv_._tab.MutateInt32Slot(vtLeafId, n_)
 }
 
 func LeafStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsLeaf)
 }
 func LeafAddId(builder_ *flatbuffers.Builder, idArg_ int32) {
-	builder_.PrependInt32Slot(0, idArg_, 0)
+	builder_.PrependInt32Slot(slotLeafId, idArg_, 0)
 }
 func LeafEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()
