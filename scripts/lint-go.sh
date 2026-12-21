@@ -127,6 +127,9 @@ cd "${root}/tests"
 "${gen[@]}" go_namespace_shadow_test/x.fbs go_namespace_shadow_test/shadow.fbs
 "${gen_json[@]}" map_set_test.fbs
 "${gen_json[@]}" lint_wide_test.fbs
+# Tables and unions on either side of the sizes where the generator has to
+# split a function to stay inside the complexity and length limits.
+"${gen_json[@]}" lint_sweep_test.fbs
 "${gen_json[@]}" --json-int64-as-string canonical_json_test.fbs canonical_json_include.fbs \
     canonical_json_edge.fbs canonical_json_edge_value.fbs
 

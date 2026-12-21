@@ -1,0 +1,549 @@
+// Sweep schema for the Go lint gate (scripts/lint-go.sh). The size and the
+// complexity of generated functions grow with the number of fields of a table
+// and of variants of a union, and the generator must keep each function inside
+// the lint limits by splitting it. These tables and unions sit on either side
+// of the sizes where a split is needed: tables of 1, 7, 8, 9, 16, 17, 50 and 64
+// fields that cycle through every kind of field (scalars with and without
+// defaults, an enum, strings, a struct, a table, vectors of scalars, strings,
+// tables and structs, maps and sets), and unions of 8, 9, 10, 22 and 40
+// variants.
+namespace LintSweep;
+
+enum Tone : byte { Low = 0, Mid = 1, High = 2 }
+
+struct Vec2 {
+  x: float;
+  y: float;
+}
+
+table Leaf {
+  id: int;
+  label: string;
+}
+
+table L01 {
+  id: int;
+  label: string;
+}
+
+table L02 {
+  id: int;
+  label: string;
+}
+
+table L03 {
+  id: int;
+  label: string;
+}
+
+table L04 {
+  id: int;
+  label: string;
+}
+
+table L05 {
+  id: int;
+  label: string;
+}
+
+table L06 {
+  id: int;
+  label: string;
+}
+
+table L07 {
+  id: int;
+  label: string;
+}
+
+table L08 {
+  id: int;
+  label: string;
+}
+
+table L09 {
+  id: int;
+  label: string;
+}
+
+table L10 {
+  id: int;
+  label: string;
+}
+
+table L11 {
+  id: int;
+  label: string;
+}
+
+table L12 {
+  id: int;
+  label: string;
+}
+
+table L13 {
+  id: int;
+  label: string;
+}
+
+table L14 {
+  id: int;
+  label: string;
+}
+
+table L15 {
+  id: int;
+  label: string;
+}
+
+table L16 {
+  id: int;
+  label: string;
+}
+
+table L17 {
+  id: int;
+  label: string;
+}
+
+table L18 {
+  id: int;
+  label: string;
+}
+
+table L19 {
+  id: int;
+  label: string;
+}
+
+table L20 {
+  id: int;
+  label: string;
+}
+
+table L21 {
+  id: int;
+  label: string;
+}
+
+table L22 {
+  id: int;
+  label: string;
+}
+
+table L23 {
+  id: int;
+  label: string;
+}
+
+table L24 {
+  id: int;
+  label: string;
+}
+
+table L25 {
+  id: int;
+  label: string;
+}
+
+table L26 {
+  id: int;
+  label: string;
+}
+
+table L27 {
+  id: int;
+  label: string;
+}
+
+table L28 {
+  id: int;
+  label: string;
+}
+
+table L29 {
+  id: int;
+  label: string;
+}
+
+table L30 {
+  id: int;
+  label: string;
+}
+
+table L31 {
+  id: int;
+  label: string;
+}
+
+table L32 {
+  id: int;
+  label: string;
+}
+
+table L33 {
+  id: int;
+  label: string;
+}
+
+table L34 {
+  id: int;
+  label: string;
+}
+
+table L35 {
+  id: int;
+  label: string;
+}
+
+table L36 {
+  id: int;
+  label: string;
+}
+
+table L37 {
+  id: int;
+  label: string;
+}
+
+table L38 {
+  id: int;
+  label: string;
+}
+
+table L39 {
+  id: int;
+  label: string;
+}
+
+table L40 {
+  id: int;
+  label: string;
+}
+
+union S8 {
+  L01,
+  L02,
+  L03,
+  L04,
+  L05,
+  L06,
+  L07,
+  L08
+}
+
+table HoldS8 {
+  tag: string;
+  choice: S8;
+}
+
+union S9 {
+  L01,
+  L02,
+  L03,
+  L04,
+  L05,
+  L06,
+  L07,
+  L08,
+  L09
+}
+
+table HoldS9 {
+  tag: string;
+  choice: S9;
+}
+
+union S10 {
+  L01,
+  L02,
+  L03,
+  L04,
+  L05,
+  L06,
+  L07,
+  L08,
+  L09,
+  L10
+}
+
+table HoldS10 {
+  tag: string;
+  choice: S10;
+}
+
+union S22 {
+  L01,
+  L02,
+  L03,
+  L04,
+  L05,
+  L06,
+  L07,
+  L08,
+  L09,
+  L10,
+  L11,
+  L12,
+  L13,
+  L14,
+  L15,
+  L16,
+  L17,
+  L18,
+  L19,
+  L20,
+  L21,
+  L22
+}
+
+table HoldS22 {
+  tag: string;
+  choice: S22;
+}
+
+union S40 {
+  L01,
+  L02,
+  L03,
+  L04,
+  L05,
+  L06,
+  L07,
+  L08,
+  L09,
+  L10,
+  L11,
+  L12,
+  L13,
+  L14,
+  L15,
+  L16,
+  L17,
+  L18,
+  L19,
+  L20,
+  L21,
+  L22,
+  L23,
+  L24,
+  L25,
+  L26,
+  L27,
+  L28,
+  L29,
+  L30,
+  L31,
+  L32,
+  L33,
+  L34,
+  L35,
+  L36,
+  L37,
+  L38,
+  L39,
+  L40
+}
+
+table HoldS40 {
+  tag: string;
+  choice: S40;
+}
+
+table T01 {
+  count0: int;
+}
+
+table T07 {
+  count0: int;
+  name1: string;
+  shorts2: [short];
+  names3: [string];
+  leaves4: [Leaf];
+  points5: [Vec2];
+  point6: Vec2;
+}
+
+table T08 {
+  count0: int;
+  name1: string;
+  shorts2: [short];
+  names3: [string];
+  leaves4: [Leaf];
+  points5: [Vec2];
+  point6: Vec2;
+  tone7: Tone = Mid;
+}
+
+table T09 {
+  count0: int;
+  name1: string;
+  shorts2: [short];
+  names3: [string];
+  leaves4: [Leaf];
+  points5: [Vec2];
+  point6: Vec2;
+  tone7: Tone = Mid;
+  leaf8: Leaf;
+}
+
+table T16 {
+  count0: int;
+  name1: string;
+  shorts2: [short];
+  names3: [string];
+  leaves4: [Leaf];
+  points5: [Vec2];
+  point6: Vec2;
+  tone7: Tone = Mid;
+  leaf8: Leaf;
+  ratio9: double = 1.5;
+  flag10: bool;
+  scores11: map<string, int>;
+  tags12: set<string>;
+  big13: ulong = 7;
+  count14: int;
+  name15: string;
+}
+
+table T17 {
+  count0: int;
+  name1: string;
+  shorts2: [short];
+  names3: [string];
+  leaves4: [Leaf];
+  points5: [Vec2];
+  point6: Vec2;
+  tone7: Tone = Mid;
+  leaf8: Leaf;
+  ratio9: double = 1.5;
+  flag10: bool;
+  scores11: map<string, int>;
+  tags12: set<string>;
+  big13: ulong = 7;
+  count14: int;
+  name15: string;
+  shorts16: [short];
+}
+
+table T50 {
+  count0: int;
+  name1: string;
+  shorts2: [short];
+  names3: [string];
+  leaves4: [Leaf];
+  points5: [Vec2];
+  point6: Vec2;
+  tone7: Tone = Mid;
+  leaf8: Leaf;
+  ratio9: double = 1.5;
+  flag10: bool;
+  scores11: map<string, int>;
+  tags12: set<string>;
+  big13: ulong = 7;
+  count14: int;
+  name15: string;
+  shorts16: [short];
+  names17: [string];
+  leaves18: [Leaf];
+  points19: [Vec2];
+  point20: Vec2;
+  tone21: Tone = Mid;
+  leaf22: Leaf;
+  ratio23: double = 1.5;
+  flag24: bool;
+  scores25: map<string, int>;
+  tags26: set<string>;
+  big27: ulong = 7;
+  count28: int;
+  name29: string;
+  shorts30: [short];
+  names31: [string];
+  leaves32: [Leaf];
+  points33: [Vec2];
+  point34: Vec2;
+  tone35: Tone = Mid;
+  leaf36: Leaf;
+  ratio37: double = 1.5;
+  flag38: bool;
+  scores39: map<string, int>;
+  tags40: set<string>;
+  big41: ulong = 7;
+  count42: int;
+  name43: string;
+  shorts44: [short];
+  names45: [string];
+  leaves46: [Leaf];
+  points47: [Vec2];
+  point48: Vec2;
+  tone49: Tone = Mid;
+}
+
+table T64 {
+  count0: int;
+  name1: string;
+  shorts2: [short];
+  names3: [string];
+  leaves4: [Leaf];
+  points5: [Vec2];
+  point6: Vec2;
+  tone7: Tone = Mid;
+  leaf8: Leaf;
+  ratio9: double = 1.5;
+  flag10: bool;
+  scores11: map<string, int>;
+  tags12: set<string>;
+  big13: ulong = 7;
+  count14: int;
+  name15: string;
+  shorts16: [short];
+  names17: [string];
+  leaves18: [Leaf];
+  points19: [Vec2];
+  point20: Vec2;
+  tone21: Tone = Mid;
+  leaf22: Leaf;
+  ratio23: double = 1.5;
+  flag24: bool;
+  scores25: map<string, int>;
+  tags26: set<string>;
+  big27: ulong = 7;
+  count28: int;
+  name29: string;
+  shorts30: [short];
+  names31: [string];
+  leaves32: [Leaf];
+  points33: [Vec2];
+  point34: Vec2;
+  tone35: Tone = Mid;
+  leaf36: Leaf;
+  ratio37: double = 1.5;
+  flag38: bool;
+  scores39: map<string, int>;
+  tags40: set<string>;
+  big41: ulong = 7;
+  count42: int;
+  name43: string;
+  shorts44: [short];
+  names45: [string];
+  leaves46: [Leaf];
+  points47: [Vec2];
+  point48: Vec2;
+  tone49: Tone = Mid;
+  leaf50: Leaf;
+  ratio51: double = 1.5;
+  flag52: bool;
+  scores53: map<string, int>;
+  tags54: set<string>;
+  big55: ulong = 7;
+  count56: int;
+  name57: string;
+  shorts58: [short];
+  names59: [string];
+  leaves60: [Leaf];
+  points61: [Vec2];
+  point62: Vec2;
+  tone63: Tone = Mid;
+}
+
+root_type T64;
