@@ -52,6 +52,14 @@ func (t_ *ScalarStuffT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT
 		return 0
 	}
 
+	t_.packChunk0(builder_)
+	t_.packChunk1(builder_)
+	t_.packChunk2(builder_)
+
+	return ScalarStuffEnd(builder_)
+}
+
+func (t_ *ScalarStuffT) packChunk0(builder_ *flatbuffers.Builder) {
 	ScalarStuffStart(builder_)
 	ScalarStuffAddJustI8(builder_, t_.JustI8)
 
@@ -86,7 +94,9 @@ func (t_ *ScalarStuffT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT
 	if t_.MaybeI32 != nil {
 		ScalarStuffAddMaybeI32(builder_, *t_.MaybeI32)
 	}
+}
 
+func (t_ *ScalarStuffT) packChunk1(builder_ *flatbuffers.Builder) {
 	ScalarStuffAddDefaultI32(builder_, t_.DefaultI32)
 	ScalarStuffAddJustU32(builder_, t_.JustU32)
 
@@ -121,7 +131,9 @@ func (t_ *ScalarStuffT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT
 	if t_.MaybeF64 != nil {
 		ScalarStuffAddMaybeF64(builder_, *t_.MaybeF64)
 	}
+}
 
+func (t_ *ScalarStuffT) packChunk2(builder_ *flatbuffers.Builder) {
 	ScalarStuffAddDefaultF64(builder_, t_.DefaultF64)
 	ScalarStuffAddJustBool(builder_, t_.JustBool)
 
@@ -137,8 +149,6 @@ func (t_ *ScalarStuffT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT
 	}
 
 	ScalarStuffAddDefaultEnum(builder_, t_.DefaultEnum)
-
-	return ScalarStuffEnd(builder_)
 }
 
 func (rcv_ *ScalarStuff) UnPackTo(t_ *ScalarStuffT) {

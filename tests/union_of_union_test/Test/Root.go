@@ -18,7 +18,6 @@ func (t_ *RootT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	}
 
 	contentOffset_ := t_.Content.Pack(builder_)
-
 	RootStart(builder_)
 
 	if t_.Content != nil {

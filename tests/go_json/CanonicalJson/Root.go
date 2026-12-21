@@ -32,179 +32,45 @@ type RootT struct {
 	Pts      []*CanonicalJsonInc.PtT          `json:"pts,omitempty"`
 }
 
+// packOffsetsRoot holds the offsets RootT.Pack builds before it starts the table.
+type packOffsetsRoot struct {
+	Name    flatbuffers.UOffsetT
+	Bigs    flatbuffers.UOffsetT
+	Tags    flatbuffers.UOffsetT
+	Scores  flatbuffers.UOffsetT
+	ByMode  flatbuffers.UOffsetT
+	Seen    flatbuffers.UOffsetT
+	Payload flatbuffers.UOffsetT
+	Leaf    flatbuffers.UOffsetT
+	Leaves  flatbuffers.UOffsetT
+	Pts     flatbuffers.UOffsetT
+}
+
 func (t_ *RootT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
 
-	nameOffset_ := builder_.CreateString(t_.Name)
-	bigsOffset_ := flatbuffers.UOffsetT(0)
+	o_ := &packOffsetsRoot{}
+	t_.packChunk0(builder_, o_)
+	t_.packChunk1(builder_, o_)
 
-	if t_.Bigs != nil {
-		bigsLength_ := len(t_.Bigs)
-		RootStartBigsVector(builder_, bigsLength_)
+	return RootEnd(builder_)
+}
 
-		for j_ := bigsLength_ - 1; j_ >= 0; j_-- {
-			builder_.PrependInt64(t_.Bigs[j_])
-		}
-
-		bigsOffset_ = builder_.EndVector(bigsLength_)
-	}
-
-	tagsOffset_ := flatbuffers.UOffsetT(0)
-
-	if t_.Tags != nil {
-		tagsLength_ := len(t_.Tags)
-		tagsOffsets_ := make([]flatbuffers.UOffsetT, tagsLength_)
-
-		for j_ := range tagsLength_ {
-			tagsOffsets_[j_] = builder_.CreateString(t_.Tags[j_])
-		}
-
-		RootStartTagsVector(builder_, tagsLength_)
-
-		for j_ := tagsLength_ - 1; j_ >= 0; j_-- {
-			builder_.PrependUOffsetT(tagsOffsets_[j_])
-		}
-
-		tagsOffset_ = builder_.EndVector(tagsLength_)
-	}
-
-	scoresOffset_ := flatbuffers.UOffsetT(0)
-
-	if t_.Scores != nil {
-		type scoresKV_ struct {
-			k string
-			v int64
-		}
-
-		scoresEntries_ := make([]scoresKV_, 0, len(t_.Scores))
-
-		for k_, v_ := range t_.Scores {
-			scoresEntries_ = append(scoresEntries_, scoresKV_{k_, v_})
-		}
-
-		sort.Slice(scoresEntries_, func(i_, j_ int) bool { return scoresEntries_[i_].k < scoresEntries_[j_].k })
-		scoresLength_ := len(scoresEntries_)
-		scoresOffsets_ := make([]flatbuffers.UOffsetT, scoresLength_)
-
-		for i_, e_ := range scoresEntries_ {
-			keyOffset_ := builder_.CreateString(e_.k)
-			__Map_string_long_EntryStart(builder_)
-			__Map_string_long_EntryAddKey(builder_, keyOffset_)
-			__Map_string_long_EntryAddValue(builder_, e_.v)
-			scoresOffsets_[i_] = __Map_string_long_EntryEnd(builder_)
-		}
-
-		RootStartScoresVector(builder_, scoresLength_)
-
-		for i_ := scoresLength_ - 1; i_ >= 0; i_-- {
-			builder_.PrependUOffsetT(scoresOffsets_[i_])
-		}
-
-		scoresOffset_ = builder_.EndVector(scoresLength_)
-	}
-
-	byModeOffset_ := flatbuffers.UOffsetT(0)
-
-	if t_.ByMode != nil {
-		type byModeKV_ struct {
-			k CanonicalJsonInc.Mode
-			v string
-		}
-
-		byModeEntries_ := make([]byModeKV_, 0, len(t_.ByMode))
-
-		for k_, v_ := range t_.ByMode {
-			byModeEntries_ = append(byModeEntries_, byModeKV_{k_, v_})
-		}
-
-		sort.Slice(byModeEntries_, func(i_, j_ int) bool { return byModeEntries_[i_].k < byModeEntries_[j_].k })
-		byModeLength_ := len(byModeEntries_)
-		byModeOffsets_ := make([]flatbuffers.UOffsetT, byModeLength_)
-
-		for i_, e_ := range byModeEntries_ {
-			valOffset_ := builder_.CreateString(e_.v)
-			__Map_CanonicalJsonInc_Mode_string_EntryStart(builder_)
-			__Map_CanonicalJsonInc_Mode_string_EntryAddKey(builder_, e_.k)
-			__Map_CanonicalJsonInc_Mode_string_EntryAddValue(builder_, valOffset_)
-			byModeOffsets_[i_] = __Map_CanonicalJsonInc_Mode_string_EntryEnd(builder_)
-		}
-
-		RootStartByModeVector(builder_, byModeLength_)
-
-		for i_ := byModeLength_ - 1; i_ >= 0; i_-- {
-			builder_.PrependUOffsetT(byModeOffsets_[i_])
-		}
-
-		byModeOffset_ = builder_.EndVector(byModeLength_)
-	}
-
-	seenOffset_ := flatbuffers.UOffsetT(0)
-
-	if t_.Seen != nil {
-		seenKeys_ := make([]uint64, 0, len(t_.Seen))
-
-		for k_ := range t_.Seen {
-			seenKeys_ = append(seenKeys_, k_)
-		}
-
-		slices.Sort(seenKeys_)
-		seenLength_ := len(seenKeys_)
-		seenOffsets_ := make([]flatbuffers.UOffsetT, seenLength_)
-
-		for i_, k_ := range seenKeys_ {
-			__Set_ulong_EntryStart(builder_)
-			__Set_ulong_EntryAddKey(builder_, k_)
-			seenOffsets_[i_] = __Set_ulong_EntryEnd(builder_)
-		}
-
-		RootStartSeenVector(builder_, seenLength_)
-
-		for i_ := seenLength_ - 1; i_ >= 0; i_-- {
-			builder_.PrependUOffsetT(seenOffsets_[i_])
-		}
-
-		seenOffset_ = builder_.EndVector(seenLength_)
-	}
-
-	payloadOffset_ := t_.Payload.Pack(builder_)
-
-	leafOffset_ := t_.Leaf.Pack(builder_)
-	leavesOffset_ := flatbuffers.UOffsetT(0)
-
-	if t_.Leaves != nil {
-		leavesLength_ := len(t_.Leaves)
-		leavesOffsets_ := make([]flatbuffers.UOffsetT, leavesLength_)
-
-		for j_ := range leavesLength_ {
-			leavesOffsets_[j_] = t_.Leaves[j_].Pack(builder_)
-		}
-
-		RootStartLeavesVector(builder_, leavesLength_)
-
-		for j_ := leavesLength_ - 1; j_ >= 0; j_-- {
-			builder_.PrependUOffsetT(leavesOffsets_[j_])
-		}
-
-		leavesOffset_ = builder_.EndVector(leavesLength_)
-	}
-
-	ptsOffset_ := flatbuffers.UOffsetT(0)
-
-	if t_.Pts != nil {
-		ptsLength_ := len(t_.Pts)
-		RootStartPtsVector(builder_, ptsLength_)
-
-		for j_ := ptsLength_ - 1; j_ >= 0; j_-- {
-			t_.Pts[j_].Pack(builder_)
-		}
-
-		ptsOffset_ = builder_.EndVector(ptsLength_)
-	}
-
+func (t_ *RootT) packChunk0(builder_ *flatbuffers.Builder, o_ *packOffsetsRoot) {
+	o_.Name = builder_.CreateString(t_.Name)
+	o_.Bigs = t_.packFieldBigs(builder_)
+	o_.Tags = t_.packFieldTags(builder_)
+	o_.Scores = t_.packFieldScores(builder_)
+	o_.ByMode = t_.packFieldByMode(builder_)
+	o_.Seen = t_.packFieldSeen(builder_)
+	o_.Payload = t_.Payload.Pack(builder_)
+	o_.Leaf = t_.Leaf.Pack(builder_)
+	o_.Leaves = t_.packFieldLeaves(builder_)
+	o_.Pts = t_.packFieldPts(builder_)
 	RootStart(builder_)
-	RootAddName(builder_, nameOffset_)
+	RootAddName(builder_, o_.Name)
 	RootAddFlags(builder_, t_.Flags)
 	RootAddMode(builder_, t_.Mode)
 	RootAddCars(builder_, t_.Cars)
@@ -215,25 +81,200 @@ func (t_ *RootT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_.MaybeBig != nil {
 		RootAddMaybeBig(builder_, *t_.MaybeBig)
 	}
+}
 
-	RootAddBigs(builder_, bigsOffset_)
-	RootAddTags(builder_, tagsOffset_)
-	RootAddScores(builder_, scoresOffset_)
-	RootAddByMode(builder_, byModeOffset_)
-	RootAddSeen(builder_, seenOffset_)
-	ptOffset_ := t_.Pt.Pack(builder_)
-	RootAddPt(builder_, ptOffset_)
+func (t_ *RootT) packChunk1(builder_ *flatbuffers.Builder, o_ *packOffsetsRoot) {
+	RootAddBigs(builder_, o_.Bigs)
+	RootAddTags(builder_, o_.Tags)
+	RootAddScores(builder_, o_.Scores)
+	RootAddByMode(builder_, o_.ByMode)
+	RootAddSeen(builder_, o_.Seen)
+	RootAddPt(builder_, t_.Pt.Pack(builder_))
 
 	if t_.Payload != nil {
 		RootAddPayloadType(builder_, t_.Payload.Type)
 	}
 
-	RootAddPayload(builder_, payloadOffset_)
-	RootAddLeaf(builder_, leafOffset_)
-	RootAddLeaves(builder_, leavesOffset_)
-	RootAddPts(builder_, ptsOffset_)
+	RootAddPayload(builder_, o_.Payload)
+	RootAddLeaf(builder_, o_.Leaf)
+	RootAddLeaves(builder_, o_.Leaves)
+	RootAddPts(builder_, o_.Pts)
+}
 
-	return RootEnd(builder_)
+func (t_ *RootT) packFieldBigs(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Bigs == nil {
+		return 0
+	}
+
+	bigsLength_ := len(t_.Bigs)
+	RootStartBigsVector(builder_, bigsLength_)
+
+	for j_ := bigsLength_ - 1; j_ >= 0; j_-- {
+		builder_.PrependInt64(t_.Bigs[j_])
+	}
+
+	return builder_.EndVector(bigsLength_)
+}
+
+func (t_ *RootT) packFieldTags(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Tags == nil {
+		return 0
+	}
+
+	tagsLength_ := len(t_.Tags)
+	tagsOffsets_ := make([]flatbuffers.UOffsetT, tagsLength_)
+
+	for j_ := range tagsLength_ {
+		tagsOffsets_[j_] = builder_.CreateString(t_.Tags[j_])
+	}
+
+	RootStartTagsVector(builder_, tagsLength_)
+
+	for j_ := tagsLength_ - 1; j_ >= 0; j_-- {
+		builder_.PrependUOffsetT(tagsOffsets_[j_])
+	}
+
+	return builder_.EndVector(tagsLength_)
+}
+
+func (t_ *RootT) packFieldScores(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Scores == nil {
+		return 0
+	}
+
+	type scoresKV_ struct {
+		k string
+		v int64
+	}
+
+	scoresEntries_ := make([]scoresKV_, 0, len(t_.Scores))
+
+	for k_, v_ := range t_.Scores {
+		scoresEntries_ = append(scoresEntries_, scoresKV_{k_, v_})
+	}
+
+	sort.Slice(scoresEntries_, func(i_, j_ int) bool { return scoresEntries_[i_].k < scoresEntries_[j_].k })
+	scoresLength_ := len(scoresEntries_)
+	scoresOffsets_ := make([]flatbuffers.UOffsetT, scoresLength_)
+
+	for i_, e_ := range scoresEntries_ {
+		keyOffset_ := builder_.CreateString(e_.k)
+		__Map_string_long_EntryStart(builder_)
+		__Map_string_long_EntryAddKey(builder_, keyOffset_)
+		__Map_string_long_EntryAddValue(builder_, e_.v)
+		scoresOffsets_[i_] = __Map_string_long_EntryEnd(builder_)
+	}
+
+	RootStartScoresVector(builder_, scoresLength_)
+
+	for i_ := scoresLength_ - 1; i_ >= 0; i_-- {
+		builder_.PrependUOffsetT(scoresOffsets_[i_])
+	}
+
+	return builder_.EndVector(scoresLength_)
+}
+
+func (t_ *RootT) packFieldByMode(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.ByMode == nil {
+		return 0
+	}
+
+	type byModeKV_ struct {
+		k CanonicalJsonInc.Mode
+		v string
+	}
+
+	byModeEntries_ := make([]byModeKV_, 0, len(t_.ByMode))
+
+	for k_, v_ := range t_.ByMode {
+		byModeEntries_ = append(byModeEntries_, byModeKV_{k_, v_})
+	}
+
+	sort.Slice(byModeEntries_, func(i_, j_ int) bool { return byModeEntries_[i_].k < byModeEntries_[j_].k })
+	byModeLength_ := len(byModeEntries_)
+	byModeOffsets_ := make([]flatbuffers.UOffsetT, byModeLength_)
+
+	for i_, e_ := range byModeEntries_ {
+		valOffset_ := builder_.CreateString(e_.v)
+		__Map_CanonicalJsonInc_Mode_string_EntryStart(builder_)
+		__Map_CanonicalJsonInc_Mode_string_EntryAddKey(builder_, e_.k)
+		__Map_CanonicalJsonInc_Mode_string_EntryAddValue(builder_, valOffset_)
+		byModeOffsets_[i_] = __Map_CanonicalJsonInc_Mode_string_EntryEnd(builder_)
+	}
+
+	RootStartByModeVector(builder_, byModeLength_)
+
+	for i_ := byModeLength_ - 1; i_ >= 0; i_-- {
+		builder_.PrependUOffsetT(byModeOffsets_[i_])
+	}
+
+	return builder_.EndVector(byModeLength_)
+}
+
+func (t_ *RootT) packFieldSeen(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Seen == nil {
+		return 0
+	}
+
+	seenKeys_ := make([]uint64, 0, len(t_.Seen))
+
+	for k_ := range t_.Seen {
+		seenKeys_ = append(seenKeys_, k_)
+	}
+
+	slices.Sort(seenKeys_)
+	seenLength_ := len(seenKeys_)
+	seenOffsets_ := make([]flatbuffers.UOffsetT, seenLength_)
+
+	for i_, k_ := range seenKeys_ {
+		__Set_ulong_EntryStart(builder_)
+		__Set_ulong_EntryAddKey(builder_, k_)
+		seenOffsets_[i_] = __Set_ulong_EntryEnd(builder_)
+	}
+
+	RootStartSeenVector(builder_, seenLength_)
+
+	for i_ := seenLength_ - 1; i_ >= 0; i_-- {
+		builder_.PrependUOffsetT(seenOffsets_[i_])
+	}
+
+	return builder_.EndVector(seenLength_)
+}
+
+func (t_ *RootT) packFieldLeaves(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Leaves == nil {
+		return 0
+	}
+
+	leavesLength_ := len(t_.Leaves)
+	leavesOffsets_ := make([]flatbuffers.UOffsetT, leavesLength_)
+
+	for j_ := range leavesLength_ {
+		leavesOffsets_[j_] = t_.Leaves[j_].Pack(builder_)
+	}
+
+	RootStartLeavesVector(builder_, leavesLength_)
+
+	for j_ := leavesLength_ - 1; j_ >= 0; j_-- {
+		builder_.PrependUOffsetT(leavesOffsets_[j_])
+	}
+
+	return builder_.EndVector(leavesLength_)
+}
+
+func (t_ *RootT) packFieldPts(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Pts == nil {
+		return 0
+	}
+
+	ptsLength_ := len(t_.Pts)
+	RootStartPtsVector(builder_, ptsLength_)
+
+	for j_ := ptsLength_ - 1; j_ >= 0; j_-- {
+		t_.Pts[j_].Pack(builder_)
+	}
+
+	return builder_.EndVector(ptsLength_)
 }
 
 func (rcv_ *Root) UnPackTo(t_ *RootT) {

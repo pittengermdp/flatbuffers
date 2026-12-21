@@ -22,8 +22,7 @@ func (t_ *__Map_string_Pair_EntryT) Pack(builder_ *flatbuffers.Builder) flatbuff
 	keyOffset_ := builder_.CreateString(t_.Key)
 	__Map_string_Pair_EntryStart(builder_)
 	__Map_string_Pair_EntryAddKey(builder_, keyOffset_)
-	valueOffset_ := t_.Value.Pack(builder_)
-	__Map_string_Pair_EntryAddValue(builder_, valueOffset_)
+	__Map_string_Pair_EntryAddValue(builder_, t_.Value.Pack(builder_))
 
 	return __Map_string_Pair_EntryEnd(builder_)
 }

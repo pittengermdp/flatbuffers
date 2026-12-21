@@ -30,221 +30,259 @@ type EdgeT struct {
 	Node    *NodeT                  `json:"node,omitempty"`
 }
 
+// packOffsetsEdge holds the offsets EdgeT.Pack builds before it starts the table.
+type packOffsetsEdge struct {
+	Must    flatbuffers.UOffsetT
+	ByBits  flatbuffers.UOffsetT
+	Pairs   flatbuffers.UOffsetT
+	ByBool  flatbuffers.UOffsetT
+	Bools   flatbuffers.UOffsetT
+	Leaves  flatbuffers.UOffsetT
+	Req     flatbuffers.UOffsetT
+	Nothing flatbuffers.UOffsetT
+	Node    flatbuffers.UOffsetT
+}
+
 func (t_ *EdgeT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
 
-	mustOffset_ := t_.Must.Pack(builder_)
-	byBitsOffset_ := flatbuffers.UOffsetT(0)
+	o_ := &packOffsetsEdge{}
+	t_.packChunk0(builder_, o_)
+	t_.packChunk1(builder_, o_)
 
-	if t_.ByBits != nil {
-		type byBitsKV_ struct {
-			k Bits
-			v int32
-		}
+	return EdgeEnd(builder_)
+}
 
-		byBitsEntries_ := make([]byBitsKV_, 0, len(t_.ByBits))
-
-		for k_, v_ := range t_.ByBits {
-			byBitsEntries_ = append(byBitsEntries_, byBitsKV_{k_, v_})
-		}
-
-		sort.Slice(byBitsEntries_, func(i_, j_ int) bool { return byBitsEntries_[i_].k < byBitsEntries_[j_].k })
-		byBitsLength_ := len(byBitsEntries_)
-		byBitsOffsets_ := make([]flatbuffers.UOffsetT, byBitsLength_)
-
-		for i_, e_ := range byBitsEntries_ {
-			__Map_Bits_int_EntryStart(builder_)
-			__Map_Bits_int_EntryAddKey(builder_, e_.k)
-			__Map_Bits_int_EntryAddValue(builder_, e_.v)
-			byBitsOffsets_[i_] = __Map_Bits_int_EntryEnd(builder_)
-		}
-
-		EdgeStartByBitsVector(builder_, byBitsLength_)
-
-		for i_ := byBitsLength_ - 1; i_ >= 0; i_-- {
-			builder_.PrependUOffsetT(byBitsOffsets_[i_])
-		}
-
-		byBitsOffset_ = builder_.EndVector(byBitsLength_)
-	}
-
-	pairsOffset_ := flatbuffers.UOffsetT(0)
-
-	if t_.Pairs != nil {
-		type pairsKV_ struct {
-			k string
-			v *PairT
-		}
-
-		pairsEntries_ := make([]pairsKV_, 0, len(t_.Pairs))
-
-		for k_, v_ := range t_.Pairs {
-			pairsEntries_ = append(pairsEntries_, pairsKV_{k_, v_})
-		}
-
-		sort.Slice(pairsEntries_, func(i_, j_ int) bool { return pairsEntries_[i_].k < pairsEntries_[j_].k })
-		pairsLength_ := len(pairsEntries_)
-		pairsOffsets_ := make([]flatbuffers.UOffsetT, pairsLength_)
-
-		for i_, e_ := range pairsEntries_ {
-			keyOffset_ := builder_.CreateString(e_.k)
-			__Map_string_Pair_EntryStart(builder_)
-			__Map_string_Pair_EntryAddKey(builder_, keyOffset_)
-			__Map_string_Pair_EntryAddValue(builder_, e_.v.Pack(builder_))
-			pairsOffsets_[i_] = __Map_string_Pair_EntryEnd(builder_)
-		}
-
-		EdgeStartPairsVector(builder_, pairsLength_)
-
-		for i_ := pairsLength_ - 1; i_ >= 0; i_-- {
-			builder_.PrependUOffsetT(pairsOffsets_[i_])
-		}
-
-		pairsOffset_ = builder_.EndVector(pairsLength_)
-	}
-
-	byBoolOffset_ := flatbuffers.UOffsetT(0)
-
-	if t_.ByBool != nil {
-		type byBoolKV_ struct {
-			k bool
-			v string
-		}
-
-		byBoolEntries_ := make([]byBoolKV_, 0, len(t_.ByBool))
-
-		for k_, v_ := range t_.ByBool {
-			byBoolEntries_ = append(byBoolEntries_, byBoolKV_{k_, v_})
-		}
-
-		sort.Slice(byBoolEntries_, func(i_, j_ int) bool { return !byBoolEntries_[i_].k && byBoolEntries_[j_].k })
-		byBoolLength_ := len(byBoolEntries_)
-		byBoolOffsets_ := make([]flatbuffers.UOffsetT, byBoolLength_)
-
-		for i_, e_ := range byBoolEntries_ {
-			valOffset_ := builder_.CreateString(e_.v)
-			__Map_bool_string_EntryStart(builder_)
-			__Map_bool_string_EntryAddKey(builder_, e_.k)
-			__Map_bool_string_EntryAddValue(builder_, valOffset_)
-			byBoolOffsets_[i_] = __Map_bool_string_EntryEnd(builder_)
-		}
-
-		EdgeStartByBoolVector(builder_, byBoolLength_)
-
-		for i_ := byBoolLength_ - 1; i_ >= 0; i_-- {
-			builder_.PrependUOffsetT(byBoolOffsets_[i_])
-		}
-
-		byBoolOffset_ = builder_.EndVector(byBoolLength_)
-	}
-
-	boolsOffset_ := flatbuffers.UOffsetT(0)
-
-	if t_.Bools != nil {
-		boolsKeys_ := make([]bool, 0, len(t_.Bools))
-
-		for k_ := range t_.Bools {
-			boolsKeys_ = append(boolsKeys_, k_)
-		}
-
-		sort.Slice(boolsKeys_, func(i_, j_ int) bool { return !boolsKeys_[i_] && boolsKeys_[j_] })
-		boolsLength_ := len(boolsKeys_)
-		boolsOffsets_ := make([]flatbuffers.UOffsetT, boolsLength_)
-
-		for i_, k_ := range boolsKeys_ {
-			__Set_bool_EntryStart(builder_)
-			__Set_bool_EntryAddKey(builder_, k_)
-			boolsOffsets_[i_] = __Set_bool_EntryEnd(builder_)
-		}
-
-		EdgeStartBoolsVector(builder_, boolsLength_)
-
-		for i_ := boolsLength_ - 1; i_ >= 0; i_-- {
-			builder_.PrependUOffsetT(boolsOffsets_[i_])
-		}
-
-		boolsOffset_ = builder_.EndVector(boolsLength_)
-	}
-
-	leavesOffset_ := flatbuffers.UOffsetT(0)
-
-	if t_.Leaves != nil {
-		type leavesKV_ struct {
-			k string
-			v *value.LeafT
-		}
-
-		leavesEntries_ := make([]leavesKV_, 0, len(t_.Leaves))
-
-		for k_, v_ := range t_.Leaves {
-			leavesEntries_ = append(leavesEntries_, leavesKV_{k_, v_})
-		}
-
-		sort.Slice(leavesEntries_, func(i_, j_ int) bool { return leavesEntries_[i_].k < leavesEntries_[j_].k })
-		leavesLength_ := len(leavesEntries_)
-		leavesOffsets_ := make([]flatbuffers.UOffsetT, leavesLength_)
-
-		for i_, e_ := range leavesEntries_ {
-			keyOffset_ := builder_.CreateString(e_.k)
-			valOffset_ := e_.v.Pack(builder_)
-			__Map_string_value_Leaf_EntryStart(builder_)
-			__Map_string_value_Leaf_EntryAddKey(builder_, keyOffset_)
-			__Map_string_value_Leaf_EntryAddValue(builder_, valOffset_)
-			leavesOffsets_[i_] = __Map_string_value_Leaf_EntryEnd(builder_)
-		}
-
-		EdgeStartLeavesVector(builder_, leavesLength_)
-
-		for i_ := leavesLength_ - 1; i_ >= 0; i_-- {
-			builder_.PrependUOffsetT(leavesOffsets_[i_])
-		}
-
-		leavesOffset_ = builder_.EndVector(leavesLength_)
-	}
-
-	reqOffset_ := flatbuffers.UOffsetT(0)
-
-	if t_.Req != nil {
-		reqLength_ := len(t_.Req)
-		EdgeStartReqVector(builder_, reqLength_)
-
-		for j_ := reqLength_ - 1; j_ >= 0; j_-- {
-			builder_.PrependInt32(t_.Req[j_])
-		}
-
-		reqOffset_ = builder_.EndVector(reqLength_)
-	}
-
-	nothingOffset_ := t_.Nothing.Pack(builder_)
-
-	nodeOffset_ := t_.Node.Pack(builder_)
+func (t_ *EdgeT) packChunk0(builder_ *flatbuffers.Builder, o_ *packOffsetsEdge) {
+	o_.Must = t_.Must.Pack(builder_)
+	o_.ByBits = t_.packFieldByBits(builder_)
+	o_.Pairs = t_.packFieldPairs(builder_)
+	o_.ByBool = t_.packFieldByBool(builder_)
+	o_.Bools = t_.packFieldBools(builder_)
+	o_.Leaves = t_.packFieldLeaves(builder_)
+	o_.Req = t_.packFieldReq(builder_)
+	o_.Nothing = t_.Nothing.Pack(builder_)
+	o_.Node = t_.Node.Pack(builder_)
 	EdgeStart(builder_)
-	EdgeAddMust(builder_, mustOffset_)
+	EdgeAddMust(builder_, o_.Must)
 	EdgeAddNanF(builder_, t_.NanF)
 	EdgeAddNanD(builder_, t_.NanD)
 	EdgeAddZ(builder_, t_.Z)
 	EdgeAddTop(builder_, t_.Top)
 	EdgeAddFlag(builder_, t_.Flag)
 	EdgeAddWide(builder_, t_.Wide)
-	pairOffset_ := t_.Pair.Pack(builder_)
-	EdgeAddPair(builder_, pairOffset_)
-	EdgeAddByBits(builder_, byBitsOffset_)
-	EdgeAddPairs(builder_, pairsOffset_)
-	EdgeAddByBool(builder_, byBoolOffset_)
-	EdgeAddBools(builder_, boolsOffset_)
-	EdgeAddLeaves(builder_, leavesOffset_)
-	EdgeAddReq(builder_, reqOffset_)
+	EdgeAddPair(builder_, t_.Pair.Pack(builder_))
+	EdgeAddByBits(builder_, o_.ByBits)
+	EdgeAddPairs(builder_, o_.Pairs)
+}
+
+func (t_ *EdgeT) packChunk1(builder_ *flatbuffers.Builder, o_ *packOffsetsEdge) {
+	EdgeAddByBool(builder_, o_.ByBool)
+	EdgeAddBools(builder_, o_.Bools)
+	EdgeAddLeaves(builder_, o_.Leaves)
+	EdgeAddReq(builder_, o_.Req)
 
 	if t_.Nothing != nil {
 		EdgeAddNothingType(builder_, t_.Nothing.Type)
 	}
 
-	EdgeAddNothing(builder_, nothingOffset_)
-	EdgeAddNode(builder_, nodeOffset_)
+	EdgeAddNothing(builder_, o_.Nothing)
+	EdgeAddNode(builder_, o_.Node)
+}
 
-	return EdgeEnd(builder_)
+func (t_ *EdgeT) packFieldByBits(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.ByBits == nil {
+		return 0
+	}
+
+	type byBitsKV_ struct {
+		k Bits
+		v int32
+	}
+
+	byBitsEntries_ := make([]byBitsKV_, 0, len(t_.ByBits))
+
+	for k_, v_ := range t_.ByBits {
+		byBitsEntries_ = append(byBitsEntries_, byBitsKV_{k_, v_})
+	}
+
+	sort.Slice(byBitsEntries_, func(i_, j_ int) bool { return byBitsEntries_[i_].k < byBitsEntries_[j_].k })
+	byBitsLength_ := len(byBitsEntries_)
+	byBitsOffsets_ := make([]flatbuffers.UOffsetT, byBitsLength_)
+
+	for i_, e_ := range byBitsEntries_ {
+		__Map_Bits_int_EntryStart(builder_)
+		__Map_Bits_int_EntryAddKey(builder_, e_.k)
+		__Map_Bits_int_EntryAddValue(builder_, e_.v)
+		byBitsOffsets_[i_] = __Map_Bits_int_EntryEnd(builder_)
+	}
+
+	EdgeStartByBitsVector(builder_, byBitsLength_)
+
+	for i_ := byBitsLength_ - 1; i_ >= 0; i_-- {
+		builder_.PrependUOffsetT(byBitsOffsets_[i_])
+	}
+
+	return builder_.EndVector(byBitsLength_)
+}
+
+func (t_ *EdgeT) packFieldPairs(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Pairs == nil {
+		return 0
+	}
+
+	type pairsKV_ struct {
+		k string
+		v *PairT
+	}
+
+	pairsEntries_ := make([]pairsKV_, 0, len(t_.Pairs))
+
+	for k_, v_ := range t_.Pairs {
+		pairsEntries_ = append(pairsEntries_, pairsKV_{k_, v_})
+	}
+
+	sort.Slice(pairsEntries_, func(i_, j_ int) bool { return pairsEntries_[i_].k < pairsEntries_[j_].k })
+	pairsLength_ := len(pairsEntries_)
+	pairsOffsets_ := make([]flatbuffers.UOffsetT, pairsLength_)
+
+	for i_, e_ := range pairsEntries_ {
+		keyOffset_ := builder_.CreateString(e_.k)
+		__Map_string_Pair_EntryStart(builder_)
+		__Map_string_Pair_EntryAddKey(builder_, keyOffset_)
+		__Map_string_Pair_EntryAddValue(builder_, e_.v.Pack(builder_))
+		pairsOffsets_[i_] = __Map_string_Pair_EntryEnd(builder_)
+	}
+
+	EdgeStartPairsVector(builder_, pairsLength_)
+
+	for i_ := pairsLength_ - 1; i_ >= 0; i_-- {
+		builder_.PrependUOffsetT(pairsOffsets_[i_])
+	}
+
+	return builder_.EndVector(pairsLength_)
+}
+
+func (t_ *EdgeT) packFieldByBool(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.ByBool == nil {
+		return 0
+	}
+
+	type byBoolKV_ struct {
+		k bool
+		v string
+	}
+
+	byBoolEntries_ := make([]byBoolKV_, 0, len(t_.ByBool))
+
+	for k_, v_ := range t_.ByBool {
+		byBoolEntries_ = append(byBoolEntries_, byBoolKV_{k_, v_})
+	}
+
+	sort.Slice(byBoolEntries_, func(i_, j_ int) bool { return !byBoolEntries_[i_].k && byBoolEntries_[j_].k })
+	byBoolLength_ := len(byBoolEntries_)
+	byBoolOffsets_ := make([]flatbuffers.UOffsetT, byBoolLength_)
+
+	for i_, e_ := range byBoolEntries_ {
+		valOffset_ := builder_.CreateString(e_.v)
+		__Map_bool_string_EntryStart(builder_)
+		__Map_bool_string_EntryAddKey(builder_, e_.k)
+		__Map_bool_string_EntryAddValue(builder_, valOffset_)
+		byBoolOffsets_[i_] = __Map_bool_string_EntryEnd(builder_)
+	}
+
+	EdgeStartByBoolVector(builder_, byBoolLength_)
+
+	for i_ := byBoolLength_ - 1; i_ >= 0; i_-- {
+		builder_.PrependUOffsetT(byBoolOffsets_[i_])
+	}
+
+	return builder_.EndVector(byBoolLength_)
+}
+
+func (t_ *EdgeT) packFieldBools(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Bools == nil {
+		return 0
+	}
+
+	boolsKeys_ := make([]bool, 0, len(t_.Bools))
+
+	for k_ := range t_.Bools {
+		boolsKeys_ = append(boolsKeys_, k_)
+	}
+
+	sort.Slice(boolsKeys_, func(i_, j_ int) bool { return !boolsKeys_[i_] && boolsKeys_[j_] })
+	boolsLength_ := len(boolsKeys_)
+	boolsOffsets_ := make([]flatbuffers.UOffsetT, boolsLength_)
+
+	for i_, k_ := range boolsKeys_ {
+		__Set_bool_EntryStart(builder_)
+		__Set_bool_EntryAddKey(builder_, k_)
+		boolsOffsets_[i_] = __Set_bool_EntryEnd(builder_)
+	}
+
+	EdgeStartBoolsVector(builder_, boolsLength_)
+
+	for i_ := boolsLength_ - 1; i_ >= 0; i_-- {
+		builder_.PrependUOffsetT(boolsOffsets_[i_])
+	}
+
+	return builder_.EndVector(boolsLength_)
+}
+
+func (t_ *EdgeT) packFieldLeaves(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Leaves == nil {
+		return 0
+	}
+
+	type leavesKV_ struct {
+		k string
+		v *value.LeafT
+	}
+
+	leavesEntries_ := make([]leavesKV_, 0, len(t_.Leaves))
+
+	for k_, v_ := range t_.Leaves {
+		leavesEntries_ = append(leavesEntries_, leavesKV_{k_, v_})
+	}
+
+	sort.Slice(leavesEntries_, func(i_, j_ int) bool { return leavesEntries_[i_].k < leavesEntries_[j_].k })
+	leavesLength_ := len(leavesEntries_)
+	leavesOffsets_ := make([]flatbuffers.UOffsetT, leavesLength_)
+
+	for i_, e_ := range leavesEntries_ {
+		keyOffset_ := builder_.CreateString(e_.k)
+		valOffset_ := e_.v.Pack(builder_)
+		__Map_string_value_Leaf_EntryStart(builder_)
+		__Map_string_value_Leaf_EntryAddKey(builder_, keyOffset_)
+		__Map_string_value_Leaf_EntryAddValue(builder_, valOffset_)
+		leavesOffsets_[i_] = __Map_string_value_Leaf_EntryEnd(builder_)
+	}
+
+	EdgeStartLeavesVector(builder_, leavesLength_)
+
+	for i_ := leavesLength_ - 1; i_ >= 0; i_-- {
+		builder_.PrependUOffsetT(leavesOffsets_[i_])
+	}
+
+	return builder_.EndVector(leavesLength_)
+}
+
+func (t_ *EdgeT) packFieldReq(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Req == nil {
+		return 0
+	}
+
+	reqLength_ := len(t_.Req)
+	EdgeStartReqVector(builder_, reqLength_)
+
+	for j_ := reqLength_ - 1; j_ >= 0; j_-- {
+		builder_.PrependInt32(t_.Req[j_])
+	}
+
+	return builder_.EndVector(reqLength_)
 }
 
 func (rcv_ *Edge) UnPackTo(t_ *EdgeT) {

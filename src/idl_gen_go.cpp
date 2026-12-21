@@ -2500,265 +2500,318 @@ class GoGenerator : public BaseGenerator {
     code += "}\n\n";
   }
 
-  void GenNativeTablePack(const StructDef& struct_def, std::string* code_ptr) {
-    std::string& code = *code_ptr;
+  // The method packField<F> of a table's Object API type, which packs the
+  // vector, map or set `field` and returns its offset, or 0 for nil.
+  std::string GenPackFieldMethod(const StructDef& struct_def,
+                                 const FieldDef& field,
+                                 const std::string& method) {
     const std::string struct_type = namer_.Type(struct_def);
-
-    code += "func (t_ *" + NativeName(struct_def) +
-            ") Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {\n";
-    code += "\tif t_ == nil {\n\t\treturn 0\n\t}\n";
-    for (auto it = struct_def.fields.vec.begin();
-         it != struct_def.fields.vec.end(); ++it) {
-      const FieldDef& field = **it;
-      if (field.deprecated) continue;
-      if (IsScalar(field.value.type.base_type)) continue;
-
-      const std::string field_field = namer_.Field(field);
-      const std::string field_var = namer_.Variable(field);
-      const std::string offset = field_var + "Offset_";
-
-      if (IsString(field.value.type)) {
-        if (!field.IsRequired()) {
-          code += "\t" + offset + " := flatbuffers.UOffsetT(0)\n";
-          code += "\tif t_." + field_field + " != \"\" {\n";
-          code += "\t\t" + offset + " = builder_.CreateString(t_." +
-                  field_field + ")\n";
-          code += "\t}\n";
-        } else {
-          code += "\t" + offset + " := builder_.CreateString(t_." +
-                  field_field + ")\n";
-        }
-      } else if (IsVector(field.value.type) &&
-                 field.value.type.element == BASE_TYPE_UCHAR &&
-                 field.value.type.enum_def == nullptr) {
-        code += "\t" + offset + " := flatbuffers.UOffsetT(0)\n";
-        code += "\tif t_." + field_field + " != nil {\n";
-        code += "\t\t" + offset + " = builder_.CreateByteString(t_." +
-                field_field + ")\n";
-        code += "\t}\n";
-      } else if (IsVector(field.value.type) && IsMapField(field)) {
-        // Pack a map[K]V field as a sorted vector of entry structs.
+    const std::string field_field = namer_.Field(field);
+    const std::string field_var = namer_.Variable(field);
+    const std::string offsets = field_var + "Offsets_";
+    const std::string length = field_var + "Length_";
+    std::string code = "func (t_ *" + NativeName(struct_def) + ") " + method +
+                       "(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {\n";
+    code += "\tif t_." + field_field + " == nil {\n\t\treturn 0\n\t}\n\n";
+    if (IsMapField(field) || IsSetField(field)) {
+      // A map or a set is a vector of entry tables sorted by key.
+      const auto& entry = *field.value.type.struct_def;
+      const auto* kf = GetEntryKeyField(entry);
+      const std::string entry_type = WrapInNameSpaceAndTrack(
+          field.value.type.struct_def, field.value.type.struct_def->name);
+      const std::string key_go = GoKeyType(kf->value.type);
+      const std::string kf_fn = namer_.Function(*kf);
+      const bool key_is_string = IsString(kf->value.type);
+      std::string items;  // the slice of entries, in key order
+      std::string key;    // an entry's key in the loop over items
+      std::string build;  // offsets built before an entry's table starts
+      std::string value;  // the statement adding an entry's value
+      if (IsMapField(field)) {
         needs_sort_import_ = true;
-        const auto& entry = *field.value.type.struct_def;
-        const auto *kf = GetEntryKeyField(entry);
-        const auto *vf = GetEntryValueField(entry);
-        const std::string entry_type =
-            WrapInNameSpaceAndTrack(field.value.type.struct_def,
-                                    field.value.type.struct_def->name);
-        const std::string key_go = GoKeyType(kf->value.type);
+        const auto* vf = GetEntryValueField(entry);
         const std::string val_go = NativeType(vf->value.type);
-        const std::string offsets = field_var + "Offsets_";
-        const std::string entries_var = field_var + "Entries_";
-        const std::string length = field_var + "Length_";
-        const std::string kf_fn = namer_.Function(*kf);
         const std::string vf_fn = namer_.Function(*vf);
-        code += "\t" + offset + " := flatbuffers.UOffsetT(0)\n";
-        code += "\tif t_." + field_field + " != nil {\n";
-        // Collect map entries into a typed slice so we can sort them.
+        items = field_var + "Entries_";
+        key = "e_.k";
         // One field per line: gofmt expands a one-line struct type, and the
         // blank-line pass must see the shape gofmt leaves.
-        code += "\t\ttype " + field_var + "KV_ struct {\n\t\t\tk " + key_go +
-                "\n\t\t\tv " + val_go + "\n\t\t}\n";
-        code += "\t\t" + entries_var + " := make([]" + field_var +
-                "KV_, 0, len(t_." + field_field + "))\n";
-        code += "\t\tfor k_, v_ := range t_." + field_field + " {\n";
-        code += "\t\t\t" + entries_var + " = append(" + entries_var + ", " +
-                field_var + "KV_{k_, v_})\n";
-        code += "\t\t}\n";
-        code += GoSortSlice("\t\t", entries_var,
-                            GoKeyLess(kf->value.type, entries_var + "[i_].k",
-                                      entries_var + "[j_].k"));
-        // Pack each entry struct, collecting offsets.
-        code += "\t\t" + length + " := len(" + entries_var + ")\n";
-        code += "\t\t" + offsets + " := make([]flatbuffers.UOffsetT, " + length +
-                ")\n";
-        code += "\t\tfor i_, e_ := range " + entries_var + " {\n";
-        // Build any offset-type fields before starting the entry table.
-        const bool key_is_string = IsString(kf->value.type);
+        code += "\ttype " + field_var + "KV_ struct {\n\t\tk " + key_go +
+                "\n\t\tv " + val_go + "\n\t}\n";
+        code += "\t" + items + " := make([]" + field_var + "KV_, 0, len(t_." +
+                field_field + "))\n";
+        code += "\tfor k_, v_ := range t_." + field_field + " {\n";
+        code += "\t\t" + items + " = append(" + items + ", " + field_var +
+                "KV_{k_, v_})\n";
+        code += "\t}\n";
+        code += GoSortSlice(
+            "\t", items,
+            GoKeyLess(kf->value.type, items + "[i_].k", items + "[j_].k"));
         const bool val_is_string = IsString(vf->value.type);
         const bool val_is_table =
             vf->value.type.base_type == BASE_TYPE_STRUCT &&
             !vf->value.type.struct_def->fixed;
-        if (key_is_string) {
-          code += "\t\t\tkeyOffset_ := builder_.CreateString(e_.k)\n";
-        }
         if (val_is_string) {
-          code += "\t\t\tvalOffset_ := builder_.CreateString(e_.v)\n";
+          build = "\t\tvalOffset_ := builder_.CreateString(e_.v)\n";
         } else if (val_is_table) {
-          code += "\t\t\tvalOffset_ := e_.v.Pack(builder_)\n";
-        }
-        code += "\t\t\t" + entry_type + "Start(builder_)\n";
-        if (key_is_string) {
-          code += "\t\t\t" + entry_type + "Add" + kf_fn +
-                  "(builder_, keyOffset_)\n";
-        } else {
-          code += "\t\t\t" + entry_type + "Add" + kf_fn + "(builder_, e_.k)\n";
+          build = "\t\tvalOffset_ := e_.v.Pack(builder_)\n";
         }
         if (val_is_string || val_is_table) {
-          code += "\t\t\t" + entry_type + "Add" + vf_fn +
-                  "(builder_, valOffset_)\n";
+          value = entry_type + "Add" + vf_fn + "(builder_, valOffset_)";
         } else if (IsStruct(vf->value.type)) {
           // A struct value is stored inline, so it is built inside the entry.
-          code += "\t\t\t" + entry_type + "Add" + vf_fn +
-                  "(builder_, e_.v.Pack(builder_))\n";
+          value = entry_type + "Add" + vf_fn + "(builder_, e_.v.Pack(builder_))";
         } else {
-          code += "\t\t\t" + entry_type + "Add" + vf_fn + "(builder_, e_.v)\n";
+          value = entry_type + "Add" + vf_fn + "(builder_, e_.v)";
         }
-        code += "\t\t\t" + offsets + "[i_] = " + entry_type + "End(builder_)\n";
-        code += "\t\t}\n";
-        // Create the vector in reverse order (FlatBuffers convention).
-        code += "\t\t" + struct_type + "Start" + namer_.Function(field) +
-                "Vector(builder_, " + length + ")\n";
-        code += "\t\tfor i_ := " + length + " - 1; i_ >= 0; i_-- {\n";
-        code += "\t\t\tbuilder_.PrependUOffsetT(" + offsets + "[i_])\n";
-        code += "\t\t}\n";
-        code += "\t\t" + offset + " = builder_.EndVector(" + length + ")\n";
-        code += "\t}\n";
-      } else if (IsVector(field.value.type) && IsSetField(field)) {
-        // Pack a map[K]struct{} field as a sorted vector of entry structs.
-        const auto& entry = *field.value.type.struct_def;
-        const auto *kf = GetEntryKeyField(entry);
-        const std::string entry_type =
-            WrapInNameSpaceAndTrack(field.value.type.struct_def,
-                                    field.value.type.struct_def->name);
-        const std::string key_go = GoKeyType(kf->value.type);
-        const std::string offsets = field_var + "Offsets_";
-        const std::string keys_var = field_var + "Keys_";
-        const std::string length = field_var + "Length_";
-        const std::string kf_fn = namer_.Function(*kf);
-        code += "\t" + offset + " := flatbuffers.UOffsetT(0)\n";
-        code += "\tif t_." + field_field + " != nil {\n";
-        // Collect set keys into a sorted slice.
-        code += "\t\t" + keys_var + " := make([]" + key_go + ", 0, len(t_." +
+      } else {
+        items = field_var + "Keys_";
+        key = "k_";
+        code += "\t" + items + " := make([]" + key_go + ", 0, len(t_." +
                 field_field + "))\n";
-        code += "\t\tfor k_ := range t_." + field_field + " {\n";
-        code += "\t\t\t" + keys_var + " = append(" + keys_var + ", k_)\n";
-        code += "\t\t}\n";
+        code += "\tfor k_ := range t_." + field_field + " {\n";
+        code += "\t\t" + items + " = append(" + items + ", k_)\n";
+        code += "\t}\n";
         if (kf->value.type.base_type == BASE_TYPE_BOOL) {
           // bool is not ordered in Go: false sorts first.
           needs_sort_import_ = true;
           code += GoSortSlice(
-              "\t\t", keys_var,
-              GoKeyLess(kf->value.type, keys_var + "[i_]", keys_var + "[j_]"));
+              "\t", items,
+              GoKeyLess(kf->value.type, items + "[i_]", items + "[j_]"));
         } else {
           needs_slices_import_ = true;
-          code += "\t\tslices.Sort(" + keys_var + ")\n";
+          code += "\tslices.Sort(" + items + ")\n";
         }
-        code += "\t\t" + length + " := len(" + keys_var + ")\n";
-        code += "\t\t" + offsets + " := make([]flatbuffers.UOffsetT, " + length +
+      }
+      if (key_is_string) {
+        build = "\t\tkeyOffset_ := builder_.CreateString(" + key + ")\n" + build;
+      }
+      code += "\t" + length + " := len(" + items + ")\n";
+      code += "\t" + offsets + " := make([]flatbuffers.UOffsetT, " + length +
+              ")\n";
+      code += "\tfor i_, " + std::string(IsMapField(field) ? "e_" : "k_") +
+              " := range " + items + " {\n";
+      code += build;
+      code += "\t\t" + entry_type + "Start(builder_)\n";
+      code += "\t\t" + entry_type + "Add" + kf_fn + "(builder_, " +
+              (key_is_string ? "keyOffset_" : key) + ")\n";
+      if (!value.empty()) code += "\t\t" + value + "\n";
+      code += "\t\t" + offsets + "[i_] = " + entry_type + "End(builder_)\n";
+      code += "\t}\n";
+      // The vector is built back to front.
+      code += "\t" + struct_type + "Start" + namer_.Function(field) +
+              "Vector(builder_, " + length + ")\n";
+      code += "\tfor i_ := " + length + " - 1; i_ >= 0; i_-- {\n";
+      code += "\t\tbuilder_.PrependUOffsetT(" + offsets + "[i_])\n";
+      code += "\t}\n";
+    } else {
+      const Type& type = field.value.type;
+      code += "\t" + length + " := len(t_." + field_field + ")\n";
+      const bool offsets_first =
+          type.element == BASE_TYPE_STRING ||
+          (type.element == BASE_TYPE_STRUCT && !type.struct_def->fixed);
+      if (offsets_first) {
+        // Strings and tables are built before the vector that refers to them.
+        code += "\t" + offsets + " := make([]flatbuffers.UOffsetT, " + length +
                 ")\n";
-        code += "\t\tfor i_, k_ := range " + keys_var + " {\n";
-        const bool key_is_string = IsString(kf->value.type);
-        if (key_is_string) {
-          code += "\t\t\tkeyOffset_ := builder_.CreateString(k_)\n";
-        }
-        code += "\t\t\t" + entry_type + "Start(builder_)\n";
-        if (key_is_string) {
-          code += "\t\t\t" + entry_type + "Add" + kf_fn +
-                  "(builder_, keyOffset_)\n";
-        } else {
-          code += "\t\t\t" + entry_type + "Add" + kf_fn + "(builder_, k_)\n";
-        }
-        code += "\t\t\t" + offsets + "[i_] = " + entry_type + "End(builder_)\n";
-        code += "\t\t}\n";
-        code += "\t\t" + struct_type + "Start" + namer_.Function(field) +
-                "Vector(builder_, " + length + ")\n";
-        code += "\t\tfor i_ := " + length + " - 1; i_ >= 0; i_-- {\n";
-        code += "\t\t\tbuilder_.PrependUOffsetT(" + offsets + "[i_])\n";
-        code += "\t\t}\n";
-        code += "\t\t" + offset + " = builder_.EndVector(" + length + ")\n";
+        code += "\tfor j_ := range " + length + " {\n";
+        code += "\t\t" + offsets + "[j_] = " +
+                (type.element == BASE_TYPE_STRING
+                     ? "builder_.CreateString(t_." + field_field + "[j_])"
+                     : "t_." + field_field + "[j_].Pack(builder_)") +
+                "\n";
         code += "\t}\n";
-      } else if (IsVector(field.value.type)) {
-        code += "\t" + offset + " := flatbuffers.UOffsetT(0)\n";
-        code += "\tif t_." + field_field + " != nil {\n";
-        std::string length = field_var + "Length_";
-        std::string offsets = field_var + "Offsets_";
-        code += "\t\t" + length + " := len(t_." + field_field + ")\n";
-        if (field.value.type.element == BASE_TYPE_STRING) {
-          code += "\t\t" + offsets + " := make([]flatbuffers.UOffsetT, " +
-                  length + ")\n";
-          code += "\t\tfor j_ := range " + length + " {\n";
-          code += "\t\t\t" + offsets + "[j_] = builder_.CreateString(t_." +
-                  field_field + "[j_])\n";
-          code += "\t\t}\n";
-        } else if (field.value.type.element == BASE_TYPE_STRUCT &&
-                   !field.value.type.struct_def->fixed) {
-          code += "\t\t" + offsets + " := make([]flatbuffers.UOffsetT, " +
-                  length + ")\n";
-          code += "\t\tfor j_ := range " + length + " {\n";
-          code += "\t\t\t" + offsets + "[j_] = t_." + field_field +
-                  "[j_].Pack(builder_)\n";
-          code += "\t\t}\n";
-        }
-        code += "\t\t" + struct_type + "Start" + namer_.Function(field) +
-                "Vector(builder_, " + length + ")\n";
-        code += "\t\tfor j_ := " + length + " - 1; j_ >= 0; j_-- {\n";
-        if (IsScalar(field.value.type.element)) {
-          code += "\t\t\tbuilder_.Prepend" +
-                  namer_.Method(GenTypeBasic(field.value.type.VectorType())) +
-                  "(" +
-                  CastToBaseType(field.value.type.VectorType(),
-                                 "t_." + field_field + "[j_]") +
-                  ")\n";
-        } else if (field.value.type.element == BASE_TYPE_STRUCT &&
-                   field.value.type.struct_def->fixed) {
-          code += "\t\t\tt_." + field_field + "[j_].Pack(builder_)\n";
-        } else {
-          code += "\t\t\tbuilder_.PrependUOffsetT(" + offsets + "[j_])\n";
-        }
-        code += "\t\t}\n";
-        code += "\t\t" + offset + " = builder_.EndVector(" + length + ")\n";
-        code += "\t}\n";
-      } else if (field.value.type.base_type == BASE_TYPE_STRUCT) {
-        if (field.value.type.struct_def->fixed) continue;
-        code += "\t" + offset + " := t_." + field_field + ".Pack(builder_)\n";
-      } else if (field.value.type.base_type == BASE_TYPE_UNION) {
-        code += "\t" + offset + " := t_." + field_field + ".Pack(builder_)\n\n";
+      }
+      code += "\t" + struct_type + "Start" + namer_.Function(field) +
+              "Vector(builder_, " + length + ")\n";
+      code += "\tfor j_ := " + length + " - 1; j_ >= 0; j_-- {\n";
+      if (IsScalar(type.element)) {
+        code += "\t\tbuilder_.Prepend" +
+                namer_.Method(GenTypeBasic(type.VectorType())) + "(" +
+                CastToBaseType(type.VectorType(),
+                               "t_." + field_field + "[j_]") +
+                ")\n";
+      } else if (type.element == BASE_TYPE_STRUCT && type.struct_def->fixed) {
+        code += "\t\tt_." + field_field + "[j_].Pack(builder_)\n";
+      } else {
+        code += "\t\tbuilder_.PrependUOffsetT(" + offsets + "[j_])\n";
+      }
+      code += "\t}\n";
+    }
+    code += "\n\treturn builder_.EndVector(" + length + ")\n}\n\n";
+    return code;
+  }
+
+  // Pack of a table's Object API type. The strings, vectors, tables and
+  // unions the table refers to are built first, each giving an offset; then
+  // the table is started and every field added. Each step is a fragment.
+  // When the fragments are more than one function may hold, they are
+  // chunked into packChunk<N> methods, and the offsets go from step to step
+  // in a struct, packOffsets<Type>, instead of local variables. The bytes
+  // written are the same either way.
+  void GenNativeTablePack(const StructDef& struct_def, std::string* code_ptr) {
+    std::string& code = *code_ptr;
+    const std::string struct_type = namer_.Type(struct_def);
+    const std::string native_type = NativeName(struct_def);
+    const std::string offsets_type = "packOffsets" + struct_type;
+    std::string field_methods;
+
+    // The fields with offsets, and for each the expression of its offset
+    // and the fragments building it, as locals (`inline`) or in o_.
+    struct Offset {
+      const FieldDef* field;
+      std::string local;   // xOffset_
+      std::string member;  // o_.X
+    };
+    std::vector<Offset> offset_fields;
+    GoFragments build_inline;
+    GoFragments build_struct;
+    for (const FieldDef* field : struct_def.fields.vec) {
+      if (field->deprecated) continue;
+      const Type& type = field->value.type;
+      if (IsScalar(type.base_type)) continue;
+      if (type.base_type == BASE_TYPE_STRUCT && type.struct_def->fixed) {
+        continue;  // built inline, inside the table
+      }
+      const std::string field_field = namer_.Field(*field);
+      Offset offset = {field, namer_.Variable(*field) + "Offset_",
+                       "o_." + field_field};
+      offset_fields.push_back(offset);
+      // An empty optional string, and a nil byte vector, are not written.
+      std::string test;
+      std::string create;
+      std::string value;
+      if (IsString(type)) {
+        create = "builder_.CreateString(t_." + field_field + ")";
+        if (!field->IsRequired()) test = "t_." + field_field + " != \"\"";
+      } else if (IsVector(type) && type.element == BASE_TYPE_UCHAR &&
+                 type.enum_def == nullptr) {
+        create = "builder_.CreateByteString(t_." + field_field + ")";
+        test = "t_." + field_field + " != nil";
+      } else if (IsVector(type)) {
+        const std::string method = "packField" + field_field;
+        ClaimMethod(struct_def, method);
+        field_methods += GenPackFieldMethod(struct_def, *field, method);
+        value = "t_." + method + "(builder_)";
+      } else if (type.base_type == BASE_TYPE_STRUCT ||
+                 type.base_type == BASE_TYPE_UNION) {
+        value = "t_." + field_field + ".Pack(builder_)";
       } else {
         FLATBUFFERS_ASSERT(0);
       }
-    }
-    code += "\t" + struct_type + "Start(builder_)\n";
-    for (auto it = struct_def.fields.vec.begin();
-         it != struct_def.fields.vec.end(); ++it) {
-      const FieldDef& field = **it;
-      if (field.deprecated) continue;
-      const std::string field_field = namer_.Field(field);
-      const std::string field_fn = namer_.Function(field);
-      const std::string offset = namer_.Variable(field) + "Offset_";
-
-      if (IsScalar(field.value.type.base_type)) {
-        std::string prefix;
-        if (field.IsScalarOptional()) {
-          code += "\tif t_." + field_field + " != nil {\n\t";
-          prefix = "*";
-        }
-        if (field.value.type.enum_def == nullptr ||
-            !field.value.type.enum_def->is_union) {
-          code += "\t" + struct_type + "Add" + field_fn + "(builder_, " +
-                  prefix + "t_." + field_field + ")\n";
-        }
-        if (field.IsScalarOptional()) {
-          code += "\t}\n";
-        }
+      if (!test.empty()) {
+        build_inline.push_back("\t" + offset.local +
+                               " := flatbuffers.UOffsetT(0)\n\tif " + test +
+                               " {\n\t\t" + offset.local + " = " + create +
+                               "\n\t}\n");
+        build_struct.push_back("\tif " + test + " {\n\t\t" + offset.member +
+                               " = " + create + "\n\t}\n");
       } else {
-        if (field.value.type.base_type == BASE_TYPE_STRUCT &&
-            field.value.type.struct_def->fixed) {
-          code += "\t" + offset + " := t_." + field_field + ".Pack(builder_)\n";
-        } else if (field.value.type.enum_def != nullptr &&
-                   field.value.type.enum_def->is_union) {
-          code += "\tif t_." + field_field + " != nil {\n";
-          code += "\t\t" + struct_type + "Add" +
-                  namer_.Method(field.name + UnionTypeFieldSuffix()) +
-                  "(builder_, t_." + field_field + ".Type)\n";
-          code += "\t}\n";
-        }
-        code += "\t" + struct_type + "Add" + field_fn + "(builder_, " + offset +
-                ")\n";
+        if (value.empty()) value = create;
+        build_inline.push_back("\t" + offset.local + " := " + value + "\n");
+        build_struct.push_back("\t" + offset.member + " = " + value + "\n");
       }
     }
-    code += "\treturn " + struct_type + "End(builder_)\n";
-    code += "}\n\n";
+
+    // The fragments adding the fields, with offsets taken from `local` or
+    // `member`.
+    const auto adds = [&](bool in_struct) {
+      GoFragments frags = {"\t" + struct_type + "Start(builder_)\n"};
+      size_t next = 0;
+      for (const FieldDef* field : struct_def.fields.vec) {
+        if (field->deprecated) continue;
+        const Type& type = field->value.type;
+        const std::string field_field = namer_.Field(*field);
+        const std::string add = struct_type + "Add" + namer_.Function(*field);
+        if (IsScalar(type.base_type)) {
+          // A union's type is added with its value.
+          if (type.enum_def != nullptr && type.enum_def->is_union) continue;
+          if (field->IsScalarOptional()) {
+            frags.push_back("\tif t_." + field_field + " != nil {\n\t\t" + add +
+                            "(builder_, *t_." + field_field + ")\n\t}\n");
+          } else {
+            frags.push_back("\t" + add + "(builder_, t_." + field_field +
+                            ")\n");
+          }
+          continue;
+        }
+        if (type.base_type == BASE_TYPE_STRUCT && type.struct_def->fixed) {
+          frags.push_back(GoWrap("\t", add + "(",
+                                 {"builder_", "t_." + field_field +
+                                                  ".Pack(builder_)"},
+                                 ")"));
+          continue;
+        }
+        const Offset& offset = offset_fields[next++];
+        FLATBUFFERS_ASSERT(offset.field == field);
+        if (type.base_type == BASE_TYPE_UNION) {
+          frags.push_back("\tif t_." + field_field + " != nil {\n\t\t" +
+                          struct_type + "Add" +
+                          namer_.Method(field->name + UnionTypeFieldSuffix()) +
+                          "(builder_, t_." + field_field + ".Type)\n\t}\n");
+        }
+        frags.push_back(GoWrap(
+            "\t", add + "(",
+            {"builder_", in_struct ? offset.member : offset.local}, ")"));
+      }
+      return frags;
+    };
+
+    const std::string head = "func (t_ *" + native_type +
+                             ") Pack(builder_ *flatbuffers.Builder) "
+                             "flatbuffers.UOffsetT {\n";
+    const std::string prelude = "\tif t_ == nil {\n\t\treturn 0\n\t}\n\n";
+    const std::string epilogue = "\treturn " + struct_type + "End(builder_)\n";
+    GoFragments frags = build_inline;
+    const GoFragments inline_adds = adds(false);
+    frags.insert(frags.end(), inline_adds.begin(), inline_adds.end());
+    GoCost cost = CostOf(frags);
+    cost += CostOf(prelude + epilogue);
+    if (GoCostFits(cost, GoChunkBudget())) {
+      code += head + prelude + JoinFragments(frags) + epilogue + "}\n\n";
+      code += field_methods;
+      return;
+    }
+
+    std::string chunk_methods;
+    const bool has_offsets = !offset_fields.empty();
+    std::string declare;
+    if (has_offsets) {
+      ClaimName(struct_def, offsets_type);
+      code += "// " + offsets_type + " holds the offsets " + native_type +
+              ".Pack builds before it starts the table.\n";
+      code += "type " + offsets_type + " struct {\n";
+      for (const Offset& offset : offset_fields) {
+        code += "\t" + namer_.Field(*offset.field) +
+                " flatbuffers.UOffsetT\n";
+      }
+      code += "}\n\n";
+      declare = "\to_ := &" + offsets_type + "{}\n";
+    }
+    frags = build_struct;
+    const GoFragments struct_adds = adds(true);
+    frags.insert(frags.end(), struct_adds.begin(), struct_adds.end());
+    frags = ChunkFragments(
+        frags, CostOf(prelude + declare + epilogue), struct_def, "packChunk",
+        [&](const std::string& name, const std::string& body) {
+          std::string params = "builder_ *flatbuffers.Builder";
+          if (has_offsets) {
+            // A chunk that only adds scalars has no use for the offsets.
+            const bool uses = body.find("o_.") != std::string::npos ||
+                              body.find(", o_)") != std::string::npos;
+            params += std::string(", ") + (uses ? "o_" : "_") + " *" +
+                      offsets_type;
+          }
+          return "func (t_ *" + native_type + ") " + name + "(" + params +
+                 ") {\n" + body + "}\n\n";
+        },
+        [&](const std::string& name) {
+          return "\tt_." + name + "(builder_" +
+                 std::string(has_offsets ? ", o_" : "") + ")\n";
+        },
+        &chunk_methods);
+    code += head + prelude + declare + JoinFragments(frags) + epilogue +
+            "}\n\n";
+    code += chunk_methods + field_methods;
   }
 
   // The statement unpacking table field `field` into t_, the Object API

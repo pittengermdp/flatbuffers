@@ -23,7 +23,6 @@ func (t_ *TableInFirstNST) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffs
 
 	fooTableOffset_ := t_.FooTable.Pack(builder_)
 	fooUnionOffset_ := t_.FooUnion.Pack(builder_)
-
 	TableInFirstNSStart(builder_)
 	TableInFirstNSAddFooTable(builder_, fooTableOffset_)
 	TableInFirstNSAddFooEnum(builder_, t_.FooEnum)
@@ -33,8 +32,7 @@ func (t_ *TableInFirstNST) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffs
 	}
 
 	TableInFirstNSAddFooUnion(builder_, fooUnionOffset_)
-	fooStructOffset_ := t_.FooStruct.Pack(builder_)
-	TableInFirstNSAddFooStruct(builder_, fooStructOffset_)
+	TableInFirstNSAddFooStruct(builder_, t_.FooStruct.Pack(builder_))
 
 	return TableInFirstNSEnd(builder_)
 }

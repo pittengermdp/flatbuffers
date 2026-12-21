@@ -28,32 +28,8 @@ func (t_ *TypeAliasesT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT
 		return 0
 	}
 
-	v8Offset_ := flatbuffers.UOffsetT(0)
-
-	if t_.V8 != nil {
-		v8Length_ := len(t_.V8)
-		TypeAliasesStartV8Vector(builder_, v8Length_)
-
-		for j_ := v8Length_ - 1; j_ >= 0; j_-- {
-			builder_.PrependInt8(t_.V8[j_])
-		}
-
-		v8Offset_ = builder_.EndVector(v8Length_)
-	}
-
-	vf64Offset_ := flatbuffers.UOffsetT(0)
-
-	if t_.Vf64 != nil {
-		vf64Length_ := len(t_.Vf64)
-		TypeAliasesStartVf64Vector(builder_, vf64Length_)
-
-		for j_ := vf64Length_ - 1; j_ >= 0; j_-- {
-			builder_.PrependFloat64(t_.Vf64[j_])
-		}
-
-		vf64Offset_ = builder_.EndVector(vf64Length_)
-	}
-
+	v8Offset_ := t_.packFieldV8(builder_)
+	vf64Offset_ := t_.packFieldVf64(builder_)
 	TypeAliasesStart(builder_)
 	TypeAliasesAddI8(builder_, t_.I8)
 	TypeAliasesAddU8(builder_, t_.U8)
@@ -69,6 +45,36 @@ func (t_ *TypeAliasesT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT
 	TypeAliasesAddVf64(builder_, vf64Offset_)
 
 	return TypeAliasesEnd(builder_)
+}
+
+func (t_ *TypeAliasesT) packFieldV8(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.V8 == nil {
+		return 0
+	}
+
+	v8Length_ := len(t_.V8)
+	TypeAliasesStartV8Vector(builder_, v8Length_)
+
+	for j_ := v8Length_ - 1; j_ >= 0; j_-- {
+		builder_.PrependInt8(t_.V8[j_])
+	}
+
+	return builder_.EndVector(v8Length_)
+}
+
+func (t_ *TypeAliasesT) packFieldVf64(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Vf64 == nil {
+		return 0
+	}
+
+	vf64Length_ := len(t_.Vf64)
+	TypeAliasesStartVf64Vector(builder_, vf64Length_)
+
+	for j_ := vf64Length_ - 1; j_ >= 0; j_-- {
+		builder_.PrependFloat64(t_.Vf64[j_])
+	}
+
+	return builder_.EndVector(vf64Length_)
 }
 
 func (rcv_ *TypeAliases) UnPackTo(t_ *TypeAliasesT) {
