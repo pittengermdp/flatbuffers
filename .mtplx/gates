@@ -1,0 +1,8 @@
+# Gates the Qwen cluster's mtplx-ticket runs for a ticket in this repository.
+# The default would run cargo, golangci-lint --default all and eslint over the
+# whole tree; this change set is about the Go runtime and generator, so the
+# list is the checks every ticket must keep green. Per-ticket lint targets are
+# in each ticket's Verification section. Removed again before the branch ships.
+test -z "$(gofmt -l go)"
+GOWORK=off go vet ./go/...
+GOWORK=off go test ./go/...
