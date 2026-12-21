@@ -201,6 +201,9 @@ export class TypeAliases {
     static addV8(builder, v8Offset) {
         builder.addFieldOffset(10, v8Offset, 0);
     }
+    /**
+     * Passing a Uint8Array of raw bytes is deprecated and will be removed in the future.
+     */
     static createV8Vector(builder, data) {
         builder.startVector(1, data.length, 1);
         for (let i = data.length - 1; i >= 0; i--) {
@@ -214,6 +217,9 @@ export class TypeAliases {
     static addVf64(builder, vf64Offset) {
         builder.addFieldOffset(11, vf64Offset, 0);
     }
+    /**
+     * Passing a Uint8Array of raw bytes is deprecated and will be removed in the future.
+     */
     static createVf64Vector(builder, data) {
         builder.startVector(8, data.length, 8);
         for (let i = data.length - 1; i >= 0; i--) {

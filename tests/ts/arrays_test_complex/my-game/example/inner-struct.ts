@@ -40,7 +40,7 @@ export class InnerStruct implements flatbuffers.IUnpackableObject<InnerStructT> 
   static createInnerStruct(
     builder: flatbuffers.Builder,
     a: number,
-    b: number[],
+    b: number[] | null,
     c: number,
     d_underscore: bigint,
   ): flatbuffers.Offset {

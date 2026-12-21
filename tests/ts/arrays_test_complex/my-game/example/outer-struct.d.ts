@@ -17,15 +17,15 @@ export declare class OuterStruct implements flatbuffers.IUnpackableObject<OuterS
     a: boolean,
     b: number,
     c_underscore_a: number,
-    c_underscore_b: number[],
+    c_underscore_b: number[] | null,
     c_underscore_c: number,
     c_underscore_d_underscore: bigint,
-    d: (any | InnerStructT)[],
+    d: (any | InnerStructT)[] | null,
     e_a: number,
-    e_b: number[],
+    e_b: number[] | null,
     e_c: number,
     e_d_underscore: bigint,
-    f: number[],
+    f: number[] | null,
   ): flatbuffers.Offset;
   unpack(): OuterStructT;
   unpackTo(_o: OuterStructT): void;

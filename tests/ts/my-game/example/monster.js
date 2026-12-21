@@ -819,6 +819,9 @@ export class Monster {
     static addVectorOfDoubles(builder, vectorOfDoublesOffset) {
         builder.addFieldOffset(33, vectorOfDoublesOffset, 0);
     }
+    /**
+     * Passing a Uint8Array of raw bytes is deprecated and will be removed in the future.
+     */
     static createVectorOfDoublesVector(builder, data) {
         builder.startVector(8, data.length, 8);
         for (let i = data.length - 1; i >= 0; i--) {

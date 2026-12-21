@@ -766,9 +766,13 @@ class TsGenerator : public BaseGenerator {
         GenStructArgs(imports, *field.value.type.struct_def, owner, arguments,
                       nameprefix + field.name + "_");
       } else {
+        // A fixed-length array argument may be null or shorter than the
+        // array; the body writes zero for the elements it lacks.
         *arguments += ", " + nameprefix + field.name + ": " +
                       GenTypeName(imports, owner, field.value.type, true,
-                                  field.IsOptional());
+                                  field.IsOptional() ||
+                                      field.value.type.base_type ==
+                                          BASE_TYPE_ARRAY);
       }
     }
   }
@@ -864,7 +868,7 @@ class TsGenerator : public BaseGenerator {
 
           *body += "  builder.write" + GenWriteMethod(field.value.type) + "(";
           if (field.value.type.base_type == BASE_TYPE_BOOL) {
-            *body += "Number(Boolean(" + fname + ")));\n";
+            *body += "Number(" + fname + "));\n";
             continue;
           } else if (field.value.type.base_type == BASE_TYPE_LONG ||
                      field.value.type.base_type == BASE_TYPE_ULONG) {
@@ -3137,12 +3141,11 @@ class TsGenerator : public BaseGenerator {
               if (type_old == type_new) {
                 type = type_new;
               } else {
-                // add function overloads
-                code += sig_begin + type_new + sig_end + ";\n";
+                // One signature: overloads that differ only in the array type
+                // are reported by unified-signatures.
                 code +=
-                    "/**\n * @deprecated This Uint8Array overload will "
-                    "be removed in the future.\n */\n";
-                code += sig_begin + type_old + sig_end + ";\n";
+                    "/**\n * Passing a Uint8Array of raw bytes is deprecated "
+                    "and will be removed in the future.\n */\n";
                 type = type_new + "|Uint8Array";
               }
             }
@@ -3154,7 +3157,7 @@ class TsGenerator : public BaseGenerator {
             if (vector_type.base_type == BASE_TYPE_BOOL) {
               code += "+";
             }
-            code += "data[i]!);\n";
+            code += "data[i]);\n";
             code += "  }\n";
             code += "  return builder.endVector();\n";
             code += "}\n\n";

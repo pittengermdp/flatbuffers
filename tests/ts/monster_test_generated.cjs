@@ -260,17 +260,13 @@ var InParentNamespace = class _InParentNamespace {
   unpack() {
     return new InParentNamespaceT();
   }
-  unpackTo(_o) {
+  unpackTo() {
   }
-  unpackFields(...fields) {
-    const t = new InParentNamespaceT();
-    const fieldSet = new Set(fields);
-    return t;
+  unpackFields() {
+    return new InParentNamespaceT();
   }
 };
 var InParentNamespaceT = class _InParentNamespaceT {
-  constructor() {
-  }
   pack(builder) {
     return InParentNamespace.createInParentNamespace(builder);
   }
@@ -278,7 +274,7 @@ var InParentNamespaceT = class _InParentNamespaceT {
     const obj = new _InParentNamespaceT();
     return obj;
   }
-  equals(other) {
+  equals() {
     return true;
   }
 };
@@ -425,17 +421,13 @@ var Monster = class _Monster {
   unpack() {
     return new MonsterT();
   }
-  unpackTo(_o) {
+  unpackTo() {
   }
-  unpackFields(...fields) {
-    const t = new MonsterT();
-    const fieldSet = new Set(fields);
-    return t;
+  unpackFields() {
+    return new MonsterT();
   }
 };
 var MonsterT = class _MonsterT {
-  constructor() {
-  }
   pack(builder) {
     return Monster.createMonster(builder);
   }
@@ -443,7 +435,7 @@ var MonsterT = class _MonsterT {
     const obj = new _MonsterT();
     return obj;
   }
-  equals(other) {
+  equals() {
     return true;
   }
 };
@@ -1823,6 +1815,9 @@ var Monster2 = class _Monster {
   static addVectorOfDoubles(builder, vectorOfDoublesOffset) {
     builder.addFieldOffset(33, vectorOfDoublesOffset, 0);
   }
+  /**
+   * Passing a Uint8Array of raw bytes is deprecated and will be removed in the future.
+   */
   static createVectorOfDoublesVector(builder, data) {
     builder.startVector(8, data.length, 8);
     for (let i = data.length - 1; i >= 0; i--) {
@@ -3194,6 +3189,9 @@ var TypeAliases = class _TypeAliases {
   static addV8(builder, v8Offset) {
     builder.addFieldOffset(10, v8Offset, 0);
   }
+  /**
+   * Passing a Uint8Array of raw bytes is deprecated and will be removed in the future.
+   */
   static createV8Vector(builder, data) {
     builder.startVector(1, data.length, 1);
     for (let i = data.length - 1; i >= 0; i--) {
@@ -3207,6 +3205,9 @@ var TypeAliases = class _TypeAliases {
   static addVf64(builder, vf64Offset) {
     builder.addFieldOffset(11, vf64Offset, 0);
   }
+  /**
+   * Passing a Uint8Array of raw bytes is deprecated and will be removed in the future.
+   */
   static createVf64Vector(builder, data) {
     builder.startVector(8, data.length, 8);
     for (let i = data.length - 1; i >= 0; i--) {

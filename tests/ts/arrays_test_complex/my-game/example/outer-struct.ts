@@ -55,15 +55,15 @@ export class OuterStruct implements flatbuffers.IUnpackableObject<OuterStructT> 
     a: boolean,
     b: number,
     c_underscore_a: number,
-    c_underscore_b: number[],
+    c_underscore_b: number[] | null,
     c_underscore_c: number,
     c_underscore_d_underscore: bigint,
-    d: (any | InnerStructT)[],
+    d: (any | InnerStructT)[] | null,
     e_a: number,
-    e_b: number[],
+    e_b: number[] | null,
     e_c: number,
     e_d_underscore: bigint,
-    f: number[],
+    f: number[] | null,
   ): flatbuffers.Offset {
     builder.prep(8, 208);
 
@@ -111,7 +111,7 @@ export class OuterStruct implements flatbuffers.IUnpackableObject<OuterStructT> 
     builder.writeFloat64(c_underscore_a);
     builder.writeFloat64(b);
     builder.pad(7);
-    builder.writeInt8(Number(Boolean(a)));
+    builder.writeInt8(Number(a));
     return builder.offset();
   }
 

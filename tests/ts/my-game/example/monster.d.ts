@@ -335,16 +335,12 @@ export declare class Monster implements flatbuffers.IUnpackableObject<MonsterT> 
     builder: flatbuffers.Builder,
     vectorOfDoublesOffset: flatbuffers.Offset,
   ): void;
-  static createVectorOfDoublesVector(
-    builder: flatbuffers.Builder,
-    data: number[] | Float64Array,
-  ): flatbuffers.Offset;
   /**
-   * @deprecated This Uint8Array overload will be removed in the future.
+   * Passing a Uint8Array of raw bytes is deprecated and will be removed in the future.
    */
   static createVectorOfDoublesVector(
     builder: flatbuffers.Builder,
-    data: number[] | Uint8Array,
+    data: number[] | Float64Array | Uint8Array,
   ): flatbuffers.Offset;
   static startVectorOfDoublesVector(
     builder: flatbuffers.Builder,

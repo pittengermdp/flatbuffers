@@ -67,7 +67,7 @@ export class OuterStruct {
         builder.writeFloat64(c_underscore_a);
         builder.writeFloat64(b);
         builder.pad(7);
-        builder.writeInt8(Number(Boolean(a)));
+        builder.writeInt8(Number(a));
         return builder.offset();
     }
     unpack() {

@@ -139,7 +139,7 @@ export class Service implements flatbuffers.IUnpackableObject<ServiceT> {
   ): flatbuffers.Offset {
     builder.startVector(4, data.length, 4);
     for (let i = data.length - 1; i >= 0; i--) {
-      builder.addOffset(data[i]!);
+      builder.addOffset(data[i]);
     }
     return builder.endVector();
   }
@@ -161,7 +161,7 @@ export class Service implements flatbuffers.IUnpackableObject<ServiceT> {
   ): flatbuffers.Offset {
     builder.startVector(4, data.length, 4);
     for (let i = data.length - 1; i >= 0; i--) {
-      builder.addOffset(data[i]!);
+      builder.addOffset(data[i]);
     }
     return builder.endVector();
   }
@@ -183,7 +183,7 @@ export class Service implements flatbuffers.IUnpackableObject<ServiceT> {
   ): flatbuffers.Offset {
     builder.startVector(4, data.length, 4);
     for (let i = data.length - 1; i >= 0; i--) {
-      builder.addOffset(data[i]!);
+      builder.addOffset(data[i]);
     }
     return builder.endVector();
   }

@@ -61,12 +61,12 @@ export class ArrayStruct implements flatbuffers.IUnpackableObject<ArrayStructT> 
   static createArrayStruct(
     builder: flatbuffers.Builder,
     a_underscore: number,
-    b_underscore: number[],
+    b_underscore: number[] | null,
     c: number,
-    d: (any | NestedStructT)[],
+    d: (any | NestedStructT)[] | null,
     e: number,
-    f: (any | OuterStructT)[],
-    g: bigint[],
+    f: (any | OuterStructT)[] | null,
+    g: bigint[] | null,
   ): flatbuffers.Offset {
     builder.prep(8, 2656);
 

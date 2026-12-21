@@ -292,24 +292,16 @@ export class TypeAliases implements flatbuffers.IUnpackableObject<TypeAliasesT> 
     builder.addFieldOffset(10, v8Offset, 0);
   }
 
-  static createV8Vector(
-    builder: flatbuffers.Builder,
-    data: number[] | Int8Array,
-  ): flatbuffers.Offset;
   /**
-   * @deprecated This Uint8Array overload will be removed in the future.
+   * Passing a Uint8Array of raw bytes is deprecated and will be removed in the future.
    */
-  static createV8Vector(
-    builder: flatbuffers.Builder,
-    data: number[] | Uint8Array,
-  ): flatbuffers.Offset;
   static createV8Vector(
     builder: flatbuffers.Builder,
     data: number[] | Int8Array | Uint8Array,
   ): flatbuffers.Offset {
     builder.startVector(1, data.length, 1);
     for (let i = data.length - 1; i >= 0; i--) {
-      builder.addInt8(data[i]!);
+      builder.addInt8(data[i]);
     }
     return builder.endVector();
   }
@@ -322,24 +314,16 @@ export class TypeAliases implements flatbuffers.IUnpackableObject<TypeAliasesT> 
     builder.addFieldOffset(11, vf64Offset, 0);
   }
 
-  static createVf64Vector(
-    builder: flatbuffers.Builder,
-    data: number[] | Float64Array,
-  ): flatbuffers.Offset;
   /**
-   * @deprecated This Uint8Array overload will be removed in the future.
+   * Passing a Uint8Array of raw bytes is deprecated and will be removed in the future.
    */
-  static createVf64Vector(
-    builder: flatbuffers.Builder,
-    data: number[] | Uint8Array,
-  ): flatbuffers.Offset;
   static createVf64Vector(
     builder: flatbuffers.Builder,
     data: number[] | Float64Array | Uint8Array,
   ): flatbuffers.Offset {
     builder.startVector(8, data.length, 8);
     for (let i = data.length - 1; i >= 0; i--) {
-      builder.addFloat64(data[i]!);
+      builder.addFloat64(data[i]);
     }
     return builder.endVector();
   }

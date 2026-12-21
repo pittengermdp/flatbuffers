@@ -53,32 +53,24 @@ export declare class TypeAliases implements flatbuffers.IUnpackableObject<TypeAl
     builder: flatbuffers.Builder,
     v8Offset: flatbuffers.Offset,
   ): void;
-  static createV8Vector(
-    builder: flatbuffers.Builder,
-    data: number[] | Int8Array,
-  ): flatbuffers.Offset;
   /**
-   * @deprecated This Uint8Array overload will be removed in the future.
+   * Passing a Uint8Array of raw bytes is deprecated and will be removed in the future.
    */
   static createV8Vector(
     builder: flatbuffers.Builder,
-    data: number[] | Uint8Array,
+    data: number[] | Int8Array | Uint8Array,
   ): flatbuffers.Offset;
   static startV8Vector(builder: flatbuffers.Builder, numElems: number): void;
   static addVf64(
     builder: flatbuffers.Builder,
     vf64Offset: flatbuffers.Offset,
   ): void;
-  static createVf64Vector(
-    builder: flatbuffers.Builder,
-    data: number[] | Float64Array,
-  ): flatbuffers.Offset;
   /**
-   * @deprecated This Uint8Array overload will be removed in the future.
+   * Passing a Uint8Array of raw bytes is deprecated and will be removed in the future.
    */
   static createVf64Vector(
     builder: flatbuffers.Builder,
-    data: number[] | Uint8Array,
+    data: number[] | Float64Array | Uint8Array,
   ): flatbuffers.Offset;
   static startVf64Vector(builder: flatbuffers.Builder, numElems: number): void;
   static endTypeAliases(builder: flatbuffers.Builder): flatbuffers.Offset;

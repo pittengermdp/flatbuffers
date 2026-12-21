@@ -52,11 +52,11 @@ export class NestedStruct implements flatbuffers.IUnpackableObject<NestedStructT
 
   static createNestedStruct(
     builder: flatbuffers.Builder,
-    a: number[],
+    a: number[] | null,
     b: TestEnum,
-    c_underscore: number[],
-    d_outer: (any | OuterStructT)[],
-    e: bigint[],
+    c_underscore: number[] | null,
+    d_outer: (any | OuterStructT)[] | null,
+    e: bigint[] | null,
   ): flatbuffers.Offset {
     builder.prep(8, 1072);
 

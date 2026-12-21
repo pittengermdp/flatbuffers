@@ -12,7 +12,7 @@ export declare class InnerStruct implements flatbuffers.IUnpackableObject<InnerS
   static createInnerStruct(
     builder: flatbuffers.Builder,
     a: number,
-    b: number[],
+    b: number[] | null,
     c: number,
     d_underscore: bigint,
   ): flatbuffers.Offset;
