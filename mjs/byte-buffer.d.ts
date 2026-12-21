@@ -9,6 +9,13 @@ export declare class ByteBuffer {
      */
     constructor(bytes_: Uint8Array);
     /**
+     * A shared, frozen, zero-length buffer. Generated table and struct classes
+     * point `bb` at it until `__init` binds them to a real buffer, so `bb` never
+     * has to be typed `| null`.
+     */
+    static readonly EMPTY: ByteBuffer;
+    private static frozenEmpty_;
+    /**
      * Create and allocate a new ByteBuffer with a given size.
      */
     static allocate(byte_size: number): ByteBuffer;
@@ -63,7 +70,7 @@ export declare class ByteBuffer {
     /**
      * Initialize any Table-derived type to point to the union at the given offset.
      */
-    __union(t: Table, offset: number): Table;
+    __union<T extends Table>(t: T, offset: number): T;
     /**
      * Create a JavaScript string from UTF-8 data stored inside the FlatBuffer.
      * This allocates a new string and converts to wide chars upon each access.
@@ -83,7 +90,7 @@ export declare class ByteBuffer {
      * WARNING: strings are immutable in JS so we can't change the string that the user gave us, this
      * makes the behaviour of __union_with_string different compared to __union
      */
-    __union_with_string(o: Table | string, offset: number): Table | string;
+    __union_with_string<T extends Table>(o: T | string, offset: number): T | string;
     /**
      * Retrieve the relative offset stored at "offset"
      */

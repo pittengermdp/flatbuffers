@@ -97,12 +97,6 @@ export class Builder {
     }
   }
 
-  private writeInt(value: number, byteWidth: number) {
-    const newOffset = this.computeOffset(byteWidth);
-    this.pushInt(value, fromByteWidth(byteWidth));
-    this.offset = newOffset;
-  }
-
   private writeUInt(value: number, byteWidth: number) {
     const newOffset = this.computeOffset(byteWidth);
     this.pushUInt(value, fromByteWidth(byteWidth));

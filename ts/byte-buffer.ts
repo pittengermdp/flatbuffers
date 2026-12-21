@@ -13,6 +13,19 @@ export class ByteBuffer {
   constructor(private bytes_: Uint8Array) {}
 
   /**
+   * A shared, frozen, zero-length buffer. Generated table and struct classes
+   * point `bb` at it until `__init` binds them to a real buffer, so `bb` never
+   * has to be typed `| null`.
+   */
+  static readonly EMPTY: ByteBuffer = ByteBuffer.frozenEmpty_();
+
+  private static frozenEmpty_(): ByteBuffer {
+    const bb = new ByteBuffer(new Uint8Array(0));
+    Object.freeze(bb);
+    return bb;
+  }
+
+  /**
    * Create and allocate a new ByteBuffer with a given size.
    */
   static allocate(byte_size: number): ByteBuffer {
@@ -200,7 +213,7 @@ export class ByteBuffer {
   /**
    * Initialize any Table-derived type to point to the union at the given offset.
    */
-  __union(t: Table, offset: number): Table {
+  __union<T extends Table>(t: T, offset: number): T {
     t.bb_pos = offset + this.readInt32(offset);
     t.bb = this;
     return t;
@@ -233,7 +246,10 @@ export class ByteBuffer {
    * WARNING: strings are immutable in JS so we can't change the string that the user gave us, this
    * makes the behaviour of __union_with_string different compared to __union
    */
-  __union_with_string(o: Table | string, offset: number): Table | string {
+  __union_with_string<T extends Table>(
+    o: T | string,
+    offset: number,
+  ): T | string {
     if (typeof o === "string") {
       return this.__string(offset) as string;
     }

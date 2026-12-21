@@ -811,19 +811,6 @@ class FbBuilder {
     capacity() {
         return this.buf.byteLength;
     }
-    grow(neededSpace) {
-        let newSize = this.capacity();
-        while (newSize - this.head + this.space < neededSpace)
-            newSize *= 2;
-        const newBuf = new ArrayBuffer(newSize);
-        const newBytes = new Uint8Array(newBuf);
-        newBytes.set(this.bytes.subarray(this.head), newSize - (this.capacity() - this.head));
-        this.buf = newBuf;
-        this.view = new DataView(this.buf);
-        this.bytes = newBytes;
-        this.space += newSize - this.capacity() + newBuf.byteLength - newSize;
-        this.head += newSize - this.capacity() + newBuf.byteLength - newSize;
-    }
     pad(n) {
         for (let i = 0; i < n; i++)
             this.prependByte(0);

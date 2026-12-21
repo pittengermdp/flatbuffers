@@ -26,7 +26,6 @@ export declare class Builder {
     computeOffset(newValueSize: number): number;
     pushInt(value: number, width: BitWidth): void;
     pushUInt(value: number, width: BitWidth): void;
-    private writeInt;
     private writeUInt;
     private writeBlob;
     private writeString;

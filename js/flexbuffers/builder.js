@@ -79,11 +79,6 @@ class Builder {
             throw `Unexpected width: ${width} for value: ${value}`;
         }
     }
-    writeInt(value, byteWidth) {
-        const newOffset = this.computeOffset(byteWidth);
-        this.pushInt(value, (0, bit_width_util_js_1.fromByteWidth)(byteWidth));
-        this.offset = newOffset;
-    }
     writeUInt(value, byteWidth) {
         const newOffset = this.computeOffset(byteWidth);
         this.pushUInt(value, (0, bit_width_util_js_1.fromByteWidth)(byteWidth));

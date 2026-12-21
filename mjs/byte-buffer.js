@@ -10,6 +10,11 @@ export class ByteBuffer {
         this.position_ = 0;
         this.text_decoder_ = new TextDecoder();
     }
+    static frozenEmpty_() {
+        const bb = new ByteBuffer(new Uint8Array(0));
+        Object.freeze(bb);
+        return bb;
+    }
     /**
      * Create and allocate a new ByteBuffer with a given size.
      */
@@ -251,3 +256,9 @@ export class ByteBuffer {
         return ret;
     }
 }
+/**
+ * A shared, frozen, zero-length buffer. Generated table and struct classes
+ * point `bb` at it until `__init` binds them to a real buffer, so `bb` never
+ * has to be typed `| null`.
+ */
+ByteBuffer.EMPTY = ByteBuffer.frozenEmpty_();
