@@ -1,6 +1,7 @@
 package flatbuffers
 
 import (
+	"encoding/binary"
 	"math"
 )
 
@@ -20,7 +21,7 @@ const (
 
 // GetByte decodes a little-endian byte from a byte slice.
 func GetByte(buf []byte) byte {
-	return byte(GetUint8(buf))
+	return GetUint8(buf)
 }
 
 // GetBool decodes a little-endian bool from a byte slice.
@@ -30,42 +31,25 @@ func GetBool(buf []byte) bool {
 
 // GetUint8 decodes a little-endian uint8 from a byte slice.
 func GetUint8(buf []byte) (n uint8) {
-	n = uint8(buf[0])
+	n = buf[0]
 	return
 }
 
 // GetUint16 decodes a little-endian uint16 from a byte slice.
 func GetUint16(buf []byte) (n uint16) {
-	_ = buf[1] // Force one bounds check. See: golang.org/issue/14808
-	n |= uint16(buf[0])
-	n |= uint16(buf[1]) << 8
-
+	n = binary.LittleEndian.Uint16(buf)
 	return
 }
 
 // GetUint32 decodes a little-endian uint32 from a byte slice.
 func GetUint32(buf []byte) (n uint32) {
-	_ = buf[3] // Force one bounds check. See: golang.org/issue/14808
-	n |= uint32(buf[0])
-	n |= uint32(buf[1]) << 8
-	n |= uint32(buf[2]) << 16
-	n |= uint32(buf[3]) << 24
-
+	n = binary.LittleEndian.Uint32(buf)
 	return
 }
 
 // GetUint64 decodes a little-endian uint64 from a byte slice.
 func GetUint64(buf []byte) (n uint64) {
-	_ = buf[7] // Force one bounds check. See: golang.org/issue/14808
-	n |= uint64(buf[0])
-	n |= uint64(buf[1]) << 8
-	n |= uint64(buf[2]) << 16
-	n |= uint64(buf[3]) << 24
-	n |= uint64(buf[4]) << 32
-	n |= uint64(buf[5]) << 40
-	n |= uint64(buf[6]) << 48
-	n |= uint64(buf[7]) << 56
-
+	n = binary.LittleEndian.Uint64(buf)
 	return
 }
 
@@ -77,36 +61,19 @@ func GetInt8(buf []byte) (n int8) {
 
 // GetInt16 decodes a little-endian int16 from a byte slice.
 func GetInt16(buf []byte) (n int16) {
-	_ = buf[1] // Force one bounds check. See: golang.org/issue/14808
-	n |= int16(buf[0])
-	n |= int16(buf[1]) << 8
-
+	n = int16(GetUint16(buf))
 	return
 }
 
 // GetInt32 decodes a little-endian int32 from a byte slice.
 func GetInt32(buf []byte) (n int32) {
-	_ = buf[3] // Force one bounds check. See: golang.org/issue/14808
-	n |= int32(buf[0])
-	n |= int32(buf[1]) << 8
-	n |= int32(buf[2]) << 16
-	n |= int32(buf[3]) << 24
-
+	n = int32(GetUint32(buf))
 	return
 }
 
 // GetInt64 decodes a little-endian int64 from a byte slice.
 func GetInt64(buf []byte) (n int64) {
-	_ = buf[7] // Force one bounds check. See: golang.org/issue/14808
-	n |= int64(buf[0])
-	n |= int64(buf[1]) << 8
-	n |= int64(buf[2]) << 16
-	n |= int64(buf[3]) << 24
-	n |= int64(buf[4]) << 32
-	n |= int64(buf[5]) << 40
-	n |= int64(buf[6]) << 48
-	n |= int64(buf[7]) << 56
-
+	n = int64(GetUint64(buf))
 	return
 }
 
@@ -139,7 +106,7 @@ func GetVOffsetT(buf []byte) VOffsetT {
 
 // WriteByte encodes a little-endian uint8 into a byte slice.
 func WriteByte(buf []byte, n byte) {
-	WriteUint8(buf, uint8(n))
+	WriteUint8(buf, n)
 }
 
 // WriteBool encodes a little-endian bool into a byte slice.
@@ -152,36 +119,22 @@ func WriteBool(buf []byte, b bool) {
 
 // WriteUint8 encodes a little-endian uint8 into a byte slice.
 func WriteUint8(buf []byte, n uint8) {
-	buf[0] = byte(n)
+	buf[0] = n
 }
 
 // WriteUint16 encodes a little-endian uint16 into a byte slice.
 func WriteUint16(buf []byte, n uint16) {
-	_ = buf[1] // Force one bounds check. See: golang.org/issue/14808
-	buf[0] = byte(n)
-	buf[1] = byte(n >> 8)
+	binary.LittleEndian.PutUint16(buf, n)
 }
 
 // WriteUint32 encodes a little-endian uint32 into a byte slice.
 func WriteUint32(buf []byte, n uint32) {
-	_ = buf[3] // Force one bounds check. See: golang.org/issue/14808
-	buf[0] = byte(n)
-	buf[1] = byte(n >> 8)
-	buf[2] = byte(n >> 16)
-	buf[3] = byte(n >> 24)
+	binary.LittleEndian.PutUint32(buf, n)
 }
 
 // WriteUint64 encodes a little-endian uint64 into a byte slice.
 func WriteUint64(buf []byte, n uint64) {
-	_ = buf[7] // Force one bounds check. See: golang.org/issue/14808
-	buf[0] = byte(n)
-	buf[1] = byte(n >> 8)
-	buf[2] = byte(n >> 16)
-	buf[3] = byte(n >> 24)
-	buf[4] = byte(n >> 32)
-	buf[5] = byte(n >> 40)
-	buf[6] = byte(n >> 48)
-	buf[7] = byte(n >> 56)
+	binary.LittleEndian.PutUint64(buf, n)
 }
 
 // WriteInt8 encodes a little-endian int8 into a byte slice.
@@ -191,31 +144,17 @@ func WriteInt8(buf []byte, n int8) {
 
 // WriteInt16 encodes a little-endian int16 into a byte slice.
 func WriteInt16(buf []byte, n int16) {
-	_ = buf[1] // Force one bounds check. See: golang.org/issue/14808
-	buf[0] = byte(n)
-	buf[1] = byte(n >> 8)
+	WriteUint16(buf, uint16(n))
 }
 
 // WriteInt32 encodes a little-endian int32 into a byte slice.
 func WriteInt32(buf []byte, n int32) {
-	_ = buf[3] // Force one bounds check. See: golang.org/issue/14808
-	buf[0] = byte(n)
-	buf[1] = byte(n >> 8)
-	buf[2] = byte(n >> 16)
-	buf[3] = byte(n >> 24)
+	WriteUint32(buf, uint32(n))
 }
 
 // WriteInt64 encodes a little-endian int64 into a byte slice.
 func WriteInt64(buf []byte, n int64) {
-	_ = buf[7] // Force one bounds check. See: golang.org/issue/14808
-	buf[0] = byte(n)
-	buf[1] = byte(n >> 8)
-	buf[2] = byte(n >> 16)
-	buf[3] = byte(n >> 24)
-	buf[4] = byte(n >> 32)
-	buf[5] = byte(n >> 40)
-	buf[6] = byte(n >> 48)
-	buf[7] = byte(n >> 56)
+	WriteUint64(buf, uint64(n))
 }
 
 // WriteFloat32 encodes a little-endian float32 into a byte slice.
