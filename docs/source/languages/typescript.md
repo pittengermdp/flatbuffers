@@ -26,6 +26,22 @@ flatbuffers/blob/master/tests/TypeScriptTest.py) Python3 script.
 
 *Note: The TypeScript test file requires [Node.js](https://nodejs.org/en/).*
 
+### Linting the runtime and the generated code
+
+The TypeScript runtime in `ts/` and the code `flatc --ts` generates (the copy
+checked in under `tests/ts`) pass
+[typescript-eslint](https://typescript-eslint.io/)'s `strictTypeChecked` and
+`stylisticTypeChecked` presets with no warnings, and `tsc` with
+`noUnusedLocals` and `noUnusedParameters`. Inline `eslint-disable` comments are
+not honoured: the lint runs with `--no-inline-config`.
+
+To run the same check as CI:
+
+```bash
+pnpm install --frozen-lockfile
+pnpm run lint
+```
+
 ## Using the FlatBuffers TypeScript library
 
 *Note: See [Tutorial](../tutorial.md) for a more in-depth
