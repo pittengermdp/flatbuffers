@@ -390,7 +390,8 @@ type ScalarStuff struct {
 }
 
 // The layout of ScalarStuff: its number of fields, each field's vtable offset (vt*) and
-// builder slot (slot*), and the scalar defaults (def*).
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
 const (
 	numFieldsScalarStuff       = 36
 	vtScalarStuffJustI8        = 4

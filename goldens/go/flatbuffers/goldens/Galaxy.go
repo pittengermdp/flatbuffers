@@ -9,7 +9,8 @@ type Galaxy struct {
 }
 
 // The layout of Galaxy: its number of fields, each field's vtable offset (vt*) and
-// builder slot (slot*), and the scalar defaults (def*).
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
 const (
 	numFieldsGalaxy = 1
 	vtGalaxyNumStars = 4

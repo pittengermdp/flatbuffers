@@ -152,7 +152,8 @@ type __Map_string_long_Entry struct {
 }
 
 // The layout of __Map_string_long_Entry: its number of fields, each field's vtable offset (vt*) and
-// builder slot (slot*), and the scalar defaults (def*).
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
 const (
 	numFields__Map_string_long_Entry = 2
 	vt__Map_string_long_EntryKey     = 4
@@ -260,25 +261,25 @@ func __Map_string_long_EntryKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byt
 }
 
 func (rcv_ *__Map_string_long_Entry) LookupByKey(key_ string, vectorLocation_ flatbuffers.UOffsetT, buf_ []byte) bool {
-	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-4:])
+	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-flatbuffers.SizeUOffsetT:])
 	start_ := flatbuffers.UOffsetT(0)
 	bKey_ := []byte(key_)
 
 	for span_ != 0 {
-		middle_ := span_ / 2
-		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+4*(start_+middle_))
+		middle_ := span_ >> 1
+		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+flatbuffers.SizeUOffsetT*(start_+middle_))
 
 		var obj_ __Map_string_long_Entry
 		obj_.Init(buf_, tableOffset_)
 
-		comp_ := bytes.Compare(obj_.Key(), bKey_)
-		if comp_ > 0 {
+		switch comp_ := bytes.Compare(obj_.Key(), bKey_); {
+		case comp_ > 0:
 			span_ = middle_
-		} else if comp_ < 0 {
-			middle_ += 1
+		case comp_ < 0:
+			middle_++
 			start_ += middle_
 			span_ -= middle_
-		} else {
+		default:
 			rcv_.Init(buf_, tableOffset_)
 			return true
 		}

@@ -9,7 +9,8 @@ type Universe struct {
 }
 
 // The layout of Universe: its number of fields, each field's vtable offset (vt*) and
-// builder slot (slot*), and the scalar defaults (def*).
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
 const (
 	numFieldsUniverse = 2
 	vtUniverseAge = 4
@@ -112,7 +113,7 @@ func (rcv_ *Universe) Galaxies(obj_ *Galaxy, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtUniverseGalaxies))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
 
@@ -141,7 +142,7 @@ func UniverseAddGalaxies(builder_ *flatbuffers.Builder, galaxiesArg_ flatbuffers
 	builder_.PrependUOffsetTSlot(slotUniverseGalaxies, flatbuffers.UOffsetT(galaxiesArg_), 0)
 }
 func UniverseStartGalaxiesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func UniverseEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

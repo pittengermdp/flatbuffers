@@ -154,13 +154,15 @@ type __Map_string_Pair_Entry struct {
 }
 
 // The layout of __Map_string_Pair_Entry: its number of fields, each field's vtable offset (vt*) and
-// builder slot (slot*), and the scalar defaults (def*).
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
 const (
-	numFields__Map_string_Pair_Entry = 2
-	vt__Map_string_Pair_EntryKey     = 4
-	slot__Map_string_Pair_EntryKey   = 0
-	vt__Map_string_Pair_EntryValue   = 6
-	slot__Map_string_Pair_EntryValue = 1
+	numFields__Map_string_Pair_Entry       = 2
+	vt__Map_string_Pair_EntryKey           = 4
+	slot__Map_string_Pair_EntryKey         = 0
+	vt__Map_string_Pair_EntryValue         = 6
+	slot__Map_string_Pair_EntryValue       = 1
+	structSize__Map_string_Pair_EntryValue = 8
 )
 
 func GetRootAs__Map_string_Pair_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *__Map_string_Pair_Entry {
@@ -228,7 +230,11 @@ func verify__Map_string_Pair_Entry(v_ *flatbuffers.Verifier, tablePos_ int) erro
 		return err_
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, vt__Map_string_Pair_EntryValue, 8); err_ != nil {
+	if err_ := v_.CheckScalarField(
+		tablePos_,
+		vt__Map_string_Pair_EntryValue,
+		structSize__Map_string_Pair_EntryValue,
+	); err_ != nil {
 		return err_
 	}
 
@@ -262,25 +268,25 @@ func __Map_string_Pair_EntryKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byt
 }
 
 func (rcv_ *__Map_string_Pair_Entry) LookupByKey(key_ string, vectorLocation_ flatbuffers.UOffsetT, buf_ []byte) bool {
-	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-4:])
+	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-flatbuffers.SizeUOffsetT:])
 	start_ := flatbuffers.UOffsetT(0)
 	bKey_ := []byte(key_)
 
 	for span_ != 0 {
-		middle_ := span_ / 2
-		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+4*(start_+middle_))
+		middle_ := span_ >> 1
+		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+flatbuffers.SizeUOffsetT*(start_+middle_))
 
 		var obj_ __Map_string_Pair_Entry
 		obj_.Init(buf_, tableOffset_)
 
-		comp_ := bytes.Compare(obj_.Key(), bKey_)
-		if comp_ > 0 {
+		switch comp_ := bytes.Compare(obj_.Key(), bKey_); {
+		case comp_ > 0:
 			span_ = middle_
-		} else if comp_ < 0 {
-			middle_ += 1
+		case comp_ < 0:
+			middle_++
 			start_ += middle_
 			span_ -= middle_
-		} else {
+		default:
 			rcv_.Init(buf_, tableOffset_)
 			return true
 		}

@@ -872,7 +872,8 @@ type Edge struct {
 }
 
 // The layout of Edge: its number of fields, each field's vtable offset (vt*) and
-// builder slot (slot*), and the scalar defaults (def*).
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
 const (
 	numFieldsEdge       = 17
 	vtEdgeMust          = 4
@@ -910,6 +911,7 @@ const (
 	slotEdgeNothing     = 15
 	vtEdgeNode          = 36
 	slotEdgeNode        = 16
+	structSizeEdgePair  = 8
 )
 
 func GetRootAsEdge(buf_ []byte, offset_ flatbuffers.UOffsetT) *Edge {
@@ -1001,7 +1003,7 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		return err_
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, vtEdgePair, 8); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgePair, structSizeEdgePair); err_ != nil {
 		return err_
 	}
 
@@ -1048,7 +1050,7 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeReq); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 4); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeInt32); err_ != nil {
 			return err_
 		}
 	}
@@ -1213,7 +1215,7 @@ func (rcv_ *Edge) ByBits(obj_ *__Map_Bits_int_Entry, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeByBits))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
 
@@ -1246,7 +1248,7 @@ func (rcv_ *Edge) Pairs(obj_ *__Map_string_Pair_Entry, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgePairs))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
 
@@ -1279,7 +1281,7 @@ func (rcv_ *Edge) ByBool(obj_ *__Map_bool_string_Entry, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeByBool))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
 
@@ -1312,7 +1314,7 @@ func (rcv_ *Edge) Bools(obj_ *__Set_bool_Entry, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeBools))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
 
@@ -1345,7 +1347,7 @@ func (rcv_ *Edge) Leaves(obj_ *__Map_string_value_Leaf_Entry, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeLeaves))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
 
@@ -1378,7 +1380,7 @@ func (rcv_ *Edge) Req(j_ int) int32 {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeReq))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.GetInt32(a_ + flatbuffers.UOffsetT(j_*4))
+		return rcv_._tab.GetInt32(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeInt32))
 	}
 
 	return 0
@@ -1397,7 +1399,7 @@ func (rcv_ *Edge) MutateReq(j_ int, n_ int32) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeReq))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateInt32(a_+flatbuffers.UOffsetT(j_*4), n_)
+		return rcv_._tab.MutateInt32(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeInt32), n_)
 	}
 
 	return false
@@ -1474,37 +1476,37 @@ func EdgeAddByBits(builder_ *flatbuffers.Builder, byBitsArg_ flatbuffers.UOffset
 	builder_.PrependUOffsetTSlot(slotEdgeByBits, flatbuffers.UOffsetT(byBitsArg_), 0)
 }
 func EdgeStartByBitsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func EdgeAddPairs(builder_ *flatbuffers.Builder, pairsArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotEdgePairs, flatbuffers.UOffsetT(pairsArg_), 0)
 }
 func EdgeStartPairsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func EdgeAddByBool(builder_ *flatbuffers.Builder, byBoolArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotEdgeByBool, flatbuffers.UOffsetT(byBoolArg_), 0)
 }
 func EdgeStartByBoolVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func EdgeAddBools(builder_ *flatbuffers.Builder, boolsArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotEdgeBools, flatbuffers.UOffsetT(boolsArg_), 0)
 }
 func EdgeStartBoolsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func EdgeAddLeaves(builder_ *flatbuffers.Builder, leavesArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotEdgeLeaves, flatbuffers.UOffsetT(leavesArg_), 0)
 }
 func EdgeStartLeavesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func EdgeAddReq(builder_ *flatbuffers.Builder, reqArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotEdgeReq, flatbuffers.UOffsetT(reqArg_), 0)
 }
 func EdgeStartReqVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeInt32, numElems_, flatbuffers.SizeInt32)
 }
 func EdgeAddNothingType(builder_ *flatbuffers.Builder, nothingTypeArg_ Empty) {
 	builder_.PrependByteSlot(slotEdgeNothingType, byte(nothingTypeArg_), 0)

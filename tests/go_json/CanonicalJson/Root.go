@@ -894,7 +894,8 @@ type Root struct {
 }
 
 // The layout of Root: its number of fields, each field's vtable offset (vt*) and
-// builder slot (slot*), and the scalar defaults (def*).
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
 const (
 	numFieldsRoot       = 19
 	vtRootName          = 4
@@ -940,6 +941,9 @@ const (
 	slotRootLeaves      = 17
 	vtRootPts           = 40
 	slotRootPts         = 18
+	structSizeRootPt    = 8
+	elemSizeRootPts     = 8
+	elemAlignRootPts    = 4
 )
 
 func GetRootAsRoot(buf_ []byte, offset_ flatbuffers.UOffsetT) *Root {
@@ -1038,7 +1042,7 @@ func verifyRoot(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootBigs); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 8); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeInt64); err_ != nil {
 			return err_
 		}
 	}
@@ -1075,7 +1079,7 @@ func verifyRoot(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, vtRootPt, 8); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtRootPt, structSizeRootPt); err_ != nil {
 		return err_
 	}
 
@@ -1122,7 +1126,7 @@ func verifyRoot(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootPts); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 8); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, elemSizeRootPts); err_ != nil {
 			return err_
 		}
 	}
@@ -1244,7 +1248,7 @@ func (rcv_ *Root) Bigs(j_ int) int64 {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootBigs))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.GetInt64(a_ + flatbuffers.UOffsetT(j_*8))
+		return rcv_._tab.GetInt64(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeInt64))
 	}
 
 	return 0
@@ -1263,7 +1267,7 @@ func (rcv_ *Root) MutateBigs(j_ int, n_ int64) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootBigs))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateInt64(a_+flatbuffers.UOffsetT(j_*8), n_)
+		return rcv_._tab.MutateInt64(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeInt64), n_)
 	}
 
 	return false
@@ -1273,7 +1277,7 @@ func (rcv_ *Root) Tags(j_ int) []byte {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootTags))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.ByteVector(a_ + flatbuffers.UOffsetT(j_*4))
+		return rcv_._tab.ByteVector(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeUOffsetT))
 	}
 
 	return nil
@@ -1292,7 +1296,7 @@ func (rcv_ *Root) Scores(obj_ *__Map_string_long_Entry, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootScores))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
 
@@ -1325,7 +1329,7 @@ func (rcv_ *Root) ByMode(obj_ *__Map_CanonicalJsonInc_Mode_string_Entry, j_ int)
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootByMode))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
 
@@ -1358,7 +1362,7 @@ func (rcv_ *Root) Seen(obj_ *__Set_ulong_Entry, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootSeen))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
 
@@ -1448,7 +1452,7 @@ func (rcv_ *Root) Leaves(obj_ *CanonicalJsonInc.Leaf, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootLeaves))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
 
@@ -1471,7 +1475,7 @@ func (rcv_ *Root) Pts(obj_ *CanonicalJsonInc.Pt, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootPts))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 8
+		x_ += flatbuffers.UOffsetT(j_) * elemSizeRootPts
 		obj_.Init(rcv_._tab.Bytes, x_)
 
 		return true
@@ -1521,31 +1525,31 @@ func RootAddBigs(builder_ *flatbuffers.Builder, bigsArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotRootBigs, flatbuffers.UOffsetT(bigsArg_), 0)
 }
 func RootStartBigsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(8, numElems_, 8)
+	return builder_.StartVector(flatbuffers.SizeInt64, numElems_, flatbuffers.SizeInt64)
 }
 func RootAddTags(builder_ *flatbuffers.Builder, tagsArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotRootTags, flatbuffers.UOffsetT(tagsArg_), 0)
 }
 func RootStartTagsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func RootAddScores(builder_ *flatbuffers.Builder, scoresArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotRootScores, flatbuffers.UOffsetT(scoresArg_), 0)
 }
 func RootStartScoresVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func RootAddByMode(builder_ *flatbuffers.Builder, byModeArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotRootByMode, flatbuffers.UOffsetT(byModeArg_), 0)
 }
 func RootStartByModeVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func RootAddSeen(builder_ *flatbuffers.Builder, seenArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotRootSeen, flatbuffers.UOffsetT(seenArg_), 0)
 }
 func RootStartSeenVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func RootAddPt(builder_ *flatbuffers.Builder, ptArg_ flatbuffers.UOffsetT) {
 	builder_.PrependStructSlot(slotRootPt, flatbuffers.UOffsetT(ptArg_), 0)
@@ -1563,13 +1567,13 @@ func RootAddLeaves(builder_ *flatbuffers.Builder, leavesArg_ flatbuffers.UOffset
 	builder_.PrependUOffsetTSlot(slotRootLeaves, flatbuffers.UOffsetT(leavesArg_), 0)
 }
 func RootStartLeavesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func RootAddPts(builder_ *flatbuffers.Builder, ptsArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotRootPts, flatbuffers.UOffsetT(ptsArg_), 0)
 }
 func RootStartPtsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(8, numElems_, 4)
+	return builder_.StartVector(elemSizeRootPts, numElems_, elemAlignRootPts)
 }
 func RootEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

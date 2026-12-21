@@ -106,19 +106,21 @@ type TableInFirstNS struct {
 }
 
 // The layout of TableInFirstNS: its number of fields, each field's vtable offset (vt*) and
-// builder slot (slot*), and the scalar defaults (def*).
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
 const (
-	numFieldsTableInFirstNS        = 5
-	vtTableInFirstNSFooTable       = 4
-	slotTableInFirstNSFooTable     = 0
-	vtTableInFirstNSFooEnum        = 6
-	slotTableInFirstNSFooEnum      = 1
-	vtTableInFirstNSFooUnionType   = 8
-	slotTableInFirstNSFooUnionType = 2
-	vtTableInFirstNSFooUnion       = 10
-	slotTableInFirstNSFooUnion     = 3
-	vtTableInFirstNSFooStruct      = 12
-	slotTableInFirstNSFooStruct    = 4
+	numFieldsTableInFirstNS           = 5
+	vtTableInFirstNSFooTable          = 4
+	slotTableInFirstNSFooTable        = 0
+	vtTableInFirstNSFooEnum           = 6
+	slotTableInFirstNSFooEnum         = 1
+	vtTableInFirstNSFooUnionType      = 8
+	slotTableInFirstNSFooUnionType    = 2
+	vtTableInFirstNSFooUnion          = 10
+	slotTableInFirstNSFooUnion        = 3
+	vtTableInFirstNSFooStruct         = 12
+	slotTableInFirstNSFooStruct       = 4
+	structSizeTableInFirstNSFooStruct = 8
 )
 
 func GetRootAsTableInFirstNS(buf_ []byte, offset_ flatbuffers.UOffsetT) *TableInFirstNS {
@@ -215,7 +217,7 @@ func verifyTableInFirstNS(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, vtTableInFirstNSFooStruct, 8); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtTableInFirstNSFooStruct, structSizeTableInFirstNSFooStruct); err_ != nil {
 		return err_
 	}
 

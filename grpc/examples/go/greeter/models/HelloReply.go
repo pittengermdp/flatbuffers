@@ -9,7 +9,8 @@ type HelloReply struct {
 }
 
 // The layout of HelloReply: its number of fields, each field's vtable offset (vt*) and
-// builder slot (slot*), and the scalar defaults (def*).
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
 const (
 	numFieldsHelloReply = 1
 	vtHelloReplyMessage = 4

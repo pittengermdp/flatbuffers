@@ -154,7 +154,8 @@ type Leaf struct {
 }
 
 // The layout of Leaf: its number of fields, each field's vtable offset (vt*) and
-// builder slot (slot*), and the scalar defaults (def*).
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
 const (
 	numFieldsLeaf = 2
 	vtLeafId      = 4

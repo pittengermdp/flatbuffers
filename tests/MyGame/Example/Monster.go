@@ -1047,7 +1047,8 @@ type Monster struct {
 }
 
 // The layout of Monster: its number of fields, each field's vtable offset (vt*) and
-// builder slot (slot*), and the scalar defaults (def*).
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
 const (
 	numFieldsMonster                        = 62
 	vtMonsterPos                            = 4
@@ -1179,6 +1180,14 @@ const (
 	slotMonsterNegativeInfinityDefault      = 60
 	vtMonsterDoubleInfDefault               = 126
 	slotMonsterDoubleInfDefault             = 61
+	structSizeMonsterPos                    = 32
+	elemSizeMonsterTest4                    = 4
+	elemAlignMonsterTest4                   = 2
+	elemSizeMonsterTestarrayofsortedstruct  = 8
+	elemAlignMonsterTestarrayofsortedstruct = 4
+	elemSizeMonsterTest5                    = 4
+	elemAlignMonsterTest5                   = 2
+	structSizeMonsterNativeInline           = 4
 )
 
 const MonsterIdentifier = "MONS"
@@ -1246,7 +1255,7 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterPos, 32); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterPos, structSizeMonsterPos); err_ != nil {
 		return err_
 	}
 
@@ -1273,7 +1282,7 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterInventory); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 1); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeByte); err_ != nil {
 			return err_
 		}
 	}
@@ -1317,7 +1326,7 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTest4); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 4); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, elemSizeMonsterTest4); err_ != nil {
 			return err_
 		}
 	}
@@ -1349,7 +1358,7 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestnestedflatbuffer); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 1); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeByte); err_ != nil {
 			return err_
 		}
 	}
@@ -1401,7 +1410,7 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestarrayofbools); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 1); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeBool); err_ != nil {
 			return err_
 		}
 	}
@@ -1429,7 +1438,7 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestarrayofsortedstruct); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 8); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, elemSizeMonsterTestarrayofsortedstruct); err_ != nil {
 			return err_
 		}
 	}
@@ -1437,7 +1446,7 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterFlex); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 1); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeByte); err_ != nil {
 			return err_
 		}
 	}
@@ -1445,7 +1454,7 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTest5); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 4); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, elemSizeMonsterTest5); err_ != nil {
 			return err_
 		}
 	}
@@ -1453,7 +1462,7 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfLongs); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 8); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeInt64); err_ != nil {
 			return err_
 		}
 	}
@@ -1461,7 +1470,7 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfDoubles); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 8); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeFloat64); err_ != nil {
 			return err_
 		}
 	}
@@ -1489,7 +1498,7 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfWeakReferences); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 8); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeUint64); err_ != nil {
 			return err_
 		}
 	}
@@ -1509,7 +1518,7 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfCoOwningReferences); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 8); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeUint64); err_ != nil {
 			return err_
 		}
 	}
@@ -1521,7 +1530,7 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfNonOwningReferences); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 8); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeUint64); err_ != nil {
 			return err_
 		}
 	}
@@ -1598,7 +1607,7 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfEnums); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 1); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeByte); err_ != nil {
 			return err_
 		}
 	}
@@ -1610,7 +1619,7 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTestrequirednestedflatbuffer); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 1); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeByte); err_ != nil {
 			return err_
 		}
 	}
@@ -1623,7 +1632,7 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		}
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, vtMonsterNativeInline, 4); err_ != nil {
+	if err_ := v_.CheckScalarField(tablePos_, vtMonsterNativeInline, structSizeMonsterNativeInline); err_ != nil {
 		return err_
 	}
 
@@ -1740,25 +1749,25 @@ func MonsterKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byte) bool {
 }
 
 func (rcv_ *Monster) LookupByKey(key_ string, vectorLocation_ flatbuffers.UOffsetT, buf_ []byte) bool {
-	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-4:])
+	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-flatbuffers.SizeUOffsetT:])
 	start_ := flatbuffers.UOffsetT(0)
 	bKey_ := []byte(key_)
 
 	for span_ != 0 {
-		middle_ := span_ / 2
-		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+4*(start_+middle_))
+		middle_ := span_ >> 1
+		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+flatbuffers.SizeUOffsetT*(start_+middle_))
 
 		var obj_ Monster
 		obj_.Init(buf_, tableOffset_)
 
-		comp_ := bytes.Compare(obj_.Name(), bKey_)
-		if comp_ > 0 {
+		switch comp_ := bytes.Compare(obj_.Name(), bKey_); {
+		case comp_ > 0:
 			span_ = middle_
-		} else if comp_ < 0 {
-			middle_ += 1
+		case comp_ < 0:
+			middle_++
 			start_ += middle_
 			span_ -= middle_
-		} else {
+		default:
 			rcv_.Init(buf_, tableOffset_)
 			return true
 		}
@@ -1771,7 +1780,7 @@ func (rcv_ *Monster) Inventory(j_ int) byte {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterInventory))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.GetByte(a_ + flatbuffers.UOffsetT(j_*1))
+		return rcv_._tab.GetByte(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeByte))
 	}
 
 	return 0
@@ -1799,7 +1808,7 @@ func (rcv_ *Monster) MutateInventory(j_ int, n_ byte) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterInventory))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateByte(a_+flatbuffers.UOffsetT(j_*1), n_)
+		return rcv_._tab.MutateByte(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeByte), n_)
 	}
 
 	return false
@@ -1845,7 +1854,7 @@ func (rcv_ *Monster) Test4(obj_ *Test, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterTest4))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * elemSizeMonsterTest4
 		obj_.Init(rcv_._tab.Bytes, x_)
 
 		return true
@@ -1867,7 +1876,7 @@ func (rcv_ *Monster) Testarrayofstring(j_ int) []byte {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterTestarrayofstring))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.ByteVector(a_ + flatbuffers.UOffsetT(j_*4))
+		return rcv_._tab.ByteVector(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeUOffsetT))
 	}
 
 	return nil
@@ -1888,7 +1897,7 @@ func (rcv_ *Monster) Testarrayoftables(obj_ *Monster, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterTestarrayoftables))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
 
@@ -1940,7 +1949,7 @@ func (rcv_ *Monster) Testnestedflatbuffer(j_ int) byte {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterTestnestedflatbuffer))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.GetByte(a_ + flatbuffers.UOffsetT(j_*1))
+		return rcv_._tab.GetByte(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeByte))
 	}
 
 	return 0
@@ -1968,7 +1977,7 @@ func (rcv_ *Monster) MutateTestnestedflatbuffer(j_ int, n_ byte) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterTestnestedflatbuffer))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateByte(a_+flatbuffers.UOffsetT(j_*1), n_)
+		return rcv_._tab.MutateByte(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeByte), n_)
 	}
 
 	return false
@@ -2112,7 +2121,7 @@ func (rcv_ *Monster) Testarrayofbools(j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterTestarrayofbools))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.GetBool(a_ + flatbuffers.UOffsetT(j_*1))
+		return rcv_._tab.GetBool(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeBool))
 	}
 
 	return false
@@ -2131,7 +2140,7 @@ func (rcv_ *Monster) MutateTestarrayofbools(j_ int, n_ bool) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterTestarrayofbools))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateBool(a_+flatbuffers.UOffsetT(j_*1), n_)
+		return rcv_._tab.MutateBool(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeBool), n_)
 	}
 
 	return false
@@ -2180,7 +2189,7 @@ func (rcv_ *Monster) Testarrayofstring2(j_ int) []byte {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterTestarrayofstring2))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.ByteVector(a_ + flatbuffers.UOffsetT(j_*4))
+		return rcv_._tab.ByteVector(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeUOffsetT))
 	}
 
 	return nil
@@ -2199,7 +2208,7 @@ func (rcv_ *Monster) Testarrayofsortedstruct(obj_ *Ability, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterTestarrayofsortedstruct))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 8
+		x_ += flatbuffers.UOffsetT(j_) * elemSizeMonsterTestarrayofsortedstruct
 		obj_.Init(rcv_._tab.Bytes, x_)
 
 		return true
@@ -2221,7 +2230,7 @@ func (rcv_ *Monster) Flex(j_ int) byte {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterFlex))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.GetByte(a_ + flatbuffers.UOffsetT(j_*1))
+		return rcv_._tab.GetByte(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeByte))
 	}
 
 	return 0
@@ -2249,7 +2258,7 @@ func (rcv_ *Monster) MutateFlex(j_ int, n_ byte) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterFlex))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateByte(a_+flatbuffers.UOffsetT(j_*1), n_)
+		return rcv_._tab.MutateByte(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeByte), n_)
 	}
 
 	return false
@@ -2259,7 +2268,7 @@ func (rcv_ *Monster) Test5(obj_ *Test, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterTest5))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * elemSizeMonsterTest5
 		obj_.Init(rcv_._tab.Bytes, x_)
 
 		return true
@@ -2281,7 +2290,7 @@ func (rcv_ *Monster) VectorOfLongs(j_ int) int64 {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterVectorOfLongs))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.GetInt64(a_ + flatbuffers.UOffsetT(j_*8))
+		return rcv_._tab.GetInt64(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeInt64))
 	}
 
 	return 0
@@ -2300,7 +2309,7 @@ func (rcv_ *Monster) MutateVectorOfLongs(j_ int, n_ int64) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterVectorOfLongs))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateInt64(a_+flatbuffers.UOffsetT(j_*8), n_)
+		return rcv_._tab.MutateInt64(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeInt64), n_)
 	}
 
 	return false
@@ -2310,7 +2319,7 @@ func (rcv_ *Monster) VectorOfDoubles(j_ int) float64 {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterVectorOfDoubles))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.GetFloat64(a_ + flatbuffers.UOffsetT(j_*8))
+		return rcv_._tab.GetFloat64(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeFloat64))
 	}
 
 	return 0
@@ -2329,7 +2338,7 @@ func (rcv_ *Monster) MutateVectorOfDoubles(j_ int, n_ float64) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterVectorOfDoubles))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateFloat64(a_+flatbuffers.UOffsetT(j_*8), n_)
+		return rcv_._tab.MutateFloat64(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeFloat64), n_)
 	}
 
 	return false
@@ -2356,7 +2365,7 @@ func (rcv_ *Monster) VectorOfReferrables(obj_ *Referrable, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterVectorOfReferrables))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
 
@@ -2402,7 +2411,7 @@ func (rcv_ *Monster) VectorOfWeakReferences(j_ int) uint64 {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterVectorOfWeakReferences))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.GetUint64(a_ + flatbuffers.UOffsetT(j_*8))
+		return rcv_._tab.GetUint64(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeUint64))
 	}
 
 	return 0
@@ -2421,7 +2430,7 @@ func (rcv_ *Monster) MutateVectorOfWeakReferences(j_ int, n_ uint64) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterVectorOfWeakReferences))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateUint64(a_+flatbuffers.UOffsetT(j_*8), n_)
+		return rcv_._tab.MutateUint64(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeUint64), n_)
 	}
 
 	return false
@@ -2431,7 +2440,7 @@ func (rcv_ *Monster) VectorOfStrongReferrables(obj_ *Referrable, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterVectorOfStrongReferrables))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
 
@@ -2477,7 +2486,7 @@ func (rcv_ *Monster) VectorOfCoOwningReferences(j_ int) uint64 {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterVectorOfCoOwningReferences))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.GetUint64(a_ + flatbuffers.UOffsetT(j_*8))
+		return rcv_._tab.GetUint64(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeUint64))
 	}
 
 	return 0
@@ -2496,7 +2505,7 @@ func (rcv_ *Monster) MutateVectorOfCoOwningReferences(j_ int, n_ uint64) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterVectorOfCoOwningReferences))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateUint64(a_+flatbuffers.UOffsetT(j_*8), n_)
+		return rcv_._tab.MutateUint64(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeUint64), n_)
 	}
 
 	return false
@@ -2519,7 +2528,7 @@ func (rcv_ *Monster) VectorOfNonOwningReferences(j_ int) uint64 {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterVectorOfNonOwningReferences))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.GetUint64(a_ + flatbuffers.UOffsetT(j_*8))
+		return rcv_._tab.GetUint64(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeUint64))
 	}
 
 	return 0
@@ -2538,7 +2547,7 @@ func (rcv_ *Monster) MutateVectorOfNonOwningReferences(j_ int, n_ uint64) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterVectorOfNonOwningReferences))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateUint64(a_+flatbuffers.UOffsetT(j_*8), n_)
+		return rcv_._tab.MutateUint64(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeUint64), n_)
 	}
 
 	return false
@@ -2594,7 +2603,7 @@ func (rcv_ *Monster) VectorOfEnums(j_ int) Color {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterVectorOfEnums))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return Color(rcv_._tab.GetByte(a_ + flatbuffers.UOffsetT(j_*1)))
+		return Color(rcv_._tab.GetByte(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeByte)))
 	}
 
 	return 0
@@ -2622,7 +2631,7 @@ func (rcv_ *Monster) MutateVectorOfEnums(j_ int, n_ Color) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterVectorOfEnums))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateByte(a_+flatbuffers.UOffsetT(j_*1), byte(n_))
+		return rcv_._tab.MutateByte(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeByte), byte(n_))
 	}
 
 	return false
@@ -2645,7 +2654,7 @@ func (rcv_ *Monster) Testrequirednestedflatbuffer(j_ int) byte {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterTestrequirednestedflatbuffer))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.GetByte(a_ + flatbuffers.UOffsetT(j_*1))
+		return rcv_._tab.GetByte(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeByte))
 	}
 
 	return 0
@@ -2673,7 +2682,7 @@ func (rcv_ *Monster) MutateTestrequirednestedflatbuffer(j_ int, n_ byte) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterTestrequirednestedflatbuffer))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateByte(a_+flatbuffers.UOffsetT(j_*1), n_)
+		return rcv_._tab.MutateByte(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeByte), n_)
 	}
 
 	return false
@@ -2683,7 +2692,7 @@ func (rcv_ *Monster) ScalarKeySortedTables(obj_ *Stat, j_ int) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtMonsterScalarKeySortedTables))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
 
@@ -2878,7 +2887,7 @@ func MonsterAddInventory(builder_ *flatbuffers.Builder, inventoryArg_ flatbuffer
 	builder_.PrependUOffsetTSlot(slotMonsterInventory, flatbuffers.UOffsetT(inventoryArg_), 0)
 }
 func MonsterStartInventoryVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(1, numElems_, 1)
+	return builder_.StartVector(flatbuffers.SizeByte, numElems_, flatbuffers.SizeByte)
 }
 func MonsterAddColor(builder_ *flatbuffers.Builder, colorArg_ Color) {
 	builder_.PrependByteSlot(slotMonsterColor, byte(colorArg_), defMonsterColor)
@@ -2893,19 +2902,19 @@ func MonsterAddTest4(builder_ *flatbuffers.Builder, test4Arg_ flatbuffers.UOffse
 	builder_.PrependUOffsetTSlot(slotMonsterTest4, flatbuffers.UOffsetT(test4Arg_), 0)
 }
 func MonsterStartTest4Vector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 2)
+	return builder_.StartVector(elemSizeMonsterTest4, numElems_, elemAlignMonsterTest4)
 }
 func MonsterAddTestarrayofstring(builder_ *flatbuffers.Builder, testarrayofstringArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotMonsterTestarrayofstring, flatbuffers.UOffsetT(testarrayofstringArg_), 0)
 }
 func MonsterStartTestarrayofstringVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func MonsterAddTestarrayoftables(builder_ *flatbuffers.Builder, testarrayoftablesArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotMonsterTestarrayoftables, flatbuffers.UOffsetT(testarrayoftablesArg_), 0)
 }
 func MonsterStartTestarrayoftablesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func MonsterAddEnemy(builder_ *flatbuffers.Builder, enemyArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotMonsterEnemy, flatbuffers.UOffsetT(enemyArg_), 0)
@@ -2914,7 +2923,7 @@ func MonsterAddTestnestedflatbuffer(builder_ *flatbuffers.Builder, testnestedfla
 	builder_.PrependUOffsetTSlot(slotMonsterTestnestedflatbuffer, flatbuffers.UOffsetT(testnestedflatbufferArg_), 0)
 }
 func MonsterStartTestnestedflatbufferVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(1, numElems_, 1)
+	return builder_.StartVector(flatbuffers.SizeByte, numElems_, flatbuffers.SizeByte)
 }
 func MonsterAddTestempty(builder_ *flatbuffers.Builder, testemptyArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotMonsterTestempty, flatbuffers.UOffsetT(testemptyArg_), 0)
@@ -2950,7 +2959,7 @@ func MonsterAddTestarrayofbools(builder_ *flatbuffers.Builder, testarrayofboolsA
 	builder_.PrependUOffsetTSlot(slotMonsterTestarrayofbools, flatbuffers.UOffsetT(testarrayofboolsArg_), 0)
 }
 func MonsterStartTestarrayofboolsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(1, numElems_, 1)
+	return builder_.StartVector(flatbuffers.SizeBool, numElems_, flatbuffers.SizeBool)
 }
 func MonsterAddTestf(builder_ *flatbuffers.Builder, testfArg_ float32) {
 	builder_.PrependFloat32Slot(slotMonsterTestf, testfArg_, defMonsterTestf)
@@ -2965,37 +2974,37 @@ func MonsterAddTestarrayofstring2(builder_ *flatbuffers.Builder, testarrayofstri
 	builder_.PrependUOffsetTSlot(slotMonsterTestarrayofstring2, flatbuffers.UOffsetT(testarrayofstring2Arg_), 0)
 }
 func MonsterStartTestarrayofstring2Vector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func MonsterAddTestarrayofsortedstruct(builder_ *flatbuffers.Builder, testarrayofsortedstructArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotMonsterTestarrayofsortedstruct, flatbuffers.UOffsetT(testarrayofsortedstructArg_), 0)
 }
 func MonsterStartTestarrayofsortedstructVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(8, numElems_, 4)
+	return builder_.StartVector(elemSizeMonsterTestarrayofsortedstruct, numElems_, elemAlignMonsterTestarrayofsortedstruct)
 }
 func MonsterAddFlex(builder_ *flatbuffers.Builder, flexArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotMonsterFlex, flatbuffers.UOffsetT(flexArg_), 0)
 }
 func MonsterStartFlexVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(1, numElems_, 1)
+	return builder_.StartVector(flatbuffers.SizeByte, numElems_, flatbuffers.SizeByte)
 }
 func MonsterAddTest5(builder_ *flatbuffers.Builder, test5Arg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotMonsterTest5, flatbuffers.UOffsetT(test5Arg_), 0)
 }
 func MonsterStartTest5Vector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 2)
+	return builder_.StartVector(elemSizeMonsterTest5, numElems_, elemAlignMonsterTest5)
 }
 func MonsterAddVectorOfLongs(builder_ *flatbuffers.Builder, vectorOfLongsArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotMonsterVectorOfLongs, flatbuffers.UOffsetT(vectorOfLongsArg_), 0)
 }
 func MonsterStartVectorOfLongsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(8, numElems_, 8)
+	return builder_.StartVector(flatbuffers.SizeInt64, numElems_, flatbuffers.SizeInt64)
 }
 func MonsterAddVectorOfDoubles(builder_ *flatbuffers.Builder, vectorOfDoublesArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotMonsterVectorOfDoubles, flatbuffers.UOffsetT(vectorOfDoublesArg_), 0)
 }
 func MonsterStartVectorOfDoublesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(8, numElems_, 8)
+	return builder_.StartVector(flatbuffers.SizeFloat64, numElems_, flatbuffers.SizeFloat64)
 }
 func MonsterAddParentNamespaceTest(builder_ *flatbuffers.Builder, parentNamespaceTestArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotMonsterParentNamespaceTest, flatbuffers.UOffsetT(parentNamespaceTestArg_), 0)
@@ -3004,7 +3013,7 @@ func MonsterAddVectorOfReferrables(builder_ *flatbuffers.Builder, vectorOfReferr
 	builder_.PrependUOffsetTSlot(slotMonsterVectorOfReferrables, flatbuffers.UOffsetT(vectorOfReferrablesArg_), 0)
 }
 func MonsterStartVectorOfReferrablesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func MonsterAddSingleWeakReference(builder_ *flatbuffers.Builder, singleWeakReferenceArg_ uint64) {
 	builder_.PrependUint64Slot(slotMonsterSingleWeakReference, singleWeakReferenceArg_, 0)
@@ -3013,7 +3022,7 @@ func MonsterAddVectorOfWeakReferences(builder_ *flatbuffers.Builder, vectorOfWea
 	builder_.PrependUOffsetTSlot(slotMonsterVectorOfWeakReferences, flatbuffers.UOffsetT(vectorOfWeakReferencesArg_), 0)
 }
 func MonsterStartVectorOfWeakReferencesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(8, numElems_, 8)
+	return builder_.StartVector(flatbuffers.SizeUint64, numElems_, flatbuffers.SizeUint64)
 }
 func MonsterAddVectorOfStrongReferrables(builder_ *flatbuffers.Builder, vectorOfStrongReferrablesArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(
@@ -3023,7 +3032,7 @@ func MonsterAddVectorOfStrongReferrables(builder_ *flatbuffers.Builder, vectorOf
 	)
 }
 func MonsterStartVectorOfStrongReferrablesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func MonsterAddCoOwningReference(builder_ *flatbuffers.Builder, coOwningReferenceArg_ uint64) {
 	builder_.PrependUint64Slot(slotMonsterCoOwningReference, coOwningReferenceArg_, 0)
@@ -3036,7 +3045,7 @@ func MonsterAddVectorOfCoOwningReferences(builder_ *flatbuffers.Builder, vectorO
 	)
 }
 func MonsterStartVectorOfCoOwningReferencesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(8, numElems_, 8)
+	return builder_.StartVector(flatbuffers.SizeUint64, numElems_, flatbuffers.SizeUint64)
 }
 func MonsterAddNonOwningReference(builder_ *flatbuffers.Builder, nonOwningReferenceArg_ uint64) {
 	builder_.PrependUint64Slot(slotMonsterNonOwningReference, nonOwningReferenceArg_, 0)
@@ -3049,7 +3058,7 @@ func MonsterAddVectorOfNonOwningReferences(builder_ *flatbuffers.Builder, vector
 	)
 }
 func MonsterStartVectorOfNonOwningReferencesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(8, numElems_, 8)
+	return builder_.StartVector(flatbuffers.SizeUint64, numElems_, flatbuffers.SizeUint64)
 }
 func MonsterAddAnyUniqueType(builder_ *flatbuffers.Builder, anyUniqueTypeArg_ AnyUniqueAliases) {
 	builder_.PrependByteSlot(slotMonsterAnyUniqueType, byte(anyUniqueTypeArg_), 0)
@@ -3067,7 +3076,7 @@ func MonsterAddVectorOfEnums(builder_ *flatbuffers.Builder, vectorOfEnumsArg_ fl
 	builder_.PrependUOffsetTSlot(slotMonsterVectorOfEnums, flatbuffers.UOffsetT(vectorOfEnumsArg_), 0)
 }
 func MonsterStartVectorOfEnumsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(1, numElems_, 1)
+	return builder_.StartVector(flatbuffers.SizeByte, numElems_, flatbuffers.SizeByte)
 }
 func MonsterAddSignedEnum(builder_ *flatbuffers.Builder, signedEnumArg_ Race) {
 	builder_.PrependInt8Slot(slotMonsterSignedEnum, int8(signedEnumArg_), defMonsterSignedEnum)
@@ -3080,13 +3089,13 @@ func MonsterAddTestrequirednestedflatbuffer(builder_ *flatbuffers.Builder, testr
 	)
 }
 func MonsterStartTestrequirednestedflatbufferVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(1, numElems_, 1)
+	return builder_.StartVector(flatbuffers.SizeByte, numElems_, flatbuffers.SizeByte)
 }
 func MonsterAddScalarKeySortedTables(builder_ *flatbuffers.Builder, scalarKeySortedTablesArg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotMonsterScalarKeySortedTables, flatbuffers.UOffsetT(scalarKeySortedTablesArg_), 0)
 }
 func MonsterStartScalarKeySortedTablesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func MonsterAddNativeInline(builder_ *flatbuffers.Builder, nativeInlineArg_ flatbuffers.UOffsetT) {
 	builder_.PrependStructSlot(slotMonsterNativeInline, flatbuffers.UOffsetT(nativeInlineArg_), 0)

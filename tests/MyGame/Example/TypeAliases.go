@@ -197,7 +197,8 @@ type TypeAliases struct {
 }
 
 // The layout of TypeAliases: its number of fields, each field's vtable offset (vt*) and
-// builder slot (slot*), and the scalar defaults (def*).
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
 const (
 	numFieldsTypeAliases = 12
 	vtTypeAliasesI8      = 4
@@ -322,7 +323,7 @@ func verifyTypeAliases(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTypeAliasesV8); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 1); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeInt8); err_ != nil {
 			return err_
 		}
 	}
@@ -330,7 +331,7 @@ func verifyTypeAliases(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTypeAliasesVf64); err_ != nil {
 		return err_
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 8); err_ != nil {
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeFloat64); err_ != nil {
 			return err_
 		}
 	}
@@ -481,7 +482,7 @@ func (rcv_ *TypeAliases) V8(j_ int) int8 {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTypeAliasesV8))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.GetInt8(a_ + flatbuffers.UOffsetT(j_*1))
+		return rcv_._tab.GetInt8(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeInt8))
 	}
 
 	return 0
@@ -500,7 +501,7 @@ func (rcv_ *TypeAliases) MutateV8(j_ int, n_ int8) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTypeAliasesV8))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateInt8(a_+flatbuffers.UOffsetT(j_*1), n_)
+		return rcv_._tab.MutateInt8(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeInt8), n_)
 	}
 
 	return false
@@ -510,7 +511,7 @@ func (rcv_ *TypeAliases) Vf64(j_ int) float64 {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTypeAliasesVf64))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.GetFloat64(a_ + flatbuffers.UOffsetT(j_*8))
+		return rcv_._tab.GetFloat64(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeFloat64))
 	}
 
 	return 0
@@ -529,7 +530,7 @@ func (rcv_ *TypeAliases) MutateVf64(j_ int, n_ float64) bool {
 	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTypeAliasesVf64))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateFloat64(a_+flatbuffers.UOffsetT(j_*8), n_)
+		return rcv_._tab.MutateFloat64(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeFloat64), n_)
 	}
 
 	return false
@@ -572,13 +573,13 @@ func TypeAliasesAddV8(builder_ *flatbuffers.Builder, v8Arg_ flatbuffers.UOffsetT
 	builder_.PrependUOffsetTSlot(slotTypeAliasesV8, flatbuffers.UOffsetT(v8Arg_), 0)
 }
 func TypeAliasesStartV8Vector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(1, numElems_, 1)
+	return builder_.StartVector(flatbuffers.SizeInt8, numElems_, flatbuffers.SizeInt8)
 }
 func TypeAliasesAddVf64(builder_ *flatbuffers.Builder, vf64Arg_ flatbuffers.UOffsetT) {
 	builder_.PrependUOffsetTSlot(slotTypeAliasesVf64, flatbuffers.UOffsetT(vf64Arg_), 0)
 }
 func TypeAliasesStartVf64Vector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(8, numElems_, 8)
+	return builder_.StartVector(flatbuffers.SizeFloat64, numElems_, flatbuffers.SizeFloat64)
 }
 func TypeAliasesEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

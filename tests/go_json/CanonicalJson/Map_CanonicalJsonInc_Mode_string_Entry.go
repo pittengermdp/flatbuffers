@@ -157,7 +157,8 @@ type __Map_CanonicalJsonInc_Mode_string_Entry struct {
 }
 
 // The layout of __Map_CanonicalJsonInc_Mode_string_Entry: its number of fields, each field's vtable offset (vt*) and
-// builder slot (slot*), and the scalar defaults (def*).
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
 const (
 	numFields__Map_CanonicalJsonInc_Mode_string_Entry = 2
 	vt__Map_CanonicalJsonInc_Mode_string_EntryKey     = 4
@@ -269,31 +270,24 @@ func __Map_CanonicalJsonInc_Mode_string_EntryKeyCompare(o1_, o2_ flatbuffers.UOf
 }
 
 func (rcv_ *__Map_CanonicalJsonInc_Mode_string_Entry) LookupByKey(key_ CanonicalJsonInc.Mode, vectorLocation_ flatbuffers.UOffsetT, buf_ []byte) bool {
-	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-4:])
+	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-flatbuffers.SizeUOffsetT:])
 	start_ := flatbuffers.UOffsetT(0)
 
 	for span_ != 0 {
-		middle_ := span_ / 2
-		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+4*(start_+middle_))
+		middle_ := span_ >> 1
+		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+flatbuffers.SizeUOffsetT*(start_+middle_))
 
 		var obj_ __Map_CanonicalJsonInc_Mode_string_Entry
 		obj_.Init(buf_, tableOffset_)
-		val_ := obj_.Key()
-		comp_ := 0
 
-		if val_ > key_ {
-			comp_ = 1
-		} else if val_ < key_ {
-			comp_ = -1
-		}
-
-		if comp_ > 0 {
+		switch val_ := obj_.Key(); {
+		case val_ > key_:
 			span_ = middle_
-		} else if comp_ < 0 {
-			middle_ += 1
+		case val_ < key_:
+			middle_++
 			start_ += middle_
 			span_ -= middle_
-		} else {
+		default:
 			rcv_.Init(buf_, tableOffset_)
 			return true
 		}

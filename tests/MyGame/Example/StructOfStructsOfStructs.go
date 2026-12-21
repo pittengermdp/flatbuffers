@@ -50,6 +50,23 @@ type StructOfStructsOfStructs struct {
 	_tab flatbuffers.Struct
 }
 
+// The layout of StructOfStructsOfStructs: its size and alignment, the offset of each field (off*),
+// and the padding written after a field (pad*), nested structs by path.
+const (
+	sizeStructOfStructsOfStructs    = 20
+	alignStructOfStructsOfStructs   = 4
+	offStructOfStructsOfStructsA    = 0
+	sizeStructOfStructsOfStructsA   = 20
+	alignStructOfStructsOfStructsA  = 4
+	sizeStructOfStructsOfStructsAA  = 8
+	alignStructOfStructsOfStructsAA = 4
+	sizeStructOfStructsOfStructsAB  = 4
+	alignStructOfStructsOfStructsAB = 2
+	padStructOfStructsOfStructsABB  = 1
+	sizeStructOfStructsOfStructsAC  = 8
+	alignStructOfStructsOfStructsAC = 4
+)
+
 func (rcv_ *StructOfStructsOfStructs) Init(buf_ []byte, i_ flatbuffers.UOffsetT) {
 	rcv_._tab.Bytes = buf_
 	rcv_._tab.Pos = i_
@@ -64,22 +81,22 @@ func (rcv_ *StructOfStructsOfStructs) A(obj_ *StructOfStructs) *StructOfStructs 
 		obj_ = new(StructOfStructs)
 	}
 
-	obj_.Init(rcv_._tab.Bytes, rcv_._tab.Pos+0)
+	obj_.Init(rcv_._tab.Bytes, rcv_._tab.Pos+offStructOfStructsOfStructsA)
 
 	return obj_
 }
 
 func CreateStructOfStructsOfStructs(builder_ *flatbuffers.Builder, a_a_idArg_ uint32, a_a_distanceArg_ uint32, a_b_aArg_ int16, a_b_bArg_ int8, a_c_idArg_ uint32, a_c_distanceArg_ uint32) flatbuffers.UOffsetT {
-	builder_.Prep(4, 20)
-	builder_.Prep(4, 20)
-	builder_.Prep(4, 8)
+	builder_.Prep(alignStructOfStructsOfStructs, sizeStructOfStructsOfStructs)
+	builder_.Prep(alignStructOfStructsOfStructsA, sizeStructOfStructsOfStructsA)
+	builder_.Prep(alignStructOfStructsOfStructsAC, sizeStructOfStructsOfStructsAC)
 	builder_.PrependUint32(a_c_distanceArg_)
 	builder_.PrependUint32(a_c_idArg_)
-	builder_.Prep(2, 4)
-	builder_.Pad(1)
+	builder_.Prep(alignStructOfStructsOfStructsAB, sizeStructOfStructsOfStructsAB)
+	builder_.Pad(padStructOfStructsOfStructsABB)
 	builder_.PrependInt8(a_b_bArg_)
 	builder_.PrependInt16(a_b_aArg_)
-	builder_.Prep(4, 8)
+	builder_.Prep(alignStructOfStructsOfStructsAA, sizeStructOfStructsOfStructsAA)
 	builder_.PrependUint32(a_a_distanceArg_)
 	builder_.PrependUint32(a_a_idArg_)
 

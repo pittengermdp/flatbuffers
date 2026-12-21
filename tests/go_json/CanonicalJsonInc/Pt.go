@@ -111,6 +111,15 @@ type Pt struct {
 	_tab flatbuffers.Struct
 }
 
+// The layout of Pt: its size and alignment, the offset of each field (off*),
+// and the padding written after a field (pad*), nested structs by path.
+const (
+	sizePt  = 8
+	alignPt = 4
+	offPtX  = 0
+	offPtY  = 4
+)
+
 func (rcv_ *Pt) Init(buf_ []byte, i_ flatbuffers.UOffsetT) {
 	rcv_._tab.Bytes = buf_
 	rcv_._tab.Pos = i_
@@ -121,21 +130,21 @@ func (rcv_ *Pt) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Pt) X() int32 {
-	return rcv_._tab.GetInt32(rcv_._tab.Pos + flatbuffers.UOffsetT(0))
+	return rcv_._tab.GetInt32(rcv_._tab.Pos + offPtX)
 }
 func (rcv_ *Pt) MutateX(n_ int32) bool {
-	return rcv_._tab.MutateInt32(rcv_._tab.Pos+flatbuffers.UOffsetT(0), n_)
+	return rcv_._tab.MutateInt32(rcv_._tab.Pos+offPtX, n_)
 }
 
 func (rcv_ *Pt) Y() int32 {
-	return rcv_._tab.GetInt32(rcv_._tab.Pos + flatbuffers.UOffsetT(4))
+	return rcv_._tab.GetInt32(rcv_._tab.Pos + offPtY)
 }
 func (rcv_ *Pt) MutateY(n_ int32) bool {
-	return rcv_._tab.MutateInt32(rcv_._tab.Pos+flatbuffers.UOffsetT(4), n_)
+	return rcv_._tab.MutateInt32(rcv_._tab.Pos+offPtY, n_)
 }
 
 func CreatePt(builder_ *flatbuffers.Builder, xArg_ int32, yArg_ int32) flatbuffers.UOffsetT {
-	builder_.Prep(4, 8)
+	builder_.Prep(alignPt, sizePt)
 	builder_.PrependInt32(yArg_)
 	builder_.PrependInt32(xArg_)
 

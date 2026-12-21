@@ -777,10 +777,146 @@ class GoGenerator : public BaseGenerator {
         add(DefaultConst(struct_def, field), GenConstant(field));
       }
     }
+    std::string sizes;
+    for (auto it = struct_def.fields.vec.begin();
+         it != struct_def.fields.vec.end(); ++it) {
+      const FieldDef& field = **it;
+      if (field.deprecated) continue;
+      const Type& type = field.value.type;
+      if (IsStruct(type)) {
+        add(StructSizeConst(struct_def, field),
+            NumToString(type.struct_def->bytesize));
+      } else if (IsVector(type) && !HasRuntimeElementSize(type.VectorType())) {
+        add(ElemSizeConst(struct_def, field),
+            NumToString(InlineSize(type.VectorType())));
+        add(ElemAlignConst(struct_def, field),
+            NumToString(InlineAlignment(type.VectorType())));
+      } else if (type.base_type == BASE_TYPE_UNION) {
+        for (const EnumVal* ev : type.enum_def->Vals()) {
+          if (ev->union_type.struct_def == nullptr ||
+              !ev->union_type.struct_def->fixed) {
+            continue;
+          }
+          add(VariantSizeConst(struct_def, field, *ev),
+              NumToString(ev->union_type.struct_def->bytesize));
+        }
+      }
+    }
     code += "// The layout of " + namer_.Type(struct_def) +
             ": its number of fields, each field's vtable offset (vt*) and\n";
-    code += "// builder slot (slot*), and the scalar defaults (def*).\n";
+    code +=
+        "// builder slot (slot*), the scalar defaults (def*), and the sizes\n";
+    code +=
+        "// of structs and of vector elements the runtime has no size for.\n";
     code += "const (\n" + consts + ")\n\n";
+  }
+
+  // The byte size of an inline struct field of a table, for its verifier.
+  std::string StructSizeConst(const StructDef& struct_def,
+                              const FieldDef& field) {
+    return "structSize" + namer_.Type(struct_def) + namer_.Field(field);
+  }
+
+  // The byte size of a fixed struct variant of a union field.
+  std::string VariantSizeConst(const StructDef& struct_def,
+                               const FieldDef& field, const EnumVal& ev) {
+    return "variantSize" + namer_.Type(struct_def) + namer_.Field(field) +
+           namer_.Variant(ev);
+  }
+
+  std::string ElemSizeConst(const StructDef& struct_def,
+                            const FieldDef& field) {
+    return "elemSize" + namer_.Type(struct_def) + namer_.Field(field);
+  }
+
+  std::string ElemAlignConst(const StructDef& struct_def,
+                             const FieldDef& field) {
+    return "elemAlign" + namer_.Type(struct_def) + namer_.Field(field);
+  }
+
+  // The runtime constant (flatbuffers.Size*) giving both the size and the
+  // alignment of a vector element of `type`, or "" if there is none: a struct
+  // element, or one whose inline size differs from the runtime's.
+  std::string RuntimeElementSize(const Type& type) {
+    std::string name;
+    size_t size = 0;
+    if (IsScalar(type.base_type)) {
+      name = "flatbuffers.Size" + namer_.Method(GenTypeBasic(type));
+      size = SizeOf(type.base_type);
+    } else if (type.base_type == BASE_TYPE_STRUCT && type.struct_def->fixed) {
+      return "";
+    } else {
+      name = "flatbuffers.SizeUOffsetT";
+      size = sizeof(uoffset_t);
+    }
+    if (InlineSize(type) != size || InlineAlignment(type) != size) return "";
+    return name;
+  }
+
+  bool HasRuntimeElementSize(const Type& type) {
+    return !RuntimeElementSize(type).empty();
+  }
+
+  // The size of an element of vector field `field`, and its alignment.
+  std::string ElemSizeExpr(const StructDef& struct_def, const FieldDef& field) {
+    const std::string runtime =
+        RuntimeElementSize(field.value.type.VectorType());
+    return runtime.empty() ? ElemSizeConst(struct_def, field) : runtime;
+  }
+
+  std::string ElemAlignExpr(const StructDef& struct_def,
+                            const FieldDef& field) {
+    const std::string runtime =
+        RuntimeElementSize(field.value.type.VectorType());
+    return runtime.empty() ? ElemAlignConst(struct_def, field) : runtime;
+  }
+
+  // ── Struct layout constants: size<Type>, align<Type>, the offset of each
+  // field (off<Type><Field>), and the padding the builder writes after a
+  // field (pad<Type><Field>); a nested struct's own size, alignment and
+  // paddings are named by its path (size<Type><Field>, pad<Type><Field><Sub>).
+
+  void GenStructLayoutConsts(const StructDef& struct_def,
+                             std::string* code_ptr) {
+    std::string consts;
+    const auto add = [&](const std::string& name, size_t value) {
+      ClaimName(struct_def, name);
+      consts += "\t" + name + " = " + NumToString(value) + "\n";
+    };
+    const std::string type = namer_.Type(struct_def);
+    add("size" + type, struct_def.bytesize);
+    add("align" + type, struct_def.minalign);
+    for (const FieldDef* field : struct_def.fields.vec) {
+      add("off" + type + namer_.Field(*field), field->value.offset);
+    }
+    GenStructBuilderConsts(struct_def, type, true, add);
+    std::string& code = *code_ptr;
+    code += "// The layout of " + type +
+            ": its size and alignment, the offset of each field (off*),\n";
+    code +=
+        "// and the padding written after a field (pad*), nested structs by "
+        "path.\n";
+    code += "const (\n" + consts + ")\n\n";
+  }
+
+  // The paddings of struct_def's fields, and the size and alignment of each
+  // nested struct, named by `path`, as StructBuilderBody uses them.
+  template <typename Add>
+  void GenStructBuilderConsts(const StructDef& struct_def,
+                              const std::string& path, bool top,
+                              const Add& add) {
+    if (!top) {
+      add("size" + path, struct_def.bytesize);
+      add("align" + path, struct_def.minalign);
+    }
+    for (const FieldDef* field : struct_def.fields.vec) {
+      const std::string field_path = path + namer_.Field(*field);
+      if (field->padding) add("pad" + field_path, field->padding);
+      if (IsStruct(field->value.type)) {
+        GenStructBuilderConsts(*field->value.type.struct_def, field_path, false,
+                               add);
+      }
+    }
   }
 
   // Begin a class declaration.
@@ -794,7 +930,11 @@ class GoGenerator : public BaseGenerator {
     code += "_tab ";
     code += struct_def.fixed ? "flatbuffers.Struct" : "flatbuffers.Table";
     code += "\n}\n\n";
-    if (!struct_def.fixed) GenTableLayoutConsts(struct_def, code_ptr);
+    if (struct_def.fixed) {
+      GenStructLayoutConsts(struct_def, code_ptr);
+    } else {
+      GenTableLayoutConsts(struct_def, code_ptr);
+    }
   }
 
   // Construct the name of the type for this enum.
@@ -1010,6 +1150,11 @@ class GoGenerator : public BaseGenerator {
     code += "\treturn nil\n}\n\n";
   }
 
+  // The constant naming the offset of a struct's field.
+  std::string OffConst(const StructDef& struct_def, const FieldDef& field) {
+    return "off" + namer_.Type(struct_def) + namer_.Field(field);
+  }
+
   // Get the value of a struct's scalar.
   void GetScalarFieldOfStruct(const StructDef& struct_def,
                               const FieldDef& field, std::string* code_ptr) {
@@ -1019,9 +1164,8 @@ class GoGenerator : public BaseGenerator {
     code += " " + namer_.Function(field);
     code += "() " + TypeName(field) + " {\n";
     code += "\treturn " +
-            CastToEnum(field.value.type,
-                       getter + "(rcv_._tab.Pos + flatbuffers.UOffsetT(" +
-                           NumToString(field.value.offset) + "))");
+            CastToEnum(field.value.type, getter + "(rcv_._tab.Pos + " +
+                                             OffConst(struct_def, field) + ")");
     code += "\n}\n";
   }
 
@@ -1062,7 +1206,7 @@ class GoGenerator : public BaseGenerator {
     code += "\t\tobj_ = new(" + TypeName(field) + ")\n";
     code += "\t}\n";
     code += "\tobj_.Init(rcv_._tab.Bytes, rcv_._tab.Pos+";
-    code += NumToString(field.value.offset) + ")";
+    code += OffConst(struct_def, field) + ")";
     code += "\n\treturn obj_\n";
     code += "}\n";
   }
@@ -1129,7 +1273,7 @@ class GoGenerator : public BaseGenerator {
     code += ", j_ int) bool " + OffsetPrefix(struct_def, field);
     code += "\t\tx_ := rcv_._tab.Vector(o_)\n";
     code += "\t\tx_ += flatbuffers.UOffsetT(j_) * ";
-    code += NumToString(InlineSize(vectortype)) + "\n";
+    code += ElemSizeExpr(struct_def, field) + "\n";
     if (!(vectortype.struct_def->fixed)) {
       code += "\t\tx_ = rcv_._tab.Indirect(x_)\n";
     }
@@ -1181,11 +1325,11 @@ class GoGenerator : public BaseGenerator {
     code += "(j_ int) " + TypeName(field) + " ";
     code += OffsetPrefix(struct_def, field);
     code += "\t\ta_ := rcv_._tab.Vector(o_)\n";
-    code += "\t\treturn " +
-            CastToEnum(field.value.type,
-                       GenGetter(field.value.type) +
-                           "(a_ + flatbuffers.UOffsetT(j_*" +
-                           NumToString(InlineSize(vectortype)) + "))");
+    code +=
+        "\t\treturn " + CastToEnum(field.value.type,
+                                   GenGetter(field.value.type) +
+                                       "(a_ + flatbuffers.UOffsetT(j_*" +
+                                       ElemSizeExpr(struct_def, field) + "))");
     code += "\n\t}\n";
     if (IsString(vectortype)) {
       code += "\treturn nil\n";
@@ -1239,19 +1383,21 @@ class GoGenerator : public BaseGenerator {
 
   // Recursively generate struct construction statements and instert manual
   // padding.
+  // `path` names the struct's layout constants: the outer struct's type,
+  // then the field names down to this nested struct (GenStructLayoutConsts).
   void StructBuilderBody(const StructDef& struct_def, const char* nameprefix,
-                         std::string* code_ptr) {
+                         const std::string& path, std::string* code_ptr) {
     std::string& code = *code_ptr;
-    code += "\tbuilder_.Prep(" + NumToString(struct_def.minalign) + ", ";
-    code += NumToString(struct_def.bytesize) + ")\n";
+    code += "\tbuilder_.Prep(align" + path + ", size" + path + ")\n";
     for (auto it = struct_def.fields.vec.rbegin();
          it != struct_def.fields.vec.rend(); ++it) {
       auto& field = **it;
-      if (field.padding)
-        code += "\tbuilder_.Pad(" + NumToString(field.padding) + ")\n";
+      const std::string field_path = path + namer_.Field(field);
+      if (field.padding) code += "\tbuilder_.Pad(pad" + field_path + ")\n";
       if (IsStruct(field.value.type)) {
         StructBuilderBody(*field.value.type.struct_def,
-                          (nameprefix + (field.name + "_")).c_str(), code_ptr);
+                          (nameprefix + (field.name + "_")).c_str(), field_path,
+                          code_ptr);
       } else {
         code += "\tbuilder_.Prepend" + GenMethod(field) + "(";
         code += CastToBaseType(field.value.type, nameprefix + FieldArg(field)) +
@@ -1312,11 +1458,8 @@ class GoGenerator : public BaseGenerator {
     code += namer_.Function(field);
     code += "Vector(builder_ *flatbuffers.Builder, numElems_ int) ";
     code += "flatbuffers.UOffsetT {\n\treturn builder_.StartVector(";
-    auto vector_type = field.value.type.VectorType();
-    auto alignment = InlineAlignment(vector_type);
-    auto elem_size = InlineSize(vector_type);
-    code += NumToString(elem_size);
-    code += ", numElems_, " + NumToString(alignment);
+    code += ElemSizeExpr(struct_def, field);
+    code += ", numElems_, " + ElemAlignExpr(struct_def, field);
     code += ")\n}\n";
   }
 
@@ -1396,8 +1539,7 @@ class GoGenerator : public BaseGenerator {
     code += " Mutate" + namer_.Function(field);
     code +=
         "(n_ " + GenTypeGet(field.value.type) + ") bool {\n\treturn " + setter;
-    code += "(rcv_._tab.Pos+flatbuffers.UOffsetT(";
-    code += NumToString(field.value.offset) + "), ";
+    code += "(rcv_._tab.Pos+" + OffConst(struct_def, field) + ", ";
     code += CastToBaseType(field.value.type, "n_") + ")\n}\n\n";
   }
 
@@ -1430,7 +1572,7 @@ class GoGenerator : public BaseGenerator {
     code += "\t\ta_ := rcv_._tab.Vector(o_)\n";
     code += "\t\treturn " + setter + "(";
     code += "a_+flatbuffers.UOffsetT(j_*";
-    code += NumToString(InlineSize(vectortype)) + "), ";
+    code += ElemSizeExpr(struct_def, field) + "), ";
     code += CastToBaseType(vectortype, "n_") + ")\n";
     code += "\t}\n";
     code += "\treturn false\n";
@@ -1525,7 +1667,7 @@ class GoGenerator : public BaseGenerator {
             if (field.value.type.struct_def->fixed) {
               // Inline fixed struct — treat like a scalar block.
               const std::string struct_size =
-                  NumToString(field.value.type.struct_def->bytesize);
+                  StructSizeConst(struct_def, field);
               code += GoWrap("\t", "if err_ := v_.CheckScalarField(",
                              {"tablePos_", voffset, struct_size},
                              "); err_ != nil {");
@@ -1552,8 +1694,7 @@ class GoGenerator : public BaseGenerator {
             code += "\t\treturn err_\n";
             code += "\t} else if pos_ != 0 {\n";
             if (IsScalar(vector_type.base_type)) {
-              const std::string elem_size =
-                  NumToString(InlineSize(vector_type));
+              const std::string elem_size = ElemSizeExpr(struct_def, field);
               code += "\t\tif _, err_ := v_.CheckVector(pos_, " + elem_size +
                       "); err_ != nil {\n";
               code += "\t\t\treturn err_\n";
@@ -1569,8 +1710,7 @@ class GoGenerator : public BaseGenerator {
               if (vector_type.struct_def->fixed) {
                 // Vector of fixed structs — inline, each element has known
                 // size.
-                const std::string elem_size =
-                    NumToString(vector_type.struct_def->bytesize);
+                const std::string elem_size = ElemSizeExpr(struct_def, field);
                 code += "\t\tif _, err_ := v_.CheckVector(pos_, " + elem_size +
                         "); err_ != nil {\n";
                 code += "\t\t\treturn err_\n";
@@ -1633,7 +1773,7 @@ class GoGenerator : public BaseGenerator {
               if (ev.union_type.struct_def->fixed) {
                 // Fixed struct variant: check byte range.
                 const std::string struct_size =
-                    NumToString(ev.union_type.struct_def->bytesize);
+                    VariantSizeConst(struct_def, field, ev);
                 code += "\t\tcase " + variant_name + ":\n";
                 code += "\t\t\tif err_ := v_.CheckRange(pos_, " + struct_size +
                         "); err_ != nil {\n";
@@ -1779,47 +1919,49 @@ class GoGenerator : public BaseGenerator {
     code += "key_ " + NativeType(field.value.type) + ", ";
     code += "vectorLocation_ flatbuffers.UOffsetT, ";
     code += "buf_ []byte) bool {\n";
-    code += "\tspan_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-4:])\n";
+    code +=
+        "\tspan_ := "
+        "flatbuffers.GetUOffsetT(buf_[vectorLocation_-flatbuffers."
+        "SizeUOffsetT:])\n";
     code += "\tstart_ := flatbuffers.UOffsetT(0)\n";
     if (IsString(field.value.type)) {
       code += "\tbKey_ := []byte(key_)\n";
     }
     code += "\tfor span_ != 0 {\n";
-    code += "\t\tmiddle_ := span_ / 2\n";
+    code += "\t\tmiddle_ := span_ >> 1\n";
     code += "\t\ttableOffset_ := flatbuffers.GetIndirectOffset(buf_, ";
-    code += "vectorLocation_+4*(start_+middle_))\n";
+    code += "vectorLocation_+flatbuffers.SizeUOffsetT*(start_+middle_))\n";
 
     // Stack-allocate the accessor (no pointer escapes the loop) to avoid a heap
     // allocation on every step of the O(log n) binary search.
     code += "\t\tvar obj_ " + namer_.Type(struct_def) + "\n";
     code += "\t\tobj_.Init(buf_, tableOffset_)\n";
 
+    // A tagless switch rather than an if-else chain (gocritic ifElseChain):
+    // the entry is greater than the key, less than it, or the one sought.
+    std::string greater;
+    std::string less;
     if (IsString(field.value.type)) {
       needs_bytes_import_ = true;
-      code += "\t\tcomp_ := bytes.Compare(obj_." + namer_.Function(field.name) +
-              "()";
-      code += ", bKey_)\n";
+      code += "\t\tswitch comp_ := bytes.Compare(obj_." +
+              namer_.Function(field.name) + "(), bKey_); {\n";
+      greater = "comp_ > 0";
+      less = "comp_ < 0";
     } else {
-      code += "\t\tval_ := obj_." + namer_.Function(field.name) + "()\n";
-      code += "\t\tcomp_ := 0\n";
-      code += "\t\tif " +
-              (field.value.type.base_type == BASE_TYPE_BOOL
-                   ? GoKeyLess(field.value.type, "key_", "val_")
-                   : std::string("val_ > key_")) +
-              " {\n";
-      code += "\t\t\tcomp_ = 1\n";
-      code += "\t\t} else if " + GoKeyLess(field.value.type, "val_", "key_") +
-              " {\n";
-      code += "\t\t\tcomp_ = -1\n";
-      code += "\t\t}\n";
+      code +=
+          "\t\tswitch val_ := obj_." + namer_.Function(field.name) + "(); {\n";
+      greater = field.value.type.base_type == BASE_TYPE_BOOL
+                    ? GoKeyLess(field.value.type, "key_", "val_")
+                    : std::string("val_ > key_");
+      less = GoKeyLess(field.value.type, "val_", "key_");
     }
-    code += "\t\tif comp_ > 0 {\n";
+    code += "\t\tcase " + greater + ":\n";
     code += "\t\t\tspan_ = middle_\n";
-    code += "\t\t} else if comp_ < 0 {\n";
-    code += "\t\t\tmiddle_ += 1\n";
+    code += "\t\tcase " + less + ":\n";
+    code += "\t\t\tmiddle_++\n";
     code += "\t\t\tstart_ += middle_\n";
     code += "\t\t\tspan_ -= middle_\n";
-    code += "\t\t} else {\n";
+    code += "\t\tdefault:\n";
     code += "\t\t\trcv_.Init(buf_, tableOffset_)\n";
     code += "\t\t\treturn true\n";
     code += "\t\t}\n";
@@ -3338,7 +3480,7 @@ class GoGenerator : public BaseGenerator {
     StructBuilderArgs(struct_def, "", code_ptr);
     EndBuilderArgs(code_ptr);
 
-    StructBuilderBody(struct_def, "", code_ptr);
+    StructBuilderBody(struct_def, "", namer_.Type(struct_def), code_ptr);
     EndBuilderBody(code_ptr);
   }
 

@@ -36,6 +36,15 @@ type Ability struct {
 	_tab flatbuffers.Struct
 }
 
+// The layout of Ability: its size and alignment, the offset of each field (off*),
+// and the padding written after a field (pad*), nested structs by path.
+const (
+	sizeAbility        = 8
+	alignAbility       = 4
+	offAbilityId       = 0
+	offAbilityDistance = 4
+)
+
 func (rcv_ *Ability) Init(buf_ []byte, i_ flatbuffers.UOffsetT) {
 	rcv_._tab.Bytes = buf_
 	rcv_._tab.Pos = i_
@@ -46,21 +55,21 @@ func (rcv_ *Ability) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Ability) Id() uint32 {
-	return rcv_._tab.GetUint32(rcv_._tab.Pos + flatbuffers.UOffsetT(0))
+	return rcv_._tab.GetUint32(rcv_._tab.Pos + offAbilityId)
 }
 func (rcv_ *Ability) MutateId(n_ uint32) bool {
-	return rcv_._tab.MutateUint32(rcv_._tab.Pos+flatbuffers.UOffsetT(0), n_)
+	return rcv_._tab.MutateUint32(rcv_._tab.Pos+offAbilityId, n_)
 }
 
 func (rcv_ *Ability) Distance() uint32 {
-	return rcv_._tab.GetUint32(rcv_._tab.Pos + flatbuffers.UOffsetT(4))
+	return rcv_._tab.GetUint32(rcv_._tab.Pos + offAbilityDistance)
 }
 func (rcv_ *Ability) MutateDistance(n_ uint32) bool {
-	return rcv_._tab.MutateUint32(rcv_._tab.Pos+flatbuffers.UOffsetT(4), n_)
+	return rcv_._tab.MutateUint32(rcv_._tab.Pos+offAbilityDistance, n_)
 }
 
 func CreateAbility(builder_ *flatbuffers.Builder, idArg_ uint32, distanceArg_ uint32) flatbuffers.UOffsetT {
-	builder_.Prep(4, 8)
+	builder_.Prep(alignAbility, sizeAbility)
 	builder_.PrependUint32(distanceArg_)
 	builder_.PrependUint32(idArg_)
 

@@ -50,6 +50,23 @@ type StructOfStructs struct {
 	_tab flatbuffers.Struct
 }
 
+// The layout of StructOfStructs: its size and alignment, the offset of each field (off*),
+// and the padding written after a field (pad*), nested structs by path.
+const (
+	sizeStructOfStructs   = 20
+	alignStructOfStructs  = 4
+	offStructOfStructsA   = 0
+	offStructOfStructsB   = 8
+	offStructOfStructsC   = 12
+	sizeStructOfStructsA  = 8
+	alignStructOfStructsA = 4
+	sizeStructOfStructsB  = 4
+	alignStructOfStructsB = 2
+	padStructOfStructsBB  = 1
+	sizeStructOfStructsC  = 8
+	alignStructOfStructsC = 4
+)
+
 func (rcv_ *StructOfStructs) Init(buf_ []byte, i_ flatbuffers.UOffsetT) {
 	rcv_._tab.Bytes = buf_
 	rcv_._tab.Pos = i_
@@ -64,7 +81,7 @@ func (rcv_ *StructOfStructs) A(obj_ *Ability) *Ability {
 		obj_ = new(Ability)
 	}
 
-	obj_.Init(rcv_._tab.Bytes, rcv_._tab.Pos+0)
+	obj_.Init(rcv_._tab.Bytes, rcv_._tab.Pos+offStructOfStructsA)
 
 	return obj_
 }
@@ -73,7 +90,7 @@ func (rcv_ *StructOfStructs) B(obj_ *Test) *Test {
 		obj_ = new(Test)
 	}
 
-	obj_.Init(rcv_._tab.Bytes, rcv_._tab.Pos+8)
+	obj_.Init(rcv_._tab.Bytes, rcv_._tab.Pos+offStructOfStructsB)
 
 	return obj_
 }
@@ -82,21 +99,21 @@ func (rcv_ *StructOfStructs) C(obj_ *Ability) *Ability {
 		obj_ = new(Ability)
 	}
 
-	obj_.Init(rcv_._tab.Bytes, rcv_._tab.Pos+12)
+	obj_.Init(rcv_._tab.Bytes, rcv_._tab.Pos+offStructOfStructsC)
 
 	return obj_
 }
 
 func CreateStructOfStructs(builder_ *flatbuffers.Builder, a_idArg_ uint32, a_distanceArg_ uint32, b_aArg_ int16, b_bArg_ int8, c_idArg_ uint32, c_distanceArg_ uint32) flatbuffers.UOffsetT {
-	builder_.Prep(4, 20)
-	builder_.Prep(4, 8)
+	builder_.Prep(alignStructOfStructs, sizeStructOfStructs)
+	builder_.Prep(alignStructOfStructsC, sizeStructOfStructsC)
 	builder_.PrependUint32(c_distanceArg_)
 	builder_.PrependUint32(c_idArg_)
-	builder_.Prep(2, 4)
-	builder_.Pad(1)
+	builder_.Prep(alignStructOfStructsB, sizeStructOfStructsB)
+	builder_.Pad(padStructOfStructsBB)
 	builder_.PrependInt8(b_bArg_)
 	builder_.PrependInt16(b_aArg_)
-	builder_.Prep(4, 8)
+	builder_.Prep(alignStructOfStructsA, sizeStructOfStructsA)
 	builder_.PrependUint32(a_distanceArg_)
 	builder_.PrependUint32(a_idArg_)
 
