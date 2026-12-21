@@ -30,7 +30,8 @@ type EdgeT struct {
 	Node    *NodeT                  `json:"node,omitempty"`
 }
 
-// packOffsetsEdge holds the offsets EdgeT.Pack builds before it starts the table.
+// packOffsetsEdge holds the offsets Pack builds
+// before it starts the table.
 type packOffsetsEdge struct {
 	Must    flatbuffers.UOffsetT
 	ByBits  flatbuffers.UOffsetT

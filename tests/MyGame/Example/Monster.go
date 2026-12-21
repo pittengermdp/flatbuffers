@@ -74,7 +74,8 @@ type MonsterT struct {
 	DoubleInfDefault             float64                    `json:"double_inf_default,omitempty"`
 }
 
-// packOffsetsMonster holds the offsets MonsterT.Pack builds before it starts the table.
+// packOffsetsMonster holds the offsets Pack builds
+// before it starts the table.
 type packOffsetsMonster struct {
 	Name                         flatbuffers.UOffsetT
 	Inventory                    flatbuffers.UOffsetT

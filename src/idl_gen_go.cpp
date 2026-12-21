@@ -2448,11 +2448,17 @@ class GoGenerator : public BaseGenerator {
     for (const EnumVal* ev : enum_def.Vals()) {
       if (ev->IsZero()) continue;
       const std::string native = NativeType(ev->union_type);
+      // The message is split in two if one line would be too long.
+      const std::string variant = enum_def.name + "." + ev->name + ": ";
+      const std::string wanted = "Value is not " + native;
+      std::string panic = "\t\t\tpanic(\"" + variant + wanted + "\")\n";
+      if (panic.size() - 1 > kGoMaxLineLength) {
+        panic = "\t\t\tpanic(\"" + variant + "\" +\n\t\t\t\t\"" + wanted + "\")\n";
+      }
       frags.push_back("\tif t_.Type == " + namer_.EnumVariant(enum_def, *ev) +
                       " {\n\t\tv_, ok_ := t_.Value.(" + native +
-                      ")\n\t\tif !ok_ {\n\t\t\tpanic(\"" + enum_def.name + "." +
-                      ev->name + ": Value is not " + native +
-                      "\")\n\t\t}\n\n\t\treturn v_.Pack(builder_)\n\t}\n");
+                      ")\n\t\tif !ok_ {\n" + panic +
+                      "\t\t}\n\n\t\treturn v_.Pack(builder_)\n\t}\n");
     }
     // A chunk returns the offset of the variant it packed, or 0 if it has
     // not the Type's variant (or the Value is a nil pointer, which packs as
@@ -2876,8 +2882,9 @@ class GoGenerator : public BaseGenerator {
     std::string declare;
     if (has_offsets) {
       ClaimName(struct_def, offsets_type);
-      code += "// " + offsets_type + " holds the offsets " + native_type +
-              ".Pack builds before it starts the table.\n";
+      // One short line for the name, which may be long already.
+      code += "// " + offsets_type + " holds the offsets Pack builds\n";
+      code += "// before it starts the table.\n";
       code += "type " + offsets_type + " struct {\n";
       for (const Offset& offset : offset_fields) {
         code += "\t" + namer_.Field(*offset.field) +

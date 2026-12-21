@@ -32,7 +32,8 @@ type RootT struct {
 	Pts      []*CanonicalJsonInc.PtT          `json:"pts,omitempty"`
 }
 
-// packOffsetsRoot holds the offsets RootT.Pack builds before it starts the table.
+// packOffsetsRoot holds the offsets Pack builds
+// before it starts the table.
 type packOffsetsRoot struct {
 	Name    flatbuffers.UOffsetT
 	Bigs    flatbuffers.UOffsetT
