@@ -82,19 +82,8 @@ func (rcv_ *TypeAliases) UnPackTo(t_ *TypeAliasesT) {
 	t_.U64 = rcv_.U64()
 	t_.F32 = rcv_.F32()
 	t_.F64 = rcv_.F64()
-	v8Length_ := rcv_.V8Length()
-	t_.V8 = make([]int8, v8Length_)
-
-	for j_ := range v8Length_ {
-		t_.V8[j_] = rcv_.V8(j_)
-	}
-
-	vf64Length_ := rcv_.Vf64Length()
-	t_.Vf64 = make([]float64, vf64Length_)
-
-	for j_ := range vf64Length_ {
-		t_.Vf64[j_] = rcv_.Vf64(j_)
-	}
+	rcv_.unPackFieldV8(t_)
+	rcv_.unPackFieldVf64(t_)
 }
 
 func (rcv_ *TypeAliases) UnPack() *TypeAliasesT {
@@ -135,6 +124,13 @@ func (rcv_ *TypeAliases) UnpackFields(fields_ ...string) *TypeAliasesT {
 		fieldSet_[f_] = true
 	}
 
+	rcv_.unpackFieldsChunk0(t_, fieldSet_)
+	rcv_.unpackFieldsChunk1(t_, fieldSet_)
+
+	return t_
+}
+
+func (rcv_ *TypeAliases) unpackFieldsChunk0(t_ *TypeAliasesT, fieldSet_ map[string]bool) {
 	if fieldSet_[TypeAliasesFieldI8] {
 		t_.I8 = rcv_.I8()
 	}
@@ -166,7 +162,9 @@ func (rcv_ *TypeAliases) UnpackFields(fields_ ...string) *TypeAliasesT {
 	if fieldSet_[TypeAliasesFieldU64] {
 		t_.U64 = rcv_.U64()
 	}
+}
 
+func (rcv_ *TypeAliases) unpackFieldsChunk1(t_ *TypeAliasesT, fieldSet_ map[string]bool) {
 	if fieldSet_[TypeAliasesFieldF32] {
 		t_.F32 = rcv_.F32()
 	}
@@ -176,24 +174,30 @@ func (rcv_ *TypeAliases) UnpackFields(fields_ ...string) *TypeAliasesT {
 	}
 
 	if fieldSet_[TypeAliasesFieldV8] {
-		v8Length_ := rcv_.V8Length()
-		t_.V8 = make([]int8, v8Length_)
-
-		for j_ := range v8Length_ {
-			t_.V8[j_] = rcv_.V8(j_)
-		}
+		rcv_.unPackFieldV8(t_)
 	}
 
 	if fieldSet_[TypeAliasesFieldVf64] {
-		vf64Length_ := rcv_.Vf64Length()
-		t_.Vf64 = make([]float64, vf64Length_)
-
-		for j_ := range vf64Length_ {
-			t_.Vf64[j_] = rcv_.Vf64(j_)
-		}
+		rcv_.unPackFieldVf64(t_)
 	}
+}
 
-	return t_
+func (rcv_ *TypeAliases) unPackFieldV8(t_ *TypeAliasesT) {
+	v8Length_ := rcv_.V8Length()
+	t_.V8 = make([]int8, v8Length_)
+
+	for j_ := range v8Length_ {
+		t_.V8[j_] = rcv_.V8(j_)
+	}
+}
+
+func (rcv_ *TypeAliases) unPackFieldVf64(t_ *TypeAliasesT) {
+	vf64Length_ := rcv_.Vf64Length()
+	t_.Vf64 = make([]float64, vf64Length_)
+
+	for j_ := range vf64Length_ {
+		t_.Vf64[j_] = rcv_.Vf64(j_)
+	}
 }
 
 type TypeAliases struct {

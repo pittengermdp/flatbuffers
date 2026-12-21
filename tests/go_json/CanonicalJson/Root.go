@@ -245,72 +245,16 @@ func (rcv_ *Root) UnPackTo(t_ *RootT) {
 	t_.Big = rcv_.Big()
 	t_.Neg = rcv_.Neg()
 	t_.MaybeBig = rcv_.MaybeBig()
-	bigsLength_ := rcv_.BigsLength()
-	t_.Bigs = make([]int64, bigsLength_)
-
-	for j_ := range bigsLength_ {
-		t_.Bigs[j_] = rcv_.Bigs(j_)
-	}
-
-	tagsLength_ := rcv_.TagsLength()
-	t_.Tags = make([]string, tagsLength_)
-
-	for j_ := range tagsLength_ {
-		t_.Tags[j_] = string(rcv_.Tags(j_))
-	}
-
-	scoresLength_ := rcv_.ScoresLength()
-	t_.Scores = make(map[string]int64, scoresLength_)
-
-	for j_ := range scoresLength_ {
-		x_ := __Map_string_long_Entry{}
-		rcv_.Scores(&x_, j_)
-		t_.Scores[string(x_.Key())] = x_.Value()
-	}
-
-	byModeLength_ := rcv_.ByModeLength()
-	t_.ByMode = make(map[CanonicalJsonInc.Mode]string, byModeLength_)
-
-	for j_ := range byModeLength_ {
-		x_ := __Map_CanonicalJsonInc_Mode_string_Entry{}
-		rcv_.ByMode(&x_, j_)
-		t_.ByMode[x_.Key()] = string(x_.Value())
-	}
-
-	seenLength_ := rcv_.SeenLength()
-	t_.Seen = make(map[uint64]struct{}, seenLength_)
-
-	for j_ := range seenLength_ {
-		x_ := __Set_ulong_Entry{}
-		rcv_.Seen(&x_, j_)
-		t_.Seen[x_.Key()] = struct{}{}
-	}
-
+	rcv_.unPackFieldBigs(t_)
+	rcv_.unPackFieldTags(t_)
+	rcv_.unPackFieldScores(t_)
+	rcv_.unPackFieldByMode(t_)
+	rcv_.unPackFieldSeen(t_)
 	t_.Pt = rcv_.Pt(nil).UnPack()
-
-	payloadTable_ := flatbuffers.Table{}
-	if rcv_.Payload(&payloadTable_) {
-		t_.Payload = rcv_.PayloadType().UnPack(payloadTable_)
-	}
-
+	rcv_.unPackFieldPayload(t_)
 	t_.Leaf = rcv_.Leaf(nil).UnPack()
-	leavesLength_ := rcv_.LeavesLength()
-	t_.Leaves = make([]*CanonicalJsonInc.LeafT, leavesLength_)
-
-	for j_ := range leavesLength_ {
-		x_ := CanonicalJsonInc.Leaf{}
-		rcv_.Leaves(&x_, j_)
-		t_.Leaves[j_] = x_.UnPack()
-	}
-
-	ptsLength_ := rcv_.PtsLength()
-	t_.Pts = make([]*CanonicalJsonInc.PtT, ptsLength_)
-
-	for j_ := range ptsLength_ {
-		x_ := CanonicalJsonInc.Pt{}
-		rcv_.Pts(&x_, j_)
-		t_.Pts[j_] = x_.UnPack()
-	}
+	rcv_.unPackFieldLeaves(t_)
+	rcv_.unPackFieldPts(t_)
 }
 
 func (rcv_ *Root) UnPack() *RootT {
@@ -357,6 +301,14 @@ func (rcv_ *Root) UnpackFields(fields_ ...string) *RootT {
 		fieldSet_[f_] = true
 	}
 
+	rcv_.unpackFieldsChunk0(t_, fieldSet_)
+	rcv_.unpackFieldsChunk1(t_, fieldSet_)
+	rcv_.unpackFieldsChunk2(t_, fieldSet_)
+
+	return t_
+}
+
+func (rcv_ *Root) unpackFieldsChunk0(t_ *RootT, fieldSet_ map[string]bool) {
 	if fieldSet_[RootFieldName] {
 		t_.Name = string(rcv_.Name())
 	}
@@ -388,56 +340,27 @@ func (rcv_ *Root) UnpackFields(fields_ ...string) *RootT {
 	if fieldSet_[RootFieldMaybeBig] {
 		t_.MaybeBig = rcv_.MaybeBig()
 	}
+}
 
+func (rcv_ *Root) unpackFieldsChunk1(t_ *RootT, fieldSet_ map[string]bool) {
 	if fieldSet_[RootFieldBigs] {
-		bigsLength_ := rcv_.BigsLength()
-		t_.Bigs = make([]int64, bigsLength_)
-
-		for j_ := range bigsLength_ {
-			t_.Bigs[j_] = rcv_.Bigs(j_)
-		}
+		rcv_.unPackFieldBigs(t_)
 	}
 
 	if fieldSet_[RootFieldTags] {
-		tagsLength_ := rcv_.TagsLength()
-		t_.Tags = make([]string, tagsLength_)
-
-		for j_ := range tagsLength_ {
-			t_.Tags[j_] = string(rcv_.Tags(j_))
-		}
+		rcv_.unPackFieldTags(t_)
 	}
 
 	if fieldSet_[RootFieldScores] {
-		scoresLength_ := rcv_.ScoresLength()
-		t_.Scores = make(map[string]int64, scoresLength_)
-
-		for j_ := range scoresLength_ {
-			x_ := __Map_string_long_Entry{}
-			rcv_.Scores(&x_, j_)
-			t_.Scores[string(x_.Key())] = x_.Value()
-		}
+		rcv_.unPackFieldScores(t_)
 	}
 
 	if fieldSet_[RootFieldByMode] {
-		byModeLength_ := rcv_.ByModeLength()
-		t_.ByMode = make(map[CanonicalJsonInc.Mode]string, byModeLength_)
-
-		for j_ := range byModeLength_ {
-			x_ := __Map_CanonicalJsonInc_Mode_string_Entry{}
-			rcv_.ByMode(&x_, j_)
-			t_.ByMode[x_.Key()] = string(x_.Value())
-		}
+		rcv_.unPackFieldByMode(t_)
 	}
 
 	if fieldSet_[RootFieldSeen] {
-		seenLength_ := rcv_.SeenLength()
-		t_.Seen = make(map[uint64]struct{}, seenLength_)
-
-		for j_ := range seenLength_ {
-			x_ := __Set_ulong_Entry{}
-			rcv_.Seen(&x_, j_)
-			t_.Seen[x_.Key()] = struct{}{}
-		}
+		rcv_.unPackFieldSeen(t_)
 	}
 
 	if fieldSet_[RootFieldPt] {
@@ -445,39 +368,102 @@ func (rcv_ *Root) UnpackFields(fields_ ...string) *RootT {
 	}
 
 	if fieldSet_[RootFieldPayload] {
-		payloadTable_ := flatbuffers.Table{}
-		if rcv_.Payload(&payloadTable_) {
-			t_.Payload = rcv_.PayloadType().UnPack(payloadTable_)
-		}
+		rcv_.unPackFieldPayload(t_)
 	}
 
 	if fieldSet_[RootFieldLeaf] {
 		t_.Leaf = rcv_.Leaf(nil).UnPack()
 	}
+}
 
+func (rcv_ *Root) unpackFieldsChunk2(t_ *RootT, fieldSet_ map[string]bool) {
 	if fieldSet_[RootFieldLeaves] {
-		leavesLength_ := rcv_.LeavesLength()
-		t_.Leaves = make([]*CanonicalJsonInc.LeafT, leavesLength_)
-
-		for j_ := range leavesLength_ {
-			x_ := CanonicalJsonInc.Leaf{}
-			rcv_.Leaves(&x_, j_)
-			t_.Leaves[j_] = x_.UnPack()
-		}
+		rcv_.unPackFieldLeaves(t_)
 	}
 
 	if fieldSet_[RootFieldPts] {
-		ptsLength_ := rcv_.PtsLength()
-		t_.Pts = make([]*CanonicalJsonInc.PtT, ptsLength_)
-
-		for j_ := range ptsLength_ {
-			x_ := CanonicalJsonInc.Pt{}
-			rcv_.Pts(&x_, j_)
-			t_.Pts[j_] = x_.UnPack()
-		}
+		rcv_.unPackFieldPts(t_)
 	}
+}
 
-	return t_
+func (rcv_ *Root) unPackFieldBigs(t_ *RootT) {
+	bigsLength_ := rcv_.BigsLength()
+	t_.Bigs = make([]int64, bigsLength_)
+
+	for j_ := range bigsLength_ {
+		t_.Bigs[j_] = rcv_.Bigs(j_)
+	}
+}
+
+func (rcv_ *Root) unPackFieldTags(t_ *RootT) {
+	tagsLength_ := rcv_.TagsLength()
+	t_.Tags = make([]string, tagsLength_)
+
+	for j_ := range tagsLength_ {
+		t_.Tags[j_] = string(rcv_.Tags(j_))
+	}
+}
+
+func (rcv_ *Root) unPackFieldScores(t_ *RootT) {
+	scoresLength_ := rcv_.ScoresLength()
+	t_.Scores = make(map[string]int64, scoresLength_)
+
+	for j_ := range scoresLength_ {
+		x_ := __Map_string_long_Entry{}
+		rcv_.Scores(&x_, j_)
+		t_.Scores[string(x_.Key())] = x_.Value()
+	}
+}
+
+func (rcv_ *Root) unPackFieldByMode(t_ *RootT) {
+	byModeLength_ := rcv_.ByModeLength()
+	t_.ByMode = make(map[CanonicalJsonInc.Mode]string, byModeLength_)
+
+	for j_ := range byModeLength_ {
+		x_ := __Map_CanonicalJsonInc_Mode_string_Entry{}
+		rcv_.ByMode(&x_, j_)
+		t_.ByMode[x_.Key()] = string(x_.Value())
+	}
+}
+
+func (rcv_ *Root) unPackFieldSeen(t_ *RootT) {
+	seenLength_ := rcv_.SeenLength()
+	t_.Seen = make(map[uint64]struct{}, seenLength_)
+
+	for j_ := range seenLength_ {
+		x_ := __Set_ulong_Entry{}
+		rcv_.Seen(&x_, j_)
+		t_.Seen[x_.Key()] = struct{}{}
+	}
+}
+
+func (rcv_ *Root) unPackFieldPayload(t_ *RootT) {
+	payloadTable_ := flatbuffers.Table{}
+	if rcv_.Payload(&payloadTable_) {
+		t_.Payload = rcv_.PayloadType().UnPack(payloadTable_)
+	}
+}
+
+func (rcv_ *Root) unPackFieldLeaves(t_ *RootT) {
+	leavesLength_ := rcv_.LeavesLength()
+	t_.Leaves = make([]*CanonicalJsonInc.LeafT, leavesLength_)
+
+	for j_ := range leavesLength_ {
+		x_ := CanonicalJsonInc.Leaf{}
+		rcv_.Leaves(&x_, j_)
+		t_.Leaves[j_] = x_.UnPack()
+	}
+}
+
+func (rcv_ *Root) unPackFieldPts(t_ *RootT) {
+	ptsLength_ := rcv_.PtsLength()
+	t_.Pts = make([]*CanonicalJsonInc.PtT, ptsLength_)
+
+	for j_ := range ptsLength_ {
+		x_ := CanonicalJsonInc.Pt{}
+		rcv_.Pts(&x_, j_)
+		t_.Pts[j_] = x_.UnPack()
+	}
 }
 
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema

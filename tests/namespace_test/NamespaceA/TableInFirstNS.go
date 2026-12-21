@@ -42,12 +42,7 @@ func (t_ *TableInFirstNST) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffs
 func (rcv_ *TableInFirstNS) UnPackTo(t_ *TableInFirstNST) {
 	t_.FooTable = rcv_.FooTable(nil).UnPack()
 	t_.FooEnum = rcv_.FooEnum()
-
-	fooUnionTable_ := flatbuffers.Table{}
-	if rcv_.FooUnion(&fooUnionTable_) {
-		t_.FooUnion = rcv_.FooUnionType().UnPack(fooUnionTable_)
-	}
-
+	rcv_.unPackFieldFooUnion(t_)
 	t_.FooStruct = rcv_.FooStruct(nil).UnPack()
 }
 
@@ -90,10 +85,7 @@ func (rcv_ *TableInFirstNS) UnpackFields(fields_ ...string) *TableInFirstNST {
 	}
 
 	if fieldSet_[TableInFirstNSFieldFooUnion] {
-		fooUnionTable_ := flatbuffers.Table{}
-		if rcv_.FooUnion(&fooUnionTable_) {
-			t_.FooUnion = rcv_.FooUnionType().UnPack(fooUnionTable_)
-		}
+		rcv_.unPackFieldFooUnion(t_)
 	}
 
 	if fieldSet_[TableInFirstNSFieldFooStruct] {
@@ -101,6 +93,13 @@ func (rcv_ *TableInFirstNS) UnpackFields(fields_ ...string) *TableInFirstNST {
 	}
 
 	return t_
+}
+
+func (rcv_ *TableInFirstNS) unPackFieldFooUnion(t_ *TableInFirstNST) {
+	fooUnionTable_ := flatbuffers.Table{}
+	if rcv_.FooUnion(&fooUnionTable_) {
+		t_.FooUnion = rcv_.FooUnionType().UnPack(fooUnionTable_)
+	}
 }
 
 type TableInFirstNS struct {

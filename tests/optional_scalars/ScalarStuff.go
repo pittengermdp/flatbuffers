@@ -142,42 +142,8 @@ func (t_ *ScalarStuffT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT
 }
 
 func (rcv_ *ScalarStuff) UnPackTo(t_ *ScalarStuffT) {
-	t_.JustI8 = rcv_.JustI8()
-	t_.MaybeI8 = rcv_.MaybeI8()
-	t_.DefaultI8 = rcv_.DefaultI8()
-	t_.JustU8 = rcv_.JustU8()
-	t_.MaybeU8 = rcv_.MaybeU8()
-	t_.DefaultU8 = rcv_.DefaultU8()
-	t_.JustI16 = rcv_.JustI16()
-	t_.MaybeI16 = rcv_.MaybeI16()
-	t_.DefaultI16 = rcv_.DefaultI16()
-	t_.JustU16 = rcv_.JustU16()
-	t_.MaybeU16 = rcv_.MaybeU16()
-	t_.DefaultU16 = rcv_.DefaultU16()
-	t_.JustI32 = rcv_.JustI32()
-	t_.MaybeI32 = rcv_.MaybeI32()
-	t_.DefaultI32 = rcv_.DefaultI32()
-	t_.JustU32 = rcv_.JustU32()
-	t_.MaybeU32 = rcv_.MaybeU32()
-	t_.DefaultU32 = rcv_.DefaultU32()
-	t_.JustI64 = rcv_.JustI64()
-	t_.MaybeI64 = rcv_.MaybeI64()
-	t_.DefaultI64 = rcv_.DefaultI64()
-	t_.JustU64 = rcv_.JustU64()
-	t_.MaybeU64 = rcv_.MaybeU64()
-	t_.DefaultU64 = rcv_.DefaultU64()
-	t_.JustF32 = rcv_.JustF32()
-	t_.MaybeF32 = rcv_.MaybeF32()
-	t_.DefaultF32 = rcv_.DefaultF32()
-	t_.JustF64 = rcv_.JustF64()
-	t_.MaybeF64 = rcv_.MaybeF64()
-	t_.DefaultF64 = rcv_.DefaultF64()
-	t_.JustBool = rcv_.JustBool()
-	t_.MaybeBool = rcv_.MaybeBool()
-	t_.DefaultBool = rcv_.DefaultBool()
-	t_.JustEnum = rcv_.JustEnum()
-	t_.MaybeEnum = rcv_.MaybeEnum()
-	t_.DefaultEnum = rcv_.DefaultEnum()
+	rcv_.unPackChunk0(t_)
+	rcv_.unPackChunk1(t_)
 }
 
 func (rcv_ *ScalarStuff) UnPack() *ScalarStuffT {
@@ -242,6 +208,58 @@ func (rcv_ *ScalarStuff) UnpackFields(fields_ ...string) *ScalarStuffT {
 		fieldSet_[f_] = true
 	}
 
+	rcv_.unpackFieldsChunk0(t_, fieldSet_)
+	rcv_.unpackFieldsChunk1(t_, fieldSet_)
+	rcv_.unpackFieldsChunk2(t_, fieldSet_)
+	rcv_.unpackFieldsChunk3(t_, fieldSet_)
+	rcv_.unpackFieldsChunk4(t_, fieldSet_)
+
+	return t_
+}
+
+func (rcv_ *ScalarStuff) unPackChunk0(t_ *ScalarStuffT) {
+	t_.JustI8 = rcv_.JustI8()
+	t_.MaybeI8 = rcv_.MaybeI8()
+	t_.DefaultI8 = rcv_.DefaultI8()
+	t_.JustU8 = rcv_.JustU8()
+	t_.MaybeU8 = rcv_.MaybeU8()
+	t_.DefaultU8 = rcv_.DefaultU8()
+	t_.JustI16 = rcv_.JustI16()
+	t_.MaybeI16 = rcv_.MaybeI16()
+	t_.DefaultI16 = rcv_.DefaultI16()
+	t_.JustU16 = rcv_.JustU16()
+	t_.MaybeU16 = rcv_.MaybeU16()
+	t_.DefaultU16 = rcv_.DefaultU16()
+	t_.JustI32 = rcv_.JustI32()
+	t_.MaybeI32 = rcv_.MaybeI32()
+	t_.DefaultI32 = rcv_.DefaultI32()
+	t_.JustU32 = rcv_.JustU32()
+	t_.MaybeU32 = rcv_.MaybeU32()
+	t_.DefaultU32 = rcv_.DefaultU32()
+	t_.JustI64 = rcv_.JustI64()
+	t_.MaybeI64 = rcv_.MaybeI64()
+}
+
+func (rcv_ *ScalarStuff) unPackChunk1(t_ *ScalarStuffT) {
+	t_.DefaultI64 = rcv_.DefaultI64()
+	t_.JustU64 = rcv_.JustU64()
+	t_.MaybeU64 = rcv_.MaybeU64()
+	t_.DefaultU64 = rcv_.DefaultU64()
+	t_.JustF32 = rcv_.JustF32()
+	t_.MaybeF32 = rcv_.MaybeF32()
+	t_.DefaultF32 = rcv_.DefaultF32()
+	t_.JustF64 = rcv_.JustF64()
+	t_.MaybeF64 = rcv_.MaybeF64()
+	t_.DefaultF64 = rcv_.DefaultF64()
+	t_.JustBool = rcv_.JustBool()
+	t_.MaybeBool = rcv_.MaybeBool()
+	t_.DefaultBool = rcv_.DefaultBool()
+	t_.JustEnum = rcv_.JustEnum()
+	t_.MaybeEnum = rcv_.MaybeEnum()
+	t_.DefaultEnum = rcv_.DefaultEnum()
+}
+
+func (rcv_ *ScalarStuff) unpackFieldsChunk0(t_ *ScalarStuffT, fieldSet_ map[string]bool) {
 	if fieldSet_[ScalarStuffFieldJustI8] {
 		t_.JustI8 = rcv_.JustI8()
 	}
@@ -273,7 +291,9 @@ func (rcv_ *ScalarStuff) UnpackFields(fields_ ...string) *ScalarStuffT {
 	if fieldSet_[ScalarStuffFieldMaybeI16] {
 		t_.MaybeI16 = rcv_.MaybeI16()
 	}
+}
 
+func (rcv_ *ScalarStuff) unpackFieldsChunk1(t_ *ScalarStuffT, fieldSet_ map[string]bool) {
 	if fieldSet_[ScalarStuffFieldDefaultI16] {
 		t_.DefaultI16 = rcv_.DefaultI16()
 	}
@@ -305,7 +325,9 @@ func (rcv_ *ScalarStuff) UnpackFields(fields_ ...string) *ScalarStuffT {
 	if fieldSet_[ScalarStuffFieldJustU32] {
 		t_.JustU32 = rcv_.JustU32()
 	}
+}
 
+func (rcv_ *ScalarStuff) unpackFieldsChunk2(t_ *ScalarStuffT, fieldSet_ map[string]bool) {
 	if fieldSet_[ScalarStuffFieldMaybeU32] {
 		t_.MaybeU32 = rcv_.MaybeU32()
 	}
@@ -337,7 +359,9 @@ func (rcv_ *ScalarStuff) UnpackFields(fields_ ...string) *ScalarStuffT {
 	if fieldSet_[ScalarStuffFieldDefaultU64] {
 		t_.DefaultU64 = rcv_.DefaultU64()
 	}
+}
 
+func (rcv_ *ScalarStuff) unpackFieldsChunk3(t_ *ScalarStuffT, fieldSet_ map[string]bool) {
 	if fieldSet_[ScalarStuffFieldJustF32] {
 		t_.JustF32 = rcv_.JustF32()
 	}
@@ -369,7 +393,9 @@ func (rcv_ *ScalarStuff) UnpackFields(fields_ ...string) *ScalarStuffT {
 	if fieldSet_[ScalarStuffFieldMaybeBool] {
 		t_.MaybeBool = rcv_.MaybeBool()
 	}
+}
 
+func (rcv_ *ScalarStuff) unpackFieldsChunk4(t_ *ScalarStuffT, fieldSet_ map[string]bool) {
 	if fieldSet_[ScalarStuffFieldDefaultBool] {
 		t_.DefaultBool = rcv_.DefaultBool()
 	}
@@ -385,8 +411,6 @@ func (rcv_ *ScalarStuff) UnpackFields(fields_ ...string) *ScalarStuffT {
 	if fieldSet_[ScalarStuffFieldDefaultEnum] {
 		t_.DefaultEnum = rcv_.DefaultEnum()
 	}
-
-	return t_
 }
 
 type ScalarStuff struct {

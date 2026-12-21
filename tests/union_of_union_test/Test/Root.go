@@ -31,10 +31,7 @@ func (t_ *RootT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 }
 
 func (rcv_ *Root) UnPackTo(t_ *RootT) {
-	contentTable_ := flatbuffers.Table{}
-	if rcv_.Content(&contentTable_) {
-		t_.Content = rcv_.ContentType().UnPack(contentTable_)
-	}
+	rcv_.unPackFieldContent(t_)
 }
 
 func (rcv_ *Root) UnPack() *RootT {
@@ -65,13 +62,17 @@ func (rcv_ *Root) UnpackFields(fields_ ...string) *RootT {
 	}
 
 	if fieldSet_[RootFieldContent] {
-		contentTable_ := flatbuffers.Table{}
-		if rcv_.Content(&contentTable_) {
-			t_.Content = rcv_.ContentType().UnPack(contentTable_)
-		}
+		rcv_.unPackFieldContent(t_)
 	}
 
 	return t_
+}
+
+func (rcv_ *Root) unPackFieldContent(t_ *RootT) {
+	contentTable_ := flatbuffers.Table{}
+	if rcv_.Content(&contentTable_) {
+		t_.Content = rcv_.ContentType().UnPack(contentTable_)
+	}
 }
 
 type Root struct {

@@ -256,63 +256,13 @@ func (rcv_ *Edge) UnPackTo(t_ *EdgeT) {
 	t_.Flag = rcv_.Flag()
 	t_.Wide = rcv_.Wide()
 	t_.Pair = rcv_.Pair(nil).UnPack()
-	byBitsLength_ := rcv_.ByBitsLength()
-	t_.ByBits = make(map[Bits]int32, byBitsLength_)
-
-	for j_ := range byBitsLength_ {
-		x_ := __Map_Bits_int_Entry{}
-		rcv_.ByBits(&x_, j_)
-		t_.ByBits[x_.Key()] = x_.Value()
-	}
-
-	pairsLength_ := rcv_.PairsLength()
-	t_.Pairs = make(map[string]*PairT, pairsLength_)
-
-	for j_ := range pairsLength_ {
-		x_ := __Map_string_Pair_Entry{}
-		rcv_.Pairs(&x_, j_)
-		t_.Pairs[string(x_.Key())] = x_.Value(nil).UnPack()
-	}
-
-	byBoolLength_ := rcv_.ByBoolLength()
-	t_.ByBool = make(map[bool]string, byBoolLength_)
-
-	for j_ := range byBoolLength_ {
-		x_ := __Map_bool_string_Entry{}
-		rcv_.ByBool(&x_, j_)
-		t_.ByBool[x_.Key()] = string(x_.Value())
-	}
-
-	boolsLength_ := rcv_.BoolsLength()
-	t_.Bools = make(map[bool]struct{}, boolsLength_)
-
-	for j_ := range boolsLength_ {
-		x_ := __Set_bool_Entry{}
-		rcv_.Bools(&x_, j_)
-		t_.Bools[x_.Key()] = struct{}{}
-	}
-
-	leavesLength_ := rcv_.LeavesLength()
-	t_.Leaves = make(map[string]*value.LeafT, leavesLength_)
-
-	for j_ := range leavesLength_ {
-		x_ := __Map_string_value_Leaf_Entry{}
-		rcv_.Leaves(&x_, j_)
-		t_.Leaves[string(x_.Key())] = x_.Value(nil).UnPack()
-	}
-
-	reqLength_ := rcv_.ReqLength()
-	t_.Req = make([]int32, reqLength_)
-
-	for j_ := range reqLength_ {
-		t_.Req[j_] = rcv_.Req(j_)
-	}
-
-	nothingTable_ := flatbuffers.Table{}
-	if rcv_.Nothing(&nothingTable_) {
-		t_.Nothing = rcv_.NothingType().UnPack(nothingTable_)
-	}
-
+	rcv_.unPackFieldByBits(t_)
+	rcv_.unPackFieldPairs(t_)
+	rcv_.unPackFieldByBool(t_)
+	rcv_.unPackFieldBools(t_)
+	rcv_.unPackFieldLeaves(t_)
+	rcv_.unPackFieldReq(t_)
+	rcv_.unPackFieldNothing(t_)
 	t_.Node = rcv_.Node(nil).UnPack()
 }
 
@@ -358,6 +308,13 @@ func (rcv_ *Edge) UnpackFields(fields_ ...string) *EdgeT {
 		fieldSet_[f_] = true
 	}
 
+	rcv_.unpackFieldsChunk0(t_, fieldSet_)
+	rcv_.unpackFieldsChunk1(t_, fieldSet_)
+
+	return t_
+}
+
+func (rcv_ *Edge) unpackFieldsChunk0(t_ *EdgeT, fieldSet_ map[string]bool) {
 	if fieldSet_[EdgeFieldMust] {
 		t_.Must = rcv_.Must(nil).UnPack()
 	}
@@ -389,83 +346,111 @@ func (rcv_ *Edge) UnpackFields(fields_ ...string) *EdgeT {
 	if fieldSet_[EdgeFieldPair] {
 		t_.Pair = rcv_.Pair(nil).UnPack()
 	}
+}
 
+func (rcv_ *Edge) unpackFieldsChunk1(t_ *EdgeT, fieldSet_ map[string]bool) {
 	if fieldSet_[EdgeFieldByBits] {
-		byBitsLength_ := rcv_.ByBitsLength()
-		t_.ByBits = make(map[Bits]int32, byBitsLength_)
-
-		for j_ := range byBitsLength_ {
-			x_ := __Map_Bits_int_Entry{}
-			rcv_.ByBits(&x_, j_)
-			t_.ByBits[x_.Key()] = x_.Value()
-		}
+		rcv_.unPackFieldByBits(t_)
 	}
 
 	if fieldSet_[EdgeFieldPairs] {
-		pairsLength_ := rcv_.PairsLength()
-		t_.Pairs = make(map[string]*PairT, pairsLength_)
-
-		for j_ := range pairsLength_ {
-			x_ := __Map_string_Pair_Entry{}
-			rcv_.Pairs(&x_, j_)
-			t_.Pairs[string(x_.Key())] = x_.Value(nil).UnPack()
-		}
+		rcv_.unPackFieldPairs(t_)
 	}
 
 	if fieldSet_[EdgeFieldByBool] {
-		byBoolLength_ := rcv_.ByBoolLength()
-		t_.ByBool = make(map[bool]string, byBoolLength_)
-
-		for j_ := range byBoolLength_ {
-			x_ := __Map_bool_string_Entry{}
-			rcv_.ByBool(&x_, j_)
-			t_.ByBool[x_.Key()] = string(x_.Value())
-		}
+		rcv_.unPackFieldByBool(t_)
 	}
 
 	if fieldSet_[EdgeFieldBools] {
-		boolsLength_ := rcv_.BoolsLength()
-		t_.Bools = make(map[bool]struct{}, boolsLength_)
-
-		for j_ := range boolsLength_ {
-			x_ := __Set_bool_Entry{}
-			rcv_.Bools(&x_, j_)
-			t_.Bools[x_.Key()] = struct{}{}
-		}
+		rcv_.unPackFieldBools(t_)
 	}
 
 	if fieldSet_[EdgeFieldLeaves] {
-		leavesLength_ := rcv_.LeavesLength()
-		t_.Leaves = make(map[string]*value.LeafT, leavesLength_)
-
-		for j_ := range leavesLength_ {
-			x_ := __Map_string_value_Leaf_Entry{}
-			rcv_.Leaves(&x_, j_)
-			t_.Leaves[string(x_.Key())] = x_.Value(nil).UnPack()
-		}
+		rcv_.unPackFieldLeaves(t_)
 	}
 
 	if fieldSet_[EdgeFieldReq] {
-		reqLength_ := rcv_.ReqLength()
-		t_.Req = make([]int32, reqLength_)
-
-		for j_ := range reqLength_ {
-			t_.Req[j_] = rcv_.Req(j_)
-		}
+		rcv_.unPackFieldReq(t_)
 	}
 
 	if fieldSet_[EdgeFieldNothing] {
-		nothingTable_ := flatbuffers.Table{}
-		if rcv_.Nothing(&nothingTable_) {
-			t_.Nothing = rcv_.NothingType().UnPack(nothingTable_)
-		}
+		rcv_.unPackFieldNothing(t_)
 	}
 
 	if fieldSet_[EdgeFieldNode] {
 		t_.Node = rcv_.Node(nil).UnPack()
 	}
+}
 
-	return t_
+func (rcv_ *Edge) unPackFieldByBits(t_ *EdgeT) {
+	byBitsLength_ := rcv_.ByBitsLength()
+	t_.ByBits = make(map[Bits]int32, byBitsLength_)
+
+	for j_ := range byBitsLength_ {
+		x_ := __Map_Bits_int_Entry{}
+		rcv_.ByBits(&x_, j_)
+		t_.ByBits[x_.Key()] = x_.Value()
+	}
+}
+
+func (rcv_ *Edge) unPackFieldPairs(t_ *EdgeT) {
+	pairsLength_ := rcv_.PairsLength()
+	t_.Pairs = make(map[string]*PairT, pairsLength_)
+
+	for j_ := range pairsLength_ {
+		x_ := __Map_string_Pair_Entry{}
+		rcv_.Pairs(&x_, j_)
+		t_.Pairs[string(x_.Key())] = x_.Value(nil).UnPack()
+	}
+}
+
+func (rcv_ *Edge) unPackFieldByBool(t_ *EdgeT) {
+	byBoolLength_ := rcv_.ByBoolLength()
+	t_.ByBool = make(map[bool]string, byBoolLength_)
+
+	for j_ := range byBoolLength_ {
+		x_ := __Map_bool_string_Entry{}
+		rcv_.ByBool(&x_, j_)
+		t_.ByBool[x_.Key()] = string(x_.Value())
+	}
+}
+
+func (rcv_ *Edge) unPackFieldBools(t_ *EdgeT) {
+	boolsLength_ := rcv_.BoolsLength()
+	t_.Bools = make(map[bool]struct{}, boolsLength_)
+
+	for j_ := range boolsLength_ {
+		x_ := __Set_bool_Entry{}
+		rcv_.Bools(&x_, j_)
+		t_.Bools[x_.Key()] = struct{}{}
+	}
+}
+
+func (rcv_ *Edge) unPackFieldLeaves(t_ *EdgeT) {
+	leavesLength_ := rcv_.LeavesLength()
+	t_.Leaves = make(map[string]*value.LeafT, leavesLength_)
+
+	for j_ := range leavesLength_ {
+		x_ := __Map_string_value_Leaf_Entry{}
+		rcv_.Leaves(&x_, j_)
+		t_.Leaves[string(x_.Key())] = x_.Value(nil).UnPack()
+	}
+}
+
+func (rcv_ *Edge) unPackFieldReq(t_ *EdgeT) {
+	reqLength_ := rcv_.ReqLength()
+	t_.Req = make([]int32, reqLength_)
+
+	for j_ := range reqLength_ {
+		t_.Req[j_] = rcv_.Req(j_)
+	}
+}
+
+func (rcv_ *Edge) unPackFieldNothing(t_ *EdgeT) {
+	nothingTable_ := flatbuffers.Table{}
+	if rcv_.Nothing(&nothingTable_) {
+		t_.Nothing = rcv_.NothingType().UnPack(nothingTable_)
+	}
 }
 
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema

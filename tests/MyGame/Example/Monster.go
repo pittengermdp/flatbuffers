@@ -438,187 +438,9 @@ func (t_ *MonsterT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 }
 
 func (rcv_ *Monster) UnPackTo(t_ *MonsterT) {
-	t_.Pos = rcv_.Pos(nil).UnPack()
-	t_.Mana = rcv_.Mana()
-	t_.Hp = rcv_.Hp()
-	t_.Name = string(rcv_.Name())
-	t_.Inventory = rcv_.InventoryBytes()
-	t_.Color = rcv_.Color()
-
-	testTable_ := flatbuffers.Table{}
-	if rcv_.Test(&testTable_) {
-		t_.Test = rcv_.TestType().UnPack(testTable_)
-	}
-
-	test4Length_ := rcv_.Test4Length()
-	t_.Test4 = make([]*TestT, test4Length_)
-
-	for j_ := range test4Length_ {
-		x_ := Test{}
-		rcv_.Test4(&x_, j_)
-		t_.Test4[j_] = x_.UnPack()
-	}
-
-	testarrayofstringLength_ := rcv_.TestarrayofstringLength()
-	t_.Testarrayofstring = make([]string, testarrayofstringLength_)
-
-	for j_ := range testarrayofstringLength_ {
-		t_.Testarrayofstring[j_] = string(rcv_.Testarrayofstring(j_))
-	}
-
-	testarrayoftablesLength_ := rcv_.TestarrayoftablesLength()
-	t_.Testarrayoftables = make([]*MonsterT, testarrayoftablesLength_)
-
-	for j_ := range testarrayoftablesLength_ {
-		x_ := Monster{}
-		rcv_.Testarrayoftables(&x_, j_)
-		t_.Testarrayoftables[j_] = x_.UnPack()
-	}
-
-	t_.Enemy = rcv_.Enemy(nil).UnPack()
-	t_.Testnestedflatbuffer = rcv_.TestnestedflatbufferBytes()
-	t_.Testempty = rcv_.Testempty(nil).UnPack()
-	t_.Testbool = rcv_.Testbool()
-	t_.Testhashs32Fnv1 = rcv_.Testhashs32Fnv1()
-	t_.Testhashu32Fnv1 = rcv_.Testhashu32Fnv1()
-	t_.Testhashs64Fnv1 = rcv_.Testhashs64Fnv1()
-	t_.Testhashu64Fnv1 = rcv_.Testhashu64Fnv1()
-	t_.Testhashs32Fnv1a = rcv_.Testhashs32Fnv1a()
-	t_.Testhashu32Fnv1a = rcv_.Testhashu32Fnv1a()
-	t_.Testhashs64Fnv1a = rcv_.Testhashs64Fnv1a()
-	t_.Testhashu64Fnv1a = rcv_.Testhashu64Fnv1a()
-	testarrayofboolsLength_ := rcv_.TestarrayofboolsLength()
-	t_.Testarrayofbools = make([]bool, testarrayofboolsLength_)
-
-	for j_ := range testarrayofboolsLength_ {
-		t_.Testarrayofbools[j_] = rcv_.Testarrayofbools(j_)
-	}
-
-	t_.Testf = rcv_.Testf()
-	t_.Testf2 = rcv_.Testf2()
-	t_.Testf3 = rcv_.Testf3()
-	testarrayofstring2Length_ := rcv_.Testarrayofstring2Length()
-	t_.Testarrayofstring2 = make([]string, testarrayofstring2Length_)
-
-	for j_ := range testarrayofstring2Length_ {
-		t_.Testarrayofstring2[j_] = string(rcv_.Testarrayofstring2(j_))
-	}
-
-	testarrayofsortedstructLength_ := rcv_.TestarrayofsortedstructLength()
-	t_.Testarrayofsortedstruct = make([]*AbilityT, testarrayofsortedstructLength_)
-
-	for j_ := range testarrayofsortedstructLength_ {
-		x_ := Ability{}
-		rcv_.Testarrayofsortedstruct(&x_, j_)
-		t_.Testarrayofsortedstruct[j_] = x_.UnPack()
-	}
-
-	t_.Flex = rcv_.FlexBytes()
-	test5Length_ := rcv_.Test5Length()
-	t_.Test5 = make([]*TestT, test5Length_)
-
-	for j_ := range test5Length_ {
-		x_ := Test{}
-		rcv_.Test5(&x_, j_)
-		t_.Test5[j_] = x_.UnPack()
-	}
-
-	vectorOfLongsLength_ := rcv_.VectorOfLongsLength()
-	t_.VectorOfLongs = make([]int64, vectorOfLongsLength_)
-
-	for j_ := range vectorOfLongsLength_ {
-		t_.VectorOfLongs[j_] = rcv_.VectorOfLongs(j_)
-	}
-
-	vectorOfDoublesLength_ := rcv_.VectorOfDoublesLength()
-	t_.VectorOfDoubles = make([]float64, vectorOfDoublesLength_)
-
-	for j_ := range vectorOfDoublesLength_ {
-		t_.VectorOfDoubles[j_] = rcv_.VectorOfDoubles(j_)
-	}
-
-	t_.ParentNamespaceTest = rcv_.ParentNamespaceTest(nil).UnPack()
-	vectorOfReferrablesLength_ := rcv_.VectorOfReferrablesLength()
-	t_.VectorOfReferrables = make([]*ReferrableT, vectorOfReferrablesLength_)
-
-	for j_ := range vectorOfReferrablesLength_ {
-		x_ := Referrable{}
-		rcv_.VectorOfReferrables(&x_, j_)
-		t_.VectorOfReferrables[j_] = x_.UnPack()
-	}
-
-	t_.SingleWeakReference = rcv_.SingleWeakReference()
-	vectorOfWeakReferencesLength_ := rcv_.VectorOfWeakReferencesLength()
-	t_.VectorOfWeakReferences = make([]uint64, vectorOfWeakReferencesLength_)
-
-	for j_ := range vectorOfWeakReferencesLength_ {
-		t_.VectorOfWeakReferences[j_] = rcv_.VectorOfWeakReferences(j_)
-	}
-
-	vectorOfStrongReferrablesLength_ := rcv_.VectorOfStrongReferrablesLength()
-	t_.VectorOfStrongReferrables = make([]*ReferrableT, vectorOfStrongReferrablesLength_)
-
-	for j_ := range vectorOfStrongReferrablesLength_ {
-		x_ := Referrable{}
-		rcv_.VectorOfStrongReferrables(&x_, j_)
-		t_.VectorOfStrongReferrables[j_] = x_.UnPack()
-	}
-
-	t_.CoOwningReference = rcv_.CoOwningReference()
-	vectorOfCoOwningReferencesLength_ := rcv_.VectorOfCoOwningReferencesLength()
-	t_.VectorOfCoOwningReferences = make([]uint64, vectorOfCoOwningReferencesLength_)
-
-	for j_ := range vectorOfCoOwningReferencesLength_ {
-		t_.VectorOfCoOwningReferences[j_] = rcv_.VectorOfCoOwningReferences(j_)
-	}
-
-	t_.NonOwningReference = rcv_.NonOwningReference()
-	vectorOfNonOwningReferencesLength_ := rcv_.VectorOfNonOwningReferencesLength()
-	t_.VectorOfNonOwningReferences = make([]uint64, vectorOfNonOwningReferencesLength_)
-
-	for j_ := range vectorOfNonOwningReferencesLength_ {
-		t_.VectorOfNonOwningReferences[j_] = rcv_.VectorOfNonOwningReferences(j_)
-	}
-
-	anyUniqueTable_ := flatbuffers.Table{}
-	if rcv_.AnyUnique(&anyUniqueTable_) {
-		t_.AnyUnique = rcv_.AnyUniqueType().UnPack(anyUniqueTable_)
-	}
-
-	anyAmbiguousTable_ := flatbuffers.Table{}
-	if rcv_.AnyAmbiguous(&anyAmbiguousTable_) {
-		t_.AnyAmbiguous = rcv_.AnyAmbiguousType().UnPack(anyAmbiguousTable_)
-	}
-
-	vectorOfEnumsLength_ := rcv_.VectorOfEnumsLength()
-	t_.VectorOfEnums = make([]Color, vectorOfEnumsLength_)
-
-	for j_ := range vectorOfEnumsLength_ {
-		t_.VectorOfEnums[j_] = rcv_.VectorOfEnums(j_)
-	}
-
-	t_.SignedEnum = rcv_.SignedEnum()
-	t_.Testrequirednestedflatbuffer = rcv_.TestrequirednestedflatbufferBytes()
-	scalarKeySortedTablesLength_ := rcv_.ScalarKeySortedTablesLength()
-	t_.ScalarKeySortedTables = make([]*StatT, scalarKeySortedTablesLength_)
-
-	for j_ := range scalarKeySortedTablesLength_ {
-		x_ := Stat{}
-		rcv_.ScalarKeySortedTables(&x_, j_)
-		t_.ScalarKeySortedTables[j_] = x_.UnPack()
-	}
-
-	t_.NativeInline = rcv_.NativeInline(nil).UnPack()
-	t_.LongEnumNonEnumDefault = rcv_.LongEnumNonEnumDefault()
-	t_.LongEnumNormalDefault = rcv_.LongEnumNormalDefault()
-	t_.NanDefault = rcv_.NanDefault()
-	t_.InfDefault = rcv_.InfDefault()
-	t_.PositiveInfDefault = rcv_.PositiveInfDefault()
-	t_.InfinityDefault = rcv_.InfinityDefault()
-	t_.PositiveInfinityDefault = rcv_.PositiveInfinityDefault()
-	t_.NegativeInfDefault = rcv_.NegativeInfDefault()
-	t_.NegativeInfinityDefault = rcv_.NegativeInfinityDefault()
-	t_.DoubleInfDefault = rcv_.DoubleInfDefault()
+	rcv_.unPackChunk0(t_)
+	rcv_.unPackChunk1(t_)
+	rcv_.unPackChunk2(t_)
 }
 
 func (rcv_ *Monster) UnPack() *MonsterT {
@@ -705,6 +527,86 @@ func (rcv_ *Monster) UnpackFields(fields_ ...string) *MonsterT {
 		fieldSet_[f_] = true
 	}
 
+	rcv_.unpackFieldsChunk0(t_, fieldSet_)
+	rcv_.unpackFieldsChunk1(t_, fieldSet_)
+	rcv_.unpackFieldsChunk2(t_, fieldSet_)
+	rcv_.unpackFieldsChunk3(t_, fieldSet_)
+	rcv_.unpackFieldsChunk4(t_, fieldSet_)
+	rcv_.unpackFieldsChunk5(t_, fieldSet_)
+	rcv_.unpackFieldsChunk6(t_, fieldSet_)
+	rcv_.unpackFieldsChunk7(t_, fieldSet_)
+
+	return t_
+}
+
+func (rcv_ *Monster) unPackChunk0(t_ *MonsterT) {
+	t_.Pos = rcv_.Pos(nil).UnPack()
+	t_.Mana = rcv_.Mana()
+	t_.Hp = rcv_.Hp()
+	t_.Name = string(rcv_.Name())
+	t_.Inventory = rcv_.InventoryBytes()
+	t_.Color = rcv_.Color()
+	rcv_.unPackFieldTest(t_)
+	rcv_.unPackFieldTest4(t_)
+	rcv_.unPackFieldTestarrayofstring(t_)
+	rcv_.unPackFieldTestarrayoftables(t_)
+	t_.Enemy = rcv_.Enemy(nil).UnPack()
+	t_.Testnestedflatbuffer = rcv_.TestnestedflatbufferBytes()
+	t_.Testempty = rcv_.Testempty(nil).UnPack()
+	t_.Testbool = rcv_.Testbool()
+	t_.Testhashs32Fnv1 = rcv_.Testhashs32Fnv1()
+	t_.Testhashu32Fnv1 = rcv_.Testhashu32Fnv1()
+	t_.Testhashs64Fnv1 = rcv_.Testhashs64Fnv1()
+	t_.Testhashu64Fnv1 = rcv_.Testhashu64Fnv1()
+	t_.Testhashs32Fnv1a = rcv_.Testhashs32Fnv1a()
+	t_.Testhashu32Fnv1a = rcv_.Testhashu32Fnv1a()
+}
+
+func (rcv_ *Monster) unPackChunk1(t_ *MonsterT) {
+	t_.Testhashs64Fnv1a = rcv_.Testhashs64Fnv1a()
+	t_.Testhashu64Fnv1a = rcv_.Testhashu64Fnv1a()
+	rcv_.unPackFieldTestarrayofbools(t_)
+	t_.Testf = rcv_.Testf()
+	t_.Testf2 = rcv_.Testf2()
+	t_.Testf3 = rcv_.Testf3()
+	rcv_.unPackFieldTestarrayofstring2(t_)
+	rcv_.unPackFieldTestarrayofsortedstruct(t_)
+	t_.Flex = rcv_.FlexBytes()
+	rcv_.unPackFieldTest5(t_)
+	rcv_.unPackFieldVectorOfLongs(t_)
+	rcv_.unPackFieldVectorOfDoubles(t_)
+	t_.ParentNamespaceTest = rcv_.ParentNamespaceTest(nil).UnPack()
+	rcv_.unPackFieldVectorOfReferrables(t_)
+	t_.SingleWeakReference = rcv_.SingleWeakReference()
+	rcv_.unPackFieldVectorOfWeakReferences(t_)
+	rcv_.unPackFieldVectorOfStrongReferrables(t_)
+	t_.CoOwningReference = rcv_.CoOwningReference()
+	rcv_.unPackFieldVectorOfCoOwningReferences(t_)
+	t_.NonOwningReference = rcv_.NonOwningReference()
+}
+
+func (rcv_ *Monster) unPackChunk2(t_ *MonsterT) {
+	rcv_.unPackFieldVectorOfNonOwningReferences(t_)
+	rcv_.unPackFieldAnyUnique(t_)
+	rcv_.unPackFieldAnyAmbiguous(t_)
+	rcv_.unPackFieldVectorOfEnums(t_)
+	t_.SignedEnum = rcv_.SignedEnum()
+	t_.Testrequirednestedflatbuffer = rcv_.TestrequirednestedflatbufferBytes()
+	rcv_.unPackFieldScalarKeySortedTables(t_)
+	t_.NativeInline = rcv_.NativeInline(nil).UnPack()
+	t_.LongEnumNonEnumDefault = rcv_.LongEnumNonEnumDefault()
+	t_.LongEnumNormalDefault = rcv_.LongEnumNormalDefault()
+	t_.NanDefault = rcv_.NanDefault()
+	t_.InfDefault = rcv_.InfDefault()
+	t_.PositiveInfDefault = rcv_.PositiveInfDefault()
+	t_.InfinityDefault = rcv_.InfinityDefault()
+	t_.PositiveInfinityDefault = rcv_.PositiveInfinityDefault()
+	t_.NegativeInfDefault = rcv_.NegativeInfDefault()
+	t_.NegativeInfinityDefault = rcv_.NegativeInfinityDefault()
+	t_.DoubleInfDefault = rcv_.DoubleInfDefault()
+}
+
+func (rcv_ *Monster) unpackFieldsChunk0(t_ *MonsterT, fieldSet_ map[string]bool) {
 	if fieldSet_[MonsterFieldPos] {
 		t_.Pos = rcv_.Pos(nil).UnPack()
 	}
@@ -730,41 +632,21 @@ func (rcv_ *Monster) UnpackFields(fields_ ...string) *MonsterT {
 	}
 
 	if fieldSet_[MonsterFieldTest] {
-		testTable_ := flatbuffers.Table{}
-		if rcv_.Test(&testTable_) {
-			t_.Test = rcv_.TestType().UnPack(testTable_)
-		}
+		rcv_.unPackFieldTest(t_)
 	}
 
 	if fieldSet_[MonsterFieldTest4] {
-		test4Length_ := rcv_.Test4Length()
-		t_.Test4 = make([]*TestT, test4Length_)
-
-		for j_ := range test4Length_ {
-			x_ := Test{}
-			rcv_.Test4(&x_, j_)
-			t_.Test4[j_] = x_.UnPack()
-		}
+		rcv_.unPackFieldTest4(t_)
 	}
+}
 
+func (rcv_ *Monster) unpackFieldsChunk1(t_ *MonsterT, fieldSet_ map[string]bool) {
 	if fieldSet_[MonsterFieldTestarrayofstring] {
-		testarrayofstringLength_ := rcv_.TestarrayofstringLength()
-		t_.Testarrayofstring = make([]string, testarrayofstringLength_)
-
-		for j_ := range testarrayofstringLength_ {
-			t_.Testarrayofstring[j_] = string(rcv_.Testarrayofstring(j_))
-		}
+		rcv_.unPackFieldTestarrayofstring(t_)
 	}
 
 	if fieldSet_[MonsterFieldTestarrayoftables] {
-		testarrayoftablesLength_ := rcv_.TestarrayoftablesLength()
-		t_.Testarrayoftables = make([]*MonsterT, testarrayoftablesLength_)
-
-		for j_ := range testarrayoftablesLength_ {
-			x_ := Monster{}
-			rcv_.Testarrayoftables(&x_, j_)
-			t_.Testarrayoftables[j_] = x_.UnPack()
-		}
+		rcv_.unPackFieldTestarrayoftables(t_)
 	}
 
 	if fieldSet_[MonsterFieldEnemy] {
@@ -790,7 +672,9 @@ func (rcv_ *Monster) UnpackFields(fields_ ...string) *MonsterT {
 	if fieldSet_[MonsterFieldTesthashu32Fnv1] {
 		t_.Testhashu32Fnv1 = rcv_.Testhashu32Fnv1()
 	}
+}
 
+func (rcv_ *Monster) unpackFieldsChunk2(t_ *MonsterT, fieldSet_ map[string]bool) {
 	if fieldSet_[MonsterFieldTesthashs64Fnv1] {
 		t_.Testhashs64Fnv1 = rcv_.Testhashs64Fnv1()
 	}
@@ -816,18 +700,15 @@ func (rcv_ *Monster) UnpackFields(fields_ ...string) *MonsterT {
 	}
 
 	if fieldSet_[MonsterFieldTestarrayofbools] {
-		testarrayofboolsLength_ := rcv_.TestarrayofboolsLength()
-		t_.Testarrayofbools = make([]bool, testarrayofboolsLength_)
-
-		for j_ := range testarrayofboolsLength_ {
-			t_.Testarrayofbools[j_] = rcv_.Testarrayofbools(j_)
-		}
+		rcv_.unPackFieldTestarrayofbools(t_)
 	}
 
 	if fieldSet_[MonsterFieldTestf] {
 		t_.Testf = rcv_.Testf()
 	}
+}
 
+func (rcv_ *Monster) unpackFieldsChunk3(t_ *MonsterT, fieldSet_ map[string]bool) {
 	if fieldSet_[MonsterFieldTestf2] {
 		t_.Testf2 = rcv_.Testf2()
 	}
@@ -837,23 +718,11 @@ func (rcv_ *Monster) UnpackFields(fields_ ...string) *MonsterT {
 	}
 
 	if fieldSet_[MonsterFieldTestarrayofstring2] {
-		testarrayofstring2Length_ := rcv_.Testarrayofstring2Length()
-		t_.Testarrayofstring2 = make([]string, testarrayofstring2Length_)
-
-		for j_ := range testarrayofstring2Length_ {
-			t_.Testarrayofstring2[j_] = string(rcv_.Testarrayofstring2(j_))
-		}
+		rcv_.unPackFieldTestarrayofstring2(t_)
 	}
 
 	if fieldSet_[MonsterFieldTestarrayofsortedstruct] {
-		testarrayofsortedstructLength_ := rcv_.TestarrayofsortedstructLength()
-		t_.Testarrayofsortedstruct = make([]*AbilityT, testarrayofsortedstructLength_)
-
-		for j_ := range testarrayofsortedstructLength_ {
-			x_ := Ability{}
-			rcv_.Testarrayofsortedstruct(&x_, j_)
-			t_.Testarrayofsortedstruct[j_] = x_.UnPack()
-		}
+		rcv_.unPackFieldTestarrayofsortedstruct(t_)
 	}
 
 	if fieldSet_[MonsterFieldFlex] {
@@ -861,47 +730,25 @@ func (rcv_ *Monster) UnpackFields(fields_ ...string) *MonsterT {
 	}
 
 	if fieldSet_[MonsterFieldTest5] {
-		test5Length_ := rcv_.Test5Length()
-		t_.Test5 = make([]*TestT, test5Length_)
-
-		for j_ := range test5Length_ {
-			x_ := Test{}
-			rcv_.Test5(&x_, j_)
-			t_.Test5[j_] = x_.UnPack()
-		}
+		rcv_.unPackFieldTest5(t_)
 	}
 
 	if fieldSet_[MonsterFieldVectorOfLongs] {
-		vectorOfLongsLength_ := rcv_.VectorOfLongsLength()
-		t_.VectorOfLongs = make([]int64, vectorOfLongsLength_)
-
-		for j_ := range vectorOfLongsLength_ {
-			t_.VectorOfLongs[j_] = rcv_.VectorOfLongs(j_)
-		}
+		rcv_.unPackFieldVectorOfLongs(t_)
 	}
 
 	if fieldSet_[MonsterFieldVectorOfDoubles] {
-		vectorOfDoublesLength_ := rcv_.VectorOfDoublesLength()
-		t_.VectorOfDoubles = make([]float64, vectorOfDoublesLength_)
-
-		for j_ := range vectorOfDoublesLength_ {
-			t_.VectorOfDoubles[j_] = rcv_.VectorOfDoubles(j_)
-		}
+		rcv_.unPackFieldVectorOfDoubles(t_)
 	}
+}
 
+func (rcv_ *Monster) unpackFieldsChunk4(t_ *MonsterT, fieldSet_ map[string]bool) {
 	if fieldSet_[MonsterFieldParentNamespaceTest] {
 		t_.ParentNamespaceTest = rcv_.ParentNamespaceTest(nil).UnPack()
 	}
 
 	if fieldSet_[MonsterFieldVectorOfReferrables] {
-		vectorOfReferrablesLength_ := rcv_.VectorOfReferrablesLength()
-		t_.VectorOfReferrables = make([]*ReferrableT, vectorOfReferrablesLength_)
-
-		for j_ := range vectorOfReferrablesLength_ {
-			x_ := Referrable{}
-			rcv_.VectorOfReferrables(&x_, j_)
-			t_.VectorOfReferrables[j_] = x_.UnPack()
-		}
+		rcv_.unPackFieldVectorOfReferrables(t_)
 	}
 
 	if fieldSet_[MonsterFieldSingleWeakReference] {
@@ -909,23 +756,11 @@ func (rcv_ *Monster) UnpackFields(fields_ ...string) *MonsterT {
 	}
 
 	if fieldSet_[MonsterFieldVectorOfWeakReferences] {
-		vectorOfWeakReferencesLength_ := rcv_.VectorOfWeakReferencesLength()
-		t_.VectorOfWeakReferences = make([]uint64, vectorOfWeakReferencesLength_)
-
-		for j_ := range vectorOfWeakReferencesLength_ {
-			t_.VectorOfWeakReferences[j_] = rcv_.VectorOfWeakReferences(j_)
-		}
+		rcv_.unPackFieldVectorOfWeakReferences(t_)
 	}
 
 	if fieldSet_[MonsterFieldVectorOfStrongReferrables] {
-		vectorOfStrongReferrablesLength_ := rcv_.VectorOfStrongReferrablesLength()
-		t_.VectorOfStrongReferrables = make([]*ReferrableT, vectorOfStrongReferrablesLength_)
-
-		for j_ := range vectorOfStrongReferrablesLength_ {
-			x_ := Referrable{}
-			rcv_.VectorOfStrongReferrables(&x_, j_)
-			t_.VectorOfStrongReferrables[j_] = x_.UnPack()
-		}
+		rcv_.unPackFieldVectorOfStrongReferrables(t_)
 	}
 
 	if fieldSet_[MonsterFieldCoOwningReference] {
@@ -933,48 +768,29 @@ func (rcv_ *Monster) UnpackFields(fields_ ...string) *MonsterT {
 	}
 
 	if fieldSet_[MonsterFieldVectorOfCoOwningReferences] {
-		vectorOfCoOwningReferencesLength_ := rcv_.VectorOfCoOwningReferencesLength()
-		t_.VectorOfCoOwningReferences = make([]uint64, vectorOfCoOwningReferencesLength_)
-
-		for j_ := range vectorOfCoOwningReferencesLength_ {
-			t_.VectorOfCoOwningReferences[j_] = rcv_.VectorOfCoOwningReferences(j_)
-		}
+		rcv_.unPackFieldVectorOfCoOwningReferences(t_)
 	}
 
 	if fieldSet_[MonsterFieldNonOwningReference] {
 		t_.NonOwningReference = rcv_.NonOwningReference()
 	}
+}
 
+func (rcv_ *Monster) unpackFieldsChunk5(t_ *MonsterT, fieldSet_ map[string]bool) {
 	if fieldSet_[MonsterFieldVectorOfNonOwningReferences] {
-		vectorOfNonOwningReferencesLength_ := rcv_.VectorOfNonOwningReferencesLength()
-		t_.VectorOfNonOwningReferences = make([]uint64, vectorOfNonOwningReferencesLength_)
-
-		for j_ := range vectorOfNonOwningReferencesLength_ {
-			t_.VectorOfNonOwningReferences[j_] = rcv_.VectorOfNonOwningReferences(j_)
-		}
+		rcv_.unPackFieldVectorOfNonOwningReferences(t_)
 	}
 
 	if fieldSet_[MonsterFieldAnyUnique] {
-		anyUniqueTable_ := flatbuffers.Table{}
-		if rcv_.AnyUnique(&anyUniqueTable_) {
-			t_.AnyUnique = rcv_.AnyUniqueType().UnPack(anyUniqueTable_)
-		}
+		rcv_.unPackFieldAnyUnique(t_)
 	}
 
 	if fieldSet_[MonsterFieldAnyAmbiguous] {
-		anyAmbiguousTable_ := flatbuffers.Table{}
-		if rcv_.AnyAmbiguous(&anyAmbiguousTable_) {
-			t_.AnyAmbiguous = rcv_.AnyAmbiguousType().UnPack(anyAmbiguousTable_)
-		}
+		rcv_.unPackFieldAnyAmbiguous(t_)
 	}
 
 	if fieldSet_[MonsterFieldVectorOfEnums] {
-		vectorOfEnumsLength_ := rcv_.VectorOfEnumsLength()
-		t_.VectorOfEnums = make([]Color, vectorOfEnumsLength_)
-
-		for j_ := range vectorOfEnumsLength_ {
-			t_.VectorOfEnums[j_] = rcv_.VectorOfEnums(j_)
-		}
+		rcv_.unPackFieldVectorOfEnums(t_)
 	}
 
 	if fieldSet_[MonsterFieldSignedEnum] {
@@ -986,20 +802,15 @@ func (rcv_ *Monster) UnpackFields(fields_ ...string) *MonsterT {
 	}
 
 	if fieldSet_[MonsterFieldScalarKeySortedTables] {
-		scalarKeySortedTablesLength_ := rcv_.ScalarKeySortedTablesLength()
-		t_.ScalarKeySortedTables = make([]*StatT, scalarKeySortedTablesLength_)
-
-		for j_ := range scalarKeySortedTablesLength_ {
-			x_ := Stat{}
-			rcv_.ScalarKeySortedTables(&x_, j_)
-			t_.ScalarKeySortedTables[j_] = x_.UnPack()
-		}
+		rcv_.unPackFieldScalarKeySortedTables(t_)
 	}
 
 	if fieldSet_[MonsterFieldNativeInline] {
 		t_.NativeInline = rcv_.NativeInline(nil).UnPack()
 	}
+}
 
+func (rcv_ *Monster) unpackFieldsChunk6(t_ *MonsterT, fieldSet_ map[string]bool) {
 	if fieldSet_[MonsterFieldLongEnumNonEnumDefault] {
 		t_.LongEnumNonEnumDefault = rcv_.LongEnumNonEnumDefault()
 	}
@@ -1031,7 +842,9 @@ func (rcv_ *Monster) UnpackFields(fields_ ...string) *MonsterT {
 	if fieldSet_[MonsterFieldNegativeInfDefault] {
 		t_.NegativeInfDefault = rcv_.NegativeInfDefault()
 	}
+}
 
+func (rcv_ *Monster) unpackFieldsChunk7(t_ *MonsterT, fieldSet_ map[string]bool) {
 	if fieldSet_[MonsterFieldNegativeInfinityDefault] {
 		t_.NegativeInfinityDefault = rcv_.NegativeInfinityDefault()
 	}
@@ -1039,8 +852,185 @@ func (rcv_ *Monster) UnpackFields(fields_ ...string) *MonsterT {
 	if fieldSet_[MonsterFieldDoubleInfDefault] {
 		t_.DoubleInfDefault = rcv_.DoubleInfDefault()
 	}
+}
 
-	return t_
+func (rcv_ *Monster) unPackFieldTest(t_ *MonsterT) {
+	testTable_ := flatbuffers.Table{}
+	if rcv_.Test(&testTable_) {
+		t_.Test = rcv_.TestType().UnPack(testTable_)
+	}
+}
+
+func (rcv_ *Monster) unPackFieldTest4(t_ *MonsterT) {
+	test4Length_ := rcv_.Test4Length()
+	t_.Test4 = make([]*TestT, test4Length_)
+
+	for j_ := range test4Length_ {
+		x_ := Test{}
+		rcv_.Test4(&x_, j_)
+		t_.Test4[j_] = x_.UnPack()
+	}
+}
+
+func (rcv_ *Monster) unPackFieldTestarrayofstring(t_ *MonsterT) {
+	testarrayofstringLength_ := rcv_.TestarrayofstringLength()
+	t_.Testarrayofstring = make([]string, testarrayofstringLength_)
+
+	for j_ := range testarrayofstringLength_ {
+		t_.Testarrayofstring[j_] = string(rcv_.Testarrayofstring(j_))
+	}
+}
+
+func (rcv_ *Monster) unPackFieldTestarrayoftables(t_ *MonsterT) {
+	testarrayoftablesLength_ := rcv_.TestarrayoftablesLength()
+	t_.Testarrayoftables = make([]*MonsterT, testarrayoftablesLength_)
+
+	for j_ := range testarrayoftablesLength_ {
+		x_ := Monster{}
+		rcv_.Testarrayoftables(&x_, j_)
+		t_.Testarrayoftables[j_] = x_.UnPack()
+	}
+}
+
+func (rcv_ *Monster) unPackFieldTestarrayofbools(t_ *MonsterT) {
+	testarrayofboolsLength_ := rcv_.TestarrayofboolsLength()
+	t_.Testarrayofbools = make([]bool, testarrayofboolsLength_)
+
+	for j_ := range testarrayofboolsLength_ {
+		t_.Testarrayofbools[j_] = rcv_.Testarrayofbools(j_)
+	}
+}
+
+func (rcv_ *Monster) unPackFieldTestarrayofstring2(t_ *MonsterT) {
+	testarrayofstring2Length_ := rcv_.Testarrayofstring2Length()
+	t_.Testarrayofstring2 = make([]string, testarrayofstring2Length_)
+
+	for j_ := range testarrayofstring2Length_ {
+		t_.Testarrayofstring2[j_] = string(rcv_.Testarrayofstring2(j_))
+	}
+}
+
+func (rcv_ *Monster) unPackFieldTestarrayofsortedstruct(t_ *MonsterT) {
+	testarrayofsortedstructLength_ := rcv_.TestarrayofsortedstructLength()
+	t_.Testarrayofsortedstruct = make([]*AbilityT, testarrayofsortedstructLength_)
+
+	for j_ := range testarrayofsortedstructLength_ {
+		x_ := Ability{}
+		rcv_.Testarrayofsortedstruct(&x_, j_)
+		t_.Testarrayofsortedstruct[j_] = x_.UnPack()
+	}
+}
+
+func (rcv_ *Monster) unPackFieldTest5(t_ *MonsterT) {
+	test5Length_ := rcv_.Test5Length()
+	t_.Test5 = make([]*TestT, test5Length_)
+
+	for j_ := range test5Length_ {
+		x_ := Test{}
+		rcv_.Test5(&x_, j_)
+		t_.Test5[j_] = x_.UnPack()
+	}
+}
+
+func (rcv_ *Monster) unPackFieldVectorOfLongs(t_ *MonsterT) {
+	vectorOfLongsLength_ := rcv_.VectorOfLongsLength()
+	t_.VectorOfLongs = make([]int64, vectorOfLongsLength_)
+
+	for j_ := range vectorOfLongsLength_ {
+		t_.VectorOfLongs[j_] = rcv_.VectorOfLongs(j_)
+	}
+}
+
+func (rcv_ *Monster) unPackFieldVectorOfDoubles(t_ *MonsterT) {
+	vectorOfDoublesLength_ := rcv_.VectorOfDoublesLength()
+	t_.VectorOfDoubles = make([]float64, vectorOfDoublesLength_)
+
+	for j_ := range vectorOfDoublesLength_ {
+		t_.VectorOfDoubles[j_] = rcv_.VectorOfDoubles(j_)
+	}
+}
+
+func (rcv_ *Monster) unPackFieldVectorOfReferrables(t_ *MonsterT) {
+	vectorOfReferrablesLength_ := rcv_.VectorOfReferrablesLength()
+	t_.VectorOfReferrables = make([]*ReferrableT, vectorOfReferrablesLength_)
+
+	for j_ := range vectorOfReferrablesLength_ {
+		x_ := Referrable{}
+		rcv_.VectorOfReferrables(&x_, j_)
+		t_.VectorOfReferrables[j_] = x_.UnPack()
+	}
+}
+
+func (rcv_ *Monster) unPackFieldVectorOfWeakReferences(t_ *MonsterT) {
+	vectorOfWeakReferencesLength_ := rcv_.VectorOfWeakReferencesLength()
+	t_.VectorOfWeakReferences = make([]uint64, vectorOfWeakReferencesLength_)
+
+	for j_ := range vectorOfWeakReferencesLength_ {
+		t_.VectorOfWeakReferences[j_] = rcv_.VectorOfWeakReferences(j_)
+	}
+}
+
+func (rcv_ *Monster) unPackFieldVectorOfStrongReferrables(t_ *MonsterT) {
+	vectorOfStrongReferrablesLength_ := rcv_.VectorOfStrongReferrablesLength()
+	t_.VectorOfStrongReferrables = make([]*ReferrableT, vectorOfStrongReferrablesLength_)
+
+	for j_ := range vectorOfStrongReferrablesLength_ {
+		x_ := Referrable{}
+		rcv_.VectorOfStrongReferrables(&x_, j_)
+		t_.VectorOfStrongReferrables[j_] = x_.UnPack()
+	}
+}
+
+func (rcv_ *Monster) unPackFieldVectorOfCoOwningReferences(t_ *MonsterT) {
+	vectorOfCoOwningReferencesLength_ := rcv_.VectorOfCoOwningReferencesLength()
+	t_.VectorOfCoOwningReferences = make([]uint64, vectorOfCoOwningReferencesLength_)
+
+	for j_ := range vectorOfCoOwningReferencesLength_ {
+		t_.VectorOfCoOwningReferences[j_] = rcv_.VectorOfCoOwningReferences(j_)
+	}
+}
+
+func (rcv_ *Monster) unPackFieldVectorOfNonOwningReferences(t_ *MonsterT) {
+	vectorOfNonOwningReferencesLength_ := rcv_.VectorOfNonOwningReferencesLength()
+	t_.VectorOfNonOwningReferences = make([]uint64, vectorOfNonOwningReferencesLength_)
+
+	for j_ := range vectorOfNonOwningReferencesLength_ {
+		t_.VectorOfNonOwningReferences[j_] = rcv_.VectorOfNonOwningReferences(j_)
+	}
+}
+
+func (rcv_ *Monster) unPackFieldAnyUnique(t_ *MonsterT) {
+	anyUniqueTable_ := flatbuffers.Table{}
+	if rcv_.AnyUnique(&anyUniqueTable_) {
+		t_.AnyUnique = rcv_.AnyUniqueType().UnPack(anyUniqueTable_)
+	}
+}
+
+func (rcv_ *Monster) unPackFieldAnyAmbiguous(t_ *MonsterT) {
+	anyAmbiguousTable_ := flatbuffers.Table{}
+	if rcv_.AnyAmbiguous(&anyAmbiguousTable_) {
+		t_.AnyAmbiguous = rcv_.AnyAmbiguousType().UnPack(anyAmbiguousTable_)
+	}
+}
+
+func (rcv_ *Monster) unPackFieldVectorOfEnums(t_ *MonsterT) {
+	vectorOfEnumsLength_ := rcv_.VectorOfEnumsLength()
+	t_.VectorOfEnums = make([]Color, vectorOfEnumsLength_)
+
+	for j_ := range vectorOfEnumsLength_ {
+		t_.VectorOfEnums[j_] = rcv_.VectorOfEnums(j_)
+	}
+}
+
+func (rcv_ *Monster) unPackFieldScalarKeySortedTables(t_ *MonsterT) {
+	scalarKeySortedTablesLength_ := rcv_.ScalarKeySortedTablesLength()
+	t_.ScalarKeySortedTables = make([]*StatT, scalarKeySortedTablesLength_)
+
+	for j_ := range scalarKeySortedTablesLength_ {
+		x_ := Stat{}
+		rcv_.ScalarKeySortedTables(&x_, j_)
+		t_.ScalarKeySortedTables[j_] = x_.UnPack()
+	}
 }
 
 type Monster struct {

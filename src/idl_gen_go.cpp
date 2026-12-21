@@ -2387,7 +2387,6 @@ class GoGenerator : public BaseGenerator {
     if (!struct_def.fixed) {
       GenNativeTablePack(struct_def, code_ptr);
       GenNativeTableUnPack(struct_def, code_ptr);
-      GenSelectiveUnpack(struct_def, code_ptr);
     } else {
       GenNativeStructPack(struct_def, code_ptr);
       GenNativeStructUnPack(struct_def, code_ptr);
@@ -2762,138 +2761,155 @@ class GoGenerator : public BaseGenerator {
     code += "}\n\n";
   }
 
-  void GenNativeTableUnPack(const StructDef& struct_def,
-                            std::string* code_ptr) {
-    std::string& code = *code_ptr;
+  // The statement unpacking table field `field` into t_, the Object API
+  // value. A field that needs a loop or a branch (a vector, a map, a set or
+  // a union) is unpacked by a method unPackField<F> of its own, which is
+  // added to `methods`, and the statement calls it.
+  std::string UnPackFieldStmt(const StructDef& struct_def,
+                              const FieldDef& field, std::string* methods) {
+    const std::string field_field = namer_.Field(field);
+    const std::string field_var = namer_.Variable(field);
+    const std::string length = field_var + "Length_";
+    const Type& type = field.value.type;
+    if (IsScalar(type.base_type)) {
+      return "t_." + field_field + " = rcv_." + field_field + "()";
+    }
+    if (IsString(type)) {
+      return "t_." + field_field + " = string(rcv_." + field_field + "())";
+    }
+    if (IsVector(type) && type.element == BASE_TYPE_UCHAR &&
+        type.enum_def == nullptr) {
+      return "t_." + field_field + " = rcv_." + field_field + "Bytes()";
+    }
+    if (type.base_type == BASE_TYPE_STRUCT) {
+      return "t_." + field_field + " = rcv_." + field_field + "(nil).UnPack()";
+    }
 
-    GenReceiver(struct_def, code_ptr);
-    code += " UnPackTo(t_ *" + NativeName(struct_def) + ") {\n";
-    for (auto it = struct_def.fields.vec.begin();
-         it != struct_def.fields.vec.end(); ++it) {
-      const FieldDef& field = **it;
-      if (field.deprecated) continue;
-      const std::string field_field = namer_.Field(field);
-      const std::string field_var = namer_.Variable(field);
-      const std::string length = field_var + "Length_";
-      if (IsScalar(field.value.type.base_type)) {
-        if (field.value.type.enum_def != nullptr &&
-            field.value.type.enum_def->is_union)
-          continue;
-        code += "\tt_." + field_field + " = rcv_." + field_field + "()\n";
-      } else if (IsString(field.value.type)) {
-        code +=
-            "\tt_." + field_field + " = string(rcv_." + field_field + "())\n";
-      } else if (IsVector(field.value.type) &&
-                 field.value.type.element == BASE_TYPE_UCHAR &&
-                 field.value.type.enum_def == nullptr) {
-        code += "\tt_." + field_field + " = rcv_." + field_field + "Bytes()\n";
-      } else if (IsVector(field.value.type) && IsMapField(field)) {
-        const auto& entry = *field.value.type.struct_def;
-        const auto *kf = GetEntryKeyField(entry);
-        const auto *vf = GetEntryValueField(entry);
-        const std::string entry_type =
-            WrapInNameSpaceAndTrack(field.value.type.struct_def,
-                                    field.value.type.struct_def->name);
-        const std::string key_go = GoKeyType(kf->value.type);
-        const std::string val_go = NativeType(vf->value.type);
-        code += "\t" + length + " := rcv_." + field_field + "Length()\n";
-        code += "\tt_." + field_field + " = make(map[" + key_go + "]" + val_go +
-                ", " + length + ")\n";
-        code += "\tfor j_ := range " + length + " {\n";
-        code += "\t\tx_ := " + entry_type + "{}\n";
-        code += "\t\trcv_." + field_field + "(&x_, j_)\n";
-        // Key extraction — string keys need a cast.
-        const std::string key_expr =
-            IsString(kf->value.type) ? "string(x_." + namer_.Method(*kf) + "())"
-                                     : "x_." + namer_.Method(*kf) + "()";
-        // Value extraction — depends on value base type.
-        std::string val_expr;
-        if (IsScalar(vf->value.type.base_type)) {
-          val_expr = "x_." + namer_.Method(*vf) + "()";
-        } else if (IsString(vf->value.type)) {
+    std::string body;
+    if (IsVector(type) && (IsMapField(field) || IsSetField(field))) {
+      const auto& entry = *type.struct_def;
+      const auto* kf = GetEntryKeyField(entry);
+      const std::string entry_type =
+          WrapInNameSpaceAndTrack(type.struct_def, type.struct_def->name);
+      const std::string key_go = GoKeyType(kf->value.type);
+      // A string key or value needs a conversion.
+      const std::string key_expr =
+          IsString(kf->value.type) ? "string(x_." + namer_.Method(*kf) + "())"
+                                   : "x_." + namer_.Method(*kf) + "()";
+      std::string val_go = "struct{}";
+      std::string val_expr = "struct{}{}";
+      if (IsMapField(field)) {
+        const auto* vf = GetEntryValueField(entry);
+        val_go = NativeType(vf->value.type);
+        if (IsString(vf->value.type)) {
           val_expr = "string(x_." + namer_.Method(*vf) + "())";
         } else if (vf->value.type.base_type == BASE_TYPE_STRUCT) {
           val_expr = "x_." + namer_.Method(*vf) + "(nil).UnPack()";
         } else {
           val_expr = "x_." + namer_.Method(*vf) + "()";
         }
-        code +=
-            "\t\tt_." + field_field + "[" + key_expr + "] = " + val_expr + "\n";
-        code += "\t}\n";
-      } else if (IsVector(field.value.type) && IsSetField(field)) {
-        const auto& entry = *field.value.type.struct_def;
-        const auto *kf = GetEntryKeyField(entry);
-        const std::string entry_type =
-            WrapInNameSpaceAndTrack(field.value.type.struct_def,
-                                    field.value.type.struct_def->name);
-        const std::string key_go = GoKeyType(kf->value.type);
-        code += "\t" + length + " := rcv_." + field_field + "Length()\n";
-        code += "\tt_." + field_field + " = make(map[" + key_go +
-                "]struct{}, " + length + ")\n";
-        code += "\tfor j_ := range " + length + " {\n";
-        code += "\t\tx_ := " + entry_type + "{}\n";
-        code += "\t\trcv_." + field_field + "(&x_, j_)\n";
-        const std::string key_expr =
-            IsString(kf->value.type) ? "string(x_." + namer_.Method(*kf) + "())"
-                                     : "x_." + namer_.Method(*kf) + "()";
-        code += "\t\tt_." + field_field + "[" + key_expr + "] = struct{}{}\n";
-        code += "\t}\n";
-      } else if (IsVector(field.value.type)) {
-        code += "\t" + length + " := rcv_." + field_field + "Length()\n";
-        code += "\tt_." + field_field + " = make(" +
-                NativeType(field.value.type) + ", " + length + ")\n";
-        code += "\tfor j_ := range " + length + " {\n";
-        if (field.value.type.element == BASE_TYPE_STRUCT) {
-          code += "\t\tx_ := " +
-                  WrapInNameSpaceAndTrack(field.value.type.struct_def,
-                                          field.value.type.struct_def->name) +
-                  "{}\n";
-          code += "\t\trcv_." + field_field + "(&x_, j_)\n";
-        }
-        code += "\t\tt_." + field_field + "[j_] = ";
-        if (IsScalar(field.value.type.element)) {
-          code += "rcv_." + field_field + "(j_)";
-        } else if (field.value.type.element == BASE_TYPE_STRING) {
-          code += "string(rcv_." + field_field + "(j_))";
-        } else if (field.value.type.element == BASE_TYPE_STRUCT) {
-          code += "x_.UnPack()";
-        } else {
-          // TODO(iceboy): Support vector of unions.
-          FLATBUFFERS_ASSERT(0);
-        }
-        code += "\n";
-        code += "\t}\n";
-      } else if (field.value.type.base_type == BASE_TYPE_STRUCT) {
-        code += "\tt_." + field_field + " = rcv_." + field_field +
-                "(nil).UnPack()\n";
-      } else if (field.value.type.base_type == BASE_TYPE_UNION) {
-        const std::string field_table = field_var + "Table_";
-        code += "\t" + field_table + " := flatbuffers.Table{}\n";
-        code +=
-            "\tif rcv_." + namer_.Method(field) + "(&" + field_table + ") {\n";
-        code += "\t\tt_." + field_field + " = rcv_." +
-                namer_.Method(field.name + UnionTypeFieldSuffix()) +
-                "().UnPack(" + field_table + ")\n";
-        code += "\t}\n";
+      }
+      body += "\t" + length + " := rcv_." + field_field + "Length()\n";
+      body += "\tt_." + field_field + " = make(map[" + key_go + "]" + val_go +
+              ", " + length + ")\n";
+      body += "\tfor j_ := range " + length + " {\n";
+      body += "\t\tx_ := " + entry_type + "{}\n";
+      body += "\t\trcv_." + field_field + "(&x_, j_)\n";
+      body += "\t\tt_." + field_field + "[" + key_expr + "] = " + val_expr +
+              "\n";
+      body += "\t}\n";
+    } else if (IsVector(type)) {
+      body += "\t" + length + " := rcv_." + field_field + "Length()\n";
+      body += "\tt_." + field_field + " = make(" + NativeType(type) + ", " +
+              length + ")\n";
+      body += "\tfor j_ := range " + length + " {\n";
+      if (type.element == BASE_TYPE_STRUCT) {
+        body += "\t\tx_ := " +
+                WrapInNameSpaceAndTrack(type.struct_def,
+                                        type.struct_def->name) +
+                "{}\n";
+        body += "\t\trcv_." + field_field + "(&x_, j_)\n";
+      }
+      body += "\t\tt_." + field_field + "[j_] = ";
+      if (IsScalar(type.element)) {
+        body += "rcv_." + field_field + "(j_)";
+      } else if (type.element == BASE_TYPE_STRING) {
+        body += "string(rcv_." + field_field + "(j_))";
+      } else if (type.element == BASE_TYPE_STRUCT) {
+        body += "x_.UnPack()";
       } else {
+        // TODO(iceboy): Support vector of unions.
         FLATBUFFERS_ASSERT(0);
       }
+      body += "\n\t}\n";
+    } else if (type.base_type == BASE_TYPE_UNION) {
+      const std::string field_table = field_var + "Table_";
+      body += "\t" + field_table + " := flatbuffers.Table{}\n";
+      body += "\tif rcv_." + namer_.Method(field) + "(&" + field_table +
+              ") {\n";
+      body += "\t\tt_." + field_field + " = rcv_." +
+              namer_.Method(field.name + UnionTypeFieldSuffix()) +
+              "().UnPack(" + field_table + ")\n";
+      body += "\t}\n";
+    } else {
+      FLATBUFFERS_ASSERT(0);
     }
-    code += "}\n\n";
-
-    GenReceiver(struct_def, code_ptr);
-    code += " UnPack() *" + NativeName(struct_def) + " {\n";
-    code += "\tif rcv_ == nil {\n\t\treturn nil\n\t}\n";
-    code += "\tt_ := &" + NativeName(struct_def) + "{}\n";
-    code += "\trcv_.UnPackTo(t_)\n";
-    code += "\treturn t_\n";
-    code += "}\n\n";
+    const std::string method = "unPackField" + field_field;
+    ClaimMethod(struct_def, method);
+    GenReceiver(struct_def, methods);
+    *methods += " " + method + "(t_ *" + NativeName(struct_def) + ") {\n" +
+                body + "}\n\n";
+    return "rcv_." + method + "(t_)";
   }
 
-  void GenSelectiveUnpack(const StructDef& struct_def, std::string* code_ptr) {
+  // UnPackTo, UnPack and UnpackFields of a table, each unpacking a field
+  // with the statement of UnPackFieldStmt.
+  void GenNativeTableUnPack(const StructDef& struct_def,
+                            std::string* code_ptr) {
     std::string& code = *code_ptr;
     const std::string struct_type = namer_.Type(struct_def);
     const std::string native_type = NativeName(struct_def);
+    std::string field_methods;
+    std::string chunk_methods;
+
+    // A union's type field is unpacked with the union.
+    std::vector<std::pair<const FieldDef*, std::string>> stmts;
+    for (const FieldDef* field : struct_def.fields.vec) {
+      if (field->deprecated) continue;
+      if (IsScalar(field->value.type.base_type) &&
+          field->value.type.enum_def != nullptr &&
+          field->value.type.enum_def->is_union) {
+        continue;
+      }
+      stmts.emplace_back(field,
+                         UnPackFieldStmt(struct_def, *field, &field_methods));
+    }
+
+    GoFragments frags;
+    for (const auto& stmt : stmts) frags.push_back("\t" + stmt.second + "\n");
+    frags = ChunkFragments(
+        frags, GoCost(), struct_def, "unPackChunk",
+        [&](const std::string& name, const std::string& body) {
+          std::string method;
+          GenReceiver(struct_def, &method);
+          return method + " " + name + "(t_ *" + native_type + ") {\n" + body +
+                 "}\n\n";
+        },
+        [&](const std::string& name) {
+          return "\trcv_." + name + "(t_)\n";
+        },
+        &chunk_methods);
+    GenReceiver(struct_def, code_ptr);
+    code += " UnPackTo(t_ *" + native_type + ") {\n" + JoinFragments(frags) +
+            "}\n\n";
+
+    GenReceiver(struct_def, code_ptr);
+    code += " UnPack() *" + native_type + " {\n";
+    code += "\tif rcv_ == nil {\n\t\treturn nil\n\t}\n";
+    code += "\tt_ := &" + native_type + "{}\n";
+    code += "\trcv_.UnPackTo(t_)\n";
+    code += "\treturn t_\n";
+    code += "}\n\n";
 
     // Exported field-name tokens for UnpackFields. Callers select fields with
     // these compile-checked constants instead of raw schema-name strings;
@@ -2902,20 +2918,36 @@ class GoGenerator : public BaseGenerator {
     // matches on.
     {
       std::string consts;
-      for (auto it = struct_def.fields.vec.begin();
-           it != struct_def.fields.vec.end(); ++it) {
-        const FieldDef& field = **it;
-        if (field.deprecated) continue;
-        if (IsScalar(field.value.type.base_type) &&
-            field.value.type.enum_def != nullptr &&
-            field.value.type.enum_def->is_union)
-          continue;
-        consts += "\t" + struct_type + "Field" + namer_.Field(field) + " = \"" +
-                  field.name + "\"\n";
+      for (const auto& stmt : stmts) {
+        consts += "\t" + struct_type + "Field" + namer_.Field(*stmt.first) +
+                  " = \"" + stmt.first->name + "\"\n";
       }
       if (!consts.empty()) { code += "const (\n" + consts + ")\n\n"; }
     }
 
+    frags.clear();
+    for (const auto& stmt : stmts) {
+      frags.push_back("\tif fieldSet_[" + struct_type + "Field" +
+                      namer_.Field(*stmt.first) + "] {\n\t\t" + stmt.second +
+                      "\n\t}\n");
+    }
+    const std::string prelude =
+        "\tt_ := &" + native_type + "{}\n" +
+        "\tfieldSet_ := make(map[string]bool, len(fields_))\n" +
+        "\tfor _, f_ := range fields_ {\n\t\tfieldSet_[f_] = true\n\t}\n";
+    const std::string epilogue = "\treturn t_\n";
+    frags = ChunkFragments(
+        frags, CostOf(prelude + epilogue), struct_def, "unpackFieldsChunk",
+        [&](const std::string& name, const std::string& body) {
+          std::string method;
+          GenReceiver(struct_def, &method);
+          return method + " " + name + "(t_ *" + native_type +
+                 ", fieldSet_ map[string]bool) {\n" + body + "}\n\n";
+        },
+        [&](const std::string& name) {
+          return "\trcv_." + name + "(t_, fieldSet_)\n";
+        },
+        &chunk_methods);
     code += "// UnpackFields returns a partial *" + native_type +
             " with only the named fields populated.\n";
     code += "// Fields not in the list are left at their zero/default values.\n";
@@ -2923,134 +2955,10 @@ class GoGenerator : public BaseGenerator {
     code += "// generated " + struct_type +
             "Field* constants rather than raw strings.\n";
     GenReceiver(struct_def, code_ptr);
-    code += " UnpackFields(fields_ ...string) *" + native_type + " {\n";
-    code += "\tt_ := &" + native_type + "{}\n";
-    code += "\tfieldSet_ := make(map[string]bool, len(fields_))\n";
-    code += "\tfor _, f_ := range fields_ {\n";
-    code += "\t\tfieldSet_[f_] = true\n";
-    code += "\t}\n";
+    code += " UnpackFields(fields_ ...string) *" + native_type + " {\n" +
+            prelude + JoinFragments(frags) + epilogue + "}\n\n";
 
-    for (auto it = struct_def.fields.vec.begin();
-         it != struct_def.fields.vec.end(); ++it) {
-      const FieldDef& field = **it;
-      if (field.deprecated) continue;
-      if (IsScalar(field.value.type.base_type) &&
-          field.value.type.enum_def != nullptr &&
-          field.value.type.enum_def->is_union)
-        continue;
-
-      const std::string field_field = namer_.Field(field);
-      const std::string field_var = namer_.Variable(field);
-      const std::string length = field_var + "Length_";
-
-      code += "\tif fieldSet_[" + struct_type + "Field" + namer_.Field(field) +
-              "] {\n";
-
-      if (IsScalar(field.value.type.base_type)) {
-        code += "\t\tt_." + field_field + " = rcv_." + field_field + "()\n";
-      } else if (IsString(field.value.type)) {
-        code +=
-            "\t\tt_." + field_field + " = string(rcv_." + field_field + "())\n";
-      } else if (IsVector(field.value.type) &&
-                 field.value.type.element == BASE_TYPE_UCHAR &&
-                 field.value.type.enum_def == nullptr) {
-        code +=
-            "\t\tt_." + field_field + " = rcv_." + field_field + "Bytes()\n";
-      } else if (IsVector(field.value.type) && IsMapField(field)) {
-        const auto& entry = *field.value.type.struct_def;
-        const auto *kf = GetEntryKeyField(entry);
-        const auto *vf = GetEntryValueField(entry);
-        const std::string entry_type =
-            WrapInNameSpaceAndTrack(field.value.type.struct_def,
-                                    field.value.type.struct_def->name);
-        const std::string key_go = GoKeyType(kf->value.type);
-        const std::string val_go = NativeType(vf->value.type);
-        code += "\t\t" + length + " := rcv_." + field_field + "Length()\n";
-        code += "\t\tt_." + field_field + " = make(map[" + key_go + "]" +
-                val_go + ", " + length + ")\n";
-        code += "\t\tfor j_ := range " + length + " {\n";
-        code += "\t\t\tx_ := " + entry_type + "{}\n";
-        code += "\t\t\trcv_." + field_field + "(&x_, j_)\n";
-        const std::string key_expr =
-            IsString(kf->value.type) ? "string(x_." + namer_.Method(*kf) + "())"
-                                     : "x_." + namer_.Method(*kf) + "()";
-        std::string val_expr;
-        if (IsScalar(vf->value.type.base_type)) {
-          val_expr = "x_." + namer_.Method(*vf) + "()";
-        } else if (IsString(vf->value.type)) {
-          val_expr = "string(x_." + namer_.Method(*vf) + "())";
-        } else if (vf->value.type.base_type == BASE_TYPE_STRUCT) {
-          val_expr = "x_." + namer_.Method(*vf) + "(nil).UnPack()";
-        } else {
-          val_expr = "x_." + namer_.Method(*vf) + "()";
-        }
-        code += "\t\t\tt_." + field_field + "[" + key_expr + "] = " + val_expr +
-                "\n";
-        code += "\t\t}\n";
-      } else if (IsVector(field.value.type) && IsSetField(field)) {
-        const auto& entry = *field.value.type.struct_def;
-        const auto *kf = GetEntryKeyField(entry);
-        const std::string entry_type =
-            WrapInNameSpaceAndTrack(field.value.type.struct_def,
-                                    field.value.type.struct_def->name);
-        const std::string key_go = GoKeyType(kf->value.type);
-        code += "\t\t" + length + " := rcv_." + field_field + "Length()\n";
-        code += "\t\tt_." + field_field + " = make(map[" + key_go +
-                "]struct{}, " + length + ")\n";
-        code += "\t\tfor j_ := range " + length + " {\n";
-        code += "\t\t\tx_ := " + entry_type + "{}\n";
-        code += "\t\t\trcv_." + field_field + "(&x_, j_)\n";
-        const std::string key_expr =
-            IsString(kf->value.type) ? "string(x_." + namer_.Method(*kf) + "())"
-                                     : "x_." + namer_.Method(*kf) + "()";
-        code += "\t\t\tt_." + field_field + "[" + key_expr + "] = struct{}{}\n";
-        code += "\t\t}\n";
-      } else if (IsVector(field.value.type)) {
-        code += "\t\t" + length + " := rcv_." + field_field + "Length()\n";
-        code += "\t\tt_." + field_field + " = make(" +
-                NativeType(field.value.type) + ", " + length + ")\n";
-        code += "\t\tfor j_ := range " + length + " {\n";
-        if (field.value.type.element == BASE_TYPE_STRUCT) {
-          code += "\t\t\tx_ := " +
-                  WrapInNameSpaceAndTrack(field.value.type.struct_def,
-                                          field.value.type.struct_def->name) +
-                  "{}\n";
-          code += "\t\t\trcv_." + field_field + "(&x_, j_)\n";
-        }
-        code += "\t\t\tt_." + field_field + "[j_] = ";
-        if (IsScalar(field.value.type.element)) {
-          code += "rcv_." + field_field + "(j_)";
-        } else if (field.value.type.element == BASE_TYPE_STRING) {
-          code += "string(rcv_." + field_field + "(j_))";
-        } else if (field.value.type.element == BASE_TYPE_STRUCT) {
-          code += "x_.UnPack()";
-        } else {
-          // TODO(iceboy): Support vector of unions.
-          FLATBUFFERS_ASSERT(0);
-        }
-        code += "\n";
-        code += "\t\t}\n";
-      } else if (field.value.type.base_type == BASE_TYPE_STRUCT) {
-        code += "\t\tt_." + field_field + " = rcv_." + field_field +
-                "(nil).UnPack()\n";
-      } else if (field.value.type.base_type == BASE_TYPE_UNION) {
-        const std::string field_table = field_var + "Table_";
-        code += "\t\t" + field_table + " := flatbuffers.Table{}\n";
-        code += "\t\tif rcv_." + namer_.Method(field) + "(&" + field_table +
-                ") {\n";
-        code += "\t\t\tt_." + field_field + " = rcv_." +
-                namer_.Method(field.name + UnionTypeFieldSuffix()) +
-                "().UnPack(" + field_table + ")\n";
-        code += "\t\t}\n";
-      } else {
-        FLATBUFFERS_ASSERT(0);
-      }
-
-      code += "\t}\n";
-    }
-
-    code += "\treturn t_\n";
-    code += "}\n\n";
+    code += chunk_methods + field_methods;
   }
 
   void GenNativeStructPack(const StructDef& struct_def, std::string* code_ptr) {
