@@ -1,6 +1,6 @@
 module github.com/google/flatbuffers/grpc/examples/go/greeter/models
 
-go 1.26.0
+go 1.27.0
 
 require (
 	github.com/google/flatbuffers v23.5.26+incompatible

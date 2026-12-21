@@ -17,12 +17,24 @@
 #ifndef FLATBUFFERS_IDL_GEN_GO_H_
 #define FLATBUFFERS_IDL_GEN_GO_H_
 
+#include <string>
+
 #include "flatbuffers/code_generator.h"
 
 namespace flatbuffers {
 
 // Constructs a new Go code generator.
 std::unique_ptr<CodeGenerator> NewGoCodeGenerator();
+
+namespace go {
+
+// Inserts the blank lines the wsl_v5 linter wants between the statements of
+// every function body in `code`, a Go source file as the generator writes it
+// (tab indented, before gofmt). It only adds blank lines: it never removes or
+// changes a line, and it leaves everything outside function bodies alone.
+std::string GoLintLayout(const std::string& code);
+
+}  // namespace go
 
 }  // namespace flatbuffers
 

@@ -1,11 +1,11 @@
 import * as flatbuffers from "flatbuffers";
 export declare class FallingTub implements flatbuffers.IUnpackableObject<FallingTubT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): FallingTub;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   weight(): number;
   mutate_weight(value: number): boolean;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "FallingTub";
   static sizeOf(): number;
   static createFallingTub(
     builder: flatbuffers.Builder,
@@ -18,4 +18,6 @@ export declare class FallingTubT implements flatbuffers.IGeneratedObject {
   weight: number;
   constructor(weight?: number);
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): FallingTubT;
+  equals(other: FallingTubT): boolean;
 }

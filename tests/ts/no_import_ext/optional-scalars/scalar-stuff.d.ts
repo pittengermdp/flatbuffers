@@ -1,9 +1,9 @@
 import * as flatbuffers from "flatbuffers";
-import { OptionalByte } from "../optional-scalars/optional-byte";
+import { OptionalByte } from "./optional-byte";
 export declare class ScalarStuff {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): ScalarStuff;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsScalarStuff(
     bb: flatbuffers.ByteBuffer,
     obj?: ScalarStuff,
@@ -49,7 +49,7 @@ export declare class ScalarStuff {
   justEnum(): OptionalByte;
   maybeEnum(): OptionalByte | null;
   defaultEnum(): OptionalByte;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "optional_scalars.ScalarStuff";
   static startScalarStuff(builder: flatbuffers.Builder): void;
   static addJustI8(builder: flatbuffers.Builder, justI8: number): void;
   static addMaybeI8(builder: flatbuffers.Builder, maybeI8: number): void;
@@ -148,3 +148,11 @@ export declare class ScalarStuff {
     defaultEnum: OptionalByte,
   ): flatbuffers.Offset;
 }
+export declare function verifyScalarStuff(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;
+export declare function verifyRootAsScalarStuff(
+  buf: DataView,
+  opts?: flatbuffers.VerifierOptions,
+): void;

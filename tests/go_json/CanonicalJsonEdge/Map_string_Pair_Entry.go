@@ -4,6 +4,8 @@ package CanonicalJsonEdge
 
 import (
 	"bytes"
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
@@ -16,11 +18,12 @@ func (t_ *__Map_string_Pair_EntryT) Pack(builder_ *flatbuffers.Builder) flatbuff
 	if t_ == nil {
 		return 0
 	}
+
 	keyOffset_ := builder_.CreateString(t_.Key)
 	__Map_string_Pair_EntryStart(builder_)
 	__Map_string_Pair_EntryAddKey(builder_, keyOffset_)
-	valueOffset_ := t_.Value.Pack(builder_)
-	__Map_string_Pair_EntryAddValue(builder_, valueOffset_)
+	__Map_string_Pair_EntryAddValue(builder_, t_.Value.Pack(builder_))
+
 	return __Map_string_Pair_EntryEnd(builder_)
 }
 
@@ -33,8 +36,10 @@ func (rcv_ *__Map_string_Pair_Entry) UnPack() *__Map_string_Pair_EntryT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &__Map_string_Pair_EntryT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -50,22 +55,27 @@ const (
 func (rcv_ *__Map_string_Pair_Entry) UnpackFields(fields_ ...string) *__Map_string_Pair_EntryT {
 	t_ := &__Map_string_Pair_EntryT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
-	if fieldSet_["key"] {
+
+	if fieldSet_[__Map_string_Pair_EntryFieldKey] {
 		t_.Key = string(rcv_.Key())
 	}
-	if fieldSet_["value"] {
+
+	if fieldSet_[__Map_string_Pair_EntryFieldValue] {
 		t_.Value = rcv_.Value(nil).UnPack()
 	}
+
 	return t_
 }
 
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for __Map_string_Pair_Entry: its file, and its name there.
 func (*__Map_string_Pair_EntryT) FlatJSONSchema() (string, string) {
-	return "canonical_json_edge.schema.json", "CanonicalJsonEdge___Map_string_Pair_Entry"
+	const file_ = "canonical_json_edge.schema.json"
+	return file_, "CanonicalJsonEdge___Map_string_Pair_Entry"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.
@@ -73,7 +83,12 @@ func (t_ *__Map_string_Pair_EntryT) MarshalFlatJSON() ([]byte, error) {
 	w_ := flatbuffers.NewJSONWriter()
 	t_.WriteFlatJSON(w_)
 
-	return w_.Bytes()
+	b_, err_ := w_.Bytes()
+	if err_ != nil {
+		return nil, fmt.Errorf("marshal __Map_string_Pair_Entry: %w", err_)
+	}
+
+	return b_, nil
 }
 
 // WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.
@@ -87,10 +102,12 @@ func (t_ *__Map_string_Pair_EntryT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 	w_.BeginObject()
 	w_.Key("key")
 	w_.String(t_.Key)
+
 	if t_.Value != nil {
 		w_.Key("value")
 		t_.Value.WriteFlatJSON(w_)
 	}
+
 	w_.EndObject()
 }
 
@@ -99,7 +116,7 @@ func (t_ *__Map_string_Pair_EntryT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 func (t_ *__Map_string_Pair_EntryT) UnmarshalFlatJSON(data_ []byte) error {
 	v_, err_ := flatbuffers.ParseJSON(data_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal __Map_string_Pair_Entry: %w", err_)
 	}
 
 	return t_.UnmarshalFlatJSONValue(v_, "")
@@ -110,27 +127,28 @@ func (t_ *__Map_string_Pair_EntryT) UnmarshalFlatJSON(data_ []byte) error {
 func (t_ *__Map_string_Pair_EntryT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal __Map_string_Pair_Entry: %w", err_)
 	}
 
 	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "key", "value")
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal __Map_string_Pair_Entry: %w", err_)
 	}
 
 	*t_ = __Map_string_Pair_EntryT{}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "key"); ok_ {
 		if t_.Key, err_ = flatbuffers.JSONString(x_, flatbuffers.JSONPointer(pointer_, "key")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal __Map_string_Pair_Entry.key: %w", err_)
 		}
 	} else {
-		return flatbuffers.JSONRequired(pointer_, "key")
+		return fmt.Errorf("unmarshal __Map_string_Pair_Entry.key: %w", flatbuffers.JSONRequired(pointer_, "key"))
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "value"); ok_ {
 		t_.Value = &PairT{}
 		if err_ := t_.Value.UnmarshalFlatJSONValue(x_, flatbuffers.JSONPointer(pointer_, "value")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal __Map_string_Pair_Entry.value: %w", err_)
 		}
 	}
 
@@ -141,10 +159,23 @@ type __Map_string_Pair_Entry struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of __Map_string_Pair_Entry: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFields__Map_string_Pair_Entry       = 2
+	vt__Map_string_Pair_EntryKey           = 4
+	slot__Map_string_Pair_EntryKey         = 0
+	vt__Map_string_Pair_EntryValue         = 6
+	slot__Map_string_Pair_EntryValue       = 1
+	structSize__Map_string_Pair_EntryValue = 8
+)
+
 func GetRootAs__Map_string_Pair_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *__Map_string_Pair_Entry {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &__Map_string_Pair_Entry{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -156,6 +187,7 @@ func GetSizePrefixedRootAs__Map_string_Pair_Entry(buf_ []byte, offset_ flatbuffe
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &__Map_string_Pair_Entry{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -165,10 +197,12 @@ func FinishSizePrefixed__Map_string_Pair_EntryBuffer(builder_ *flatbuffers.Build
 
 func VerifyRootAs__Map_string_Pair_Entry(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Map_string_Pair_Entry: root: %w", err_)
 	}
+
 	return verify__Map_string_Pair_Entry(v_, int(tablePos_))
 }
 
@@ -178,29 +212,38 @@ func Verify__Map_string_Pair_Entry(v_ *flatbuffers.Verifier, tablePos_ int) erro
 
 func verify__Map_string_Pair_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Map_string_Pair_Entry: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Map_string_Pair_Entry: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Map_string_Pair_Entry: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
-		return err_
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vt__Map_string_Pair_EntryKey); err_ != nil {
+		return fmt.Errorf("verify __Map_string_Pair_Entry.key: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify __Map_string_Pair_Entry.key: string: %w", err_)
 		}
 	}
-	if err_ := v_.CheckRequiredField(tablePos_, 4, "key"); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckRequiredField(tablePos_, vt__Map_string_Pair_EntryKey, "key"); err_ != nil {
+		return fmt.Errorf("verify __Map_string_Pair_Entry.key: %w", err_)
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 6, 8); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckScalarField(
+		tablePos_,
+		vt__Map_string_Pair_EntryValue,
+		structSize__Map_string_Pair_EntryValue,
+	); err_ != nil {
+		return fmt.Errorf("verify __Map_string_Pair_Entry.value: %w", err_)
 	}
+
 	return nil
 }
 
@@ -214,10 +257,11 @@ func (rcv_ *__Map_string_Pair_Entry) Table() flatbuffers.Table {
 }
 
 func (rcv_ *__Map_string_Pair_Entry) Key() []byte {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vt__Map_string_Pair_EntryKey))
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
 	}
+
 	return nil
 }
 
@@ -225,54 +269,63 @@ func __Map_string_Pair_EntryKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byt
 	var obj1_, obj2_ __Map_string_Pair_Entry
 	obj1_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o1_)
 	obj2_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o2_)
+
 	return string(obj1_.Key()) < string(obj2_.Key())
 }
 
 func (rcv_ *__Map_string_Pair_Entry) LookupByKey(key_ string, vectorLocation_ flatbuffers.UOffsetT, buf_ []byte) bool {
-	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-4:])
+	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-flatbuffers.SizeUOffsetT:])
 	start_ := flatbuffers.UOffsetT(0)
 	bKey_ := []byte(key_)
+
 	for span_ != 0 {
-		middle_ := span_ / 2
-		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+4*(start_+middle_))
+		middle_ := span_ >> 1
+		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+flatbuffers.SizeUOffsetT*(start_+middle_))
+
 		var obj_ __Map_string_Pair_Entry
 		obj_.Init(buf_, tableOffset_)
-		comp_ := bytes.Compare(obj_.Key(), bKey_)
-		if comp_ > 0 {
+
+		switch comp_ := bytes.Compare(obj_.Key(), bKey_); {
+		case comp_ > 0:
 			span_ = middle_
-		} else if comp_ < 0 {
-			middle_ += 1
+		case comp_ < 0:
+			middle_++
 			start_ += middle_
 			span_ -= middle_
-		} else {
+		default:
 			rcv_.Init(buf_, tableOffset_)
 			return true
 		}
 	}
+
 	return false
 }
 
 func (rcv_ *__Map_string_Pair_Entry) Value(obj_ *Pair) *Pair {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vt__Map_string_Pair_EntryValue))
 	if o_ != 0 {
 		x_ := o_ + rcv_._tab.Pos
+
 		if obj_ == nil {
 			obj_ = new(Pair)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 
 func __Map_string_Pair_EntryStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(2)
+	builder_.StartObject(numFields__Map_string_Pair_Entry)
 }
 func __Map_string_Pair_EntryAddKey(builder_ *flatbuffers.Builder, keyArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(keyArg_), 0)
+	builder_.PrependUOffsetTSlot(slot__Map_string_Pair_EntryKey, keyArg_, 0)
 }
 func __Map_string_Pair_EntryAddValue(builder_ *flatbuffers.Builder, valueArg_ flatbuffers.UOffsetT) {
-	builder_.PrependStructSlot(1, flatbuffers.UOffsetT(valueArg_), 0)
+	builder_.PrependStructSlot(slot__Map_string_Pair_EntryValue, valueArg_, 0)
 }
 func __Map_string_Pair_EntryEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

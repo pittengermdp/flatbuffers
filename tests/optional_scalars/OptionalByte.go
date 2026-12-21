@@ -12,21 +12,28 @@ const (
 	OptionalByteTwo  OptionalByte = 2
 )
 
+const (
+	nameOptionalByte0 = "None"
+	nameOptionalByte1 = "One"
+	nameOptionalByte2 = "Two"
+)
+
 var EnumNamesOptionalByte = map[OptionalByte]string{
-	OptionalByteNone: "None",
-	OptionalByteOne:  "One",
-	OptionalByteTwo:  "Two",
+	OptionalByteNone: nameOptionalByte0,
+	OptionalByteOne:  nameOptionalByte1,
+	OptionalByteTwo:  nameOptionalByte2,
 }
 
 var EnumValuesOptionalByte = map[string]OptionalByte{
-	"None": OptionalByteNone,
-	"One":  OptionalByteOne,
-	"Two":  OptionalByteTwo,
+	nameOptionalByte0: OptionalByteNone,
+	nameOptionalByte1: OptionalByteOne,
+	nameOptionalByte2: OptionalByteTwo,
 }
 
 func (v_ OptionalByte) String() string {
 	if s_, ok_ := EnumNamesOptionalByte[v_]; ok_ {
 		return s_
 	}
+
 	return "OptionalByte(" + strconv.FormatInt(int64(v_), 10) + ")"
 }

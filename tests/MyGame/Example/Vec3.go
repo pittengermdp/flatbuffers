@@ -2,9 +2,7 @@
 
 package Example
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type Vec3T struct {
 	X     float32 `json:"x,omitempty"`
@@ -19,9 +17,11 @@ func (t_ *Vec3T) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	if t_.Test3 == nil {
 		t_.Test3 = &TestT{}
 	}
+
 	return CreateVec3(builder_, t_.X, t_.Y, t_.Z, t_.Test1, t_.Test2, t_.Test3.A, t_.Test3.B)
 }
 func (rcv_ *Vec3) UnPackTo(t_ *Vec3T) {
@@ -37,14 +37,35 @@ func (rcv_ *Vec3) UnPack() *Vec3T {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &Vec3T{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
 type Vec3 struct {
 	_tab flatbuffers.Struct
 }
+
+// The layout of Vec3: its size and alignment, the offset of each field (off*),
+// and the padding written after a field (pad*), nested structs by path.
+const (
+	sizeVec3       = 32
+	alignVec3      = 8
+	offVec3X       = 0
+	offVec3Y       = 4
+	offVec3Z       = 8
+	offVec3Test1   = 16
+	offVec3Test2   = 24
+	offVec3Test3   = 26
+	padVec3Z       = 4
+	padVec3Test2   = 1
+	padVec3Test3   = 2
+	sizeVec3Test3  = 4
+	alignVec3Test3 = 2
+	padVec3Test3B  = 1
+)
 
 func (rcv_ *Vec3) Init(buf_ []byte, i_ flatbuffers.UOffsetT) {
 	rcv_._tab.Bytes = buf_
@@ -56,61 +77,73 @@ func (rcv_ *Vec3) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Vec3) X() float32 {
-	return rcv_._tab.GetFloat32(rcv_._tab.Pos + flatbuffers.UOffsetT(0))
+	return rcv_._tab.GetFloat32(rcv_._tab.Pos + offVec3X)
 }
 func (rcv_ *Vec3) MutateX(n_ float32) bool {
-	return rcv_._tab.MutateFloat32(rcv_._tab.Pos+flatbuffers.UOffsetT(0), n_)
+	return rcv_._tab.MutateFloat32(rcv_._tab.Pos+offVec3X, n_)
 }
 
 func (rcv_ *Vec3) Y() float32 {
-	return rcv_._tab.GetFloat32(rcv_._tab.Pos + flatbuffers.UOffsetT(4))
+	return rcv_._tab.GetFloat32(rcv_._tab.Pos + offVec3Y)
 }
 func (rcv_ *Vec3) MutateY(n_ float32) bool {
-	return rcv_._tab.MutateFloat32(rcv_._tab.Pos+flatbuffers.UOffsetT(4), n_)
+	return rcv_._tab.MutateFloat32(rcv_._tab.Pos+offVec3Y, n_)
 }
 
 func (rcv_ *Vec3) Z() float32 {
-	return rcv_._tab.GetFloat32(rcv_._tab.Pos + flatbuffers.UOffsetT(8))
+	return rcv_._tab.GetFloat32(rcv_._tab.Pos + offVec3Z)
 }
 func (rcv_ *Vec3) MutateZ(n_ float32) bool {
-	return rcv_._tab.MutateFloat32(rcv_._tab.Pos+flatbuffers.UOffsetT(8), n_)
+	return rcv_._tab.MutateFloat32(rcv_._tab.Pos+offVec3Z, n_)
 }
 
 func (rcv_ *Vec3) Test1() float64 {
-	return rcv_._tab.GetFloat64(rcv_._tab.Pos + flatbuffers.UOffsetT(16))
+	return rcv_._tab.GetFloat64(rcv_._tab.Pos + offVec3Test1)
 }
 func (rcv_ *Vec3) MutateTest1(n_ float64) bool {
-	return rcv_._tab.MutateFloat64(rcv_._tab.Pos+flatbuffers.UOffsetT(16), n_)
+	return rcv_._tab.MutateFloat64(rcv_._tab.Pos+offVec3Test1, n_)
 }
 
 func (rcv_ *Vec3) Test2() Color {
-	return Color(rcv_._tab.GetByte(rcv_._tab.Pos + flatbuffers.UOffsetT(24)))
+	return Color(rcv_._tab.GetByte(rcv_._tab.Pos + offVec3Test2))
 }
 func (rcv_ *Vec3) MutateTest2(n_ Color) bool {
-	return rcv_._tab.MutateByte(rcv_._tab.Pos+flatbuffers.UOffsetT(24), byte(n_))
+	return rcv_._tab.MutateByte(rcv_._tab.Pos+offVec3Test2, byte(n_))
 }
 
 func (rcv_ *Vec3) Test3(obj_ *Test) *Test {
 	if obj_ == nil {
 		obj_ = new(Test)
 	}
-	obj_.Init(rcv_._tab.Bytes, rcv_._tab.Pos+26)
+
+	obj_.Init(rcv_._tab.Bytes, rcv_._tab.Pos+offVec3Test3)
+
 	return obj_
 }
 
-func CreateVec3(builder_ *flatbuffers.Builder, xArg_ float32, yArg_ float32, zArg_ float32, test1Arg_ float64, test2Arg_ Color, test3_aArg_ int16, test3_bArg_ int8) flatbuffers.UOffsetT {
-	builder_.Prep(8, 32)
-	builder_.Pad(2)
-	builder_.Prep(2, 4)
-	builder_.Pad(1)
+func CreateVec3(
+	builder_ *flatbuffers.Builder,
+	xArg_ float32,
+	yArg_ float32,
+	zArg_ float32,
+	test1Arg_ float64,
+	test2Arg_ Color,
+	test3_aArg_ int16,
+	test3_bArg_ int8,
+) flatbuffers.UOffsetT {
+	builder_.Prep(alignVec3, sizeVec3)
+	builder_.Pad(padVec3Test3)
+	builder_.Prep(alignVec3Test3, sizeVec3Test3)
+	builder_.Pad(padVec3Test3B)
 	builder_.PrependInt8(test3_bArg_)
 	builder_.PrependInt16(test3_aArg_)
-	builder_.Pad(1)
+	builder_.Pad(padVec3Test2)
 	builder_.PrependByte(byte(test2Arg_))
 	builder_.PrependFloat64(test1Arg_)
-	builder_.Pad(4)
+	builder_.Pad(padVec3Z)
 	builder_.PrependFloat32(zArg_)
 	builder_.PrependFloat32(yArg_)
 	builder_.PrependFloat32(xArg_)
+
 	return builder_.Offset()
 }

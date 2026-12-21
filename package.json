@@ -17,7 +17,7 @@
   },
   "scripts": {
     "test": "npm run compile && cd tests/ts && python3 ./TypeScriptTest.py",
-    "lint": "eslint ts",
+    "lint": "eslint --max-warnings=0 --no-inline-config \"ts/**/*.ts\" \"tests/ts/**/*.ts\" && tsc -p tests/ts/tsconfig.strict.json",
     "compile": "tsc && tsc -p tsconfig.mjs.json && esbuild js/flatbuffers.js --minify --global-name=flatbuffers --bundle --outfile=js/flatbuffers.min.js",
     "prepublishOnly": "npm install --only=dev && npm run compile"
   },

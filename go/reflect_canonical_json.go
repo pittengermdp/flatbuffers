@@ -17,8 +17,10 @@ package flatbuffers
 
 import (
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"sort"
 	"strings"
 )
@@ -124,9 +126,12 @@ func ReflectFromCanonicalMap(schema *ReflectionSchema, typeName string, m map[st
 	return b.FinishedBytes(), nil
 }
 
+// errCanonMalformedBuffer wraps a panic a malformed buffer causes into an error.
+var errCanonMalformedBuffer = errors.New("flatbuffers: malformed buffer")
+
 func recoverMalformed(err *error) {
 	if r := recover(); r != nil {
-		*err = fmt.Errorf("flatbuffers: malformed buffer: %v", r)
+		*err = fmt.Errorf("%w: %v", errCanonMalformedBuffer, r)
 	}
 }
 
@@ -253,13 +258,13 @@ func isScalarBase(bt ReflectionBaseType) bool {
 func scalarSize(bt ReflectionBaseType) int {
 	switch bt {
 	case ReflectionBaseTypeUType, ReflectionBaseTypeBool, ReflectionBaseTypeByte, ReflectionBaseTypeUByte:
-		return 1
+		return SizeUint8
 	case ReflectionBaseTypeShort, ReflectionBaseTypeUShort:
-		return 2
+		return SizeUint16
 	case ReflectionBaseTypeInt, ReflectionBaseTypeUInt, ReflectionBaseTypeFloat:
-		return 4
+		return SizeUint32
 	default:
-		return 8
+		return SizeUint64
 	}
 }
 
@@ -448,9 +453,10 @@ func (c *canonicalCodec) writeTable(w *JSONWriter, obj *ReflectionObject, tab Ta
 	w.EndObject()
 }
 
-func (c *canonicalCodec) writeTableField(w *JSONWriter, obj *ReflectionObject, f *ReflectionField, tab Table, pointer string) {
-	t := f.Type()
-	bt := t.BaseType()
+func (c *canonicalCodec) writeTableField(
+	w *JSONWriter, obj *ReflectionObject, f *ReflectionField, tab Table, pointer string,
+) {
+	bt := f.Type().BaseType()
 
 	if bt == ReflectionBaseTypeUType {
 		return // written with its union
@@ -462,92 +468,129 @@ func (c *canonicalCodec) writeTableField(w *JSONWriter, obj *ReflectionObject, f
 		return
 	}
 
-	o := tab.Offset(VOffsetT(f.Offset()))
-	pos := tab.Pos + UOffsetT(o)
-
 	switch {
 	case isScalarBase(bt):
-		if f.Optional() {
-			if o == 0 {
-				return
-			}
-
-			w.Key(f.Name())
-			c.writeScalar(w, readScalarBits(tab.Bytes, pos, bt), t, bt)
-
-			return
-		}
-
-		bits := defaultBits(f, bt)
-		if o != 0 {
-			bits = readScalarBits(tab.Bytes, pos, bt)
-		}
-
-		if isDefault(f, bt, bits) {
-			return
-		}
-
-		w.Key(f.Name())
-		c.writeScalar(w, bits, t, bt)
+		c.writeScalarField(w, f, tab)
 	case bt == ReflectionBaseTypeString:
-		s := ""
-		if o != 0 {
-			s = tab.String(pos)
-		}
-
-		if s == "" && !f.Required() {
-			return
-		}
-
-		w.Key(f.Name())
-		w.String(s)
+		c.writeStringField(w, f, tab)
 	case bt == ReflectionBaseTypeObj:
-		child := c.object(t)
-
-		if o == 0 {
-			if f.Required() || child.IsStruct() && obj.IsStruct() {
-				w.Fail(JSONErrorf(JSONPointer(pointer, f.Name()), "required member is missing"))
-			}
-
-			return
-		}
-
-		w.Key(f.Name())
-
-		if child.IsStruct() {
-			c.writeStruct(w, child, tab.Bytes, pos)
-
-			return
-		}
-
-		c.writeTable(w, child, Table{Bytes: tab.Bytes, Pos: pos + GetUOffsetT(tab.Bytes[pos:])}, JSONPointer(pointer, f.Name()))
+		c.writeObjField(w, obj, f, tab, pointer)
 	case bt == ReflectionBaseTypeUnion:
 		c.writeUnion(w, obj, f, tab, pointer)
 	case bt == ReflectionBaseTypeVector:
-		n := 0
-		vec := UOffsetT(0)
+		c.writeVectorField(w, f, tab, pointer)
+	}
+}
 
-		if o != 0 {
-			vec = pos + GetUOffsetT(tab.Bytes[pos:])
-			n = int(GetUOffsetT(tab.Bytes[vec:]))
-		}
+// writeScalarField writes a scalar table member, skipping an absent optional one and one at its default.
+func (c *canonicalCodec) writeScalarField(w *JSONWriter, f *ReflectionField, tab Table) {
+	t := f.Type()
+	bt := t.BaseType()
+	o := tab.Offset(VOffsetT(f.Offset()))
+	pos := tab.Pos + UOffsetT(o)
 
-		// A required vector is always written, as the generated code
-		// writes the empty slice UnPack leaves for a missing one.
-		if n == 0 && !f.Required() {
+	if f.Optional() {
+		if o == 0 {
 			return
 		}
 
 		w.Key(f.Name())
-		c.writeVector(w, f, tab.Bytes, vec+UOffsetT(SizeUOffsetT), n, JSONPointer(pointer, f.Name()))
+		c.writeScalar(w, readScalarBits(tab.Bytes, pos, bt), t, bt)
+
+		return
 	}
+
+	bits := defaultBits(f, bt)
+	if o != 0 {
+		bits = readScalarBits(tab.Bytes, pos, bt)
+	}
+
+	if isDefault(f, bt, bits) {
+		return
+	}
+
+	w.Key(f.Name())
+	c.writeScalar(w, bits, t, bt)
+}
+
+// writeStringField writes a string table member, skipping an absent one the field does not require.
+func (c *canonicalCodec) writeStringField(w *JSONWriter, f *ReflectionField, tab Table) {
+	o := tab.Offset(VOffsetT(f.Offset()))
+	pos := tab.Pos + UOffsetT(o)
+
+	s := ""
+	if o != 0 {
+		s = tab.String(pos)
+	}
+
+	if s == "" && !f.Required() {
+		return
+	}
+
+	w.Key(f.Name())
+	w.String(s)
+}
+
+// writeObjField writes an object table member: a struct inline, a nested table out of line.
+func (c *canonicalCodec) writeObjField(
+	w *JSONWriter, obj *ReflectionObject, f *ReflectionField, tab Table, pointer string,
+) {
+	t := f.Type()
+	child := c.object(t)
+	o := tab.Offset(VOffsetT(f.Offset()))
+	pos := tab.Pos + UOffsetT(o)
+
+	if o == 0 {
+		if f.Required() || child.IsStruct() && obj.IsStruct() {
+			w.Fail(JSONErrorf(JSONPointer(pointer, f.Name()), "required member is missing"))
+		}
+
+		return
+	}
+
+	w.Key(f.Name())
+
+	if child.IsStruct() {
+		c.writeStruct(w, child, tab.Bytes, pos)
+
+		return
+	}
+
+	c.writeTable(
+		w, child, Table{Bytes: tab.Bytes, Pos: pos + GetUOffsetT(tab.Bytes[pos:])}, JSONPointer(pointer, f.Name()),
+	)
+}
+
+// writeVectorField writes a vector table member, reading its length out of line.
+func (c *canonicalCodec) writeVectorField(w *JSONWriter, f *ReflectionField, tab Table, pointer string) {
+	o := tab.Offset(VOffsetT(f.Offset()))
+	pos := tab.Pos + UOffsetT(o)
+
+	n := 0
+	vec := UOffsetT(0)
+
+	if o != 0 {
+		vec = pos + GetUOffsetT(tab.Bytes[pos:])
+		n = int(GetUOffsetT(tab.Bytes[vec:]))
+	}
+
+	// A required vector is always written, as the generated code
+	// writes the empty slice UnPack leaves for a missing one.
+	if n == 0 && !f.Required() {
+		return
+	}
+
+	w.Key(f.Name())
+	c.writeVector(w, f, tab.Bytes, vec+UOffsetT(SizeUOffsetT), n, JSONPointer(pointer, f.Name()))
 }
 
 // writeUnion writes a union's type and value, or nothing when there is no
 // value to write: NONE, a type whose value is absent, or a variant this
 // schema does not know (one from a newer schema), each of which UnPack
 // reads as no union.
-func (c *canonicalCodec) writeUnion(w *JSONWriter, obj *ReflectionObject, f *ReflectionField, tab Table, pointer string) {
+func (c *canonicalCodec) writeUnion(
+	w *JSONWriter, obj *ReflectionObject, f *ReflectionField, tab Table, pointer string,
+) {
 	typeField := obj.FieldByName(f.Name() + "_type")
 	if typeField == nil {
 		w.Fail(JSONErrorf(JSONPointer(pointer, f.Name()), "union has no type field"))
@@ -575,7 +618,9 @@ func (c *canonicalCodec) writeUnion(w *JSONWriter, obj *ReflectionObject, f *Ref
 	pos := tab.Pos + UOffsetT(o)
 
 	w.Key(f.Name())
-	c.writeTable(w, variant, Table{Bytes: tab.Bytes, Pos: pos + GetUOffsetT(tab.Bytes[pos:])}, JSONPointer(pointer, f.Name()))
+	c.writeTable(
+		w, variant, Table{Bytes: tab.Bytes, Pos: pos + GetUOffsetT(tab.Bytes[pos:])}, JSONPointer(pointer, f.Name()),
+	)
 }
 
 func (c *canonicalCodec) writeStruct(w *JSONWriter, obj *ReflectionObject, buf []byte, pos UOffsetT) {
@@ -628,37 +673,54 @@ type canonicalEntry struct {
 	pos   UOffsetT
 }
 
-func (c *canonicalCodec) writeVector(w *JSONWriter, f *ReflectionField, buf []byte, data UOffsetT, n int, pointer string) {
+func (c *canonicalCodec) writeVector(
+	w *JSONWriter, f *ReflectionField, buf []byte, data UOffsetT, n int, pointer string,
+) {
 	t := f.Type()
-	elem := t.Element()
 
-	if elem == ReflectionBaseTypeObj {
-		entry := c.object(t)
-		isMap := hasAttribute(f.Attributes(), "map_entry")
-
-		if isMap || hasAttribute(f.Attributes(), "set_entry") {
-			c.writeMapOrSet(w, entry, isMap, buf, data, n, pointer)
-
-			return
-		}
-
-		w.BeginArray()
-
-		for i := 0; i < n && w.err == nil; i++ {
-			if entry.IsStruct() {
-				c.writeStruct(w, entry, buf, data+UOffsetT(i*entry.ByteSize()))
-
-				continue
-			}
-
-			at := data + UOffsetT(i*SizeUOffsetT)
-			c.writeTable(w, entry, Table{Bytes: buf, Pos: at + GetUOffsetT(buf[at:])}, JSONIndexPointer(pointer, i))
-		}
-
-		w.EndArray()
+	if t.Element() == ReflectionBaseTypeObj {
+		c.writeObjVector(w, f, t, buf, data, n, pointer)
 
 		return
 	}
+
+	c.writeStringOrScalarVector(w, buf, data, t, n, pointer)
+}
+
+// writeObjVector writes a vector of tables or structs, and a map or set entry vector through writeMapOrSet.
+func (c *canonicalCodec) writeObjVector(
+	w *JSONWriter, f *ReflectionField, t *ReflectionType, buf []byte, data UOffsetT, n int, pointer string,
+) {
+	entry := c.object(t)
+	isMap := hasAttribute(f.Attributes(), "map_entry")
+
+	if isMap || hasAttribute(f.Attributes(), "set_entry") {
+		c.writeMapOrSet(w, entry, isMap, buf, data, n, pointer)
+
+		return
+	}
+
+	w.BeginArray()
+
+	for i := 0; i < n && w.err == nil; i++ {
+		if entry.IsStruct() {
+			c.writeStruct(w, entry, buf, data+UOffsetT(i*entry.ByteSize()))
+
+			continue
+		}
+
+		at := data + UOffsetT(i*SizeUOffsetT)
+		c.writeTable(w, entry, Table{Bytes: buf, Pos: at + GetUOffsetT(buf[at:])}, JSONIndexPointer(pointer, i))
+	}
+
+	w.EndArray()
+}
+
+// writeStringOrScalarVector writes a vector of strings or scalars as an array.
+func (c *canonicalCodec) writeStringOrScalarVector(
+	w *JSONWriter, buf []byte, data UOffsetT, t *ReflectionType, n int, pointer string,
+) {
+	elem := t.Element()
 
 	w.BeginArray()
 
@@ -696,7 +758,9 @@ func entryFields(entry *ReflectionObject) (*ReflectionField, *ReflectionField) {
 // writeMapOrSet writes a map as an object and a set as an array, in key
 // order. Entries sharing a key are written once, holding the last one's
 // value, as UnPack keeps them.
-func (c *canonicalCodec) writeMapOrSet(w *JSONWriter, entry *ReflectionObject, isMap bool, buf []byte, data UOffsetT, n int, pointer string) {
+func (c *canonicalCodec) writeMapOrSet(
+	w *JSONWriter, entry *ReflectionObject, isMap bool, buf []byte, data UOffsetT, n int, pointer string,
+) {
 	keyField, valueField := entryFields(entry)
 	if keyField == nil {
 		w.Fail(JSONErrorf(pointer, "map/set entry has no key"))
@@ -704,42 +768,7 @@ func (c *canonicalCodec) writeMapOrSet(w *JSONWriter, entry *ReflectionObject, i
 		return
 	}
 
-	kt := keyField.Type().BaseType()
-	byKey := make(map[sortKey]int, n)
-	entries := make([]canonicalEntry, 0, n)
-
-	for i := range n {
-		at := data + UOffsetT(i*SizeUOffsetT)
-		tab := Table{Bytes: buf, Pos: at + GetUOffsetT(buf[at:])}
-		ko := tab.Offset(VOffsetT(keyField.Offset()))
-
-		var order sortKey
-
-		if kt == ReflectionBaseTypeString {
-			text := ""
-			if ko != 0 {
-				text = tab.String(tab.Pos + UOffsetT(ko))
-			}
-
-			order = sortKey{text: text, isStr: true}
-		} else {
-			bits := defaultBits(keyField, kt)
-			if ko != 0 {
-				bits = readScalarBits(buf, tab.Pos+UOffsetT(ko), kt)
-			}
-
-			order = sortKey{bits: bits, sign: !isUnsignedBase(kt)}
-		}
-
-		if j, seen := byKey[order]; seen {
-			entries[j].pos = tab.Pos
-
-			continue
-		}
-
-		byKey[order] = len(entries)
-		entries = append(entries, canonicalEntry{order: order, pos: tab.Pos})
-	}
+	entries := c.collectMapOrSetEntries(keyField, buf, data, n)
 
 	sort.Slice(entries, func(i, j int) bool { return entries[i].order.less(entries[j].order) })
 
@@ -754,30 +783,7 @@ func (c *canonicalCodec) writeMapOrSet(w *JSONWriter, entry *ReflectionObject, i
 			break
 		}
 
-		key := e.order.text
-		if !e.order.isStr {
-			key = c.keyText(e.order.bits, keyField)
-		}
-
-		if !isMap {
-			if e.order.isStr {
-				w.SetMember(key)
-			} else {
-				c.writeScalar(w, e.order.bits, keyField.Type(), kt)
-			}
-
-			continue
-		}
-
-		w.MapKey(key)
-
-		if valueField == nil {
-			w.Null()
-
-			continue
-		}
-
-		c.writeEntryValue(w, valueField, Table{Bytes: buf, Pos: e.pos}, JSONPointer(pointer, key))
+		c.writeMapOrSetEntry(w, keyField, valueField, e, buf, isMap, pointer)
 	}
 
 	if isMap {
@@ -785,6 +791,88 @@ func (c *canonicalCodec) writeMapOrSet(w *JSONWriter, entry *ReflectionObject, i
 	} else {
 		w.EndArray()
 	}
+}
+
+// collectMapOrSetEntries reads every entry's key, collapsing shared keys to the last entry, as UnPack keeps them.
+func (c *canonicalCodec) collectMapOrSetEntries(
+	keyField *ReflectionField, buf []byte, data UOffsetT, n int,
+) []canonicalEntry {
+	kt := keyField.Type().BaseType()
+	byKey := make(map[sortKey]int, n)
+	entries := make([]canonicalEntry, 0, n)
+
+	for i := range n {
+		at := data + UOffsetT(i*SizeUOffsetT)
+		tab := Table{Bytes: buf, Pos: at + GetUOffsetT(buf[at:])}
+		ko := tab.Offset(VOffsetT(keyField.Offset()))
+
+		order := c.entrySortKey(keyField, kt, tab, ko)
+
+		if j, seen := byKey[order]; seen {
+			entries[j].pos = tab.Pos
+
+			continue
+		}
+
+		byKey[order] = len(entries)
+		entries = append(entries, canonicalEntry{order: order, pos: tab.Pos})
+	}
+
+	return entries
+}
+
+// entrySortKey returns one entry's key in map or set sort order.
+func (c *canonicalCodec) entrySortKey(
+	keyField *ReflectionField, kt ReflectionBaseType, tab Table, ko VOffsetT,
+) sortKey {
+	if kt == ReflectionBaseTypeString {
+		text := ""
+		if ko != 0 {
+			text = tab.String(tab.Pos + UOffsetT(ko))
+		}
+
+		return sortKey{text: text, isStr: true}
+	}
+
+	bits := defaultBits(keyField, kt)
+	if ko != 0 {
+		bits = readScalarBits(tab.Bytes, tab.Pos+UOffsetT(ko), kt)
+	}
+
+	return sortKey{bits: bits, sign: !isUnsignedBase(kt)}
+}
+
+// writeMapOrSetEntry writes one sorted map or set entry: a set member on its own, or a map key with its value.
+func (c *canonicalCodec) writeMapOrSetEntry(
+	w *JSONWriter, keyField *ReflectionField, valueField *ReflectionField, e canonicalEntry,
+	buf []byte, isMap bool, pointer string,
+) {
+	kt := keyField.Type().BaseType()
+
+	key := e.order.text
+	if !e.order.isStr {
+		key = c.keyText(e.order.bits, keyField)
+	}
+
+	if !isMap {
+		if e.order.isStr {
+			w.SetMember(key)
+		} else {
+			c.writeScalar(w, e.order.bits, keyField.Type(), kt)
+		}
+
+		return
+	}
+
+	w.MapKey(key)
+
+	if valueField == nil {
+		w.Null()
+
+		return
+	}
+
+	c.writeEntryValue(w, valueField, Table{Bytes: buf, Pos: e.pos}, JSONPointer(pointer, key))
 }
 
 // writeEntryValue writes a map value. Unlike a table member, a map value is
@@ -832,7 +920,9 @@ func (c *canonicalCodec) writeEntryValue(w *JSONWriter, f *ReflectionField, tab 
 // ── Building ─────────────────────────────────────────────────────────────
 
 // scalarFromJSON reads a JSON value as a scalar's raw bits.
-func (c *canonicalCodec) scalarFromJSON(v any, t *ReflectionType, bt ReflectionBaseType, pointer string) (uint64, error) {
+func (c *canonicalCodec) scalarFromJSON(
+	v any, t *ReflectionType, bt ReflectionBaseType, pointer string,
+) (uint64, error) {
 	if e := c.enumOf(t); e != nil && bt != ReflectionBaseTypeUType {
 		return enumFromJSON(v, e, bt, pointer)
 	}
@@ -913,7 +1003,7 @@ func enumFromJSON(v any, e *canonicalEnum, bt ReflectionBaseType, pointer string
 
 	// Split on single spaces, as JSONBitFlags does: a doubled or trailing
 	// space leaves an empty word, which names no variant.
-	for _, word := range strings.Split(s, " ") {
+	for word := range strings.SplitSeq(s, " ") {
 		flag, ok := e.values[word]
 		if !ok {
 			return 0, JSONErrorf(pointer, "%q is not a variant of this enum", jsonClip(word))
@@ -927,11 +1017,11 @@ func enumFromJSON(v any, e *canonicalEnum, bt ReflectionBaseType, pointer string
 
 func prependScalar(b *Builder, bt ReflectionBaseType, bits uint64) {
 	switch scalarSize(bt) {
-	case 1:
+	case SizeUint8:
 		b.PrependByte(byte(bits))
-	case 2:
+	case SizeUint16:
 		b.PrependUint16(uint16(bits))
-	case 4:
+	case SizeUint32:
 		b.PrependUint32(uint32(bits))
 	default:
 		b.PrependUint64(bits)
@@ -940,11 +1030,11 @@ func prependScalar(b *Builder, bt ReflectionBaseType, bits uint64) {
 
 func putScalar(img []byte, at int, bt ReflectionBaseType, bits uint64) {
 	switch scalarSize(bt) {
-	case 1:
+	case SizeUint8:
 		img[at] = byte(bits)
-	case 2:
+	case SizeUint16:
 		binary.LittleEndian.PutUint16(img[at:], uint16(bits))
-	case 4:
+	case SizeUint32:
 		binary.LittleEndian.PutUint32(img[at:], uint32(bits))
 	default:
 		binary.LittleEndian.PutUint64(img[at:], bits)
@@ -1017,8 +1107,8 @@ func (c *canonicalCodec) newStructImage(obj *ReflectionObject, v any, pointer st
 func placeStruct(b *Builder, obj *ReflectionObject, img []byte) UOffsetT {
 	b.Prep(obj.MinAlign(), len(img))
 
-	for i := len(img) - 1; i >= 0; i-- {
-		b.PlaceByte(img[i])
+	for _, i := range slices.Backward(img) {
+		b.PlaceByte(i)
 	}
 
 	return b.Offset()
@@ -1066,7 +1156,9 @@ func slotCount(fields []*ReflectionField) int {
 	return slots
 }
 
-func (c *canonicalCodec) buildTable(b *Builder, obj *ReflectionObject, m map[string]any, pointer string) (UOffsetT, error) {
+func (c *canonicalCodec) buildTable(
+	b *Builder, obj *ReflectionObject, m map[string]any, pointer string,
+) (UOffsetT, error) {
 	// ParseJSON bounds a parsed document's nesting; a value built by hand
 	// may even contain itself.
 	c.depth++
@@ -1090,6 +1182,21 @@ func (c *canonicalCodec) buildTable(b *Builder, obj *ReflectionObject, m map[str
 
 	// First everything stored out of line, which must precede the table,
 	// field by field in declaration order, as the generated code reads them.
+	pending, err := c.buildTablePending(b, obj, fields, m, pointer)
+	if err != nil {
+		return 0, err
+	}
+
+	b.StartObject(slotCount(fields))
+	c.addPending(b, pending)
+
+	return b.EndObject(), nil
+}
+
+// buildTablePending reads every field's value into pending fields, out of line ones included.
+func (c *canonicalCodec) buildTablePending(
+	b *Builder, obj *ReflectionObject, fields []*ReflectionField, m map[string]any, pointer string,
+) ([]pendingField, error) {
 	pending := make([]pendingField, 0, len(fields))
 
 	for _, f := range fields {
@@ -1108,7 +1215,7 @@ func (c *canonicalCodec) buildTable(b *Builder, obj *ReflectionObject, m map[str
 		if bt == ReflectionBaseTypeUnion {
 			p, uerr := c.buildUnion(b, obj, f, m, pointer)
 			if uerr != nil {
-				return 0, uerr
+				return nil, uerr
 			}
 
 			pending = append(pending, p...)
@@ -1119,52 +1226,109 @@ func (c *canonicalCodec) buildTable(b *Builder, obj *ReflectionObject, m map[str
 		x, present := JSONMember(m, f.Name())
 		if !present {
 			if f.Required() {
-				return 0, JSONRequired(pointer, f.Name())
+				return nil, JSONRequired(pointer, f.Name())
 			}
 
 			continue
 		}
 
 		if unsupportedField(f) {
-			return 0, JSONErrorf(fp, "canonical JSON does not support this field")
+			return nil, JSONErrorf(fp, "canonical JSON does not support this field")
 		}
 
 		p := pendingField{field: f}
 
-		switch {
-		case isScalarBase(bt):
-			p.bits, err = c.scalarFromJSON(x, t, bt, fp)
-		case bt == ReflectionBaseTypeString:
-			var s string
-
-			s, err = JSONString(x, fp)
-			p.offset = b.CreateString(s)
-		case bt == ReflectionBaseTypeObj && c.object(t).IsStruct():
-			p.image, err = c.newStructImage(c.object(t), x, fp)
-		case bt == ReflectionBaseTypeObj:
-			var child map[string]any
-
-			child, err = JSONObject(x, fp)
-			if err == nil {
-				p.offset, err = c.buildTable(b, c.object(t), child, fp)
-			}
-		case bt == ReflectionBaseTypeVector:
-			p.offset, err = c.buildVector(b, f, x, fp)
-		default:
-			err = JSONErrorf(fp, "canonical JSON does not support this field")
-		}
-
+		err := c.fillPending(b, &p, f, x, fp)
 		if err != nil {
-			return 0, err
+			return nil, err
 		}
 
 		pending = append(pending, p)
 	}
 
-	b.StartObject(slotCount(fields))
-	c.addPending(b, pending)
+	return pending, nil
+}
 
-	return b.EndObject(), nil
+// fillPending reads a present field's JSON value into its pending field.
+func (c *canonicalCodec) fillPending(b *Builder, p *pendingField, f *ReflectionField, x any, pointer string) error {
+	t := f.Type()
+	bt := t.BaseType()
+
+	switch {
+	case isScalarBase(bt):
+		return c.pendingScalar(p, x, t, pointer)
+	case bt == ReflectionBaseTypeString:
+		return c.pendingString(b, p, x, pointer)
+	case bt == ReflectionBaseTypeObj:
+		return c.pendingObj(b, p, x, t, pointer)
+	case bt == ReflectionBaseTypeVector:
+		return c.pendingVector(b, p, f, x, pointer)
+	default:
+		return JSONErrorf(pointer, "canonical JSON does not support this field")
+	}
+}
+
+// pendingScalar reads a scalar field's JSON value as bits.
+func (c *canonicalCodec) pendingScalar(p *pendingField, x any, t *ReflectionType, pointer string) error {
+	bt := t.BaseType()
+
+	bits, err := c.scalarFromJSON(x, t, bt, pointer)
+	if err != nil {
+		return err
+	}
+
+	p.bits = bits
+
+	return nil
+}
+
+// pendingString reads a string field's JSON value into the builder, out of line.
+func (c *canonicalCodec) pendingString(b *Builder, p *pendingField, x any, pointer string) error {
+	s, err := JSONString(x, pointer)
+
+	p.offset = b.CreateString(s)
+
+	return err
+}
+
+// pendingObj reads an object field's value: a struct image inline, or a nested table out of line.
+func (c *canonicalCodec) pendingObj(b *Builder, p *pendingField, x any, t *ReflectionType, pointer string) error {
+	if c.object(t).IsStruct() {
+		img, err := c.newStructImage(c.object(t), x, pointer)
+		if err != nil {
+			return err
+		}
+
+		p.image = img
+
+		return nil
+	}
+
+	child, err := JSONObject(x, pointer)
+	if err != nil {
+		return err
+	}
+
+	offset, err := c.buildTable(b, c.object(t), child, pointer)
+	if err != nil {
+		return err
+	}
+
+	p.offset = offset
+
+	return nil
+}
+
+// pendingVector reads a vector field's JSON value into the builder, out of line.
+func (c *canonicalCodec) pendingVector(b *Builder, p *pendingField, f *ReflectionField, x any, pointer string) error {
+	offset, err := c.buildVector(b, f, x, pointer)
+	if err != nil {
+		return err
+	}
+
+	p.offset = offset
+
+	return nil
 }
 
 // buildUnion builds a union's value table and returns it, with its type, as
@@ -1233,6 +1397,7 @@ func (c *canonicalCodec) buildVector(b *Builder, f *ReflectionField, x any, poin
 
 	if elem == ReflectionBaseTypeObj {
 		entry := c.object(t)
+
 		if hasAttribute(f.Attributes(), "map_entry") {
 			return c.buildMap(b, entry, x, pointer)
 		}
@@ -1242,95 +1407,131 @@ func (c *canonicalCodec) buildVector(b *Builder, f *ReflectionField, x any, poin
 		}
 	}
 
+	return c.buildPlainVector(b, t, elem, x, pointer)
+}
+
+// buildPlainVector builds a vector that is neither a map nor a set: strings, tables, structs or scalars.
+func (c *canonicalCodec) buildPlainVector(
+	b *Builder, t *ReflectionType, elem ReflectionBaseType, x any, pointer string,
+) (UOffsetT, error) {
 	a, err := JSONArray(x, pointer)
 	if err != nil {
 		return 0, err
 	}
 
-	n := len(a)
-
 	switch {
 	case elem == ReflectionBaseTypeString || elem == ReflectionBaseTypeObj && !c.object(t).IsStruct():
-		offsets := make([]UOffsetT, n)
-
-		for i, e := range a {
-			ep := JSONIndexPointer(pointer, i)
-			if elem == ReflectionBaseTypeString {
-				s, serr := JSONString(e, ep)
-				if serr != nil {
-					return 0, serr
-				}
-
-				offsets[i] = b.CreateString(s)
-
-				continue
-			}
-
-			child, oerr := JSONObject(e, ep)
-			if oerr != nil {
-				return 0, oerr
-			}
-
-			offsets[i], err = c.buildTable(b, c.object(t), child, ep)
-			if err != nil {
-				return 0, err
-			}
-		}
-
-		b.StartVector(SizeUOffsetT, n, SizeUOffsetT)
-
-		for i := n - 1; i >= 0; i-- {
-			b.PrependUOffsetT(offsets[i])
-		}
-
-		return b.EndVector(n), nil
+		return c.buildStringOrTableVector(b, t, elem, a, pointer)
 	case elem == ReflectionBaseTypeObj:
-		entry := c.object(t)
-		images := make([][]byte, n)
-
-		for i, e := range a {
-			images[i], err = c.newStructImage(entry, e, JSONIndexPointer(pointer, i))
-			if err != nil {
-				return 0, err
-			}
-		}
-
-		b.StartVector(entry.ByteSize(), n, entry.MinAlign())
-
-		for i := n - 1; i >= 0; i-- {
-			b.Prep(entry.MinAlign(), entry.ByteSize())
-
-			for j := len(images[i]) - 1; j >= 0; j-- {
-				b.PlaceByte(images[i][j])
-			}
-		}
-
-		return b.EndVector(n), nil
+		return c.buildStructVector(b, t, a, pointer)
 	case isScalarBase(elem):
-		values := make([]uint64, n)
-
-		for i, e := range a {
-			values[i], err = c.scalarFromJSON(e, t, elem, JSONIndexPointer(pointer, i))
-			if err != nil {
-				return 0, err
-			}
-		}
-
-		size := scalarSize(elem)
-		b.StartVector(size, n, size)
-
-		for i := n - 1; i >= 0; i-- {
-			prependScalar(b, elem, values[i])
-		}
-
-		return b.EndVector(n), nil
+		return c.buildScalarVector(b, t, elem, a, pointer)
 	default:
 		return 0, JSONErrorf(pointer, "canonical JSON does not support vectors of unions")
 	}
 }
 
+// buildStringOrTableVector builds a vector of strings or tables out of line, one element at a time.
+func (c *canonicalCodec) buildStringOrTableVector(
+	b *Builder, t *ReflectionType, elem ReflectionBaseType, a []any, pointer string,
+) (UOffsetT, error) {
+	n := len(a)
+	offsets := make([]UOffsetT, n)
+
+	for i, e := range a {
+		ep := JSONIndexPointer(pointer, i)
+
+		if elem == ReflectionBaseTypeString {
+			s, err := JSONString(e, ep)
+			if err != nil {
+				return 0, err
+			}
+
+			offsets[i] = b.CreateString(s)
+
+			continue
+		}
+
+		child, err := JSONObject(e, ep)
+		if err != nil {
+			return 0, err
+		}
+
+		off, err := c.buildTable(b, c.object(t), child, ep)
+		if err != nil {
+			return 0, err
+		}
+
+		offsets[i] = off
+	}
+
+	b.StartVector(SizeUOffsetT, n, SizeUOffsetT)
+
+	for i := n - 1; i >= 0; i-- {
+		b.PrependUOffsetT(offsets[i])
+	}
+
+	return b.EndVector(n), nil
+}
+
+// buildStructVector builds a vector of structs inline, one element at a time.
+func (c *canonicalCodec) buildStructVector(b *Builder, t *ReflectionType, a []any, pointer string) (UOffsetT, error) {
+	entry := c.object(t)
+	n := len(a)
+	images := make([][]byte, n)
+
+	for i, e := range a {
+		img, err := c.newStructImage(entry, e, JSONIndexPointer(pointer, i))
+		if err != nil {
+			return 0, err
+		}
+
+		images[i] = img
+	}
+
+	b.StartVector(entry.ByteSize(), n, entry.MinAlign())
+
+	for i := n - 1; i >= 0; i-- {
+		b.Prep(entry.MinAlign(), entry.ByteSize())
+
+		for _, v := range slices.Backward(images[i]) {
+			b.PlaceByte(v)
+		}
+	}
+
+	return b.EndVector(n), nil
+}
+
+// buildScalarVector builds a vector of scalars, prepending them from the vector's end.
+func (c *canonicalCodec) buildScalarVector(
+	b *Builder, t *ReflectionType, elem ReflectionBaseType, a []any, pointer string,
+) (UOffsetT, error) {
+	n := len(a)
+	values := make([]uint64, n)
+
+	for i, e := range a {
+		bits, err := c.scalarFromJSON(e, t, elem, JSONIndexPointer(pointer, i))
+		if err != nil {
+			return 0, err
+		}
+
+		values[i] = bits
+	}
+
+	size := scalarSize(elem)
+	b.StartVector(size, n, size)
+
+	for i := n - 1; i >= 0; i-- {
+		prependScalar(b, elem, values[i])
+	}
+
+	return b.EndVector(n), nil
+}
+
 // keyEntry reads one map key or set member into an entry's key field.
-func (c *canonicalCodec) keyEntry(keyField *ReflectionField, v any, isPropertyName bool, pointer string) (pendingField, sortKey, error) {
+func (c *canonicalCodec) keyEntry(
+	keyField *ReflectionField, v any, isPropertyName bool, pointer string,
+) (pendingField, sortKey, error) {
 	t := keyField.Type()
 	bt := t.BaseType()
 
@@ -1429,8 +1630,8 @@ func (c *canonicalCodec) finishEntries(b *Builder, entry *ReflectionObject, entr
 
 	b.StartVector(SizeUOffsetT, len(offsets), SizeUOffsetT)
 
-	for i := len(offsets) - 1; i >= 0; i-- {
-		b.PrependUOffsetT(offsets[i])
+	for _, offset := range slices.Backward(offsets) {
+		b.PrependUOffsetT(offset)
 	}
 
 	return b.EndVector(len(offsets)), nil
@@ -1485,45 +1686,79 @@ func (c *canonicalCodec) entryValue(f *ReflectionField, v any, present bool, poi
 
 	switch {
 	case bt == ReflectionBaseTypeString:
-		d := &deferredValue{field: f}
-
-		if present {
-			var err error
-
-			d.text, err = JSONString(v, pointer)
-			if err != nil {
-				return err
-			}
+		return c.entryStringValue(f, v, present, pointer, e)
+	case !present:
+		if isScalarBase(bt) {
+			e.fields = append(e.fields, pendingField{field: f})
 		}
 
-		e.value = d
-	case !present && isScalarBase(bt):
-		e.fields = append(e.fields, pendingField{field: f})
-	case !present:
+		return nil
 	case isScalarBase(bt):
-		bits, err := c.scalarFromJSON(v, t, bt, pointer)
+		return c.entryScalarValue(f, v, t, pointer, e)
+	case bt == ReflectionBaseTypeObj:
+		return c.entryObjValue(f, v, t, pointer, e)
+	default:
+		return JSONErrorf(pointer, "unsupported map value")
+	}
+}
+
+// entryStringValue reads a string map value, an absent one as the empty string.
+func (c *canonicalCodec) entryStringValue(
+	f *ReflectionField, v any, present bool, pointer string, e *mapEntry,
+) error {
+	d := &deferredValue{field: f}
+
+	if present {
+		var err error
+
+		d.text, err = JSONString(v, pointer)
 		if err != nil {
 			return err
 		}
+	}
 
-		e.fields = append(e.fields, pendingField{field: f, bits: bits})
-	case bt == ReflectionBaseTypeObj && c.object(t).IsStruct():
+	e.value = d
+
+	return nil
+}
+
+// entryScalarValue reads a present scalar map value into a pending field.
+func (c *canonicalCodec) entryScalarValue(
+	f *ReflectionField, v any, t *ReflectionType, pointer string, e *mapEntry,
+) error {
+	bt := t.BaseType()
+
+	bits, err := c.scalarFromJSON(v, t, bt, pointer)
+	if err != nil {
+		return err
+	}
+
+	e.fields = append(e.fields, pendingField{field: f, bits: bits})
+
+	return nil
+}
+
+// entryObjValue reads a present object map value: a struct inline, a table out of line.
+func (c *canonicalCodec) entryObjValue(
+	f *ReflectionField, v any, t *ReflectionType, pointer string, e *mapEntry,
+) error {
+	if c.object(t).IsStruct() {
 		img, err := c.newStructImage(c.object(t), v, pointer)
 		if err != nil {
 			return err
 		}
 
 		e.fields = append(e.fields, pendingField{field: f, image: img})
-	case bt == ReflectionBaseTypeObj:
-		child, err := JSONObject(v, pointer)
-		if err != nil {
-			return err
-		}
 
-		e.value = &deferredValue{field: f, obj: c.object(t), child: child, pointer: pointer}
-	default:
-		return JSONErrorf(pointer, "unsupported map value")
+		return nil
 	}
+
+	child, err := JSONObject(v, pointer)
+	if err != nil {
+		return err
+	}
+
+	e.value = &deferredValue{field: f, obj: c.object(t), child: child, pointer: pointer}
 
 	return nil
 }

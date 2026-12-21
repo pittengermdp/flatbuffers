@@ -2,6 +2,7 @@
 
 import assert from 'assert';
 import * as flatbuffers from 'flatbuffers';
+import {createHash} from 'crypto';
 import {readFileSync, writeFileSync} from 'fs';
 
 import {ArrayStructT} from './arrays_test_complex/my-game/example/array-struct.js'
@@ -134,6 +135,25 @@ if (process.argv[2] === 'build') {
       },
       'Object in deep');
   assert.deepEqual(parsed?.cUnderscore.g, ['0', '0'], 'Last object');
+
+  // The fixed-length struct arrays above are given fewer elements than their
+  // length (d holds 1 of 2, dOuter 1 of 5, OuterStruct.d 2 of 3). A missing
+  // element is written as a default struct, zero in every field. Earlier
+  // generators wrote its float64 fields as NaN (f8 7f in the top bytes).
+  assert.strictEqual(arr.length, 2704, 'Golden length');
+  assert.strictEqual(
+      createHash('sha256').update(arr).digest('hex'),
+      'da10255151711c28e269147aa475cf7c65252b0d51d1f2d129ad5371b13401d0',
+      'Golden bytes');
+  // The first double that used to be NaN.
+  assert.deepEqual(
+      Array.from(arr.subarray(216, 224)), [0, 0, 0, 0, 0, 0, 0, 0],
+      'Missing struct element double is zero');
+  const missingOuter = parsed.cUnderscore.d[1].dOuter[0];
+  assert.strictEqual(missingOuter.b, 0, 'Missing element double');
+  assert.deepEqual(missingOuter.f, [0, 0, 0, 0], 'Missing element doubles');
+  assert.strictEqual(
+      parsed.cUnderscore.d[0].dOuter[1].b, 0, 'Missing element double');
 
   console.log('Arrays test: completed successfully');
 }

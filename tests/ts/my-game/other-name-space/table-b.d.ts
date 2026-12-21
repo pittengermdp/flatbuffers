@@ -1,16 +1,16 @@
 import * as flatbuffers from "flatbuffers";
 import { TableA, TableAT } from "../../table-a.js";
 export declare class TableB implements flatbuffers.IUnpackableObject<TableBT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): TableB;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsTableB(bb: flatbuffers.ByteBuffer, obj?: TableB): TableB;
   static getSizePrefixedRootAsTableB(
     bb: flatbuffers.ByteBuffer,
     obj?: TableB,
   ): TableB;
   a(obj?: TableA): TableA | null;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "MyGame.OtherNameSpace.TableB";
   static startTableB(builder: flatbuffers.Builder): void;
   static addA(builder: flatbuffers.Builder, aOffset: flatbuffers.Offset): void;
   static endTableB(builder: flatbuffers.Builder): flatbuffers.Offset;
@@ -22,9 +22,16 @@ export declare class TableB implements flatbuffers.IUnpackableObject<TableBT> {
   static deserialize(buffer: Uint8Array): TableB;
   unpack(): TableBT;
   unpackTo(_o: TableBT): void;
+  unpackFields(...fields: string[]): TableBT;
 }
 export declare class TableBT implements flatbuffers.IGeneratedObject {
   a: TableAT | null;
   constructor(a?: TableAT | null);
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): TableBT;
+  equals(other: TableBT): boolean;
 }
+export declare function verifyTableB(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;

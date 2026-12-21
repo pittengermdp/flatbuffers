@@ -25,10 +25,12 @@ func FuzzVerifier(f *testing.F) {
 	corpusDir := filepath.Join("..", "tests", "conformance", "corpus")
 	for _, category := range []string{"valid", "malicious", "edge"} {
 		dir := filepath.Join(corpusDir, category)
+
 		entries, err := os.ReadDir(dir)
 		if err != nil {
 			continue
 		}
+
 		for _, entry := range entries {
 			if filepath.Ext(entry.Name()) == ".bin" {
 				if data, err := os.ReadFile(filepath.Join(dir, entry.Name())); err == nil {
@@ -38,7 +40,7 @@ func FuzzVerifier(f *testing.F) {
 		}
 	}
 
-	f.Fuzz(func(t *testing.T, data []byte) {
+	f.Fuzz(func(_ *testing.T, data []byte) {
 		opts := &VerifierOptions{
 			MaxDepth:        64,
 			MaxTables:       1000,
@@ -51,6 +53,7 @@ func FuzzVerifier(f *testing.F) {
 		if err != nil {
 			return
 		}
+
 		_ = v.CheckTable(int(tablePos))
 	})
 }

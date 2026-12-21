@@ -1,0 +1,233 @@
+// Schema for the Go lint gate (scripts/lint-go.sh): a union with many variants and a
+// table with many fields of every kind. The generated code's complexity and length
+// grow with the variant and field counts, so small schemas cannot show whether the
+// generated functions stay inside the lint limits. Real schemas have unions of 22
+// variants and tables of 47 fields.
+namespace LintWide;
+
+enum Color : byte { Red = 0, Green = 1, Blue = 2 }
+
+struct Vec3 {
+  x: float;
+  y: float;
+  z: float;
+}
+
+struct Pair {
+  low: Vec3;
+  high: Vec3;
+  tag: ubyte;
+}
+
+table V01 {
+  id: int;
+  label: string;
+}
+
+table V02 {
+  id: int;
+  label: string;
+}
+
+table V03 {
+  id: int;
+  label: string;
+}
+
+table V04 {
+  id: int;
+  label: string;
+}
+
+table V05 {
+  id: int;
+  label: string;
+}
+
+table V06 {
+  id: int;
+  label: string;
+}
+
+table V07 {
+  id: int;
+  label: string;
+}
+
+table V08 {
+  id: int;
+  label: string;
+}
+
+table V09 {
+  id: int;
+  label: string;
+}
+
+table V10 {
+  id: int;
+  label: string;
+}
+
+table V11 {
+  id: int;
+  label: string;
+}
+
+table V12 {
+  id: int;
+  label: string;
+}
+
+table V13 {
+  id: int;
+  label: string;
+}
+
+table V14 {
+  id: int;
+  label: string;
+}
+
+table V15 {
+  id: int;
+  label: string;
+}
+
+table V16 {
+  id: int;
+  label: string;
+}
+
+table V17 {
+  id: int;
+  label: string;
+}
+
+table V18 {
+  id: int;
+  label: string;
+}
+
+table V19 {
+  id: int;
+  label: string;
+}
+
+table V20 {
+  id: int;
+  label: string;
+}
+
+table V21 {
+  id: int;
+  label: string;
+}
+
+table V22 {
+  id: int;
+  label: string;
+}
+
+table V23 {
+  id: int;
+  label: string;
+}
+
+table V24 {
+  id: int;
+  label: string;
+}
+
+union Choice {
+  V01,
+  V02,
+  V03,
+  V04,
+  V05,
+  V06,
+  V07,
+  V08,
+  V09,
+  V10,
+  V11,
+  V12,
+  V13,
+  V14,
+  V15,
+  V16,
+  V17,
+  V18,
+  V19,
+  V20,
+  V21,
+  V22,
+  V23,
+  V24
+}
+
+table Keyed {
+  name: string (key);
+  rank: int;
+}
+
+table Wide {
+  f_byte: byte;
+  d_byte: byte = 3;
+  f_ubyte: ubyte;
+  d_ubyte: ubyte = 3;
+  f_short: short;
+  d_short: short = 3;
+  f_ushort: ushort;
+  d_ushort: ushort = 3;
+  f_int: int;
+  d_int: int = 3;
+  f_uint: uint;
+  d_uint: uint = 3;
+  f_long: long;
+  d_long: long = 3;
+  f_ulong: ulong;
+  d_ulong: ulong = 3;
+  f_bool: bool;
+  d_bool: bool = true;
+  f_float: float;
+  d_float: float = 1.5;
+  f_double: double;
+  d_double: double = 2.5;
+  f_color: Color;
+  d_color: Color = Blue;
+  s_one: string;
+  s_two: string;
+  s_req: string (required);
+  v_ubyte: [ubyte];
+  v_int: [int];
+  v_long: [long];
+  v_double: [double];
+  v_string: [string];
+  v_color: [Color];
+  v_v01: [V01];
+  v_v02: [V02];
+  v_keyed: [Keyed];
+  v_vec3: [Vec3];
+  v_pair: [Pair];
+  st_vec3: Vec3;
+  st_pair: Pair;
+  t_v01: V01;
+  t_v02: V02;
+  t_keyed: Keyed;
+  u_choice: Choice;
+  e_one: int;
+  e_two: int;
+  e_three: int;
+  e_four: string;
+  e_five: [int];
+  e_six: bool;
+}
+
+table Outer {
+  wide: Wide;
+  wides: [Wide];
+  choice: Choice;
+}
+
+root_type Wide;

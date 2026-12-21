@@ -11,8 +11,8 @@ export declare class Builder {
     private dedupKeyVectors;
     buffer: ArrayBuffer;
     view: DataView;
-    readonly stack: Array<StackValue>;
-    readonly stackPointers: Array<StackPointer>;
+    readonly stack: StackValue[];
+    readonly stackPointers: StackPointer[];
     offset: number;
     finished: boolean;
     readonly stringLookup: Record<string, StackValue>;
@@ -26,7 +26,6 @@ export declare class Builder {
     computeOffset(newValueSize: number): number;
     pushInt(value: number, width: BitWidth): void;
     pushUInt(value: number, width: BitWidth): void;
-    private writeInt;
     private writeUInt;
     private writeBlob;
     private writeString;
@@ -48,7 +47,7 @@ export declare class Builder {
     private floatStackValue;
     private offsetStackValue;
     private finishBuffer;
-    add(value: undefined | null | boolean | bigint | number | DataView | string | Array<unknown> | Record<string, unknown> | unknown): void;
+    add(value: unknown): void;
     finish(): Uint8Array;
     isFinished(): boolean;
     addKey(key: string): void;

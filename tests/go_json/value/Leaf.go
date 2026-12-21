@@ -3,6 +3,8 @@
 package value
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
@@ -14,8 +16,10 @@ func (t_ *LeafT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	LeafStart(builder_)
 	LeafAddId(builder_, t_.Id)
+
 	return LeafEnd(builder_)
 }
 
@@ -27,8 +31,10 @@ func (rcv_ *Leaf) UnPack() *LeafT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &LeafT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -43,19 +49,23 @@ const (
 func (rcv_ *Leaf) UnpackFields(fields_ ...string) *LeafT {
 	t_ := &LeafT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
-	if fieldSet_["id"] {
+
+	if fieldSet_[LeafFieldId] {
 		t_.Id = rcv_.Id()
 	}
+
 	return t_
 }
 
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for Leaf: its file, and its name there.
 func (*LeafT) FlatJSONSchema() (string, string) {
-	return "canonical_json_edge_value.schema.json", "value_Leaf"
+	const file_ = "canonical_json_edge_value.schema.json"
+	return file_, "value_Leaf"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.
@@ -63,7 +73,12 @@ func (t_ *LeafT) MarshalFlatJSON() ([]byte, error) {
 	w_ := flatbuffers.NewJSONWriter()
 	t_.WriteFlatJSON(w_)
 
-	return w_.Bytes()
+	b_, err_ := w_.Bytes()
+	if err_ != nil {
+		return nil, fmt.Errorf("marshal Leaf: %w", err_)
+	}
+
+	return b_, nil
 }
 
 // WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.
@@ -75,10 +90,12 @@ func (t_ *LeafT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 	}
 
 	w_.BeginObject()
+
 	if t_.Id != 0 {
 		w_.Key("id")
 		w_.Int(int64(t_.Id))
 	}
+
 	w_.EndObject()
 }
 
@@ -87,7 +104,7 @@ func (t_ *LeafT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 func (t_ *LeafT) UnmarshalFlatJSON(data_ []byte) error {
 	v_, err_ := flatbuffers.ParseJSON(data_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Leaf: %w", err_)
 	}
 
 	return t_.UnmarshalFlatJSONValue(v_, "")
@@ -98,19 +115,19 @@ func (t_ *LeafT) UnmarshalFlatJSON(data_ []byte) error {
 func (t_ *LeafT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Leaf: %w", err_)
 	}
 
 	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "id")
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Leaf: %w", err_)
 	}
 
 	*t_ = LeafT{}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "id"); ok_ {
 		if t_.Id, err_ = flatbuffers.JSONInt[int32](x_, flatbuffers.JSONPointer(pointer_, "id")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Leaf.id: %w", err_)
 		}
 	}
 
@@ -121,10 +138,20 @@ type Leaf struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Leaf: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFieldsLeaf = 1
+	vtLeafId      = 4
+	slotLeafId    = 0
+)
+
 func GetRootAsLeaf(buf_ []byte, offset_ flatbuffers.UOffsetT) *Leaf {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Leaf{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -136,6 +163,7 @@ func GetSizePrefixedRootAsLeaf(buf_ []byte, offset_ flatbuffers.UOffsetT) *Leaf 
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Leaf{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -145,10 +173,12 @@ func FinishSizePrefixedLeafBuffer(builder_ *flatbuffers.Builder, offset_ flatbuf
 
 func VerifyRootAsLeaf(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Leaf: root: %w", err_)
 	}
+
 	return verifyLeaf(v_, int(tablePos_))
 }
 
@@ -158,19 +188,22 @@ func VerifyLeaf(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyLeaf(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Leaf: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Leaf: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Leaf: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 4); err_ != nil {
-		return err_
+	if err_ := v_.CheckScalarField(tablePos_, vtLeafId, flatbuffers.SizeInt32); err_ != nil {
+		return fmt.Errorf("verify Leaf.id: %w", err_)
 	}
+
 	return nil
 }
 
@@ -184,22 +217,23 @@ func (rcv_ *Leaf) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Leaf) Id() int32 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtLeafId))
 	if o_ != 0 {
 		return rcv_._tab.GetInt32(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
 func (rcv_ *Leaf) MutateId(n_ int32) bool {
-	return rcv_._tab.MutateInt32Slot(4, n_)
+	return rcv_._tab.MutateInt32Slot(vtLeafId, n_)
 }
 
 func LeafStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsLeaf)
 }
 func LeafAddId(builder_ *flatbuffers.Builder, idArg_ int32) {
-	builder_.PrependInt32Slot(0, idArg_, 0)
+	builder_.PrependInt32Slot(slotLeafId, idArg_, 0)
 }
 func LeafEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

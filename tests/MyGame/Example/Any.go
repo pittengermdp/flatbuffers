@@ -3,10 +3,10 @@
 package Example
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
 	"strconv"
 
 	MyGame__Example2 "MyGame/Example2"
+	flatbuffers "github.com/google/flatbuffers/go"
 )
 
 type Any byte
@@ -18,62 +18,97 @@ const (
 	AnyMyGame_Example2_Monster Any = 3
 )
 
+const (
+	nameAny0 = "NONE"
+	nameAny1 = "Monster"
+	nameAny2 = "TestSimpleTableWithEnum"
+	nameAny3 = "MyGame_Example2_Monster"
+)
+
 var EnumNamesAny = map[Any]string{
-	AnyNONE:                    "NONE",
-	AnyMonster:                 "Monster",
-	AnyTestSimpleTableWithEnum: "TestSimpleTableWithEnum",
-	AnyMyGame_Example2_Monster: "MyGame_Example2_Monster",
+	AnyNONE:                    nameAny0,
+	AnyMonster:                 nameAny1,
+	AnyTestSimpleTableWithEnum: nameAny2,
+	AnyMyGame_Example2_Monster: nameAny3,
 }
 
 var EnumValuesAny = map[string]Any{
-	"NONE":                    AnyNONE,
-	"Monster":                 AnyMonster,
-	"TestSimpleTableWithEnum": AnyTestSimpleTableWithEnum,
-	"MyGame_Example2_Monster": AnyMyGame_Example2_Monster,
+	nameAny0: AnyNONE,
+	nameAny1: AnyMonster,
+	nameAny2: AnyTestSimpleTableWithEnum,
+	nameAny3: AnyMyGame_Example2_Monster,
 }
 
 func (v_ Any) String() string {
 	if s_, ok_ := EnumNamesAny[v_]; ok_ {
 		return s_
 	}
+
 	return "Any(" + strconv.FormatInt(int64(v_), 10) + ")"
 }
 
 type AnyT struct {
 	Type  Any
-	Value interface{}
+	Value any
 }
 
 func (t_ *AnyT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
-	switch t_.Type {
-	case AnyMonster:
-		return t_.Value.(*MonsterT).Pack(builder_)
-	case AnyTestSimpleTableWithEnum:
-		return t_.Value.(*TestSimpleTableWithEnumT).Pack(builder_)
-	case AnyMyGame_Example2_Monster:
-		return t_.Value.(*MyGame__Example2.MonsterT).Pack(builder_)
+
+	if t_.Type == AnyMonster {
+		v_, ok_ := t_.Value.(*MonsterT)
+		if !ok_ {
+			panic("Any.Monster: Value is not *MonsterT")
+		}
+
+		return v_.Pack(builder_)
 	}
+
+	if t_.Type == AnyTestSimpleTableWithEnum {
+		v_, ok_ := t_.Value.(*TestSimpleTableWithEnumT)
+		if !ok_ {
+			panic("Any.TestSimpleTableWithEnum: Value is not *TestSimpleTableWithEnumT")
+		}
+
+		return v_.Pack(builder_)
+	}
+
+	if t_.Type == AnyMyGame_Example2_Monster {
+		v_, ok_ := t_.Value.(*MyGame__Example2.MonsterT)
+		if !ok_ {
+			panic("Any.MyGame_Example2_Monster: Value is not *MyGame__Example2.MonsterT")
+		}
+
+		return v_.Pack(builder_)
+	}
+
 	return 0
 }
 
 func (rcv_ Any) UnPack(table_ flatbuffers.Table) *AnyT {
-	switch rcv_ {
-	case AnyMonster:
+	if rcv_ == AnyMonster {
 		var x_ Monster
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &AnyT{Type: AnyMonster, Value: x_.UnPack()}
-	case AnyTestSimpleTableWithEnum:
+	}
+
+	if rcv_ == AnyTestSimpleTableWithEnum {
 		var x_ TestSimpleTableWithEnum
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &AnyT{Type: AnyTestSimpleTableWithEnum, Value: x_.UnPack()}
-	case AnyMyGame_Example2_Monster:
+	}
+
+	if rcv_ == AnyMyGame_Example2_Monster {
 		var x_ MyGame__Example2.Monster
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &AnyT{Type: AnyMyGame_Example2_Monster, Value: x_.UnPack()}
 	}
+
 	return nil
 }
 
@@ -81,25 +116,22 @@ func (rcv_ Any) UnPack(table_ flatbuffers.Table) *AnyT {
 // Each callback receives the correctly typed value. If the variant is NONE
 // or unrecognized, no callback is invoked.
 func (t_ *AnyT) Match(
-	onMonster_ func(*MonsterT),
-	onTestSimpleTableWithEnum_ func(*TestSimpleTableWithEnumT),
+	onMonster_ func(*MonsterT), onTestSimpleTableWithEnum_ func(*TestSimpleTableWithEnumT),
 	onMyGame_Example2_Monster_ func(*MyGame__Example2.MonsterT),
 ) {
 	if t_ == nil {
 		return
 	}
-	switch t_.Type {
-	case AnyMonster:
-		if v_, ok_ := t_.Value.(*MonsterT); ok_ {
-			onMonster_(v_)
-		}
-	case AnyTestSimpleTableWithEnum:
-		if v_, ok_ := t_.Value.(*TestSimpleTableWithEnumT); ok_ {
-			onTestSimpleTableWithEnum_(v_)
-		}
-	case AnyMyGame_Example2_Monster:
-		if v_, ok_ := t_.Value.(*MyGame__Example2.MonsterT); ok_ {
-			onMyGame_Example2_Monster_(v_)
-		}
+
+	if v_, ok_ := t_.Value.(*MonsterT); ok_ && t_.Type == AnyMonster {
+		onMonster_(v_)
+	}
+
+	if v_, ok_ := t_.Value.(*TestSimpleTableWithEnumT); ok_ && t_.Type == AnyTestSimpleTableWithEnum {
+		onTestSimpleTableWithEnum_(v_)
+	}
+
+	if v_, ok_ := t_.Value.(*MyGame__Example2.MonsterT); ok_ && t_.Type == AnyMyGame_Example2_Monster {
+		onMyGame_Example2_Monster_(v_)
 	}
 }

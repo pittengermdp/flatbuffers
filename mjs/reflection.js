@@ -39,6 +39,7 @@
  * console.log(deviceName); // e.g. "Elevator-3A"
  * ```
  */
+import { toEnum } from "./utils.js";
 // ts/reflection.ts — separate entry point for dev tools
 // Dynamic field access using binary schema (.bfbs) files.
 // This file is standalone: no imports from other flatbuffers ts modules.
@@ -205,7 +206,7 @@ export class ReflectionType {
         const entry = readVtableEntry(this.buf, this.tablePos, 4);
         if (entry === 0)
             return ReflectionBaseType.None;
-        return this.buf.getUint8(this.tablePos + entry);
+        return toEnum(ReflectionBaseType, this.buf.getUint8(this.tablePos + entry));
     }
     /**
      * Returns the element type for `Vector` and `Array` base types.
@@ -221,7 +222,7 @@ export class ReflectionType {
         const entry = readVtableEntry(this.buf, this.tablePos, 6);
         if (entry === 0)
             return ReflectionBaseType.None;
-        return this.buf.getUint8(this.tablePos + entry);
+        return toEnum(ReflectionBaseType, this.buf.getUint8(this.tablePos + entry));
     }
     /**
      * Returns the schema-level index for `Obj`, `Union`, and enum-backed types.

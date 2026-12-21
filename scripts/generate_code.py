@@ -558,6 +558,9 @@ optional_scalars_schema = "optional_scalars.fbs"
 flatc(["--java", "--kotlin", "--lobster"], schema=optional_scalars_schema)
 flatc(TS_OPTS, cwd=ts_code_gen, schema="../optional_scalars.fbs")
 
+# The schema tests/ts/JavaScriptRequiredStringTest.js reads.
+flatc(TS_OPTS, cwd=ts_code_gen, schema="../required_strings.fbs")
+
 flatc(
     ["--csharp", "--python", "--gen-object-api"], schema=optional_scalars_schema
 )

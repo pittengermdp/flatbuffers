@@ -1,10 +1,16 @@
+import { toEnum } from "../utils.js";
 import { fromByteWidth, toByteWidth } from "./bit-width-util.js";
 import { BitWidth } from "./bit-width.js";
 import { fromUTF8Array, toUTF8Array } from "./flexbuffers-util.js";
+// Engines that predate BigInt lack the 64-bit DataView accessors; readInt and
+// readUInt then assemble 64-bit values from two 32-bit reads.
+const dataViewMethods = DataView.prototype;
+const hasSetBigInt64 = typeof dataViewMethods.setBigInt64 === "function";
+const hasGetBigUint64 = typeof dataViewMethods.getBigUint64 === "function";
 export function validateOffset(dataView, offset, width) {
     if (dataView.byteLength <= offset + width ||
-        (offset & (toByteWidth(width) - 1)) !== 0) {
-        throw "Bad offset: " + offset + ", width: " + width;
+        (offset & (toByteWidth(toEnum(BitWidth, width)) - 1)) !== 0) {
+        throw new Error(`Bad offset: ${String(offset)}, width: ${String(width)}`);
     }
 }
 export function readInt(dataView, offset, width) {
@@ -21,7 +27,7 @@ export function readInt(dataView, offset, width) {
             return dataView.getInt32(offset, true);
         }
         else {
-            if (dataView.setBigInt64 === undefined) {
+            if (!hasSetBigInt64) {
                 return (BigInt(dataView.getUint32(offset, true)) +
                     (BigInt(dataView.getUint32(offset + 4, true)) << BigInt(32)));
             }
@@ -43,7 +49,7 @@ export function readUInt(dataView, offset, width) {
             return dataView.getUint32(offset, true);
         }
         else {
-            if (dataView.getBigUint64 === undefined) {
+            if (!hasGetBigUint64) {
                 return (BigInt(dataView.getUint32(offset, true)) +
                     (BigInt(dataView.getUint32(offset + 4, true)) << BigInt(32)));
             }
@@ -52,10 +58,11 @@ export function readUInt(dataView, offset, width) {
     }
 }
 export function readFloat(dataView, offset, width) {
-    if (width < BitWidth.WIDTH32) {
-        throw "Bad width: " + width;
+    const bitWidth = toEnum(BitWidth, width);
+    if (bitWidth < BitWidth.WIDTH32) {
+        throw new Error(`Bad width: ${String(width)}`);
     }
-    if (width === BitWidth.WIDTH32) {
+    if (bitWidth === BitWidth.WIDTH32) {
         return dataView.getFloat32(offset, true);
     }
     return dataView.getFloat64(offset, true);

@@ -2,6 +2,7 @@ package flatbuffers
 
 import (
 	"math"
+	"slices"
 	"sort"
 )
 
@@ -29,6 +30,21 @@ type Builder struct {
 const fileIdentifierLength = 4
 const sizePrefixLength = 4
 
+const (
+	// builderDefaultVtableCapacity is the sensible default capacity of the
+	// vtable deduplication bookkeeping slice.
+	builderDefaultVtableCapacity = 16
+	// builderGrowLimitMask masks the high bits of the buffer length: a length
+	// with any of these bits set cannot be doubled without exceeding two
+	// gigabytes.
+	builderGrowLimitMask = 0xC0000000
+	// builderGrowFactor doubles the byte buffer size on each growth step.
+	builderGrowFactor = 2
+	// builderTableOffsetElemSize is the size in bytes of one table offset
+	// (UOffsetT) element in a vector of tables.
+	builderTableOffsetElemSize = 4
+)
+
 // NewBuilder initializes a Builder of size `initial_size`.
 // The internal buffer is grown as needed.
 func NewBuilder(initialSize int) *Builder {
@@ -40,7 +56,8 @@ func NewBuilder(initialSize int) *Builder {
 	b.Bytes = make([]byte, initialSize)
 	b.head = UOffsetT(initialSize)
 	b.minalign = 1
-	b.vtables = make([]UOffsetT, 0, 16) // sensible default capacity
+	b.vtables = make([]UOffsetT, 0, builderDefaultVtableCapacity)
+
 	return b
 }
 
@@ -129,8 +146,10 @@ func (b *Builder) WriteVtable() (n UOffsetT) {
 
 	// Trim vtable of trailing zeroes.
 	i := len(b.vtable) - 1
-	for ; i >= 0 && b.vtable[i] == 0; i-- {
+	for i >= 0 && b.vtable[i] == 0 {
+		i--
 	}
+
 	b.vtable = b.vtable[:i+1]
 
 	// Search backwards through existing vtables, because similar vtables
@@ -138,9 +157,8 @@ func (b *Builder) WriteVtable() (n UOffsetT) {
 	// BenchmarkVtableDeduplication for a case in which this heuristic
 	// saves about 30% of the time used in writing objects with duplicate
 	// tables.
-	for i := len(b.vtables) - 1; i >= 0; i-- {
+	for _, vt2Offset := range slices.Backward(b.vtables) {
 		// Find the other vtable, which is associated with `i`:
-		vt2Offset := b.vtables[i]
 		vt2Start := len(b.Bytes) - int(vt2Offset)
 		vt2Len := GetVOffsetT(b.Bytes[vt2Start:])
 
@@ -161,12 +179,12 @@ func (b *Builder) WriteVtable() (n UOffsetT) {
 
 		// Write out the current vtable in reverse , because
 		// serialization occurs in last-first order:
-		for i := len(b.vtable) - 1; i >= 0; i-- {
+		for _, v := range slices.Backward(b.vtable) {
 			var off UOffsetT
-			if b.vtable[i] != 0 {
+			if v != 0 {
 				// Forward reference to field;
 				// use 32bit number to assert no overflow:
-				off = objectOffset - b.vtable[i]
+				off = objectOffset - v
 			}
 
 			b.PrependVOffsetT(VOffsetT(off))
@@ -193,7 +211,6 @@ func (b *Builder) WriteVtable() (n UOffsetT) {
 		b.vtables = append(b.vtables, b.Offset())
 	} else {
 		// Found a duplicate vtable.
-
 		objectStart := SOffsetT(len(b.Bytes)) - SOffsetT(objectOffset)
 		b.head = UOffsetT(objectStart)
 
@@ -204,6 +221,7 @@ func (b *Builder) WriteVtable() (n UOffsetT) {
 	}
 
 	b.vtable = b.vtable[:0]
+
 	return objectOffset
 }
 
@@ -212,16 +230,18 @@ func (b *Builder) EndObject() UOffsetT {
 	b.assertNested()
 	n := b.WriteVtable()
 	b.nested = false
+
 	return n
 }
 
 // Doubles the size of the byteslice, and copies the old data towards the
 // end of the new byteslice (since we build the buffer backwards).
 func (b *Builder) growByteBuffer() {
-	if (int64(len(b.Bytes)) & int64(0xC0000000)) != 0 {
+	if (int64(len(b.Bytes)) & int64(builderGrowLimitMask)) != 0 {
 		panic("cannot grow buffer beyond 2 gigabytes")
 	}
-	newLen := len(b.Bytes) * 2
+
+	newLen := len(b.Bytes) * builderGrowFactor
 	if newLen == 0 {
 		newLen = 1
 	}
@@ -233,7 +253,7 @@ func (b *Builder) growByteBuffer() {
 		b.Bytes = append(b.Bytes, extension...)
 	}
 
-	middle := newLen / 2
+	middle := newLen / builderGrowFactor
 	copy(b.Bytes[middle:], b.Bytes[:middle])
 }
 
@@ -250,7 +270,7 @@ func (b *Builder) Offset() UOffsetT {
 
 // Pad places zeros at the current offset.
 func (b *Builder) Pad(n int) {
-	for i := 0; i < n; i++ {
+	for range n {
 		b.PlaceByte(0)
 	}
 }
@@ -276,15 +296,18 @@ func (b *Builder) Prep(size, additionalBytes int) {
 		b.growByteBuffer()
 		b.head += UOffsetT(len(b.Bytes) - oldBufSize)
 	}
+
 	b.Pad(alignSize)
 }
 
 // PrependSOffsetT prepends an SOffsetT, relative to where it will be written.
 func (b *Builder) PrependSOffsetT(off SOffsetT) {
 	b.Prep(SizeSOffsetT, 0) // Ensure alignment is already done.
+
 	if UOffsetT(off) > b.Offset() {
 		panic("unreachable: off <= b.Offset()")
 	}
+
 	off2 := SOffsetT(b.Offset()) - off + SOffsetT(SizeSOffsetT)
 	b.PlaceSOffsetT(off2)
 }
@@ -292,9 +315,11 @@ func (b *Builder) PrependSOffsetT(off SOffsetT) {
 // PrependUOffsetT prepends an UOffsetT, relative to where it will be written.
 func (b *Builder) PrependUOffsetT(off UOffsetT) {
 	b.Prep(SizeUOffsetT, 0) // Ensure alignment is already done.
+
 	if off > b.Offset() {
 		panic("unreachable: off <= b.Offset()")
 	}
+
 	off2 := b.Offset() - off + UOffsetT(SizeUOffsetT)
 	b.PlaceUOffsetT(off2)
 }
@@ -310,6 +335,7 @@ func (b *Builder) StartVector(elemSize, numElems, alignment int) UOffsetT {
 	b.nested = true
 	b.Prep(SizeUint32, elemSize*numElems)
 	b.Prep(alignment, elemSize*numElems) // Just in case alignment > int.
+
 	return b.Offset()
 }
 
@@ -321,25 +347,33 @@ func (b *Builder) EndVector(vectorNumElems int) UOffsetT {
 	b.PlaceUOffsetT(UOffsetT(vectorNumElems))
 
 	b.nested = false
+
 	return b.Offset()
 }
 
 // CreateVectorOfTables serializes slice of table offsets into a vector.
 func (b *Builder) CreateVectorOfTables(offsets []UOffsetT) UOffsetT {
 	b.assertNotNested()
-	b.StartVector(4, len(offsets), 4)
-	for i := len(offsets) - 1; i >= 0; i-- {
-		b.PrependUOffsetT(offsets[i])
+	b.StartVector(builderTableOffsetElemSize, len(offsets), builderTableOffsetElemSize)
+
+	for _, offset := range slices.Backward(offsets) {
+		b.PrependUOffsetT(offset)
 	}
+
 	return b.EndVector(len(offsets))
 }
 
+// KeyCompare compares the tables at offsets o1 and o2 in buf and reports
+// whether the table at o1 sorts before the table at o2.
 type KeyCompare func(o1, o2 UOffsetT, buf []byte) bool
 
+// CreateVectorOfSortedTables sorts the given table offsets with keyCompare and
+// serializes the sorted offsets into a vector of tables.
 func (b *Builder) CreateVectorOfSortedTables(offsets []UOffsetT, keyCompare KeyCompare) UOffsetT {
 	sort.Slice(offsets, func(i, j int) bool {
 		return keyCompare(offsets[i], offsets[j], b.Bytes)
 	})
+
 	return b.CreateVectorOfTables(offsets)
 }
 
@@ -349,11 +383,14 @@ func (b *Builder) CreateSharedString(s string) UOffsetT {
 	if b.sharedStrings == nil {
 		b.sharedStrings = make(map[string]UOffsetT)
 	}
+
 	if v, ok := b.sharedStrings[s]; ok {
 		return v
 	}
+
 	off := b.CreateString(s)
 	b.sharedStrings[s] = off
+
 	return off
 }
 
@@ -447,10 +484,12 @@ func (b *Builder) PrependBoolSlot(o int, x, d bool) {
 	if x {
 		val = 1
 	}
+
 	def := byte(0)
 	if d {
 		def = 1
 	}
+
 	b.PrependByteSlot(o, val, def)
 }
 
@@ -584,16 +623,18 @@ func (b *Builder) PrependUOffsetTSlot(o int, x, d UOffsetT) {
 func (b *Builder) PrependStructSlot(voffset int, x, d UOffsetT) {
 	if x != d {
 		b.assertNested()
+
 		if x != b.Offset() {
 			panic("inline data write outside of object")
 		}
+
 		b.Slot(voffset)
 	}
 }
 
 // Slot sets the vtable key `voffset` to the current location in the buffer.
 func (b *Builder) Slot(slotnum int) {
-	b.vtable[slotnum] = UOffsetT(b.Offset())
+	b.vtable[slotnum] = b.Offset()
 }
 
 // FinishWithFileIdentifier finalizes a buffer, pointing to the given `rootTable`.
@@ -605,6 +646,7 @@ func (b *Builder) FinishWithFileIdentifier(rootTable UOffsetT, fid []byte) {
 	// In order to add a file identifier to the flatbuffer message, we need
 	// to prepare an alignment and file identifier length
 	b.Prep(b.minalign, SizeInt32+fileIdentifierLength)
+
 	for i := fileIdentifierLength - 1; i >= 0; i-- {
 		// place the file identifier
 		b.PlaceByte(fid[i])
@@ -630,6 +672,7 @@ func (b *Builder) FinishSizePrefixedWithFileIdentifier(rootTable UOffsetT, fid [
 	// In order to add a file identifier and size prefix to the flatbuffer message,
 	// we need to prepare an alignment, a size prefix length, and file identifier length
 	b.Prep(b.minalign, SizeInt32+fileIdentifierLength+sizePrefixLength)
+
 	for i := fileIdentifierLength - 1; i >= 0; i-- {
 		// place the file identifier
 		b.PlaceByte(fid[i])
@@ -669,7 +712,7 @@ func vtableEqual(a []UOffsetT, objectStart UOffsetT, b []byte) bool {
 		return false
 	}
 
-	for i := 0; i < len(a); i++ {
+	for i := range a {
 		x := GetVOffsetT(b[i*SizeVOffsetT : (i+1)*SizeVOffsetT])
 
 		// Skip vtable entries that indicate a default value.
@@ -682,6 +725,7 @@ func vtableEqual(a []UOffsetT, objectStart UOffsetT, b []byte) bool {
 			return false
 		}
 	}
+
 	return true
 }
 

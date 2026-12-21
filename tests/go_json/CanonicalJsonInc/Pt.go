@@ -3,6 +3,8 @@
 package CanonicalJsonInc
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
@@ -15,6 +17,7 @@ func (t_ *PtT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	return CreatePt(builder_, t_.X, t_.Y)
 }
 func (rcv_ *Pt) UnPackTo(t_ *PtT) {
@@ -26,15 +29,18 @@ func (rcv_ *Pt) UnPack() *PtT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &PtT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for Pt: its file, and its name there.
 func (*PtT) FlatJSONSchema() (string, string) {
-	return "canonical_json_include.schema.json", "CanonicalJsonInc_Pt"
+	const file_ = "canonical_json_include.schema.json"
+	return file_, "CanonicalJsonInc_Pt"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.
@@ -42,7 +48,12 @@ func (t_ *PtT) MarshalFlatJSON() ([]byte, error) {
 	w_ := flatbuffers.NewJSONWriter()
 	t_.WriteFlatJSON(w_)
 
-	return w_.Bytes()
+	b_, err_ := w_.Bytes()
+	if err_ != nil {
+		return nil, fmt.Errorf("marshal Pt: %w", err_)
+	}
+
+	return b_, nil
 }
 
 // WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.
@@ -66,7 +77,7 @@ func (t_ *PtT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 func (t_ *PtT) UnmarshalFlatJSON(data_ []byte) error {
 	v_, err_ := flatbuffers.ParseJSON(data_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Pt: %w", err_)
 	}
 
 	return t_.UnmarshalFlatJSONValue(v_, "")
@@ -77,29 +88,30 @@ func (t_ *PtT) UnmarshalFlatJSON(data_ []byte) error {
 func (t_ *PtT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Pt: %w", err_)
 	}
 
 	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "x", "y")
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Pt: %w", err_)
 	}
 
 	*t_ = PtT{}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "x"); ok_ {
 		if t_.X, err_ = flatbuffers.JSONInt[int32](x_, flatbuffers.JSONPointer(pointer_, "x")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Pt.x: %w", err_)
 		}
 	} else {
-		return flatbuffers.JSONRequired(pointer_, "x")
+		return fmt.Errorf("unmarshal Pt.x: %w", flatbuffers.JSONRequired(pointer_, "x"))
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "y"); ok_ {
 		if t_.Y, err_ = flatbuffers.JSONInt[int32](x_, flatbuffers.JSONPointer(pointer_, "y")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Pt.y: %w", err_)
 		}
 	} else {
-		return flatbuffers.JSONRequired(pointer_, "y")
+		return fmt.Errorf("unmarshal Pt.y: %w", flatbuffers.JSONRequired(pointer_, "y"))
 	}
 
 	return nil
@@ -108,6 +120,15 @@ func (t_ *PtT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 type Pt struct {
 	_tab flatbuffers.Struct
 }
+
+// The layout of Pt: its size and alignment, the offset of each field (off*),
+// and the padding written after a field (pad*), nested structs by path.
+const (
+	sizePt  = 8
+	alignPt = 4
+	offPtX  = 0
+	offPtY  = 4
+)
 
 func (rcv_ *Pt) Init(buf_ []byte, i_ flatbuffers.UOffsetT) {
 	rcv_._tab.Bytes = buf_
@@ -119,22 +140,23 @@ func (rcv_ *Pt) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Pt) X() int32 {
-	return rcv_._tab.GetInt32(rcv_._tab.Pos + flatbuffers.UOffsetT(0))
+	return rcv_._tab.GetInt32(rcv_._tab.Pos + offPtX)
 }
 func (rcv_ *Pt) MutateX(n_ int32) bool {
-	return rcv_._tab.MutateInt32(rcv_._tab.Pos+flatbuffers.UOffsetT(0), n_)
+	return rcv_._tab.MutateInt32(rcv_._tab.Pos+offPtX, n_)
 }
 
 func (rcv_ *Pt) Y() int32 {
-	return rcv_._tab.GetInt32(rcv_._tab.Pos + flatbuffers.UOffsetT(4))
+	return rcv_._tab.GetInt32(rcv_._tab.Pos + offPtY)
 }
 func (rcv_ *Pt) MutateY(n_ int32) bool {
-	return rcv_._tab.MutateInt32(rcv_._tab.Pos+flatbuffers.UOffsetT(4), n_)
+	return rcv_._tab.MutateInt32(rcv_._tab.Pos+offPtY, n_)
 }
 
 func CreatePt(builder_ *flatbuffers.Builder, xArg_ int32, yArg_ int32) flatbuffers.UOffsetT {
-	builder_.Prep(4, 8)
+	builder_.Prep(alignPt, sizePt)
 	builder_.PrependInt32(yArg_)
 	builder_.PrependInt32(xArg_)
+
 	return builder_.Offset()
 }

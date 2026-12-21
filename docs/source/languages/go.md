@@ -35,6 +35,21 @@ runtime in this repository through a `replace` directive.
 *Note: The shell script requires [Go](https://golang.org/doc/install) to
 be installed.*
 
+### Linting the runtime and the generated code
+
+The Go runtime in `go/` and the code `flatc --go` generates both pass
+[golangci-lint](https://golangci-lint.run/) v2 under the repository's
+`.golangci.yml`, with no `//nolint` comments and no excluded paths. The
+configuration sets `exclusions.generated: disable`, because golangci-lint
+otherwise skips every file whose header says `Code generated ... DO NOT
+EDIT.`, which is all of the generated code.
+
+To run the same check as CI, use `scripts/lint-go.sh`. It generates a probe
+module from the test schemas into a temporary directory with the `flatc` it
+finds (or the one `--flatc` names), and lints that and `go/`. `--generated-only`
+skips the runtime. The generated code requires Go 1.27 or later, as does the
+runtime.
+
 ## Using the FlatBuffers Go library
 
 *Note: See [Tutorial](../tutorial.md) for a more in-depth

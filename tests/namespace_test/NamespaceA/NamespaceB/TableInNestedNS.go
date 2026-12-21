@@ -3,6 +3,8 @@
 package NamespaceB
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
@@ -14,8 +16,10 @@ func (t_ *TableInNestedNST) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOff
 	if t_ == nil {
 		return 0
 	}
+
 	TableInNestedNSStart(builder_)
 	TableInNestedNSAddFoo(builder_, t_.Foo)
+
 	return TableInNestedNSEnd(builder_)
 }
 
@@ -27,8 +31,10 @@ func (rcv_ *TableInNestedNS) UnPack() *TableInNestedNST {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &TableInNestedNST{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -43,12 +49,15 @@ const (
 func (rcv_ *TableInNestedNS) UnpackFields(fields_ ...string) *TableInNestedNST {
 	t_ := &TableInNestedNST{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
-	if fieldSet_["foo"] {
+
+	if fieldSet_[TableInNestedNSFieldFoo] {
 		t_.Foo = rcv_.Foo()
 	}
+
 	return t_
 }
 
@@ -56,10 +65,20 @@ type TableInNestedNS struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of TableInNestedNS: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFieldsTableInNestedNS = 1
+	vtTableInNestedNSFoo     = 4
+	slotTableInNestedNSFoo   = 0
+)
+
 func GetRootAsTableInNestedNS(buf_ []byte, offset_ flatbuffers.UOffsetT) *TableInNestedNS {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &TableInNestedNS{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -71,6 +90,7 @@ func GetSizePrefixedRootAsTableInNestedNS(buf_ []byte, offset_ flatbuffers.UOffs
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &TableInNestedNS{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -80,10 +100,12 @@ func FinishSizePrefixedTableInNestedNSBuffer(builder_ *flatbuffers.Builder, offs
 
 func VerifyRootAsTableInNestedNS(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInNestedNS: root: %w", err_)
 	}
+
 	return verifyTableInNestedNS(v_, int(tablePos_))
 }
 
@@ -93,19 +115,22 @@ func VerifyTableInNestedNS(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyTableInNestedNS(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInNestedNS: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInNestedNS: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInNestedNS: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 4); err_ != nil {
-		return err_
+	if err_ := v_.CheckScalarField(tablePos_, vtTableInNestedNSFoo, flatbuffers.SizeInt32); err_ != nil {
+		return fmt.Errorf("verify TableInNestedNS.foo: %w", err_)
 	}
+
 	return nil
 }
 
@@ -119,22 +144,23 @@ func (rcv_ *TableInNestedNS) Table() flatbuffers.Table {
 }
 
 func (rcv_ *TableInNestedNS) Foo() int32 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTableInNestedNSFoo))
 	if o_ != 0 {
 		return rcv_._tab.GetInt32(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
 func (rcv_ *TableInNestedNS) MutateFoo(n_ int32) bool {
-	return rcv_._tab.MutateInt32Slot(4, n_)
+	return rcv_._tab.MutateInt32Slot(vtTableInNestedNSFoo, n_)
 }
 
 func TableInNestedNSStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsTableInNestedNS)
 }
 func TableInNestedNSAddFoo(builder_ *flatbuffers.Builder, fooArg_ int32) {
-	builder_.PrependInt32Slot(0, fooArg_, 0)
+	builder_.PrependInt32Slot(slotTableInNestedNSFoo, fooArg_, 0)
 }
 func TableInNestedNSEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

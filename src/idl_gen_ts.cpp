@@ -18,10 +18,14 @@
 
 #include <algorithm>
 #include <cassert>
+#include <cctype>
 #include <cmath>
 #include <iostream>
+#include <set>
+#include <string>
 #include <unordered_map>
 #include <unordered_set>
+#include <vector>
 
 #include "flatbuffers/code_generators.h"
 #include "flatbuffers/flatbuffers.h"
@@ -146,8 +150,6 @@ class TsGenerator : public BaseGenerator {
 
     std::string code;
     code += "// " + std::string(FlatBuffersGeneratedWarning()) + "\n\n";
-    code +=
-        "/* eslint-disable @typescript-eslint/no-unused-vars */\n\n";
 
     auto binary_schema_hex_text =
         BufferToHexText(parser_.builder_.GetBufferPointer(),
@@ -204,22 +206,27 @@ class TsGenerator : public BaseGenerator {
 
     std::string code;
 
-    code += "// " + std::string(FlatBuffersGeneratedWarning()) + "\n\n" +
-            "/* eslint-disable @typescript-eslint/no-unused-vars, "
-            "@typescript-eslint/no-explicit-any, "
-            "@typescript-eslint/no-non-null-assertion */\n\n";
+    code += "// " + std::string(FlatBuffersGeneratedWarning()) + "\n\n";
 
+    // Import only the names the code uses: an import set collects a type's
+    // class and its *T class together, and helpers some code paths need.
+    const auto used = UsedIdentifiers(class_code);
+
+    std::string bare_import_code;
     for (auto it = bare_imports.begin(); it != bare_imports.end(); it++) {
-      code += it->second.import_statement + "\n";
+      const auto statement = PruneImport(it->second.import_statement, used);
+      if (!statement.empty()) bare_import_code += statement + "\n";
     }
-    if (!bare_imports.empty()) code += "\n";
+    if (!bare_import_code.empty()) code += bare_import_code + "\n";
 
+    std::string import_code;
     for (auto it = imports.begin(); it != imports.end(); it++) {
       if (it->second.dependency != &definition) {
-        code += it->second.import_statement + "\n";
+        const auto statement = PruneImport(it->second.import_statement, used);
+        if (!statement.empty()) import_code += statement + "\n";
       }
     }
-    if (!imports.empty()) code += "\n\n";
+    if (!import_code.empty()) code += import_code + "\n\n";
 
     code += class_code;
 
@@ -316,10 +323,7 @@ class TsGenerator : public BaseGenerator {
     }
 
     for (const auto& it : ns_defs_) {
-      code = "// " + std::string(FlatBuffersGeneratedWarning()) + "\n\n" +
-             "/* eslint-disable @typescript-eslint/no-unused-vars, "
-             "@typescript-eslint/no-explicit-any, "
-             "@typescript-eslint/no-non-null-assertion */\n\n";
+      code = "// " + std::string(FlatBuffersGeneratedWarning()) + "\n\n";
 
       // export all definitions in ns entry point module
       int export_counter = 0;
@@ -512,7 +516,13 @@ class TsGenerator : public BaseGenerator {
     }
   }
 
-  std::string GenGetter(const Type& type, const std::string& arguments) {
+  // With `imports` and `owner`, a read of an enum-typed scalar is wrapped in
+  // flatbuffers.toEnum, so the integer read from the buffer is typed as the
+  // enum without an assertion. 64-bit enums are generated as string enums and
+  // read as bigint, so they are left as they are.
+  std::string GenGetter(const Type& type, const std::string& arguments,
+                        import_set* imports = nullptr,
+                        const Definition* owner = nullptr) {
     switch (type.base_type) {
       case BASE_TYPE_STRING:
         return GenBBAccess() + ".__string" + arguments;
@@ -524,18 +534,24 @@ class TsGenerator : public BaseGenerator {
         }
         return GenBBAccess() + ".__union_with_string" + arguments;
       case BASE_TYPE_VECTOR:
-        return GenGetter(type.VectorType(), arguments);
+        return GenGetter(type.VectorType(), arguments, imports, owner);
       default: {
         auto getter = GenBBAccess() + "." + "read" + GenType(type) + arguments;
         if (type.base_type == BASE_TYPE_BOOL) {
           getter = "!!" + getter;
+        } else if (type.enum_def && imports && owner &&
+                   type.base_type != BASE_TYPE_LONG &&
+                   type.base_type != BASE_TYPE_ULONG) {
+          getter = "flatbuffers.toEnum(" +
+                   AddImport(*imports, *owner, *type.enum_def).name + ", " +
+                   getter + ")";
         }
         return getter;
       }
     }
   }
 
-  std::string GenBBAccess() const { return "this.bb!"; }
+  std::string GenBBAccess() const { return "this.bb"; }
 
   std::string GenDefaultValue(const FieldDef& field, import_set& imports) {
     if (field.IsScalarOptional()) {
@@ -662,8 +678,7 @@ class TsGenerator : public BaseGenerator {
         } else {
           name = "any[]";
           if (parser_.opts.generate_object_based_api) {
-            name = "(any|" +
-                   GetTypeName(*type.struct_def, /*object_api =*/true) + ")[]";
+            name = GetTypeName(*type.struct_def, /*object_api =*/true) + "[]";
           }
         }
 
@@ -742,9 +757,13 @@ class TsGenerator : public BaseGenerator {
         GenStructArgs(imports, *field.value.type.struct_def, owner, arguments,
                       nameprefix + field.name + "_");
       } else {
+        // A fixed-length array argument may be null or shorter than the
+        // array; the body writes zero for the elements it lacks.
         *arguments += ", " + nameprefix + field.name + ": " +
                       GenTypeName(imports, owner, field.value.type, true,
-                                  field.IsOptional());
+                                  field.IsOptional() ||
+                                      field.value.type.base_type ==
+                                          BASE_TYPE_ARRAY);
       }
     }
   }
@@ -783,17 +802,18 @@ class TsGenerator : public BaseGenerator {
                                       ? nameprefix + "_" + field.name
                                       : field.name;
 
-              *body += "    const item = " + fname + "?.[i];\n\n";
-
               if (parser_.opts.generate_object_based_api) {
-                *body += "    if (item instanceof " +
+                // A missing element is written as a default *T: zero in every
+                // field.
+                *body += "    (" + fname + "?.[i] ?? new " +
                          GetTypeName(*field.value.type.struct_def,
                                      /*object_api =*/true) +
-                         ") {\n";
-                *body += "      item.pack(builder);\n";
-                *body += "      continue;\n";
-                *body += "    }\n\n";
+                         "()).pack(builder);\n";
+                *body += "  }\n\n";
+                break;
               }
+
+              *body += "    const item = " + fname + "?.[i];\n\n";
 
               std::string class_name =
                   GetPrefixedName(*field.value.type.struct_def);
@@ -840,11 +860,15 @@ class TsGenerator : public BaseGenerator {
 
           *body += "  builder.write" + GenWriteMethod(field.value.type) + "(";
           if (field.value.type.base_type == BASE_TYPE_BOOL) {
-            *body += "Number(Boolean(" + fname + ")));\n";
+            *body += "Number(" + fname + "));\n";
             continue;
           } else if (field.value.type.base_type == BASE_TYPE_LONG ||
                      field.value.type.base_type == BASE_TYPE_ULONG) {
-            *body += "BigInt(" + fname + " ?? 0));\n";
+            // Without the Object API, an array of structs passes undefined
+            // for the fields of a missing element.
+            *body += parser_.opts.generate_object_based_api
+                         ? fname + ");\n"
+                         : "BigInt(" + fname + " ?? 0));\n";
             continue;
           }
 
@@ -873,7 +897,7 @@ class TsGenerator : public BaseGenerator {
             "  bb.setPosition(bb.position() + "
             "flatbuffers.SIZE_PREFIX_LENGTH);\n";
       }
-      code += "  return (obj || " + GenerateNewExpression(object_name);
+      code += "  return (obj ?? " + GenerateNewExpression(object_name);
       code += ").__init(bb.readInt32(bb.position()) + bb.position(), bb);\n";
       code += "}\n\n";
     }
@@ -910,11 +934,10 @@ class TsGenerator : public BaseGenerator {
                        });
   }
 
+  // The type of a union accessor's `obj` argument and result. T is the
+  // accessor's own type parameter, `T extends flatbuffers.Table`.
   std::string GenUnionGenericTypeTS(const EnumDef& union_enum) {
-    // TODO: make it work without any
-    // return std::string("T") + (UnionHasStringType(union_enum) ? "|string" :
-    // "");
-    return std::string("any") +
+    return std::string("T") +
            (UnionHasStringType(union_enum) ? "|string" : "");
   }
 
@@ -1283,12 +1306,11 @@ class TsGenerator : public BaseGenerator {
           ret += "    case '" + namer_.Variant(ev) + "': ";
 
           if (IsString(ev.union_type)) {
-            ret += "return " + accessor_str + "'') as string;";
+            ret += "return " + accessor_str + "'');";
           } else if (ev.union_type.base_type == BASE_TYPE_STRUCT) {
             const auto type =
                 AddImport(imports, enum_def, *ev.union_type.struct_def).name;
-            ret += "return " + accessor_str + "new " + type + "())! as " +
-                   type + ";";
+            ret += "return " + accessor_str + "new " + type + "());";
           } else {
             FLATBUFFERS_ASSERT(false);
           }
@@ -1362,7 +1384,7 @@ class TsGenerator : public BaseGenerator {
         ret += "      const targetEnum = this." +
                namer_.Method(field_name, "Type") + "(targetEnumIndex);\n";
         ret += "      if(targetEnum === " + null_keyword_ + " || " + enum_type +
-               "[targetEnum!] === 'NONE') { "
+               "[targetEnum] === 'NONE') { "
                "continue; }\n\n";
         ret += "      const temp = " + conversion_function + "(targetEnum, " +
                field_binded_method + ", targetEnumIndex);\n";
@@ -1389,6 +1411,158 @@ class TsGenerator : public BaseGenerator {
     std::string false_val = falseVal.empty() ? null_keyword_ : falseVal;
     return "(" + nullCheckVar + " !== " + null_keyword_ + " ? " + trueVal +
            " : " + false_val + ")";
+  }
+
+  // Whether `value`, the default of a constructor parameter of type `type`,
+  // is a literal TypeScript infers that type from: a number, bigint or
+  // boolean literal, optionally negated, NaN, Infinity or BigInt("...").
+  static bool IsInferrableDefault(const std::string& type,
+                                  const std::string& value) {
+    if (type != "number" && type != "bigint" && type != "boolean") {
+      return false;
+    }
+    if (value.empty()) return false;
+    if (type == "boolean") return value == "true" || value == "false";
+    if (type == "bigint" && value.rfind("BigInt(", 0) == 0) return true;
+    const std::string v = value[0] == '-' ? value.substr(1) : value;
+    if (v.empty()) return false;
+    if (type == "number" && (v == "NaN" || v == "Infinity")) return true;
+    if (!isdigit(static_cast<unsigned char>(v[0]))) return false;
+    const bool is_bigint = v.back() == 'n';
+    if (is_bigint != (type == "bigint")) return false;
+    return v.find_first_not_of("0123456789.eE+-xXabcdefABCDEFn") ==
+           std::string::npos;
+  }
+
+  // An Object API constructor parameter. The type is left to inference when
+  // the default is a literal of it, and an optional scalar whose default is
+  // undefined is declared `name?: T`.
+  std::string GenConstructorParam(const std::string& name,
+                                  const std::string& type,
+                                  const std::string& default_value) {
+    if (IsInferrableDefault(type, default_value)) {
+      return name + " = " + default_value;
+    }
+    const std::string undefined_suffix = "|undefined";
+    if (default_value == "undefined" && type.size() > undefined_suffix.size() &&
+        type.compare(type.size() - undefined_suffix.size(),
+                     undefined_suffix.size(), undefined_suffix) == 0) {
+      return name + "?: " +
+             type.substr(0, type.size() - undefined_suffix.size());
+    }
+    return name + ": " + type + " = " + default_value;
+  }
+
+  // Whether a struct or table has a field that is not deprecated.
+  static bool HasLiveFields(const StructDef& struct_def) {
+    return std::any_of(struct_def.fields.vec.begin(),
+                       struct_def.fields.vec.end(),
+                       [](const FieldDef* f) { return !f->deprecated; });
+  }
+
+  // Whether `c` can continue a JavaScript identifier.
+  static bool IsIdentifierChar(char c) {
+    return isalnum(static_cast<unsigned char>(c)) || c == '_' || c == '$';
+  }
+
+  // The identifiers `code` uses outside comments and string literals.
+  static std::set<std::string> UsedIdentifiers(const std::string& code) {
+    std::set<std::string> used;
+    size_t i = 0;
+    while (i < code.size()) {
+      const char c = code[i];
+      if (c == '/' && i + 1 < code.size() && code[i + 1] == '/') {
+        i = code.find('\n', i);
+        if (i == std::string::npos) break;
+      } else if (c == '/' && i + 1 < code.size() && code[i + 1] == '*') {
+        i = code.find("*/", i + 2);
+        if (i == std::string::npos) break;
+        i += 2;
+      } else if (c == '\'' || c == '"' || c == '`') {
+        ++i;
+        while (i < code.size() && code[i] != c) {
+          if (code[i] == '\\') ++i;
+          ++i;
+        }
+        ++i;
+      } else if (IsIdentifierChar(c) &&
+                 !isdigit(static_cast<unsigned char>(c))) {
+        const size_t start = i;
+        while (i < code.size() && IsIdentifierChar(code[i])) ++i;
+        // A name after `.` is a member, not a reference to an import.
+        if (start == 0 || code[start - 1] != '.') {
+          used.insert(code.substr(start, i - start));
+        }
+      } else if (isdigit(static_cast<unsigned char>(c))) {
+        while (i < code.size() && IsIdentifierChar(code[i])) ++i;
+      } else {
+        ++i;
+      }
+    }
+    return used;
+  }
+
+  // Drops from an `import { ... } from '...';` statement the names `used`
+  // does not contain, and returns an empty string when none is left. Other
+  // import forms are returned unchanged unless their single local name is
+  // unused.
+  static std::string PruneImport(const std::string& statement,
+                                 const std::set<std::string>& used) {
+    const size_t open = statement.find('{');
+    const size_t close = statement.find('}');
+    if (open == std::string::npos || close == std::string::npos) {
+      // `import * as name from` and `import name from`.
+      const std::string from = " from ";
+      const size_t from_pos = statement.find(from);
+      if (from_pos == std::string::npos) return statement;
+      std::string head = statement.substr(0, from_pos);
+      const size_t last_space = head.find_last_of(' ');
+      const std::string local = head.substr(last_space + 1);
+      return used.count(local) ? statement : "";
+    }
+    std::string kept;
+    std::string specs = statement.substr(open + 1, close - open - 1);
+    size_t pos = 0;
+    while (pos <= specs.size()) {
+      size_t comma = specs.find(',', pos);
+      if (comma == std::string::npos) comma = specs.size();
+      std::string spec = specs.substr(pos, comma - pos);
+      const size_t b = spec.find_first_not_of(' ');
+      const size_t e = spec.find_last_not_of(' ');
+      pos = comma + 1;
+      if (b == std::string::npos) continue;
+      spec = spec.substr(b, e - b + 1);
+      const size_t as = spec.rfind(" as ");
+      const std::string local =
+          as == std::string::npos ? spec : spec.substr(as + 4);
+      if (used.count(local)) kept += (kept.empty() ? "" : ", ") + spec;
+    }
+    if (kept.empty()) return "";
+    return statement.substr(0, open + 1) + " " + kept + " " +
+           statement.substr(close);
+  }
+
+  // `accessor()?.unpack()`, which is null (or undefined) when the struct or
+  // table is absent.
+  std::string GenUnpackStructAccessor(const std::string& accessor) {
+    return accessor + "?.unpack()" +
+           (null_keyword_ == "null" ? " ?? null" : "");
+  }
+
+  // The distinct *T class names of a union's table and struct members, as the
+  // Object API type of the union names them.
+  std::vector<std::string> UnionObjApiClassNames(import_set& imports,
+                                                 const StructDef& dependent,
+                                                 const EnumDef& union_enum) {
+    std::set<std::string> names;
+    for (auto it = union_enum.Vals().begin(); it != union_enum.Vals().end();
+         ++it) {
+      const auto& ev = **it;
+      if (ev.IsZero() || IsString(ev.union_type)) continue;
+      names.insert(
+          AddImport(imports, dependent, *ev.union_type.struct_def).object_name);
+    }
+    return std::vector<std::string>(names.begin(), names.end());
   }
 
   std::string GenStructMemberValueTS(const StructDef& struct_def,
@@ -1542,12 +1716,19 @@ class TsGenerator : public BaseGenerator {
       // BASE_TYPE_UTYPE here because the union value field handles the check.
       if (!struct_def.fixed && field.IsRequired() &&
           field.value.type.base_type != BASE_TYPE_UTYPE) {
-        pack_func_required_checks +=
-            "  if (this." + namer_.Field(field) + " === null || this." +
-            namer_.Field(field) + " === undefined) {\n" +
-            "    throw new Error('Required field \"" + field.name +
-            "\" is not set');\n  }\n";
+        // A vector's *T type is an array that defaults to [], never null, so
+        // only strings, tables, structs and unions are checked. The check
+        // narrows the field, so the packing below needs no conditional.
+        if (!IsVector(field.value.type)) {
+          pack_func_required_checks +=
+              "  if (this." + namer_.Field(field) + " === " + null_keyword_ +
+              ") {\n" + "    throw new Error('Required field \"" +
+              field.name + "\" is not set');\n  }\n";
+        }
       }
+      const bool required_checked = !struct_def.fixed &&
+                                    field.IsRequired() &&
+                                    !IsVector(field.value.type);
 
       std::string field_val;
       std::string field_type;
@@ -1571,9 +1752,13 @@ class TsGenerator : public BaseGenerator {
         if (field.value.type.base_type != BASE_TYPE_STRING) {
           field_offset_val = "this." + namer_.Field(field);
         } else {
-          field_offset_decl = GenNullCheckConditional(
-              "this." + namer_.Field(field),
-              "builder.createString(this." + field_field + "!)", "0");
+          const std::string create_string =
+              "builder.createString(this." + field_field + ")";
+          field_offset_decl =
+              required_checked
+                  ? create_string
+                  : GenNullCheckConditional("this." + namer_.Field(field),
+                                            create_string, "0");
         }
       }
 
@@ -1587,11 +1772,14 @@ class TsGenerator : public BaseGenerator {
 
             const std::string field_accessor =
                 "this." + namer_.Method(field) + "()";
-            field_val = GenNullCheckConditional(
-                field_accessor, field_accessor + "!.unpack()", null_keyword_);
-            auto packing = GenNullCheckConditional(
-                "this." + field_field,
-                "this." + field_field + "!.pack(builder)", "0");
+            field_val = GenUnpackStructAccessor(field_accessor);
+            const std::string pack_call =
+                "this." + field_field + ".pack(builder)";
+            auto packing =
+                required_checked
+                    ? pack_call
+                    : GenNullCheckConditional("this." + field_field, pack_call,
+                                              "0");
 
             if (sd.fixed) {
               field_offset_val = std::move(packing);
@@ -1626,8 +1814,9 @@ class TsGenerator : public BaseGenerator {
                 if (sd.fixed) {
                   field_offset_decl =
                       "builder.createStructOffsetList(this." + field_field +
-                      ", " + AddImport(imports, struct_def, struct_def).name +
-                      "." + namer_.Method("start", field, "Vector") + ")";
+                      ", (b, n) => { " +
+                      AddImport(imports, struct_def, struct_def).name + "." +
+                      namer_.Method("start", field, "Vector") + "(b, n); })";
                 } else {
                   field_offset_decl =
                       AddImport(imports, struct_def, struct_def).name + "." +
@@ -1910,8 +2099,9 @@ class TsGenerator : public BaseGenerator {
                 if (sd.fixed) {
                   field_offset_decl =
                       "builder.createStructOffsetList(this." + field_field +
-                      ", " + AddImport(imports, struct_def, struct_def).name +
-                      "." + namer_.Method("start", field, "Vector") + ")";
+                      ", (b, n) => { " +
+                      AddImport(imports, struct_def, struct_def).name + "." +
+                      namer_.Method("start", field, "Vector") + "(b, n); })";
                 } else {
                   field_offset_decl =
                       AddImport(imports, struct_def, struct_def).name + "." +
@@ -2008,8 +2198,9 @@ class TsGenerator : public BaseGenerator {
 
       // FIXME: if field_type and field_field are identical, then
       // this generates invalid typescript.
-      constructor_func += "  public " + field_field + ": " + field_type +
-                          " = " + field_default_val;
+      constructor_func += "  public " +
+                          GenConstructorParam(field_field, field_type,
+                                              field_default_val);
 
       if (!struct_def.fixed) {
         if (!field_offset_decl.empty()) {
@@ -2051,6 +2242,8 @@ class TsGenerator : public BaseGenerator {
     }
 
     constructor_func += "){}\n\n";
+    // Without fields the constructor is empty and the default one does.
+    if (!HasLiveFields(struct_def)) constructor_func.clear();
 
     if (has_create) {
       pack_func_create_call += ");";
@@ -2065,13 +2258,20 @@ class TsGenerator : public BaseGenerator {
     obj_api_class += constructor_func;
     obj_api_class += pack_func_prototype + pack_func_required_checks +
                      pack_func_offset_decl + pack_func_create_call + "\n}";
-    obj_api_class += GenCloneMethodTS(struct_def);
-    obj_api_class += GenEqualsMethodTS(struct_def);
+    obj_api_class += GenCloneMethodTS(struct_def, imports);
+    obj_api_class += GenEqualsMethodTS(struct_def, imports);
 
     obj_api_class += "\n}\n";
 
     unpack_func += ");\n}";
     unpack_to_func += "}\n";
+    if (!HasLiveFields(struct_def)) {
+      // Nothing to copy. The overload keeps the IUnpackableObject signature;
+      // the implementation takes no parameter it would not use.
+      unpack_to_func = "\nunpackTo(_o: " + class_name +
+                       "): void;\nunpackTo(): void {\n  // This table has "
+                       "no fields to copy.\n}\n";
+    }
 
     std::string unpack_fields_func;
     if (!struct_def.fixed) {
@@ -2086,7 +2286,8 @@ class TsGenerator : public BaseGenerator {
   // Scalar and string fields are copied by value; nested *T objects are cloned
   // recursively; vector fields are shallow-copied for scalars/strings and
   // element-cloned for struct vectors.
-  std::string GenCloneMethodTS(const StructDef& struct_def) {
+  std::string GenCloneMethodTS(const StructDef& struct_def,
+                               import_set& imports) {
     const auto class_name = GetTypeName(struct_def, /*object_api=*/true);
     std::string ret = "\n\nclone(): " + class_name + " {\n";
     ret += "  const obj = new " + class_name + "();\n";
@@ -2104,13 +2305,22 @@ class TsGenerator : public BaseGenerator {
         ret += "  obj." + ff + " = this." + ff + ";\n";
       } else if (base == BASE_TYPE_STRUCT) {
         // Nested *T struct: recursive clone or null
-        ret += "  obj." + ff + " = this." + ff + " !== null ? this." + ff +
-               "!.clone() : null;\n";
+        ret += "  obj." + ff + " = this." + ff + " !== " + null_keyword_ +
+               " ? this." + ff + ".clone() : " + null_keyword_ + ";\n";
       } else if (base == BASE_TYPE_UNION) {
-        // Union value: handled as object that may have clone()
-        ret += "  obj." + ff + " = this." + ff + " !== null && " +
-               "typeof (this." + ff + " as any).clone === 'function'" +
-               " ? (this." + ff + " as any).clone() : this." + ff + ";\n";
+        // Union value: every member *T class has clone(); a string member is
+        // copied by value.
+        const auto& union_enum = *field.value.type.enum_def;
+        if (UnionObjApiClassNames(imports, struct_def, union_enum).empty()) {
+          ret += "  obj." + ff + " = this." + ff + ";\n";
+        } else {
+          std::string by_value = "this." + ff + " === " + null_keyword_;
+          if (UnionHasStringType(union_enum)) {
+            by_value += " || typeof this." + ff + " === 'string'";
+          }
+          ret += "  obj." + ff + " = " + by_value + " ? this." + ff +
+                 " : this." + ff + ".clone();\n";
+        }
       } else if (base == BASE_TYPE_VECTOR || base == BASE_TYPE_ARRAY) {
         if (IsMapField(field)) {
           // Map: shallow copy via new Map(this.field)
@@ -2141,8 +2351,13 @@ class TsGenerator : public BaseGenerator {
   // Generates an equals() method for a *T Object API class.
   // Scalar fields: ===; nested *T objects: recursive equals(); arrays: length
   // + element comparison.
-  std::string GenEqualsMethodTS(const StructDef& struct_def) {
+  std::string GenEqualsMethodTS(const StructDef& struct_def,
+                                import_set& imports) {
     const auto class_name = GetTypeName(struct_def, /*object_api=*/true);
+    if (!HasLiveFields(struct_def)) {
+      return "\n\nequals(other: " + class_name +
+             "): boolean;\nequals(): boolean {\n  return true;\n}";
+    }
     std::string ret = "\n\nequals(other: " + class_name + "): boolean {\n";
 
     for (auto it = struct_def.fields.vec.begin();
@@ -2154,7 +2369,13 @@ class TsGenerator : public BaseGenerator {
       const auto base = field.value.type.base_type;
 
       if (IsScalar(base) || IsString(field.value.type)) {
-        if (IsFloat(base)) {
+        // An enum with a single value is a type with one member, so `!==`
+        // between two of them type-checks as always false although a buffer
+        // can hold other values; Object.is() compares the values themselves.
+        const bool single_value_enum =
+            field.value.type.enum_def &&
+            field.value.type.enum_def->Vals().size() == 1;
+        if (IsFloat(base) || single_value_enum) {
           // Use Object.is() for floats so NaN === NaN is true.
           ret += "  if (!Object.is(this." + ff + ", other." + ff +
                  ")) return false;\n";
@@ -2162,19 +2383,26 @@ class TsGenerator : public BaseGenerator {
           ret += "  if (this." + ff + " !== other." + ff + ") return false;\n";
         }
       } else if (base == BASE_TYPE_STRUCT) {
-        ret += "  if (this." + ff + " !== null && other." + ff + " !== null) {\n";
-        ret += "    if (!this." + ff + "!.equals(other." + ff + "!)) return false;\n";
+        ret += "  if (this." + ff + " !== " + null_keyword_ + " && other." +
+               ff + " !== " + null_keyword_ + ") {\n";
+        ret += "    if (!this." + ff + ".equals(other." + ff +
+               ")) return false;\n";
         ret += "  } else if (this." + ff + " !== other." + ff + ") return false;\n";
       } else if (base == BASE_TYPE_UNION) {
-        // Compare union values: use equals() if available, else ===
-        ret += "  if (this." + ff + " !== null && other." + ff + " !== null) {\n";
-        ret += "    if (typeof (this." + ff +
-               " as any).equals === 'function') {\n";
-        ret += "      if (!(this." + ff + " as any).equals(other." + ff +
-               ")) return false;\n";
-        ret += "    } else if (this." + ff + " !== other." + ff +
-               ") return false;\n";
-        ret += "  } else if (this." + ff + " !== other." + ff + ") return false;\n";
+        // A *T member is compared with equals() against the same class;
+        // strings and null are compared with ===.
+        const auto classes = UnionObjApiClassNames(
+            imports, struct_def, *field.value.type.enum_def);
+        std::string chain = "  ";
+        for (const auto& cls : classes) {
+          chain += "if (this." + ff + " instanceof " + cls + ") {\n";
+          chain += "    if (!(other." + ff + " instanceof " + cls +
+                   ") || !this." + ff + ".equals(other." + ff +
+                   ")) return false;\n";
+          chain += "  } else ";
+        }
+        chain += "if (this." + ff + " !== other." + ff + ") return false;\n";
+        ret += chain;
       } else if (base == BASE_TYPE_VECTOR || base == BASE_TYPE_ARRAY) {
         if (IsMapField(field)) {
           // Map: compare size then check each key/value pair.
@@ -2198,9 +2426,7 @@ class TsGenerator : public BaseGenerator {
           if (vectortype.base_type == BASE_TYPE_STRUCT) {
             ret += "  for (let i = 0; i < this." + ff + ".length; i++) {\n";
             ret += "    const a = this." + ff + "[i]; const b = other." + ff + "[i];\n";
-            ret += "    if (a !== null && b !== null) {\n";
-            ret += "      if (!a.equals(b)) return false;\n";
-            ret += "    } else if (a !== b) return false;\n";
+            ret += "    if (!a.equals(b)) return false;\n";
             ret += "  }\n";
           } else {
             ret += "  for (let i = 0; i < this." + ff + ".length; i++) {\n";
@@ -2226,6 +2452,11 @@ class TsGenerator : public BaseGenerator {
   std::string GenUnpackFieldsTS(const StructDef& struct_def,
                                 import_set& imports) {
     const auto class_name = GetTypeName(struct_def, /*object_api=*/true);
+    if (!HasLiveFields(struct_def)) {
+      return "\n\nunpackFields(...fields: string[]): " + class_name +
+             ";\nunpackFields(): " + class_name + " {\n  return new " +
+             class_name + "();\n}";
+    }
     std::string ret = "\n\nunpackFields(...fields: string[]): " + class_name +
                       " {\n";
     ret += "  const t = new " + class_name + "();\n";
@@ -2247,10 +2478,7 @@ class TsGenerator : public BaseGenerator {
         ret += "    t." + ff + " = this." + field_method + "();\n";
       } else if (base == BASE_TYPE_STRUCT) {
         const std::string field_accessor = "this." + field_method + "()";
-        ret += "    t." + ff + " = " +
-               GenNullCheckConditional(field_accessor,
-                                       field_accessor + "!.unpack()",
-                                       null_keyword_) +
+        ret += "    t." + ff + " = " + GenUnpackStructAccessor(field_accessor) +
                ";\n";
       } else if (base == BASE_TYPE_VECTOR || base == BASE_TYPE_ARRAY) {
         auto vectortype = field.value.type.VectorType();
@@ -2396,14 +2624,15 @@ class TsGenerator : public BaseGenerator {
     } else {
       code += " {\n";
     }
-    code += "  bb: flatbuffers.ByteBuffer|" + null_keyword_ + " = " +
-            null_keyword_ + ";\n";
+    // bb points at a shared empty buffer until __init binds it, so it is never
+    // null and accessors need no non-null assertion.
+    code += "  bb: flatbuffers.ByteBuffer = flatbuffers.ByteBuffer.EMPTY;\n";
     code += "  bb_pos = 0;\n";
 
     // Generate the __init method that sets the field in a pre-existing
     // accessor object. This is to allow object reuse.
     code +=
-        "  __init(i:number, bb:flatbuffers.ByteBuffer):" + object_name + " {\n";
+        "  __init(i:number, bb:flatbuffers.ByteBuffer):this {\n";
     code += "  this.bb_pos = i;\n";
     code += "  this.bb = bb;\n";
     code += "  return this;\n";
@@ -2455,7 +2684,7 @@ class TsGenerator : public BaseGenerator {
               prefix + "optionalEncoding:flatbuffers.Encoding" + "):" +
               GenTypeName(imports, struct_def, field.value.type, false, has_null_default) +
               "\n";
-          code += prefix + "optionalEncoding?:any";
+          code += prefix + "optionalEncoding?:flatbuffers.Encoding";
         } else {
           code += prefix;
         }
@@ -2475,7 +2704,8 @@ class TsGenerator : public BaseGenerator {
           code +=
               "  return " +
               GenGetter(field.value.type,
-                        "(this.bb_pos" + MaybeAdd(field.value.offset) + ")") +
+                        "(this.bb_pos" + MaybeAdd(field.value.offset) + ")",
+                        &imports, &struct_def) +
               ";\n";
         } else {
           std::string index = "this.bb_pos + offset";
@@ -2484,11 +2714,13 @@ class TsGenerator : public BaseGenerator {
           }
           if (field.IsRequired()) {
             code +=
-                offset_prefix + GenGetter(field.value.type, "(" + index + ")");
+                offset_prefix + GenGetter(field.value.type, "(" + index + ")", &imports,
+                              &struct_def);
             ;
           } else {
             code += offset_prefix + "offset ? " +
-                    GenGetter(field.value.type, "(" + index + ")");
+                    GenGetter(field.value.type, "(" + index + ")", &imports,
+                              &struct_def);
           }
           if (field.value.type.base_type != BASE_TYPE_ARRAY &&
               !field.IsRequired()) {
@@ -2511,12 +2743,12 @@ class TsGenerator : public BaseGenerator {
                 "(obj?:" + type + "):" + type + "|" + null_keyword_ + " {\n";
 
             if (struct_def.fixed) {
-              code += "  return (obj || " + GenerateNewExpression(type);
+              code += "  return (obj ?? " + GenerateNewExpression(type);
               code += ").__init(this.bb_pos";
               code +=
                   MaybeAdd(field.value.offset) + ", " + GenBBAccess() + ");\n";
             } else {
-              code += offset_prefix + "offset ? (obj || " +
+              code += offset_prefix + "offset ? (obj ?? " +
                       GenerateNewExpression(type) + ").__init(";
               code += field.value.type.struct_def->fixed
                           ? "this.bb_pos + offset"
@@ -2552,11 +2784,7 @@ class TsGenerator : public BaseGenerator {
             }
             GenDocComment(field.doc_comment, code_ptr);
             std::string prefix = namer_.Method(field);
-            // TODO: make it work without any
-            // if (is_union) { prefix += "<T extends flatbuffers.Table>"; }
-            if (is_union) {
-              prefix += "";
-            }
+            if (is_union) { prefix += "<T extends flatbuffers.Table>"; }
             prefix += "(index: number";
             if (is_union) {
               const auto union_type =
@@ -2570,14 +2798,14 @@ class TsGenerator : public BaseGenerator {
               code += prefix + "):string\n";
               code += prefix + ",optionalEncoding:flatbuffers.Encoding" +
                       "):" + vectortypename + "\n";
-              code += prefix + ",optionalEncoding?:any";
+              code += prefix + ",optionalEncoding?:flatbuffers.Encoding";
             } else {
               code += prefix;
             }
             code += "):" + vectortypename + "|" + null_keyword_ + " {\n";
 
             if (vectortype.base_type == BASE_TYPE_STRUCT) {
-              code += offset_prefix + "(obj || " +
+              code += offset_prefix + "(obj ?? " +
                       GenerateNewExpression(vectortypename);
               code += ").__init(";
               code += vectortype.struct_def->fixed
@@ -2590,7 +2818,8 @@ class TsGenerator : public BaseGenerator {
               } else if (IsString(vectortype)) {
                 index += ", optionalEncoding";
               }
-              code += offset_prefix + GenGetter(vectortype, "(" + index + ")");
+              code += offset_prefix + GenGetter(vectortype, "(" + index + ")", &imports,
+                                &struct_def);
             }
 
             switch (field.value.type.base_type) {
@@ -2650,11 +2879,7 @@ class TsGenerator : public BaseGenerator {
             }
             GenDocComment(field.doc_comment, code_ptr);
             std::string prefix = namer_.Method(field);
-            // TODO: make it work without any
-            // if (is_union) { prefix += "<T extends flatbuffers.Table>"; }
-            if (is_union) {
-              prefix += "";
-            }
+            if (is_union) { prefix += "<T extends flatbuffers.Table>"; }
             prefix += "(index: number";
             if (is_union) {
               const auto union_type =
@@ -2668,14 +2893,14 @@ class TsGenerator : public BaseGenerator {
               code += prefix + "):string\n";
               code += prefix + ",optionalEncoding:flatbuffers.Encoding" +
                       "):" + vectortypename + "\n";
-              code += prefix + ",optionalEncoding?:any";
+              code += prefix + ",optionalEncoding?:flatbuffers.Encoding";
             } else {
               code += prefix;
             }
             code += "):" + vectortypename + "|" + null_keyword_ + " {\n";
 
             if (vectortype.base_type == BASE_TYPE_STRUCT) {
-              code += offset_prefix + "offset ? (obj || " +
+              code += offset_prefix + "offset ? (obj ?? " +
                       GenerateNewExpression(vectortypename);
               code += ").__init(";
               code += vectortype.struct_def->fixed
@@ -2689,7 +2914,8 @@ class TsGenerator : public BaseGenerator {
                 index += ", optionalEncoding";
               }
               code += offset_prefix + "offset ? " +
-                      GenGetter(vectortype, "(" + index + ")");
+                      GenGetter(vectortype, "(" + index + ")", &imports,
+                                &struct_def);
             }
             code += " : ";
             if (field.value.type.element == BASE_TYPE_BOOL) {
@@ -2911,12 +3137,11 @@ class TsGenerator : public BaseGenerator {
               if (type_old == type_new) {
                 type = type_new;
               } else {
-                // add function overloads
-                code += sig_begin + type_new + sig_end + ";\n";
+                // One signature: overloads that differ only in the array type
+                // are reported by unified-signatures.
                 code +=
-                    "/**\n * @deprecated This Uint8Array overload will "
-                    "be removed in the future.\n */\n";
-                code += sig_begin + type_old + sig_end + ";\n";
+                    "/**\n * Passing a Uint8Array of raw bytes is deprecated "
+                    "and will be removed in the future.\n */\n";
                 type = type_new + "|Uint8Array";
               }
             }
@@ -2928,7 +3153,7 @@ class TsGenerator : public BaseGenerator {
             if (vector_type.base_type == BASE_TYPE_BOOL) {
               code += "+";
             }
-            code += "data[i]!);\n";
+            code += "data[i]);\n";
             code += "  }\n";
             code += "  return builder.endVector();\n";
             code += "}\n\n";
@@ -3012,7 +3237,7 @@ class TsGenerator : public BaseGenerator {
       auto name = GetPrefixedName(struct_def, "");
       code += "\n";
       code += "serialize():Uint8Array {\n";
-      code += "  return this.bb!.bytes();\n";
+      code += "  return this.bb.bytes();\n";
       code += "}\n";
 
       code += "\n";
@@ -3051,7 +3276,11 @@ class TsGenerator : public BaseGenerator {
     code += "\nexport function verify" + type_name +
             "(verifier: flatbuffers.Verifier, tablePos: number): void {\n";
     code += "  verifier.checkTable(tablePos);\n";
+    // A table with no fields to check pops the depth checkTable pushed
+    // without an empty try block.
+    const size_t checks_start = code.size();
     code += "  try {\n";
+    const size_t first_check = code.size();
 
     for (auto it = struct_def.fields.vec.begin();
          it != struct_def.fields.vec.end(); ++it) {
@@ -3217,9 +3446,14 @@ class TsGenerator : public BaseGenerator {
       // excluded above), so no case needed here.
     }
 
-    code += "  } finally {\n";
-    code += "    verifier.popDepth();\n";
-    code += "  }\n";
+    if (code.size() == first_check) {
+      code.resize(checks_start);
+      code += "  verifier.popDepth();\n";
+    } else {
+      code += "  } finally {\n";
+      code += "    verifier.popDepth();\n";
+      code += "  }\n";
+    }
     code += "}\n";
 
     // For root types, also generate verifyRootAs{Type}.

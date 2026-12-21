@@ -1,5 +1,5 @@
-import { FallingTub } from "./falling-tub.js";
-import { HandFan } from "./hand-fan.js";
+import { FallingTub, FallingTubT } from "./falling-tub.js";
+import { HandFan, HandFanT } from "./hand-fan.js";
 export declare enum Gadget {
   NONE = 0,
   FallingTub = 1,
@@ -17,3 +17,16 @@ export declare function unionListToGadget(
   ) => FallingTub | HandFan | null,
   index: number,
 ): FallingTub | HandFan | null;
+export type GadgetT =
+  | {
+      type: "NONE";
+      value: null;
+    }
+  | {
+      type: "FallingTub";
+      value: FallingTubT;
+    }
+  | {
+      type: "HandFan";
+      value: HandFanT;
+    };

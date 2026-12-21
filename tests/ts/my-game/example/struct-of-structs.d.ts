@@ -1,14 +1,14 @@
 import * as flatbuffers from "flatbuffers";
-import { Ability, AbilityT } from "../../my-game/example/ability.js";
-import { Test, TestT } from "../../my-game/example/test.js";
+import { Ability, AbilityT } from "./ability.js";
+import { Test, TestT } from "./test.js";
 export declare class StructOfStructs implements flatbuffers.IUnpackableObject<StructOfStructsT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): StructOfStructs;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   a(obj?: Ability): Ability | null;
   b(obj?: Test): Test | null;
   c(obj?: Ability): Ability | null;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "MyGame.Example.StructOfStructs";
   static sizeOf(): number;
   static createStructOfStructs(
     builder: flatbuffers.Builder,
@@ -28,4 +28,6 @@ export declare class StructOfStructsT implements flatbuffers.IGeneratedObject {
   c: AbilityT | null;
   constructor(a?: AbilityT | null, b?: TestT | null, c?: AbilityT | null);
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): StructOfStructsT;
+  equals(other: StructOfStructsT): boolean;
 }

@@ -1,14 +1,11 @@
 import * as flatbuffers from "flatbuffers";
-import {
-  StructOfStructs,
-  StructOfStructsT,
-} from "../../my-game/example/struct-of-structs.js";
+import { StructOfStructs, StructOfStructsT } from "./struct-of-structs.js";
 export declare class StructOfStructsOfStructs implements flatbuffers.IUnpackableObject<StructOfStructsOfStructsT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): StructOfStructsOfStructs;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   a(obj?: StructOfStructs): StructOfStructs | null;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "MyGame.Example.StructOfStructsOfStructs";
   static sizeOf(): number;
   static createStructOfStructsOfStructs(
     builder: flatbuffers.Builder,
@@ -28,4 +25,6 @@ export declare class StructOfStructsOfStructsT
   a: StructOfStructsT | null;
   constructor(a?: StructOfStructsT | null);
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): StructOfStructsOfStructsT;
+  equals(other: StructOfStructsOfStructsT): boolean;
 }

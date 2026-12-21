@@ -52,6 +52,17 @@ const JSONMaxDepth = 256
 // a short input cannot produce a long error.
 const jsonClipLength = 64
 
+// jsonCanonDecimalBase is the decimal base for the strconv and big-integer
+// calls that write and read JSON numbers.
+const jsonCanonDecimalBase = 10
+
+// jsonCanonFloat32Bits and jsonCanonFloat64Bits are the bit sizes strconv's
+// float formatting and parsing work with.
+const (
+	jsonCanonFloat32Bits = 32
+	jsonCanonFloat64Bits = 64
+)
+
 // jsonClip shortens s for an error message.
 func jsonClip(s string) string {
 	if len(s) <= jsonClipLength {
@@ -280,20 +291,20 @@ func (w *JSONWriter) Null() {
 // Int writes a signed integer as a JSON number.
 func (w *JSONWriter) Int(v int64) {
 	w.beforeValue()
-	w.buf = strconv.AppendInt(w.buf, v, 10)
+	w.buf = strconv.AppendInt(w.buf, v, jsonCanonDecimalBase)
 }
 
 // Uint writes an unsigned integer as a JSON number.
 func (w *JSONWriter) Uint(v uint64) {
 	w.beforeValue()
-	w.buf = strconv.AppendUint(w.buf, v, 10)
+	w.buf = strconv.AppendUint(w.buf, v, jsonCanonDecimalBase)
 }
 
 // IntString writes a signed integer as a quoted decimal string.
 func (w *JSONWriter) IntString(v int64) {
 	w.beforeValue()
 	w.buf = append(w.buf, '"')
-	w.buf = strconv.AppendInt(w.buf, v, 10)
+	w.buf = strconv.AppendInt(w.buf, v, jsonCanonDecimalBase)
 	w.buf = append(w.buf, '"')
 }
 
@@ -301,18 +312,18 @@ func (w *JSONWriter) IntString(v int64) {
 func (w *JSONWriter) UintString(v uint64) {
 	w.beforeValue()
 	w.buf = append(w.buf, '"')
-	w.buf = strconv.AppendUint(w.buf, v, 10)
+	w.buf = strconv.AppendUint(w.buf, v, jsonCanonDecimalBase)
 	w.buf = append(w.buf, '"')
 }
 
 // Float32 writes a float in its shortest round-tripping form.
 func (w *JSONWriter) Float32(v float32) {
-	w.float(float64(v), 32)
+	w.float(float64(v), jsonCanonFloat32Bits)
 }
 
 // Float64 writes a double in its shortest round-tripping form.
 func (w *JSONWriter) Float64(v float64) {
-	w.float(v, 64)
+	w.float(v, jsonCanonFloat64Bits)
 }
 
 func (w *JSONWriter) float(v float64, bits int) {
@@ -329,28 +340,51 @@ func (w *JSONWriter) float(v float64, bits int) {
 // appendJSONFloat follows encoding/json: plain notation for magnitudes in
 // [1e-6, 1e21), exponent notation outside it, with "e-07" shortened to "e-7".
 func appendJSONFloat(b []byte, v float64, bits int) []byte {
-	const (
-		smallest = 1e-6
-		largest  = 1e21
-	)
-
 	format := byte('f')
-
-	if abs := math.Abs(v); abs != 0 {
-		if bits == 64 && (abs < smallest || abs >= largest) ||
-			bits == 32 && (float32(abs) < float32(smallest) || float32(abs) >= float32(largest)) {
-			format = 'e'
-		}
+	if jsonCanonNeedsExponent(v, bits) {
+		format = 'e'
 	}
 
 	b = strconv.AppendFloat(b, v, format, -1, bits)
 
 	if format == 'e' {
-		n := len(b)
-		if n >= 4 && b[n-4] == 'e' && b[n-3] == '-' && b[n-2] == '0' {
-			b[n-2] = b[n-1]
-			b = b[:n-1]
-		}
+		b = jsonCanonShortExponent(b)
+	}
+
+	return b
+}
+
+// jsonCanonNeedsExponent reports whether encoding/json spells v in exponent
+// notation: its magnitude falls outside [1e-6, 1e21) at the float's own width.
+func jsonCanonNeedsExponent(v float64, bits int) bool {
+	const (
+		smallest = 1e-6
+		largest  = 1e21
+	)
+
+	abs := math.Abs(v)
+	if abs == 0 {
+		return false
+	}
+
+	if bits == jsonCanonFloat64Bits && (abs < smallest || abs >= largest) {
+		return true
+	}
+
+	if bits == jsonCanonFloat32Bits &&
+		(float32(abs) < float32(smallest) || float32(abs) >= float32(largest)) {
+		return true
+	}
+
+	return false
+}
+
+// jsonCanonShortExponent shortens the "e-07" exponent notation writes to "e-7".
+func jsonCanonShortExponent(b []byte) []byte {
+	n := len(b)
+	if n >= 4 && b[n-4] == 'e' && b[n-3] == '-' && b[n-2] == '0' {
+		b[n-2] = b[n-1]
+		b = b[:n-1]
 	}
 
 	return b
@@ -378,51 +412,58 @@ func appendJSONString(b []byte, s string) []byte {
 			}
 
 			b = append(b, s[start:i]...)
-
-			switch c {
-			case '"', '\\':
-				b = append(b, '\\', c)
-			case '\n':
-				b = append(b, '\\', 'n')
-			case '\r':
-				b = append(b, '\\', 'r')
-			case '\t':
-				b = append(b, '\\', 't')
-			default:
-				b = append(b, '\\', 'u', '0', '0', jsonHex[c>>4], jsonHex[c&0xF])
-			}
-
+			b = jsonCanonAppendEscape(b, c)
 			i++
 			start = i
 
 			continue
 		}
 
-		r, size := utf8.DecodeRuneInString(s[i:])
-		if r == utf8.RuneError && size == 1 {
-			b = append(b, s[start:i]...)
-			b = utf8.AppendRune(b, utf8.RuneError)
-			i += size
-			start = i
-
-			continue
-		}
-
-		if r == '\u2028' || r == '\u2029' {
-			b = append(b, s[start:i]...)
-			b = append(b, '\\', 'u', '2', '0', '2', jsonHex[r&0xF])
-			i += size
-			start = i
-
-			continue
-		}
-
-		i += size
+		b, i, start = jsonCanonAppendRune(b, s, i, start)
 	}
 
 	b = append(b, s[start:]...)
 
 	return append(b, '"')
+}
+
+// jsonCanonAppendEscape appends the ASCII control character, quote or
+// backslash c as a JSON escape, as a \u00XX for the other control characters.
+func jsonCanonAppendEscape(b []byte, c byte) []byte {
+	switch c {
+	case '"', '\\':
+		return append(b, '\\', c)
+	case '\n':
+		return append(b, '\\', 'n')
+	case '\r':
+		return append(b, '\\', 'r')
+	case '\t':
+		return append(b, '\\', 't')
+	default:
+		return append(b, '\\', 'u', '0', '0', jsonHex[c>>4], jsonHex[c&0xF])
+	}
+}
+
+// jsonCanonAppendRune appends the rune at s[i:] to b, replacing one invalid
+// UTF-8 byte with U+FFFD and escaping U+2028 and U+2029, and returns the
+// buffer with the new scan and copy-start offsets.
+func jsonCanonAppendRune(b []byte, s string, i, start int) ([]byte, int, int) {
+	r, size := utf8.DecodeRuneInString(s[i:])
+	if r == utf8.RuneError && size == 1 {
+		b = append(b, s[start:i]...)
+		b = utf8.AppendRune(b, utf8.RuneError)
+
+		return b, i + size, i + size
+	}
+
+	if r == '\u2028' || r == '\u2029' {
+		b = append(b, s[start:i]...)
+		b = append(b, '\\', 'u', '2', '0', '2', jsonHex[r&0xF])
+
+		return b, i + size, i + size
+	}
+
+	return b, i + size, start
 }
 
 // JSONInteger is every integer kind a FlatBuffers scalar or enum can have.
@@ -519,7 +560,7 @@ func BitFlagsJSONText[E JSONInteger](v E, names map[E]string) (string, bool) {
 		flags = append(flags, flag)
 	}
 
-	sort.Slice(flags, func(i, j int) bool { return flags[i] < flags[j] })
+	slices.Sort(flags)
 
 	var (
 		parts []string
@@ -685,15 +726,7 @@ func JSONCheckMembers(m map[string]any, pointer string, known ...string) error {
 	var unknown []string
 
 	for key := range m {
-		found := false
-
-		for _, k := range known {
-			if k == key {
-				found = true
-
-				break
-			}
-		}
+		found := slices.Contains(known, key)
 
 		if !found {
 			unknown = append(unknown, key)
@@ -794,31 +827,16 @@ func integerFromBig[T JSONInteger](n *big.Int, text, pointer string) (T, error) 
 // JSONFloat reads a float or double from a number, or from a string holding
 // one spelled as a JSON number.
 func JSONFloat[T JSONFloating](v any, pointer string) (T, error) {
-	var text string
-
-	switch x := v.(type) {
-	case json.Number:
-		text = string(x)
-	case string:
-		text = x
-	case float64:
-		text = strconv.FormatFloat(x, 'g', -1, 64)
-	case float32:
-		text = strconv.FormatFloat(float64(x), 'g', -1, 32)
-	default:
-		n, ok := goNumberToBig(v)
-		if !ok || n == nil {
-			return 0, JSONErrorf(pointer, "expected a number, got %s", jsonKind(v))
-		}
-
-		text = n.String()
+	text, ok := jsonCanonFloatText(v)
+	if !ok {
+		return 0, JSONErrorf(pointer, "expected a number, got %s", jsonKind(v))
 	}
 
 	var zero T
 
-	bits := 64
+	bits := jsonCanonFloat64Bits
 	if _, isFloat32 := any(zero).(float32); isFloat32 {
-		bits = 32
+		bits = jsonCanonFloat32Bits
 	}
 
 	// strconv also reads hexadecimal floats, underscores, "inf" and "nan",
@@ -833,6 +851,29 @@ func JSONFloat[T JSONFloating](v any, pointer string) (T, error) {
 	}
 
 	return T(f), nil
+}
+
+// jsonCanonFloatText spells v as the decimal text JSONFloat parses: a number
+// or a string holding one as it is, a Go float in its shortest form, and any
+// other Go number through goNumberToBig. ok is false when v is not a number.
+func jsonCanonFloatText(v any) (string, bool) {
+	switch x := v.(type) {
+	case json.Number:
+		return string(x), true
+	case string:
+		return x, true
+	case float64:
+		return strconv.FormatFloat(x, 'g', -1, jsonCanonFloat64Bits), true
+	case float32:
+		return strconv.FormatFloat(float64(x), 'g', -1, jsonCanonFloat32Bits), true
+	default:
+		n, ok := goNumberToBig(v)
+		if !ok || n == nil {
+			return "", false
+		}
+
+		return n.String(), true
+	}
 }
 
 // JSONEnum reads an enum value: a variant name, or a number of the enum's
@@ -861,7 +902,7 @@ func JSONBitFlags[E JSONInteger](v any, pointer string, values map[string]E) (E,
 
 	var flags E
 
-	for _, word := range strings.Split(s, " ") {
+	for word := range strings.SplitSeq(s, " ") {
 		value, found := values[word]
 		if !found {
 			return 0, JSONErrorf(pointer, "%q is not a variant of this enum", jsonClip(word))
@@ -908,66 +949,22 @@ func parseJSONNumber(text string) (jsonNumber, bool) {
 		i++
 	}
 
-	intStart := i
-	for i < len(text) && isDigit(text[i]) {
-		i++
-	}
-
-	intPart := text[intStart:i]
-	if intPart == "" || len(intPart) > 1 && intPart[0] == '0' {
+	intPart, next, ok := jsonCanonScanIntPart(text, i)
+	if !ok {
 		return n, false
 	}
 
-	var fracPart string
-
-	if i < len(text) && text[i] == '.' {
-		i++
-		fracStart := i
-
-		for i < len(text) && isDigit(text[i]) {
-			i++
-		}
-
-		fracPart = text[fracStart:i]
-		if fracPart == "" {
-			return n, false
-		}
+	fracPart, next, ok := jsonCanonScanFracPart(text, next)
+	if !ok {
+		return n, false
 	}
 
-	exp := 0
-
-	if i < len(text) && (text[i] == 'e' || text[i] == 'E') {
-		i++
-
-		expNegative := false
-		if i < len(text) && (text[i] == '+' || text[i] == '-') {
-			expNegative = text[i] == '-'
-			i++
-		}
-
-		// Saturate far past any meaningful exponent, low enough that the
-		// next step cannot overflow even a 32-bit int.
-		const expLimit = 100_000_000
-
-		expStart := i
-		for i < len(text) && isDigit(text[i]) {
-			if exp < expLimit {
-				exp = exp*10 + int(text[i]-'0')
-			}
-
-			i++
-		}
-
-		if i == expStart {
-			return n, false
-		}
-
-		if expNegative {
-			exp = -exp
-		}
+	exp, next, ok := jsonCanonScanExpTail(text, next)
+	if !ok {
+		return n, false
 	}
 
-	if i != len(text) {
+	if next != len(text) {
 		return n, false
 	}
 
@@ -977,6 +974,94 @@ func parseJSONNumber(text string) (jsonNumber, bool) {
 	n.digits = trimmed
 
 	return n, true
+}
+
+// jsonCanonScanIntPart returns the integer part of a JSON number at text[i:]
+// and the offset after it, refusing an empty part or one with a leading zero.
+func jsonCanonScanIntPart(text string, i int) (string, int, bool) {
+	start := i
+	for i < len(text) && isDigit(text[i]) {
+		i++
+	}
+
+	intPart := text[start:i]
+	if intPart == "" || len(intPart) > 1 && intPart[0] == '0' {
+		return "", i, false
+	}
+
+	return intPart, i, true
+}
+
+// jsonCanonScanFracPart returns the fraction part of a JSON number at
+// text[i:] -- empty when no '.' follows -- and the offset after it, refusing
+// a '.' that no digit follows.
+func jsonCanonScanFracPart(text string, i int) (string, int, bool) {
+	if i >= len(text) || text[i] != '.' {
+		return "", i, true
+	}
+
+	i++
+	start := i
+
+	for i < len(text) && isDigit(text[i]) {
+		i++
+	}
+
+	fracPart := text[start:i]
+	if fracPart == "" {
+		return "", i, false
+	}
+
+	return fracPart, i, true
+}
+
+// jsonCanonScanExpTail returns the exponent of the JSON number whose text[i:]
+// may hold an "e[+-]digits" part: its value, zero when the part is absent,
+// the offset after it, and whether the part is well formed -- an "e" or "E"
+// with no digits after it is not.
+func jsonCanonScanExpTail(text string, i int) (int, int, bool) {
+	if i >= len(text) || text[i] != 'e' && text[i] != 'E' {
+		return 0, i, true
+	}
+
+	return jsonCanonScanExponent(text, i)
+}
+
+// jsonCanonScanExponent parses the exponent part of a JSON number at text[i:],
+// which points at its 'e' or 'E', returning its value and the offset after
+// it. The value saturates far past any meaningful exponent, low enough that
+// the caller cannot overflow even a 32-bit int.
+func jsonCanonScanExponent(text string, i int) (int, int, bool) {
+	i++
+
+	expNegative := false
+	if i < len(text) && (text[i] == '+' || text[i] == '-') {
+		expNegative = text[i] == '-'
+		i++
+	}
+
+	const expLimit = 100_000_000
+
+	exp := 0
+	expStart := i
+
+	for i < len(text) && isDigit(text[i]) {
+		if exp < expLimit {
+			exp = exp*jsonCanonDecimalBase + int(text[i]-'0')
+		}
+
+		i++
+	}
+
+	if i == expStart {
+		return 0, i, false
+	}
+
+	if expNegative {
+		exp = -exp
+	}
+
+	return exp, i, true
 }
 
 func isDigit(c byte) bool {
@@ -1017,31 +1102,43 @@ func jsonBigInt(v any, pointer string) (*big.Int, string, error) {
 		return nil, text, JSONErrorf(pointer, "%q is not an integer", jsonClip(text))
 	}
 
+	n, err := jsonCanonNumberToBigInt(num, text, pointer)
+	if err != nil {
+		return nil, text, err
+	}
+
+	return n, text, nil
+}
+
+// jsonCanonNumberToBigInt builds the integer the parsed JSON number num
+// holds, refusing a negative exponent, and reporting a value too large for
+// any integer type with a stand-in of the right sign rather than build it.
+func jsonCanonNumberToBigInt(num jsonNumber, text, pointer string) (*big.Int, error) {
 	if num.digits == "" {
-		return new(big.Int), text, nil
+		return new(big.Int), nil
 	}
 
 	if num.exp < 0 {
-		return nil, text, JSONErrorf(pointer, "%s is not an integer", jsonClip(text))
+		return nil, JSONErrorf(pointer, "%s is not an integer", jsonClip(text))
 	}
 
 	// Too large for any integer type: report it with a stand-in of the right
 	// sign rather than build it.
 	if len(num.digits)+num.exp > maxIntegerDigits {
-		n := new(big.Int).Exp(big.NewInt(10), big.NewInt(maxIntegerDigits), nil)
+		n := new(big.Int).Exp(big.NewInt(jsonCanonDecimalBase), big.NewInt(maxIntegerDigits), nil)
 		if num.negative {
 			n.Neg(n)
 		}
 
-		return n, text, nil
+		return n, nil
 	}
 
-	n, _ := new(big.Int).SetString(num.digits+strings.Repeat("0", num.exp), 10)
+	n, _ := new(big.Int).SetString(num.digits+strings.Repeat("0", num.exp), jsonCanonDecimalBase)
 	if num.negative {
 		n.Neg(n)
 	}
 
-	return n, text, nil
+	return n, nil
 }
 
 // isDecimalInteger reports whether s is an optional minus sign and digits.
@@ -1064,33 +1161,66 @@ func isDecimalInteger(s string) bool {
 // integer. ok is false when v is not a number at all; n is nil when it is a
 // float with a fractional part (or not finite).
 func goNumberToBig(v any) (n *big.Int, ok bool) {
-	switch x := v.(type) {
-	case int:
-		return big.NewInt(int64(x)), true
-	case int8:
-		return big.NewInt(int64(x)), true
-	case int16:
-		return big.NewInt(int64(x)), true
-	case int32:
-		return big.NewInt(int64(x)), true
-	case int64:
-		return big.NewInt(x), true
-	case uint:
-		return new(big.Int).SetUint64(uint64(x)), true
-	case uint8:
-		return new(big.Int).SetUint64(uint64(x)), true
-	case uint16:
-		return new(big.Int).SetUint64(uint64(x)), true
-	case uint32:
-		return new(big.Int).SetUint64(uint64(x)), true
-	case uint64:
-		return new(big.Int).SetUint64(x), true
-	case float32:
-		return floatToBig(float64(x)), true
-	case float64:
-		return floatToBig(x), true
+	switch v.(type) {
+	case int, int8, int16, int32, int64:
+		return jsonCanonSignedToBig(v), true
+	case uint, uint8, uint16, uint32, uint64:
+		return jsonCanonUintToBig(v), true
+	case float32, float64:
+		return jsonCanonFloatToBig(v), true
 	default:
 		return nil, false
+	}
+}
+
+// jsonCanonSignedToBig converts the signed Go integer v -- one of the widths
+// goNumberToBig accepts -- to a big.Int, and nil for any other value.
+func jsonCanonSignedToBig(v any) *big.Int {
+	switch x := v.(type) {
+	case int:
+		return big.NewInt(int64(x))
+	case int8:
+		return big.NewInt(int64(x))
+	case int16:
+		return big.NewInt(int64(x))
+	case int32:
+		return big.NewInt(int64(x))
+	case int64:
+		return big.NewInt(x)
+	default:
+		return nil
+	}
+}
+
+// jsonCanonUintToBig converts the unsigned Go integer v -- one of the widths
+// goNumberToBig accepts -- to a big.Int, and nil for any other value.
+func jsonCanonUintToBig(v any) *big.Int {
+	switch x := v.(type) {
+	case uint:
+		return new(big.Int).SetUint64(uint64(x))
+	case uint8:
+		return new(big.Int).SetUint64(uint64(x))
+	case uint16:
+		return new(big.Int).SetUint64(uint64(x))
+	case uint32:
+		return new(big.Int).SetUint64(uint64(x))
+	case uint64:
+		return new(big.Int).SetUint64(x)
+	default:
+		return nil
+	}
+}
+
+// jsonCanonFloatToBig converts the Go float v to a big.Int, and nil when it
+// has a fractional part or is not finite, as floatToBig does.
+func jsonCanonFloatToBig(v any) *big.Int {
+	switch x := v.(type) {
+	case float32:
+		return floatToBig(float64(x))
+	case float64:
+		return floatToBig(x)
+	default:
+		return nil
 	}
 }
 

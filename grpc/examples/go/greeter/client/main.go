@@ -67,7 +67,7 @@ func main() {
 	flag.Parse()
 	conn, err := grpc.Dial(fmt.Sprintf("localhost:%d", 3000),
 		grpc.WithTransportCredentials(insecure.NewCredentials()),
-		grpc.WithDefaultCallOptions(grpc.ForceCodec(flatbuffers.FlatbuffersCodec{})))
+		grpc.WithDefaultCallOptions(grpc.ForceCodec(flatbuffers.GRPCCodec{})))
 	if err != nil {
 		log.Fatalf("fail to dial: %v", err)
 	}

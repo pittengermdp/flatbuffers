@@ -60,7 +60,7 @@ async function computeSchemaHash(bfbsData) {
  */
 function envelopeWrap(schemaHash, payload) {
     if (schemaHash.length !== 32) {
-        throw new Error(`envelopeWrap: schemaHash must be 32 bytes, got ${schemaHash.length}`);
+        throw new Error(`envelopeWrap: schemaHash must be 32 bytes, got ${String(schemaHash.length)}`);
     }
     const out = new Uint8Array(ENVELOPE_HEADER_SIZE + payload.length);
     const view = new DataView(out.buffer);

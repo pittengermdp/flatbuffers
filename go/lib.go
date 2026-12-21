@@ -34,7 +34,8 @@ func GetBufferIdentifier(buf []byte) string {
 	return string(buf[SizeUOffsetT:][:fileIdentifierLength])
 }
 
-// GetBufferIdentifier returns the file identifier as string for a size-prefixed buffer
+// GetSizePrefixedBufferIdentifier returns the file identifier as string for a
+// size-prefixed buffer
 func GetSizePrefixedBufferIdentifier(buf []byte) string {
 	return string(buf[SizeUOffsetT+sizePrefixLength:][:fileIdentifierLength])
 }
@@ -44,7 +45,8 @@ func BufferHasIdentifier(buf []byte, identifier string) bool {
 	return GetBufferIdentifier(buf) == identifier
 }
 
-// BufferHasIdentifier checks if the identifier in a buffer has the expected value for a size-prefixed buffer
+// SizePrefixedBufferHasIdentifier checks if the identifier in a size-prefixed
+// buffer has the expected value
 func SizePrefixedBufferHasIdentifier(buf []byte, identifier string) bool {
 	return GetSizePrefixedBufferIdentifier(buf) == identifier
 }

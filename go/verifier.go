@@ -121,8 +121,11 @@ const (
 type TraceKind int
 
 const (
+	// TraceTableField is a location that is a field of a table.
 	TraceTableField TraceKind = iota
+	// TraceVectorElement is a location that is an element of a vector.
 	TraceVectorElement
+	// TraceUnionVariant is a location that is a variant of a union.
 	TraceUnionVariant
 )
 
@@ -174,35 +177,42 @@ type VerificationError struct {
 	Trace []TraceDetail
 }
 
+// verificationErrorFormat is the message template VerificationError.Error
+// renders for one ErrorKind. text is a printf template ending in the offset;
+// usesField marks the kinds that also name the offending field with %q.
+type verificationErrorFormat struct {
+	text      string
+	usesField bool
+}
+
+// verificationErrorFormats maps each ErrorKind to its message template. Kinds
+// absent from the table render the default message.
+var verificationErrorFormats = map[ErrorKind]verificationErrorFormat{
+	ErrMissingRequiredField:    {text: "missing required field %q at offset %d", usesField: true},
+	ErrRangeOutOfBounds:        {text: "range out of bounds at offset %d"},
+	ErrDepthLimitReached:       {text: "nested table depth limit reached at offset %d"},
+	ErrTooManyTables:           {text: "too many tables at offset %d"},
+	ErrApparentSizeTooLarge:    {text: "apparent size too large at offset %d"},
+	ErrUtf8Error:               {text: "invalid UTF-8 string at offset %d"},
+	ErrMissingNullTerminator:   {text: "string missing null terminator at offset %d"},
+	ErrUnaligned:               {text: "unaligned access at offset %d"},
+	ErrInconsistentUnion:       {text: "inconsistent union field %q at offset %d", usesField: true},
+	ErrInvalidVtable:           {text: "invalid vtable at offset %d"},
+	ErrInvalidVectorLength:     {text: "invalid vector length at offset %d"},
+	ErrSignedOffsetOutOfBounds: {text: "signed offset out of bounds at offset %d"},
+}
+
 func (e *VerificationError) Error() string {
-	switch e.Kind {
-	case ErrMissingRequiredField:
-		return fmt.Sprintf("missing required field %q at offset %d", e.Field, e.Offset)
-	case ErrRangeOutOfBounds:
-		return fmt.Sprintf("range out of bounds at offset %d", e.Offset)
-	case ErrDepthLimitReached:
-		return fmt.Sprintf("nested table depth limit reached at offset %d", e.Offset)
-	case ErrTooManyTables:
-		return fmt.Sprintf("too many tables at offset %d", e.Offset)
-	case ErrApparentSizeTooLarge:
-		return fmt.Sprintf("apparent size too large at offset %d", e.Offset)
-	case ErrUtf8Error:
-		return fmt.Sprintf("invalid UTF-8 string at offset %d", e.Offset)
-	case ErrMissingNullTerminator:
-		return fmt.Sprintf("string missing null terminator at offset %d", e.Offset)
-	case ErrUnaligned:
-		return fmt.Sprintf("unaligned access at offset %d", e.Offset)
-	case ErrInconsistentUnion:
-		return fmt.Sprintf("inconsistent union field %q at offset %d", e.Field, e.Offset)
-	case ErrInvalidVtable:
-		return fmt.Sprintf("invalid vtable at offset %d", e.Offset)
-	case ErrInvalidVectorLength:
-		return fmt.Sprintf("invalid vector length at offset %d", e.Offset)
-	case ErrSignedOffsetOutOfBounds:
-		return fmt.Sprintf("signed offset out of bounds at offset %d", e.Offset)
-	default:
+	format, ok := verificationErrorFormats[e.Kind]
+	if !ok {
 		return fmt.Sprintf("verification error (kind %d) at offset %d", int(e.Kind), e.Offset)
 	}
+
+	if format.usesField {
+		return fmt.Sprintf(format.text, e.Field, e.Offset)
+	}
+
+	return fmt.Sprintf(format.text, e.Offset)
 }
 
 // Verifier validates the structural integrity of a raw FlatBuffer byte slice.
@@ -232,15 +242,19 @@ func NewVerifier(buf []byte, opts *VerifierOptions) *Verifier {
 	if opts != nil {
 		v.opts = *opts
 	}
+
 	if v.opts.MaxDepth == 0 {
 		v.opts.MaxDepth = 64
 	}
+
 	if v.opts.MaxTables == 0 {
 		v.opts.MaxTables = 1_000_000
 	}
+
 	if v.opts.MaxApparentSize == 0 {
 		v.opts.MaxApparentSize = 1_073_741_824
 	}
+
 	return v
 }
 
@@ -256,6 +270,7 @@ func (v *Verifier) CheckAlignment(pos int, align int) error {
 	if align > 1 && pos%align != 0 {
 		return verifyErr(ErrUnaligned, "", pos)
 	}
+
 	return nil
 }
 
@@ -273,9 +288,11 @@ func (v *Verifier) CheckRange(pos int, size int) error {
 	if size > len(v.buf)-pos {
 		return verifyErr(ErrRangeOutOfBounds, "", pos)
 	}
+
 	if size > v.opts.MaxApparentSize-pos {
 		return verifyErr(ErrApparentSizeTooLarge, "", pos)
 	}
+
 	return nil
 }
 
@@ -288,11 +305,13 @@ func (v *Verifier) CheckUOffsetT(pos int) (uint32, error) {
 	if err := v.CheckRange(pos, SizeUOffsetT); err != nil {
 		return 0, err
 	}
+
 	val := uint32(GetUOffsetT(v.buf[pos:]))
 	// Check that the target position is reachable without overflow.
 	if int(val) > len(v.buf)-pos {
 		return 0, verifyErr(ErrRangeOutOfBounds, "", pos)
 	}
+
 	return val, nil
 }
 
@@ -305,11 +324,14 @@ func (v *Verifier) CheckSOffsetT(pos int) (int32, error) {
 	if err := v.CheckRange(pos, SizeSOffsetT); err != nil {
 		return 0, err
 	}
+
 	val := int32(GetSOffsetT(v.buf[pos:]))
+
 	target := pos + int(val)
 	if target < 0 || target >= len(v.buf) {
 		return 0, verifyErr(ErrSignedOffsetOutOfBounds, "", pos)
 	}
+
 	return val, nil
 }
 
@@ -319,13 +341,20 @@ func (v *Verifier) vtablePos(tablePos int) (int, error) {
 	if err := v.CheckRange(tablePos, SizeSOffsetT); err != nil {
 		return 0, err
 	}
+
 	soffset := int32(GetSOffsetT(v.buf[tablePos:]))
+
 	vtable := tablePos - int(soffset)
 	if vtable < 0 || vtable >= len(v.buf) {
 		return 0, verifyErr(ErrSignedOffsetOutOfBounds, "", tablePos)
 	}
+
 	return vtable, nil
 }
+
+// verifierVtableHeaderFields is the number of VOffsetT fields every vtable
+// starts with: the vtable size followed by the object size.
+const verifierVtableHeaderFields = 2
 
 // CheckVtable verifies the vtable reachable from the table at tablePos.
 // It follows the SOffsetT stored at tablePos backward to the vtable and
@@ -338,12 +367,13 @@ func (v *Verifier) CheckVtable(tablePos int) error {
 		return err
 	}
 	// Vtable must have at least 4 bytes: vtable-size (VOffsetT) + object-size (VOffsetT).
-	if err = v.CheckRange(vt, 2*SizeVOffsetT); err != nil {
+	if err = v.CheckRange(vt, verifierVtableHeaderFields*SizeVOffsetT); err != nil {
 		return verifyErr(ErrInvalidVtable, "", vt)
 	}
+
 	vtSize := int(GetVOffsetT(v.buf[vt:]))
 	// Minimum vtable size is 4 (two VOffsetT fields).
-	if vtSize < 2*SizeVOffsetT {
+	if vtSize < verifierVtableHeaderFields*SizeVOffsetT {
 		return verifyErr(ErrInvalidVtable, "", vt)
 	}
 	// Vtable size must be even (all entries are 2-byte VOffsetT).
@@ -354,6 +384,7 @@ func (v *Verifier) CheckVtable(tablePos int) error {
 	if err = v.CheckRange(vt, vtSize); err != nil {
 		return verifyErr(ErrInvalidVtable, "", vt)
 	}
+
 	return nil
 }
 
@@ -365,6 +396,7 @@ func (v *Verifier) CheckTable(tablePos int) error {
 	if err := v.CountTable(); err != nil {
 		return err
 	}
+
 	return v.CheckVtable(tablePos)
 }
 
@@ -381,19 +413,23 @@ func (v *Verifier) CheckString(pos int) error {
 	if err := v.CheckRange(pos, SizeUOffsetT); err != nil {
 		return err
 	}
+
 	strLen := int(uint32(GetUOffsetT(v.buf[pos:])))
 	bodyStart := pos + SizeUOffsetT
 	// Validate the body bytes plus the null terminator.
 	if err := v.CheckRange(bodyStart, strLen+1); err != nil {
 		return err
 	}
+
 	body := v.buf[bodyStart : bodyStart+strLen]
 	if !utf8.Valid(body) {
 		return verifyErr(ErrUtf8Error, "", bodyStart)
 	}
+
 	if !v.opts.IgnoreNullTerminator && v.buf[bodyStart+strLen] != 0 {
 		return verifyErr(ErrMissingNullTerminator, "", bodyStart+strLen)
 	}
+
 	return nil
 }
 
@@ -411,19 +447,24 @@ func (v *Verifier) CheckVector(pos int, elementSize int) (int, error) {
 	if err := v.CheckRange(pos, SizeUOffsetT); err != nil {
 		return 0, err
 	}
+
 	vecLen := int(uint32(GetUOffsetT(v.buf[pos:])))
 	if vecLen < 0 {
 		return 0, verifyErr(ErrInvalidVectorLength, "", pos)
 	}
+
 	elemStart := pos + SizeUOffsetT
+
 	totalBytes := vecLen * elementSize
 	if elementSize > 0 && totalBytes/elementSize != vecLen {
 		// Overflow check.
 		return 0, verifyErr(ErrInvalidVectorLength, "", pos)
 	}
+
 	if err := v.CheckRange(elemStart, totalBytes); err != nil {
 		return 0, err
 	}
+
 	return vecLen, nil
 }
 
@@ -441,27 +482,36 @@ func (v *Verifier) CheckVectorOfTables(pos int, verifyElem func(v *Verifier, pos
 	if err := v.CheckRange(pos, SizeUOffsetT); err != nil {
 		return err
 	}
+
 	vecLen := int(uint32(GetUOffsetT(v.buf[pos:])))
+
 	elemStart := pos + SizeUOffsetT
 	if err := v.CheckRange(elemStart, vecLen*SizeUOffsetT); err != nil {
 		return err
 	}
-	for i := 0; i < vecLen; i++ {
+
+	for i := range vecLen {
 		elemPos := elemStart + i*SizeUOffsetT
+
 		elemUoff, uoffErr := v.CheckUOffsetT(elemPos)
 		if uoffErr != nil {
 			return uoffErr
 		}
+
 		tablePos := elemPos + int(elemUoff)
+
 		if err := v.PushDepth(); err != nil {
 			return err
 		}
+
 		if err := verifyElem(v, tablePos); err != nil {
 			v.PopDepth()
 			return err
 		}
+
 		v.PopDepth()
 	}
+
 	return nil
 }
 
@@ -475,9 +525,11 @@ func (v *Verifier) CheckScalarField(tablePos int, vOffset VOffsetT, size int) er
 	if err != nil {
 		return err
 	}
+
 	if fieldRelOff == 0 {
 		return nil // absent; default value applies
 	}
+
 	return v.CheckRange(tablePos+int(fieldRelOff), size)
 }
 
@@ -495,18 +547,23 @@ func (v *Verifier) CheckOffsetField(tablePos int, vOffset VOffsetT) (int, error)
 	if err != nil {
 		return 0, err
 	}
+
 	if fieldRelOff == 0 {
 		return 0, nil // field absent
 	}
+
 	fieldDataPos := tablePos + int(fieldRelOff)
 	if err = v.CheckRange(fieldDataPos, SizeUOffsetT); err != nil {
 		return 0, err
 	}
+
 	uoff := uint32(GetUOffsetT(v.buf[fieldDataPos:]))
+
 	targetPos := fieldDataPos + int(uoff)
 	if targetPos < 0 || targetPos > len(v.buf) {
 		return 0, verifyErr(ErrRangeOutOfBounds, "", fieldDataPos)
 	}
+
 	return targetPos, nil
 }
 
@@ -520,9 +577,11 @@ func (v *Verifier) CheckRequiredField(tablePos int, vOffset VOffsetT, fieldName 
 	if err != nil {
 		return err
 	}
+
 	if fieldRelOff == 0 {
 		return verifyErr(ErrMissingRequiredField, fieldName, tablePos)
 	}
+
 	return nil
 }
 
@@ -532,20 +591,26 @@ func (v *Verifier) CheckRequiredField(tablePos int, vOffset VOffsetT, fieldName 
 // is present, it returns [ErrInconsistentUnion]. fieldName is included in the
 // error for diagnostics. Generated code calls this method for every union field
 // pair.
-func (v *Verifier) CheckUnionConsistency(tablePos int, typeVOffset VOffsetT, valueVOffset VOffsetT, fieldName string) error {
+func (v *Verifier) CheckUnionConsistency(
+	tablePos int, typeVOffset VOffsetT, valueVOffset VOffsetT, fieldName string,
+) error {
 	typeOff, err := v.vtableFieldOffset(tablePos, typeVOffset)
 	if err != nil {
 		return err
 	}
+
 	valueOff, err := v.vtableFieldOffset(tablePos, valueVOffset)
 	if err != nil {
 		return err
 	}
+
 	typePresent := typeOff != 0
+
 	valuePresent := valueOff != 0
 	if typePresent != valuePresent {
 		return verifyErr(ErrInconsistentUnion, fieldName, tablePos)
 	}
+
 	return nil
 }
 
@@ -561,23 +626,28 @@ func (v *Verifier) CheckVectorOfStrings(pos int) error {
 	if err := v.CheckRange(pos, SizeUOffsetT); err != nil {
 		return err
 	}
+
 	vecLen := int(uint32(GetUOffsetT(v.buf[pos:])))
+
 	elemStart := pos + SizeUOffsetT
 	if err := v.CheckRange(elemStart, vecLen*SizeUOffsetT); err != nil {
 		return err
 	}
-	for i := 0; i < vecLen; i++ {
+
+	for i := range vecLen {
 		elemPos := elemStart + i*SizeUOffsetT
 		// Each element is a UOffsetT pointing to the string object.
 		elemUoff, err := v.CheckUOffsetT(elemPos)
 		if err != nil {
 			return err
 		}
+
 		strPos := elemPos + int(elemUoff)
 		if err = v.CheckString(strPos); err != nil {
 			return err
 		}
 	}
+
 	return nil
 }
 
@@ -590,13 +660,16 @@ func (v *Verifier) ReadFieldByte(tablePos int, vOffset VOffsetT) (byte, error) {
 	if err != nil {
 		return 0, err
 	}
+
 	if fieldRelOff == 0 {
 		return 0, nil
 	}
+
 	fieldPos := tablePos + int(fieldRelOff)
 	if err = v.CheckRange(fieldPos, 1); err != nil {
 		return 0, err
 	}
+
 	return v.buf[fieldPos], nil
 }
 
@@ -609,7 +682,9 @@ func (v *Verifier) PushDepth() error {
 	if v.depth >= v.opts.MaxDepth {
 		return verifyErr(ErrDepthLimitReached, "", 0)
 	}
+
 	v.depth++
+
 	return nil
 }
 
@@ -632,6 +707,7 @@ func (v *Verifier) CountTable() error {
 	if v.numTables > v.opts.MaxTables {
 		return verifyErr(ErrTooManyTables, "", 0)
 	}
+
 	return nil
 }
 
@@ -642,15 +718,19 @@ func (v *Verifier) vtableFieldOffset(tablePos int, vOffset VOffsetT) (VOffsetT, 
 	if err != nil {
 		return 0, err
 	}
+
 	if err = v.CheckRange(vt, SizeVOffsetT); err != nil {
 		return 0, err
 	}
+
 	vtSize := int(GetVOffsetT(v.buf[vt:]))
 	if int(vOffset) >= vtSize {
 		return 0, nil // field slot beyond vtable — absent
 	}
+
 	if err = v.CheckRange(vt+int(vOffset), SizeVOffsetT); err != nil {
 		return 0, err
 	}
+
 	return GetVOffsetT(v.buf[vt+int(vOffset):]), nil
 }

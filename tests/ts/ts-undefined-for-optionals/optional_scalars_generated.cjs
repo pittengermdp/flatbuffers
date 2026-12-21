@@ -54,7 +54,7 @@ var OptionalByte = /* @__PURE__ */ ((OptionalByte2) => {
 var flatbuffers = __toESM(require("flatbuffers"), 1);
 var ScalarStuff = class _ScalarStuff {
   constructor() {
-    this.bb = void 0;
+    this.bb = flatbuffers.ByteBuffer.EMPTY;
     this.bb_pos = 0;
   }
   __init(i, bb) {
@@ -63,11 +63,11 @@ var ScalarStuff = class _ScalarStuff {
     return this;
   }
   static getRootAsScalarStuff(bb, obj) {
-    return (obj || new _ScalarStuff()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _ScalarStuff()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static getSizePrefixedRootAsScalarStuff(bb, obj) {
     bb.setPosition(bb.position() + flatbuffers.SIZE_PREFIX_LENGTH);
-    return (obj || new _ScalarStuff()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
+    return (obj ?? new _ScalarStuff()).__init(bb.readInt32(bb.position()) + bb.position(), bb);
   }
   static bufferHasIdentifier(bb) {
     return bb.__has_identifier("NULL");
@@ -146,7 +146,7 @@ var ScalarStuff = class _ScalarStuff {
   }
   justI64() {
     const offset = this.bb.__offset(this.bb_pos, 40);
-    return offset ? this.bb.readInt64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readInt64(this.bb_pos + offset) : 0n;
   }
   maybeI64() {
     const offset = this.bb.__offset(this.bb_pos, 42);
@@ -154,11 +154,11 @@ var ScalarStuff = class _ScalarStuff {
   }
   defaultI64() {
     const offset = this.bb.__offset(this.bb_pos, 44);
-    return offset ? this.bb.readInt64(this.bb_pos + offset) : BigInt("42");
+    return offset ? this.bb.readInt64(this.bb_pos + offset) : 42n;
   }
   justU64() {
     const offset = this.bb.__offset(this.bb_pos, 46);
-    return offset ? this.bb.readUint64(this.bb_pos + offset) : BigInt("0");
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 0n;
   }
   maybeU64() {
     const offset = this.bb.__offset(this.bb_pos, 48);
@@ -166,7 +166,7 @@ var ScalarStuff = class _ScalarStuff {
   }
   defaultU64() {
     const offset = this.bb.__offset(this.bb_pos, 50);
-    return offset ? this.bb.readUint64(this.bb_pos + offset) : BigInt("42");
+    return offset ? this.bb.readUint64(this.bb_pos + offset) : 42n;
   }
   justF32() {
     const offset = this.bb.__offset(this.bb_pos, 52);
@@ -206,15 +206,15 @@ var ScalarStuff = class _ScalarStuff {
   }
   justEnum() {
     const offset = this.bb.__offset(this.bb_pos, 70);
-    return offset ? this.bb.readInt8(this.bb_pos + offset) : 0 /* None */;
+    return offset ? flatbuffers.toEnum(OptionalByte, this.bb.readInt8(this.bb_pos + offset)) : 0 /* None */;
   }
   maybeEnum() {
     const offset = this.bb.__offset(this.bb_pos, 72);
-    return offset ? this.bb.readInt8(this.bb_pos + offset) : void 0;
+    return offset ? flatbuffers.toEnum(OptionalByte, this.bb.readInt8(this.bb_pos + offset)) : void 0;
   }
   defaultEnum() {
     const offset = this.bb.__offset(this.bb_pos, 74);
-    return offset ? this.bb.readInt8(this.bb_pos + offset) : 1 /* One */;
+    return offset ? flatbuffers.toEnum(OptionalByte, this.bb.readInt8(this.bb_pos + offset)) : 1 /* One */;
   }
   static startScalarStuff(builder) {
     builder.startObject(36);
@@ -274,22 +274,22 @@ var ScalarStuff = class _ScalarStuff {
     builder.addFieldInt32(17, defaultU32, 42);
   }
   static addJustI64(builder, justI64) {
-    builder.addFieldInt64(18, justI64, BigInt("0"));
+    builder.addFieldInt64(18, justI64, 0n);
   }
   static addMaybeI64(builder, maybeI64) {
     builder.addFieldInt64(19, maybeI64, void 0);
   }
   static addDefaultI64(builder, defaultI64) {
-    builder.addFieldInt64(20, defaultI64, BigInt("42"));
+    builder.addFieldInt64(20, defaultI64, 42n);
   }
   static addJustU64(builder, justU64) {
-    builder.addFieldInt64(21, justU64, BigInt("0"));
+    builder.addFieldInt64(21, justU64, 0n);
   }
   static addMaybeU64(builder, maybeU64) {
     builder.addFieldInt64(22, maybeU64, void 0);
   }
   static addDefaultU64(builder, defaultU64) {
-    builder.addFieldInt64(23, defaultU64, BigInt("42"));
+    builder.addFieldInt64(23, defaultU64, 42n);
   }
   static addJustF32(builder, justF32) {
     builder.addFieldFloat32(24, justF32, 0);
@@ -467,9 +467,122 @@ var ScalarStuff = class _ScalarStuff {
     _o.maybeEnum = this.maybeEnum();
     _o.defaultEnum = this.defaultEnum();
   }
+  unpackFields(...fields) {
+    const t = new ScalarStuffT();
+    const fieldSet = new Set(fields);
+    if (fieldSet.has("just_i8")) {
+      t.justI8 = this.justI8();
+    }
+    if (fieldSet.has("maybe_i8")) {
+      t.maybeI8 = this.maybeI8();
+    }
+    if (fieldSet.has("default_i8")) {
+      t.defaultI8 = this.defaultI8();
+    }
+    if (fieldSet.has("just_u8")) {
+      t.justU8 = this.justU8();
+    }
+    if (fieldSet.has("maybe_u8")) {
+      t.maybeU8 = this.maybeU8();
+    }
+    if (fieldSet.has("default_u8")) {
+      t.defaultU8 = this.defaultU8();
+    }
+    if (fieldSet.has("just_i16")) {
+      t.justI16 = this.justI16();
+    }
+    if (fieldSet.has("maybe_i16")) {
+      t.maybeI16 = this.maybeI16();
+    }
+    if (fieldSet.has("default_i16")) {
+      t.defaultI16 = this.defaultI16();
+    }
+    if (fieldSet.has("just_u16")) {
+      t.justU16 = this.justU16();
+    }
+    if (fieldSet.has("maybe_u16")) {
+      t.maybeU16 = this.maybeU16();
+    }
+    if (fieldSet.has("default_u16")) {
+      t.defaultU16 = this.defaultU16();
+    }
+    if (fieldSet.has("just_i32")) {
+      t.justI32 = this.justI32();
+    }
+    if (fieldSet.has("maybe_i32")) {
+      t.maybeI32 = this.maybeI32();
+    }
+    if (fieldSet.has("default_i32")) {
+      t.defaultI32 = this.defaultI32();
+    }
+    if (fieldSet.has("just_u32")) {
+      t.justU32 = this.justU32();
+    }
+    if (fieldSet.has("maybe_u32")) {
+      t.maybeU32 = this.maybeU32();
+    }
+    if (fieldSet.has("default_u32")) {
+      t.defaultU32 = this.defaultU32();
+    }
+    if (fieldSet.has("just_i64")) {
+      t.justI64 = this.justI64();
+    }
+    if (fieldSet.has("maybe_i64")) {
+      t.maybeI64 = this.maybeI64();
+    }
+    if (fieldSet.has("default_i64")) {
+      t.defaultI64 = this.defaultI64();
+    }
+    if (fieldSet.has("just_u64")) {
+      t.justU64 = this.justU64();
+    }
+    if (fieldSet.has("maybe_u64")) {
+      t.maybeU64 = this.maybeU64();
+    }
+    if (fieldSet.has("default_u64")) {
+      t.defaultU64 = this.defaultU64();
+    }
+    if (fieldSet.has("just_f32")) {
+      t.justF32 = this.justF32();
+    }
+    if (fieldSet.has("maybe_f32")) {
+      t.maybeF32 = this.maybeF32();
+    }
+    if (fieldSet.has("default_f32")) {
+      t.defaultF32 = this.defaultF32();
+    }
+    if (fieldSet.has("just_f64")) {
+      t.justF64 = this.justF64();
+    }
+    if (fieldSet.has("maybe_f64")) {
+      t.maybeF64 = this.maybeF64();
+    }
+    if (fieldSet.has("default_f64")) {
+      t.defaultF64 = this.defaultF64();
+    }
+    if (fieldSet.has("just_bool")) {
+      t.justBool = this.justBool();
+    }
+    if (fieldSet.has("maybe_bool")) {
+      t.maybeBool = this.maybeBool();
+    }
+    if (fieldSet.has("default_bool")) {
+      t.defaultBool = this.defaultBool();
+    }
+    if (fieldSet.has("just_enum")) {
+      t.justEnum = this.justEnum();
+    }
+    if (fieldSet.has("maybe_enum")) {
+      t.maybeEnum = this.maybeEnum();
+    }
+    if (fieldSet.has("default_enum")) {
+      t.defaultEnum = this.defaultEnum();
+    }
+    return t;
+  }
 };
-var ScalarStuffT = class {
-  constructor(justI8 = 0, maybeI8 = void 0, defaultI8 = 42, justU8 = 0, maybeU8 = void 0, defaultU8 = 42, justI16 = 0, maybeI16 = void 0, defaultI16 = 42, justU16 = 0, maybeU16 = void 0, defaultU16 = 42, justI32 = 0, maybeI32 = void 0, defaultI32 = 42, justU32 = 0, maybeU32 = void 0, defaultU32 = 42, justI64 = BigInt("0"), maybeI64 = void 0, defaultI64 = BigInt("42"), justU64 = BigInt("0"), maybeU64 = void 0, defaultU64 = BigInt("42"), justF32 = 0, maybeF32 = void 0, defaultF32 = 42, justF64 = 0, maybeF64 = void 0, defaultF64 = 42, justBool = false, maybeBool = void 0, defaultBool = true, justEnum = 0 /* None */, maybeEnum = void 0, defaultEnum = 1 /* One */) {
+var ScalarStuffT = class _ScalarStuffT {
+  constructor(justI8 = 0, maybeI8, defaultI8 = 42, justU8 = 0, maybeU8, defaultU8 = 42, justI16 = 0, maybeI16, defaultI16 = 42, justU16 = 0, maybeU16, defaultU16 = 42, justI32 = 0, maybeI32, defaultI32 = 42, justU32 = 0, maybeU32, defaultU32 = 42, justI64 = 0n, maybeI64, defaultI64 = 42n, justU64 = 0n, maybeU64, defaultU64 = 42n, justF32 = 0, maybeF32, defaultF32 = 42, justF64 = 0, maybeF64, defaultF64 = 42, justBool = false, maybeBool, defaultBool = true, justEnum = 0 /* None */, maybeEnum, defaultEnum = 1 /* One */) {
     this.justI8 = justI8;
     this.maybeI8 = maybeI8;
     this.defaultI8 = defaultI8;
@@ -547,5 +660,84 @@ var ScalarStuffT = class {
       this.maybeEnum,
       this.defaultEnum
     );
+  }
+  clone() {
+    const obj = new _ScalarStuffT();
+    obj.justI8 = this.justI8;
+    obj.maybeI8 = this.maybeI8;
+    obj.defaultI8 = this.defaultI8;
+    obj.justU8 = this.justU8;
+    obj.maybeU8 = this.maybeU8;
+    obj.defaultU8 = this.defaultU8;
+    obj.justI16 = this.justI16;
+    obj.maybeI16 = this.maybeI16;
+    obj.defaultI16 = this.defaultI16;
+    obj.justU16 = this.justU16;
+    obj.maybeU16 = this.maybeU16;
+    obj.defaultU16 = this.defaultU16;
+    obj.justI32 = this.justI32;
+    obj.maybeI32 = this.maybeI32;
+    obj.defaultI32 = this.defaultI32;
+    obj.justU32 = this.justU32;
+    obj.maybeU32 = this.maybeU32;
+    obj.defaultU32 = this.defaultU32;
+    obj.justI64 = this.justI64;
+    obj.maybeI64 = this.maybeI64;
+    obj.defaultI64 = this.defaultI64;
+    obj.justU64 = this.justU64;
+    obj.maybeU64 = this.maybeU64;
+    obj.defaultU64 = this.defaultU64;
+    obj.justF32 = this.justF32;
+    obj.maybeF32 = this.maybeF32;
+    obj.defaultF32 = this.defaultF32;
+    obj.justF64 = this.justF64;
+    obj.maybeF64 = this.maybeF64;
+    obj.defaultF64 = this.defaultF64;
+    obj.justBool = this.justBool;
+    obj.maybeBool = this.maybeBool;
+    obj.defaultBool = this.defaultBool;
+    obj.justEnum = this.justEnum;
+    obj.maybeEnum = this.maybeEnum;
+    obj.defaultEnum = this.defaultEnum;
+    return obj;
+  }
+  equals(other) {
+    if (this.justI8 !== other.justI8) return false;
+    if (this.maybeI8 !== other.maybeI8) return false;
+    if (this.defaultI8 !== other.defaultI8) return false;
+    if (this.justU8 !== other.justU8) return false;
+    if (this.maybeU8 !== other.maybeU8) return false;
+    if (this.defaultU8 !== other.defaultU8) return false;
+    if (this.justI16 !== other.justI16) return false;
+    if (this.maybeI16 !== other.maybeI16) return false;
+    if (this.defaultI16 !== other.defaultI16) return false;
+    if (this.justU16 !== other.justU16) return false;
+    if (this.maybeU16 !== other.maybeU16) return false;
+    if (this.defaultU16 !== other.defaultU16) return false;
+    if (this.justI32 !== other.justI32) return false;
+    if (this.maybeI32 !== other.maybeI32) return false;
+    if (this.defaultI32 !== other.defaultI32) return false;
+    if (this.justU32 !== other.justU32) return false;
+    if (this.maybeU32 !== other.maybeU32) return false;
+    if (this.defaultU32 !== other.defaultU32) return false;
+    if (this.justI64 !== other.justI64) return false;
+    if (this.maybeI64 !== other.maybeI64) return false;
+    if (this.defaultI64 !== other.defaultI64) return false;
+    if (this.justU64 !== other.justU64) return false;
+    if (this.maybeU64 !== other.maybeU64) return false;
+    if (this.defaultU64 !== other.defaultU64) return false;
+    if (!Object.is(this.justF32, other.justF32)) return false;
+    if (!Object.is(this.maybeF32, other.maybeF32)) return false;
+    if (!Object.is(this.defaultF32, other.defaultF32)) return false;
+    if (!Object.is(this.justF64, other.justF64)) return false;
+    if (!Object.is(this.maybeF64, other.maybeF64)) return false;
+    if (!Object.is(this.defaultF64, other.defaultF64)) return false;
+    if (this.justBool !== other.justBool) return false;
+    if (this.maybeBool !== other.maybeBool) return false;
+    if (this.defaultBool !== other.defaultBool) return false;
+    if (this.justEnum !== other.justEnum) return false;
+    if (this.maybeEnum !== other.maybeEnum) return false;
+    if (this.defaultEnum !== other.defaultEnum) return false;
+    return true;
   }
 };

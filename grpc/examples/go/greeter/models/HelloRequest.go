@@ -3,6 +3,8 @@
 package models
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
@@ -10,10 +12,20 @@ type HelloRequest struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of HelloRequest: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFieldsHelloRequest = 1
+	vtHelloRequestName = 4
+	slotHelloRequestName = 0
+)
+
 func GetRootAsHelloRequest(buf_ []byte, offset_ flatbuffers.UOffsetT) *HelloRequest {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &HelloRequest{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -25,6 +37,7 @@ func GetSizePrefixedRootAsHelloRequest(buf_ []byte, offset_ flatbuffers.UOffsetT
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &HelloRequest{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -34,10 +47,12 @@ func FinishSizePrefixedHelloRequestBuffer(builder_ *flatbuffers.Builder, offset_
 
 func VerifyRootAsHelloRequest(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify HelloRequest: root: %w", err_)
 	}
+
 	return verifyHelloRequest(v_, int(tablePos_))
 }
 
@@ -47,23 +62,26 @@ func VerifyHelloRequest(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyHelloRequest(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify HelloRequest: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify HelloRequest: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify HelloRequest: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
-		return err_
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtHelloRequestName); err_ != nil {
+		return fmt.Errorf("verify HelloRequest.name: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify HelloRequest.name: string: %w", err_)
 		}
 	}
+
 	return nil
 }
 
@@ -77,18 +95,19 @@ func (rcv_ *HelloRequest) Table() flatbuffers.Table {
 }
 
 func (rcv_ *HelloRequest) Name() []byte {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtHelloRequestName))
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
 	}
+
 	return nil
 }
 
 func HelloRequestStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsHelloRequest)
 }
 func HelloRequestAddName(builder_ *flatbuffers.Builder, nameArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(nameArg_), 0)
+	builder_.PrependUOffsetTSlot(slotHelloRequestName, nameArg_, 0)
 }
 func HelloRequestEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

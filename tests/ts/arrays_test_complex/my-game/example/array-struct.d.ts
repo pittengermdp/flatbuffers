@@ -1,16 +1,10 @@
 import * as flatbuffers from "flatbuffers";
-import {
-  NestedStruct,
-  NestedStructT,
-} from "../../my-game/example/nested-struct.js";
-import {
-  OuterStruct,
-  OuterStructT,
-} from "../../my-game/example/outer-struct.js";
+import { NestedStruct, NestedStructT } from "./nested-struct.js";
+import { OuterStruct, OuterStructT } from "./outer-struct.js";
 export declare class ArrayStruct implements flatbuffers.IUnpackableObject<ArrayStructT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): ArrayStruct;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   aUnderscore(): number;
   bUnderscore(index: number): number | null;
   c(): number;
@@ -18,16 +12,16 @@ export declare class ArrayStruct implements flatbuffers.IUnpackableObject<ArrayS
   e(): number;
   f(index: number, obj?: OuterStruct): OuterStruct | null;
   g(index: number): bigint | null;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "MyGame.Example.ArrayStruct";
   static sizeOf(): number;
   static createArrayStruct(
     builder: flatbuffers.Builder,
     a_underscore: number,
     b_underscore: number[] | null,
     c: number,
-    d: (any | NestedStructT)[] | null,
+    d: NestedStructT[] | null,
     e: number,
-    f: (any | OuterStructT)[] | null,
+    f: OuterStructT[] | null,
     g: bigint[] | null,
   ): flatbuffers.Offset;
   unpack(): ArrayStructT;
@@ -51,4 +45,6 @@ export declare class ArrayStructT implements flatbuffers.IGeneratedObject {
     g?: bigint[],
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): ArrayStructT;
+  equals(other: ArrayStructT): boolean;
 }

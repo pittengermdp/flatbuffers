@@ -3,8 +3,10 @@
 package CanonicalJsonEdge
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
+	"fmt"
 	"strconv"
+
+	flatbuffers "github.com/google/flatbuffers/go"
 )
 
 type Empty byte
@@ -13,38 +15,40 @@ const (
 	EmptyNONE Empty = 0
 )
 
+const (
+	nameEmpty0 = "NONE"
+)
+
 var EnumNamesEmpty = map[Empty]string{
-	EmptyNONE: "NONE",
+	EmptyNONE: nameEmpty0,
 }
 
 var EnumValuesEmpty = map[string]Empty{
-	"NONE": EmptyNONE,
+	nameEmpty0: EmptyNONE,
 }
 
 func (v_ Empty) String() string {
 	if s_, ok_ := EnumNamesEmpty[v_]; ok_ {
 		return s_
 	}
+
 	return "Empty(" + strconv.FormatInt(int64(v_), 10) + ")"
 }
 
 type EmptyT struct {
 	Type  Empty
-	Value interface{}
+	Value any
 }
 
 func (t_ *EmptyT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
-	switch t_.Type {
-	}
+
 	return 0
 }
 
 func (rcv_ Empty) UnPack(table_ flatbuffers.Table) *EmptyT {
-	switch rcv_ {
-	}
 	return nil
 }
 
@@ -54,8 +58,6 @@ func (rcv_ Empty) UnPack(table_ flatbuffers.Table) *EmptyT {
 func (t_ *EmptyT) Match() {
 	if t_ == nil {
 		return
-	}
-	switch t_.Type {
 	}
 }
 
@@ -67,42 +69,49 @@ func (t_ *EmptyT) WriteFlatJSONType(w_ *flatbuffers.JSONWriter) {
 // WriteFlatJSONValue writes the union's value; the enclosing table
 // writes its type.
 func (t_ *EmptyT) WriteFlatJSONValue(w_ *flatbuffers.JSONWriter) {
-	switch t_.Value.(type) {
-	default:
-		w_.Fail(flatbuffers.JSONErrorf("", "union Empty holds %T", t_.Value))
-	}
+	w_.Fail(flatbuffers.JSONErrorf("", "union Empty holds %T", t_.Value))
 }
 
 // UnmarshalEmptyFlatJSON reads the union held by the members typeKey_
 // (the variant name) and valueKey_ (its value) of the object m_. A
 // type with no value, or no type at all, reads as no union.
 func UnmarshalEmptyFlatJSON(m_ map[string]any, pointer_, typeKey_, valueKey_ string) (*EmptyT, error) {
+	u_, _, err_ := unmarshalEmptyFlatJSON(m_, pointer_, typeKey_, valueKey_)
+
+	return u_, err_
+}
+
+// unmarshalEmptyFlatJSON is UnmarshalEmptyFlatJSON, and also says whether
+// there is a union.
+func unmarshalEmptyFlatJSON(m_ map[string]any, pointer_, typeKey_, valueKey_ string) (*EmptyT, bool, error) {
 	tv_, hasType_ := flatbuffers.JSONMember(m_, typeKey_)
 	_, hasValue_ := flatbuffers.JSONMember(m_, valueKey_)
 
 	if !hasType_ {
 		if hasValue_ {
-			return nil, flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, valueKey_), "union value without %s", typeKey_)
+			err_ := flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, valueKey_), "union value without %s", typeKey_)
+			return nil, false, fmt.Errorf("unmarshal Empty: %w", err_)
 		}
 
-		return nil, nil
+		return nil, false, nil
 	}
 
 	typ_, err_ := flatbuffers.JSONEnum(tv_, flatbuffers.JSONPointer(pointer_, typeKey_), EnumValuesEmpty)
 	if err_ != nil {
-		return nil, err_
+		return nil, false, fmt.Errorf("unmarshal Empty: %w", err_)
 	}
 
 	if !hasValue_ {
-		return nil, nil
+		return nil, false, nil
 	}
 
 	vp_ := flatbuffers.JSONPointer(pointer_, valueKey_)
 
-	switch typ_ {
-	case EmptyNONE:
-		return nil, flatbuffers.JSONErrorf(vp_, "union value under NONE")
+	if typ_ == EmptyNONE {
+		return nil, false, fmt.Errorf("unmarshal Empty: %w", flatbuffers.JSONErrorf(vp_, "union value under NONE"))
 	}
 
-	return nil, flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, typeKey_), "%d is not a variant of Empty", typ_)
+	err_ = flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, typeKey_), "%d is not a variant of Empty", typ_)
+
+	return nil, false, fmt.Errorf("unmarshal Empty: %w", err_)
 }

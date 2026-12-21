@@ -2,11 +2,11 @@ import * as flatbuffers from "flatbuffers";
 import { Abc } from "../foobar/abc.js";
 import { class_ as foobar_class_ } from "../foobar/class.js";
 import { Schema, SchemaT } from "../reflection/schema.js";
-import { class_ } from "../typescript/class.js";
+import { class_ } from "./class.js";
 export declare class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Object_;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsObject(bb: flatbuffers.ByteBuffer, obj?: Object_): Object_;
   static getSizePrefixedRootAsObject(
     bb: flatbuffers.ByteBuffer,
@@ -25,7 +25,7 @@ export declare class Object_ implements flatbuffers.IUnpackableObject<Object_T> 
   enum3(): Abc;
   mutate_enum3(value: Abc): boolean;
   reflect(obj?: Schema): Schema | null;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "typescript.Object";
   static startObject(builder: flatbuffers.Builder): void;
   static addReturn(builder: flatbuffers.Builder, return_: number): void;
   static addIf(builder: flatbuffers.Builder, if_: number): void;
@@ -40,6 +40,7 @@ export declare class Object_ implements flatbuffers.IUnpackableObject<Object_T> 
   static endObject(builder: flatbuffers.Builder): flatbuffers.Offset;
   unpack(): Object_T;
   unpackTo(_o: Object_T): void;
+  unpackFields(...fields: string[]): Object_T;
 }
 export declare class Object_T implements flatbuffers.IGeneratedObject {
   return_: number;
@@ -59,4 +60,10 @@ export declare class Object_T implements flatbuffers.IGeneratedObject {
     reflect?: SchemaT | null,
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): Object_T;
+  equals(other: Object_T): boolean;
 }
+export declare function verifyObject_(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;

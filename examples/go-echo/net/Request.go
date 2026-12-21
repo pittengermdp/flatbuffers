@@ -3,6 +3,8 @@
 package net
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 
 	hero "echo/hero"
@@ -16,9 +18,11 @@ func (t_ *RequestT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	playerOffset_ := t_.Player.Pack(builder_)
 	RequestStart(builder_)
 	RequestAddPlayer(builder_, playerOffset_)
+
 	return RequestEnd(builder_)
 }
 
@@ -30,8 +34,10 @@ func (rcv_ *Request) UnPack() *RequestT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &RequestT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -46,12 +52,15 @@ const (
 func (rcv_ *Request) UnpackFields(fields_ ...string) *RequestT {
 	t_ := &RequestT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
-	if fieldSet_["player"] {
+
+	if fieldSet_[RequestFieldPlayer] {
 		t_.Player = rcv_.Player(nil).UnPack()
 	}
+
 	return t_
 }
 
@@ -59,10 +68,20 @@ type Request struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Request: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFieldsRequest  = 1
+	vtRequestPlayer   = 4
+	slotRequestPlayer = 0
+)
+
 func GetRootAsRequest(buf_ []byte, offset_ flatbuffers.UOffsetT) *Request {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Request{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -74,6 +93,7 @@ func GetSizePrefixedRootAsRequest(buf_ []byte, offset_ flatbuffers.UOffsetT) *Re
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Request{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -83,10 +103,12 @@ func FinishSizePrefixedRequestBuffer(builder_ *flatbuffers.Builder, offset_ flat
 
 func VerifyRootAsRequest(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Request: root: %w", err_)
 	}
+
 	return verifyRequest(v_, int(tablePos_))
 }
 
@@ -96,23 +118,26 @@ func VerifyRequest(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyRequest(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Request: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Request: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Request: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
-		return err_
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRequestPlayer); err_ != nil {
+		return fmt.Errorf("verify Request.player: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := hero.VerifyWarrior(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Request.player: %w", err_)
 		}
 	}
+
 	return nil
 }
 
@@ -126,23 +151,27 @@ func (rcv_ *Request) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Request) Player(obj_ *hero.Warrior) *hero.Warrior {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRequestPlayer))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
+
 		if obj_ == nil {
 			obj_ = new(hero.Warrior)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 
 func RequestStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsRequest)
 }
 func RequestAddPlayer(builder_ *flatbuffers.Builder, playerArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(playerArg_), 0)
+	builder_.PrependUOffsetTSlot(slotRequestPlayer, playerArg_, 0)
 }
 func RequestEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

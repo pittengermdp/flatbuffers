@@ -3,6 +3,8 @@
 package CanonicalJsonEdge
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
@@ -15,6 +17,7 @@ func (t_ *PairT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	return CreatePair(builder_, t_.A, t_.B)
 }
 func (rcv_ *Pair) UnPackTo(t_ *PairT) {
@@ -26,15 +29,18 @@ func (rcv_ *Pair) UnPack() *PairT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &PairT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for Pair: its file, and its name there.
 func (*PairT) FlatJSONSchema() (string, string) {
-	return "canonical_json_edge.schema.json", "CanonicalJsonEdge_Pair"
+	const file_ = "canonical_json_edge.schema.json"
+	return file_, "CanonicalJsonEdge_Pair"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.
@@ -42,7 +48,12 @@ func (t_ *PairT) MarshalFlatJSON() ([]byte, error) {
 	w_ := flatbuffers.NewJSONWriter()
 	t_.WriteFlatJSON(w_)
 
-	return w_.Bytes()
+	b_, err_ := w_.Bytes()
+	if err_ != nil {
+		return nil, fmt.Errorf("marshal Pair: %w", err_)
+	}
+
+	return b_, nil
 }
 
 // WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.
@@ -66,7 +77,7 @@ func (t_ *PairT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 func (t_ *PairT) UnmarshalFlatJSON(data_ []byte) error {
 	v_, err_ := flatbuffers.ParseJSON(data_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Pair: %w", err_)
 	}
 
 	return t_.UnmarshalFlatJSONValue(v_, "")
@@ -77,29 +88,30 @@ func (t_ *PairT) UnmarshalFlatJSON(data_ []byte) error {
 func (t_ *PairT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Pair: %w", err_)
 	}
 
 	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "a", "b")
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Pair: %w", err_)
 	}
 
 	*t_ = PairT{}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "a"); ok_ {
 		if t_.A, err_ = flatbuffers.JSONInt[byte](x_, flatbuffers.JSONPointer(pointer_, "a")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Pair.a: %w", err_)
 		}
 	} else {
-		return flatbuffers.JSONRequired(pointer_, "a")
+		return fmt.Errorf("unmarshal Pair.a: %w", flatbuffers.JSONRequired(pointer_, "a"))
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "b"); ok_ {
 		if t_.B, err_ = flatbuffers.JSONInt[int32](x_, flatbuffers.JSONPointer(pointer_, "b")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Pair.b: %w", err_)
 		}
 	} else {
-		return flatbuffers.JSONRequired(pointer_, "b")
+		return fmt.Errorf("unmarshal Pair.b: %w", flatbuffers.JSONRequired(pointer_, "b"))
 	}
 
 	return nil
@@ -108,6 +120,16 @@ func (t_ *PairT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 type Pair struct {
 	_tab flatbuffers.Struct
 }
+
+// The layout of Pair: its size and alignment, the offset of each field (off*),
+// and the padding written after a field (pad*), nested structs by path.
+const (
+	sizePair  = 8
+	alignPair = 4
+	offPairA  = 0
+	offPairB  = 4
+	padPairA  = 3
+)
 
 func (rcv_ *Pair) Init(buf_ []byte, i_ flatbuffers.UOffsetT) {
 	rcv_._tab.Bytes = buf_
@@ -119,23 +141,24 @@ func (rcv_ *Pair) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Pair) A() byte {
-	return rcv_._tab.GetByte(rcv_._tab.Pos + flatbuffers.UOffsetT(0))
+	return rcv_._tab.GetByte(rcv_._tab.Pos + offPairA)
 }
 func (rcv_ *Pair) MutateA(n_ byte) bool {
-	return rcv_._tab.MutateByte(rcv_._tab.Pos+flatbuffers.UOffsetT(0), n_)
+	return rcv_._tab.MutateByte(rcv_._tab.Pos+offPairA, n_)
 }
 
 func (rcv_ *Pair) B() int32 {
-	return rcv_._tab.GetInt32(rcv_._tab.Pos + flatbuffers.UOffsetT(4))
+	return rcv_._tab.GetInt32(rcv_._tab.Pos + offPairB)
 }
 func (rcv_ *Pair) MutateB(n_ int32) bool {
-	return rcv_._tab.MutateInt32(rcv_._tab.Pos+flatbuffers.UOffsetT(4), n_)
+	return rcv_._tab.MutateInt32(rcv_._tab.Pos+offPairB, n_)
 }
 
 func CreatePair(builder_ *flatbuffers.Builder, aArg_ byte, bArg_ int32) flatbuffers.UOffsetT {
-	builder_.Prep(4, 8)
+	builder_.Prep(alignPair, sizePair)
 	builder_.PrependInt32(bArg_)
-	builder_.Pad(3)
+	builder_.Pad(padPairA)
 	builder_.PrependByte(aArg_)
+
 	return builder_.Offset()
 }

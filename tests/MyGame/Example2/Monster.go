@@ -3,6 +3,8 @@
 package Example2
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
@@ -13,7 +15,9 @@ func (t_ *MonsterT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	MonsterStart(builder_)
+
 	return MonsterEnd(builder_)
 }
 
@@ -24,8 +28,10 @@ func (rcv_ *Monster) UnPack() *MonsterT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &MonsterT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -36,9 +42,11 @@ func (rcv_ *Monster) UnPack() *MonsterT {
 func (rcv_ *Monster) UnpackFields(fields_ ...string) *MonsterT {
 	t_ := &MonsterT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	return t_
 }
 
@@ -46,10 +54,18 @@ type Monster struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Monster: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFieldsMonster = 0
+)
+
 func GetRootAsMonster(buf_ []byte, offset_ flatbuffers.UOffsetT) *Monster {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Monster{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -61,6 +77,7 @@ func GetSizePrefixedRootAsMonster(buf_ []byte, offset_ flatbuffers.UOffsetT) *Mo
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Monster{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -70,10 +87,12 @@ func FinishSizePrefixedMonsterBuffer(builder_ *flatbuffers.Builder, offset_ flat
 
 func VerifyRootAsMonster(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Monster: root: %w", err_)
 	}
+
 	return verifyMonster(v_, int(tablePos_))
 }
 
@@ -83,13 +102,15 @@ func VerifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Monster: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Monster: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Monster: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
@@ -106,7 +127,7 @@ func (rcv_ *Monster) Table() flatbuffers.Table {
 }
 
 func MonsterStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(0)
+	builder_.StartObject(numFieldsMonster)
 }
 func MonsterEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

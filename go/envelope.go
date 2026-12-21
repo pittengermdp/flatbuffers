@@ -66,7 +66,7 @@ func EnvelopeWrap(schemaHash [32]byte, payload []byte) []byte {
 	copy(buf[6:38], schemaHash[:])
 
 	// payload length — len(payload) fits in uint32 for any realistic message
-	binary.LittleEndian.PutUint32(buf[38:42], uint32(len(payload))) //nolint:gosec
+	binary.LittleEndian.PutUint32(buf[38:42], uint32(len(payload)))
 
 	// payload
 	copy(buf[42:], payload)

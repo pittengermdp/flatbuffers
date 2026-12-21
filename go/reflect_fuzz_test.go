@@ -28,10 +28,12 @@ import (
 func FuzzLoadReflectionSchema(f *testing.F) {
 	// Seed with the real .bfbs file so the fuzzer starts from a valid corpus.
 	bfbsPath := filepath.Join("..", "tests", "monster_test.bfbs")
+
 	bfbs, err := os.ReadFile(bfbsPath)
 	if err != nil {
 		f.Skipf("monster_test.bfbs not found: %v", err)
 	}
+
 	f.Add(bfbs)
 
 	// Add a few short degenerate seeds to help the fuzzer explore error paths.
@@ -40,7 +42,7 @@ func FuzzLoadReflectionSchema(f *testing.F) {
 	f.Add([]byte{0x00, 0x00, 0x00, 0x00})
 	f.Add([]byte{0xff, 0xff, 0xff, 0xff})
 
-	f.Fuzz(func(t *testing.T, data []byte) {
+	f.Fuzz(func(_ *testing.T, data []byte) {
 		// Must not panic — only succeed or return an error.
 		schema, err := LoadReflectionSchema(data)
 		if err != nil {
@@ -60,6 +62,7 @@ func FuzzLoadReflectionSchema(f *testing.F) {
 // must never panic; errors are acceptable.
 func FuzzGetFieldString(f *testing.F) {
 	bfbsPath := filepath.Join("..", "tests", "monster_test.bfbs")
+
 	bfbs, err := os.ReadFile(bfbsPath)
 	if err != nil {
 		f.Skipf("monster_test.bfbs not found: %v", err)
@@ -70,22 +73,24 @@ func FuzzGetFieldString(f *testing.F) {
 		f.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		f.Fatal("Monster not found in schema")
 	}
 
-	nameField := obj.FieldByName("name")
+	nameField := obj.FieldByName(fieldNameName)
 	if nameField == nil {
 		f.Fatal("name field not found in Monster")
 	}
 
 	// Seed with the real binary wire data buffer.
 	wirePath := filepath.Join("..", "tests", "monsterdata_go_wire.mon")
+
 	golden, err := os.ReadFile(wirePath)
 	if err != nil {
 		f.Skipf("monsterdata_go_wire.mon not found: %v", err)
 	}
+
 	f.Add(golden)
 
 	// Short degenerate seeds to exercise error paths.
@@ -93,10 +98,11 @@ func FuzzGetFieldString(f *testing.F) {
 	f.Add([]byte{0x00, 0x00, 0x00, 0x00})
 	f.Add([]byte{0x04, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00})
 
-	f.Fuzz(func(t *testing.T, data []byte) {
+	f.Fuzz(func(_ *testing.T, data []byte) {
 		if len(data) < SizeUOffsetT {
 			return
 		}
+
 		rootPos := int(GetUOffsetT(data[0:]))
 		// Must not panic — errors are fine.
 		_, _ = GetFieldString(data, rootPos, nameField)
@@ -108,6 +114,7 @@ func FuzzGetFieldString(f *testing.F) {
 // panic regardless of the data contents.
 func FuzzGetFieldInt(f *testing.F) {
 	bfbsPath := filepath.Join("..", "tests", "monster_test.bfbs")
+
 	bfbs, err := os.ReadFile(bfbsPath)
 	if err != nil {
 		f.Skipf("monster_test.bfbs not found: %v", err)
@@ -118,7 +125,7 @@ func FuzzGetFieldInt(f *testing.F) {
 		f.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	obj := schema.ObjectByName("MyGame.Example.Monster")
+	obj := schema.ObjectByName(monsterTypeName)
 	if obj == nil {
 		f.Fatal("Monster not found in schema")
 	}
@@ -129,17 +136,20 @@ func FuzzGetFieldInt(f *testing.F) {
 	}
 
 	wirePath := filepath.Join("..", "tests", "monsterdata_go_wire.mon")
+
 	golden, err := os.ReadFile(wirePath)
 	if err != nil {
 		f.Skipf("monsterdata_go_wire.mon not found: %v", err)
 	}
+
 	f.Add(golden)
 	f.Add([]byte{0x00, 0x00, 0x00, 0x00})
 
-	f.Fuzz(func(t *testing.T, data []byte) {
+	f.Fuzz(func(_ *testing.T, data []byte) {
 		if len(data) < SizeUOffsetT {
 			return
 		}
+
 		rootPos := int(GetUOffsetT(data[0:]))
 		_, _ = GetFieldInt(data, rootPos, hpField)
 	})

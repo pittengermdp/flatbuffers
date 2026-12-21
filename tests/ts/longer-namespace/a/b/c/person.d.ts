@@ -1,8 +1,8 @@
 import * as flatbuffers from "flatbuffers";
 export declare class Person {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): Person;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsPerson(bb: flatbuffers.ByteBuffer, obj?: Person): Person;
   static getSizePrefixedRootAsPerson(
     bb: flatbuffers.ByteBuffer,
@@ -32,3 +32,11 @@ export declare class Person {
     age: number,
   ): flatbuffers.Offset;
 }
+export declare function verifyPerson(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;
+export declare function verifyRootAsPerson(
+  buf: DataView,
+  opts?: flatbuffers.VerifierOptions,
+): void;

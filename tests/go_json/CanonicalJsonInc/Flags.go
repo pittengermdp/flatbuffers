@@ -12,21 +12,28 @@ const (
 	FlagsC Flags = 4
 )
 
+const (
+	nameFlags0 = "A"
+	nameFlags1 = "B"
+	nameFlags2 = "C"
+)
+
 var EnumNamesFlags = map[Flags]string{
-	FlagsA: "A",
-	FlagsB: "B",
-	FlagsC: "C",
+	FlagsA: nameFlags0,
+	FlagsB: nameFlags1,
+	FlagsC: nameFlags2,
 }
 
 var EnumValuesFlags = map[string]Flags{
-	"A": FlagsA,
-	"B": FlagsB,
-	"C": FlagsC,
+	nameFlags0: FlagsA,
+	nameFlags1: FlagsB,
+	nameFlags2: FlagsC,
 }
 
 func (v_ Flags) String() string {
 	if s_, ok_ := EnumNamesFlags[v_]; ok_ {
 		return s_
 	}
+
 	return "Flags(" + strconv.FormatInt(int64(v_), 10) + ")"
 }

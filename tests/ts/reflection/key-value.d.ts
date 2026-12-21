@@ -1,8 +1,8 @@
 import * as flatbuffers from "flatbuffers";
 export declare class KeyValue implements flatbuffers.IUnpackableObject<KeyValueT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): KeyValue;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   static getRootAsKeyValue(
     bb: flatbuffers.ByteBuffer,
     obj?: KeyValue,
@@ -11,11 +11,11 @@ export declare class KeyValue implements flatbuffers.IUnpackableObject<KeyValueT
     bb: flatbuffers.ByteBuffer,
     obj?: KeyValue,
   ): KeyValue;
-  key(): string | null;
-  key(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
+  key(): string;
+  key(optionalEncoding: flatbuffers.Encoding): string | Uint8Array;
   value(): string | null;
   value(optionalEncoding: flatbuffers.Encoding): string | Uint8Array | null;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "reflection.KeyValue";
   static startKeyValue(builder: flatbuffers.Builder): void;
   static addKey(
     builder: flatbuffers.Builder,
@@ -33,6 +33,7 @@ export declare class KeyValue implements flatbuffers.IUnpackableObject<KeyValueT
   ): flatbuffers.Offset;
   unpack(): KeyValueT;
   unpackTo(_o: KeyValueT): void;
+  unpackFields(...fields: string[]): KeyValueT;
 }
 export declare class KeyValueT implements flatbuffers.IGeneratedObject {
   key: string | Uint8Array | null;
@@ -42,4 +43,10 @@ export declare class KeyValueT implements flatbuffers.IGeneratedObject {
     value?: string | Uint8Array | null,
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): KeyValueT;
+  equals(other: KeyValueT): boolean;
 }
+export declare function verifyKeyValue(
+  verifier: flatbuffers.Verifier,
+  tablePos: number,
+): void;

@@ -11,19 +11,25 @@ const (
 	BitsQ Bits = 2
 )
 
+const (
+	nameBits0 = "P"
+	nameBits1 = "Q"
+)
+
 var EnumNamesBits = map[Bits]string{
-	BitsP: "P",
-	BitsQ: "Q",
+	BitsP: nameBits0,
+	BitsQ: nameBits1,
 }
 
 var EnumValuesBits = map[string]Bits{
-	"P": BitsP,
-	"Q": BitsQ,
+	nameBits0: BitsP,
+	nameBits1: BitsQ,
 }
 
 func (v_ Bits) String() string {
 	if s_, ok_ := EnumNamesBits[v_]; ok_ {
 		return s_
 	}
+
 	return "Bits(" + strconv.FormatInt(int64(v_), 10) + ")"
 }

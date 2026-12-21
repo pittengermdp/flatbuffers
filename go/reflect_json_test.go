@@ -13,7 +13,7 @@ func loadGoWireDataForJSON(t *testing.T) []byte {
 
 	path := filepath.Join("..", "tests", "monsterdata_go_wire.mon")
 
-	data, err := os.ReadFile(path) //nolint:gosec // path is a known test fixture path, not user input
+	data, err := os.ReadFile(path)
 	if err != nil {
 		t.Skipf("monsterdata_go_wire.mon not found: %v", err)
 	}
@@ -35,7 +35,7 @@ func TestReflectUnpackBasicFields(t *testing.T) {
 
 	data := loadGoWireDataForJSON(t)
 
-	result, err := ReflectUnpack(schema, "MyGame.Example.Monster", data)
+	result, err := ReflectUnpack(schema, monsterTypeName, data)
 	if err != nil {
 		t.Fatalf("ReflectUnpack: %v", err)
 	}
@@ -45,7 +45,7 @@ func TestReflectUnpackBasicFields(t *testing.T) {
 	}
 
 	// The Go wire Monster has name="MyMonster" and hp=80.
-	nameRaw, namePresent := result["name"]
+	nameRaw, namePresent := result[fieldNameName]
 	if !namePresent {
 		t.Error("map missing 'name' field")
 	} else if nameStr, isStr := nameRaw.(string); !isStr {
@@ -96,7 +96,7 @@ func TestReflectUnpackBufferTooShort(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	_, err = ReflectUnpack(schema, "MyGame.Example.Monster", []byte{1, 2})
+	_, err = ReflectUnpack(schema, monsterTypeName, []byte{1, 2})
 	if err == nil {
 		t.Error("expected error for short buffer, got nil")
 	}
@@ -121,9 +121,9 @@ func TestReflectPackUnpackRoundtrip(t *testing.T) {
 	// Field "hp" is a short (id=2), "mana" is a short (id=1), "name" is a
 	// string offset field.
 	input := map[string]any{
-		"hp":   float64(300),
-		"mana": float64(150),
-		"name": "Orc",
+		"hp":          float64(300),
+		fieldNameMana: float64(150),
+		fieldNameName: "Orc",
 	}
 
 	jsonBytes, err := json.Marshal(input)
@@ -131,7 +131,7 @@ func TestReflectPackUnpackRoundtrip(t *testing.T) {
 		t.Fatalf("json.Marshal: %v", err)
 	}
 
-	packed, err := ReflectPack(schema, "MyGame.Example.Monster", jsonBytes)
+	packed, err := ReflectPack(schema, monsterTypeName, jsonBytes)
 	if err != nil {
 		t.Fatalf("ReflectPack: %v", err)
 	}
@@ -141,14 +141,14 @@ func TestReflectPackUnpackRoundtrip(t *testing.T) {
 	}
 
 	// Unpack and verify.
-	result, err := ReflectUnpack(schema, "MyGame.Example.Monster", packed)
+	result, err := ReflectUnpack(schema, monsterTypeName, packed)
 	if err != nil {
 		t.Fatalf("ReflectUnpack after pack: %v", err)
 	}
 
 	checkInt64Field(t, result, "hp", 300)
-	checkInt64Field(t, result, "mana", 150)
-	checkStringField(t, result, "name", "Orc")
+	checkInt64Field(t, result, fieldNameMana, 150)
+	checkStringField(t, result, fieldNameName, "Orc")
 }
 
 // TestReflectPackUnknownType verifies that ReflectPack returns an error when
@@ -181,7 +181,7 @@ func TestReflectPackInvalidJSON(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	_, err = ReflectPack(schema, "MyGame.Example.Monster", []byte(`not-json`))
+	_, err = ReflectPack(schema, monsterTypeName, []byte(`not-json`))
 	if err == nil {
 		t.Error("expected error for invalid JSON, got nil")
 	}
@@ -199,7 +199,7 @@ func TestReflectPackEmptyObject(t *testing.T) {
 		t.Fatalf("LoadReflectionSchema: %v", err)
 	}
 
-	packed, err := ReflectPack(schema, "MyGame.Example.Monster", []byte(`{}`))
+	packed, err := ReflectPack(schema, monsterTypeName, []byte(`{}`))
 	if err != nil {
 		t.Fatalf("ReflectPack empty: %v", err)
 	}
@@ -208,7 +208,7 @@ func TestReflectPackEmptyObject(t *testing.T) {
 		t.Fatal("packed buffer is empty")
 	}
 
-	result, err := ReflectUnpack(schema, "MyGame.Example.Monster", packed)
+	result, err := ReflectUnpack(schema, monsterTypeName, packed)
 	if err != nil {
 		t.Fatalf("ReflectUnpack of empty object: %v", err)
 	}
@@ -266,12 +266,12 @@ func TestReflectPackVectorOfScalars(t *testing.T) {
 		t.Fatalf("json.Marshal: %v", err)
 	}
 
-	packed, err := ReflectPack(schema, "MyGame.Example.Monster", jsonBytes)
+	packed, err := ReflectPack(schema, monsterTypeName, jsonBytes)
 	if err != nil {
 		t.Fatalf("ReflectPack with vector: %v", err)
 	}
 
-	result, err := ReflectUnpack(schema, "MyGame.Example.Monster", packed)
+	result, err := ReflectUnpack(schema, monsterTypeName, packed)
 	if err != nil {
 		t.Fatalf("ReflectUnpack after vector pack: %v", err)
 	}

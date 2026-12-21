@@ -3,6 +3,8 @@
 package goldens
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
@@ -10,10 +12,22 @@ type Universe struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Universe: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFieldsUniverse = 2
+	vtUniverseAge = 4
+	slotUniverseAge = 0
+	vtUniverseGalaxies = 6
+	slotUniverseGalaxies = 1
+)
+
 func GetRootAsUniverse(buf_ []byte, offset_ flatbuffers.UOffsetT) *Universe {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Universe{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -25,6 +39,7 @@ func GetSizePrefixedRootAsUniverse(buf_ []byte, offset_ flatbuffers.UOffsetT) *U
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Universe{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -34,10 +49,12 @@ func FinishSizePrefixedUniverseBuffer(builder_ *flatbuffers.Builder, offset_ fla
 
 func VerifyRootAsUniverse(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Universe: root: %w", err_)
 	}
+
 	return verifyUniverse(v_, int(tablePos_))
 }
 
@@ -47,26 +64,30 @@ func VerifyUniverse(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyUniverse(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Universe: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Universe: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Universe: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 8); err_ != nil {
-		return err_
+	if err_ := v_.CheckScalarField(tablePos_, vtUniverseAge, flatbuffers.SizeFloat64); err_ != nil {
+		return fmt.Errorf("verify Universe.age: %w", err_)
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 6); err_ != nil {
-		return err_
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtUniverseGalaxies); err_ != nil {
+		return fmt.Errorf("verify Universe.galaxies: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verifyGalaxy); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Universe.galaxies: %w", err_)
 		}
 	}
+
 	return nil
 }
 
@@ -80,48 +101,52 @@ func (rcv_ *Universe) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Universe) Age() float64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtUniverseAge))
 	if o_ != 0 {
 		return rcv_._tab.GetFloat64(o_ + rcv_._tab.Pos)
 	}
+
 	return 0.0
 }
 
 func (rcv_ *Universe) MutateAge(n_ float64) bool {
-	return rcv_._tab.MutateFloat64Slot(4, n_)
+	return rcv_._tab.MutateFloat64Slot(vtUniverseAge, n_)
 }
 
 func (rcv_ *Universe) Galaxies(obj_ *Galaxy, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtUniverseGalaxies))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return true
 	}
+
 	return false
 }
 
 func (rcv_ *Universe) GalaxiesLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtUniverseGalaxies))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
+
 	return 0
 }
 
 func UniverseStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(2)
+	builder_.StartObject(numFieldsUniverse)
 }
 func UniverseAddAge(builder_ *flatbuffers.Builder, ageArg_ float64) {
-	builder_.PrependFloat64Slot(0, ageArg_, 0.0)
+	builder_.PrependFloat64Slot(slotUniverseAge, ageArg_, 0.0)
 }
 func UniverseAddGalaxies(builder_ *flatbuffers.Builder, galaxiesArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(1, flatbuffers.UOffsetT(galaxiesArg_), 0)
+	builder_.PrependUOffsetTSlot(slotUniverseGalaxies, galaxiesArg_, 0)
 }
 func UniverseStartGalaxiesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func UniverseEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

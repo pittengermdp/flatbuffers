@@ -16,6 +16,7 @@ func (t *Table) Offset(vtableOffset VOffsetT) VOffsetT {
 	if vtableOffset < t.GetVOffsetT(vtable) {
 		return t.GetVOffsetT(vtable + UOffsetT(vtableOffset))
 	}
+
 	return 0
 }
 
@@ -39,17 +40,20 @@ func (t *Table) ByteVector(off UOffsetT) []byte {
 	if n < u || off > n-u {
 		return nil
 	}
+
 	off += GetUOffsetT(t.Bytes[off:])
 	// Need at least SizeUOffsetT bytes to read the vector length.
 	if n < u || off > n-u {
 		return nil
 	}
+
 	start := off + UOffsetT(SizeUOffsetT)
 	length := GetUOffsetT(t.Bytes[off:])
 	// Avoid overflow by checking the length against the remaining buffer space.
 	if length > n-start {
 		return nil
 	}
+
 	return t.Bytes[start : start+length]
 }
 
@@ -58,6 +62,7 @@ func (t *Table) ByteVector(off UOffsetT) []byte {
 func (t *Table) VectorLen(off UOffsetT) int {
 	off += t.Pos
 	off += GetUOffsetT(t.Bytes[off:])
+
 	return int(GetUOffsetT(t.Bytes[off:]))
 }
 
@@ -68,6 +73,7 @@ func (t *Table) Vector(off UOffsetT) UOffsetT {
 	x := off + GetUOffsetT(t.Bytes[off:])
 	// data starts after metadata containing the vector length
 	x += UOffsetT(SizeUOffsetT)
+
 	return x
 }
 
@@ -306,7 +312,8 @@ func (t *Table) GetVOffsetTSlot(slot VOffsetT, d VOffsetT) VOffsetT {
 	if off == 0 {
 		return d
 	}
-	return VOffsetT(off)
+
+	return off
 }
 
 // MutateBool updates a bool at the given offset.

@@ -21,8 +21,8 @@ const (
 var (
 	testFlagNames  = map[testFlags]string{testFlagA: "A", testFlagB: "B", testFlagC: "C"}
 	testFlagValues = map[string]testFlags{"A": testFlagA, "B": testFlagB, "C": testFlagC}
-	testColorNames = map[testColor]string{1: "Red", 2: "Green", 8: "Blue"}
-	testColorVals  = map[string]testColor{"Red": 1, "Green": 2, "Blue": 8}
+	testColorNames = map[testColor]string{1: colorRed, 2: colorGreen, 8: colorBlue}
+	testColorVals  = map[string]testColor{colorRed: 1, colorGreen: 2, colorBlue: 8}
 )
 
 func writeOrFail(t *testing.T, write func(w *JSONWriter)) string {
@@ -333,8 +333,10 @@ func TestParseJSONDepthLimit(t *testing.T) {
 	}
 }
 
-func TestJSONInt(t *testing.T) {
-	ok := []struct {
+func checkJSONIntAccepts(t *testing.T) {
+	t.Helper()
+
+	cases := []struct {
 		in   any
 		want int64
 	}{
@@ -344,18 +346,26 @@ func TestJSONInt(t *testing.T) {
 		{json.Number("5.0"), 5},
 		{json.Number("1e2"), 100},
 	}
-	for _, c := range ok {
+	for _, c := range cases {
 		got, err := JSONInt[int8](c.in, "/x")
 		if err != nil || int64(got) != c.want {
 			t.Errorf("JSONInt[int8](%v) = %d, %v; want %d", c.in, got, err, c.want)
 		}
 	}
+}
+
+func checkJSONIntRefuses(t *testing.T) {
+	t.Helper()
 
 	for _, in := range []any{json.Number("128"), json.Number("-129"), json.Number("1.5"), "x", true, nil} {
 		if _, err := JSONInt[int8](in, "/x"); err == nil {
 			t.Errorf("JSONInt[int8](%v): expected an error", in)
 		}
 	}
+}
+
+func checkJSONIntExtremes(t *testing.T) {
+	t.Helper()
 
 	if got, err := JSONInt[uint64]("18446744073709551615", ""); err != nil || got != math.MaxUint64 {
 		t.Errorf("uint64 max: %d, %v", got, err)
@@ -372,6 +382,10 @@ func TestJSONInt(t *testing.T) {
 	if got, err := JSONInt[int64](json.Number("-9223372036854775808"), ""); err != nil || got != math.MinInt64 {
 		t.Errorf("int64 min: %d, %v", got, err)
 	}
+}
+
+func checkJSONIntMeasured(t *testing.T) {
+	t.Helper()
 
 	// A named integer type is measured, not assumed.
 	if _, err := JSONInt[testColor](json.Number("200"), ""); err == nil {
@@ -385,6 +399,13 @@ func TestJSONInt(t *testing.T) {
 	if got, err := JSONInt[int16](json.Number("1.20e2"), ""); err != nil || got != 120 {
 		t.Errorf("1.20e2: %d, %v", got, err)
 	}
+}
+
+func TestJSONInt(t *testing.T) {
+	checkJSONIntAccepts(t)
+	checkJSONIntRefuses(t)
+	checkJSONIntExtremes(t)
+	checkJSONIntMeasured(t)
 }
 
 // A decimal string is an optional minus sign and digits, nothing else: the
@@ -460,8 +481,10 @@ func TestJSONFloat(t *testing.T) {
 	}
 }
 
-func TestJSONEnumAndBitFlags(t *testing.T) {
-	if got, err := JSONEnum("Blue", "", testColorVals); err != nil || got != 8 {
+func checkJSONEnum(t *testing.T) {
+	t.Helper()
+
+	if got, err := JSONEnum(colorBlue, "", testColorVals); err != nil || got != 8 {
 		t.Errorf("name: %v, %v", got, err)
 	}
 
@@ -476,6 +499,10 @@ func TestJSONEnumAndBitFlags(t *testing.T) {
 	if _, err := JSONEnum(json.Number("300"), "", testColorVals); err == nil {
 		t.Error("out-of-range number accepted")
 	}
+}
+
+func checkJSONBitFlags(t *testing.T) {
+	t.Helper()
 
 	if got, err := JSONBitFlags("A C", "", testFlagValues); err != nil || got != testFlagA|testFlagC {
 		t.Errorf("names: %v, %v", got, err)
@@ -490,6 +517,11 @@ func TestJSONEnumAndBitFlags(t *testing.T) {
 			t.Errorf("JSONBitFlags(%q): expected an error", in)
 		}
 	}
+}
+
+func TestJSONEnumAndBitFlags(t *testing.T) {
+	checkJSONEnum(t)
+	checkJSONBitFlags(t)
 }
 
 func TestJSONCheckMembers(t *testing.T) {

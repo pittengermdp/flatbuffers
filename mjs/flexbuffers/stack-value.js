@@ -1,3 +1,4 @@
+import { toEnum } from "../utils.js";
 import { fromByteWidth, paddingSize, uwidth } from "./bit-width-util.js";
 import { BitWidth } from "./bit-width.js";
 import { isInline, packedType } from "./value-type-util.js";
@@ -9,6 +10,9 @@ export class StackValue {
         this.width = width;
         this.value = value;
         this.offset = offset;
+    }
+    toString() {
+        return `StackValue(type: ${String(this.type)}, width: ${String(this.width)}, offset: ${String(this.offset)})`;
     }
     elementWidth(size, index) {
         if (isInline(this.type))
@@ -22,7 +26,7 @@ export class StackValue {
                 return bitWidth;
             }
         }
-        throw `Element is unknown. Size: ${size} at index: ${index}. This might be a bug. Please create an issue https://github.com/google/flatbuffers/issues/new`;
+        throw new Error(`Element is unknown. Size: ${String(size)} at index: ${String(index)}. This might be a bug. Please create an issue https://github.com/google/flatbuffers/issues/new`);
     }
     writeToBuffer(byteWidth) {
         const newOffset = this.builder.computeOffset(byteWidth);
@@ -49,12 +53,14 @@ export class StackValue {
             this.builder.pushInt(this.value ? 1 : 0, this.width);
         }
         else {
-            throw `Unexpected type: ${this.type}. This might be a bug. Please create an issue https://github.com/google/flatbuffers/issues/new`;
+            throw new Error(`Unexpected type: ${String(this.type)}. This might be a bug. Please create an issue https://github.com/google/flatbuffers/issues/new`);
         }
         this.offset = newOffset;
     }
     storedWidth(width = BitWidth.WIDTH8) {
-        return isInline(this.type) ? Math.max(width, this.width) : this.width;
+        return isInline(this.type)
+            ? toEnum(BitWidth, Math.max(width, this.width))
+            : this.width;
     }
     storedPackedType(width = BitWidth.WIDTH8) {
         return packedType(this.type, this.storedWidth(width));

@@ -6,6 +6,23 @@ import (
 	"unicode/utf8"
 )
 
+// Sentinel errors for static error messages used by the schema loader and the
+// reflection field readers.
+var (
+	errBfbsTooShort          = errors.New("flatbuffers: bfbs buffer too short")
+	errBfbsRootOutOfRange    = errors.New("flatbuffers: bfbs root offset out of range")
+	errNilField              = errors.New("flatbuffers: nil field")
+	errFieldNotUTF8          = errors.New("flatbuffers: string field contains invalid UTF-8")
+	errFieldNoType           = errors.New("flatbuffers: field has no type")
+	errFieldOffsetOutOfRange = errors.New("flatbuffers: field offset out of range")
+	errFieldNotInteger       = errors.New("flatbuffers: field is not an integer type")
+	errFieldNotFloat         = errors.New("flatbuffers: field is not a float type")
+	errFieldNotBool          = errors.New("flatbuffers: field is not a bool type")
+)
+
+// defaultBaseSize is the size of a 4-byte offset, the usual case.
+const defaultBaseSize = 4
+
 // ReflectionBaseType mirrors the BaseType enum defined in reflection.fbs.
 // It describes the primitive wire type of a FlatBuffers field or the element
 // type of a vector/array field.  The numeric values are stable and match the
@@ -294,6 +311,7 @@ func (e *ReflectionEnum) Name() string {
 	if slot == 0 {
 		return ""
 	}
+
 	return e.tab.String(e.tab.Pos + UOffsetT(slot))
 }
 
@@ -313,13 +331,16 @@ func (e *ReflectionEnum) Values() []*ReflectionEnumVal {
 	if slot == 0 {
 		return nil
 	}
+
 	count := e.tab.VectorLen(UOffsetT(slot))
 	result := make([]*ReflectionEnumVal, count)
+
 	vec := e.tab.Vector(UOffsetT(slot))
 	for i := range count {
 		elem := vec + UOffsetT(i)*UOffsetT(SizeUOffsetT)
 		result[i] = e.schema.schemaEnumVal(elem)
 	}
+
 	return result
 }
 
@@ -332,6 +353,7 @@ func (e *ReflectionEnum) ValueByName(name string) *ReflectionEnumVal {
 			return v
 		}
 	}
+
 	return nil
 }
 
@@ -344,9 +366,11 @@ func (e *ReflectionEnum) UnderlyingType() *ReflectionType {
 	if slot == 0 {
 		return nil
 	}
+
 	t := &ReflectionType{schema: e.schema}
 	t.tab.Bytes = e.schema.buf
 	t.tab.Pos = e.tab.Indirect(e.tab.Pos + UOffsetT(slot))
+
 	return t
 }
 
@@ -358,6 +382,7 @@ func (v *ReflectionEnumVal) Name() string {
 	if slot == 0 {
 		return ""
 	}
+
 	return v.tab.String(v.tab.Pos + UOffsetT(slot))
 }
 
@@ -378,9 +403,11 @@ func (v *ReflectionEnumVal) UnionType() *ReflectionType {
 	if slot == 0 {
 		return nil
 	}
+
 	t := &ReflectionType{schema: v.schema}
 	t.tab.Bytes = v.schema.buf
 	t.tab.Pos = v.tab.Indirect(v.tab.Pos + UOffsetT(slot))
+
 	return t
 }
 
@@ -422,6 +449,7 @@ func (e *ReflectionEnum) DeclarationFile() string {
 	if slot == 0 {
 		return ""
 	}
+
 	return e.tab.String(e.tab.Pos + UOffsetT(slot))
 }
 
@@ -433,6 +461,7 @@ func (kv *ReflectionKeyValue) Key() string {
 	if slot == 0 {
 		return ""
 	}
+
 	return kv.tab.String(kv.tab.Pos + UOffsetT(slot))
 }
 
@@ -443,6 +472,7 @@ func (kv *ReflectionKeyValue) Value() string {
 	if slot == 0 {
 		return ""
 	}
+
 	return kv.tab.String(kv.tab.Pos + UOffsetT(slot))
 }
 
@@ -490,16 +520,18 @@ func (kv *ReflectionKeyValue) Value() string {
 //	}
 func LoadReflectionSchema(bfbs []byte) (*ReflectionSchema, error) {
 	if len(bfbs) < SizeUOffsetT {
-		return nil, errors.New("flatbuffers: bfbs buffer too short")
+		return nil, errBfbsTooShort
 	}
 	// The bfbs itself is a FlatBuffer — read the root offset.
 	rootOffset := GetUOffsetT(bfbs)
 	if int(rootOffset)+SizeUOffsetT > len(bfbs) {
-		return nil, errors.New("flatbuffers: bfbs root offset out of range")
+		return nil, errBfbsRootOutOfRange
 	}
+
 	s := &ReflectionSchema{buf: bfbs}
 	s.tab.Bytes = bfbs
 	s.tab.Pos = rootOffset
+
 	return s, nil
 }
 
@@ -511,6 +543,7 @@ func (s *ReflectionSchema) RootTable() *ReflectionObject {
 	if o == 0 {
 		return nil
 	}
+
 	return s.schemaObject(s.tab.Pos + UOffsetT(o))
 }
 
@@ -523,6 +556,7 @@ func (s *ReflectionSchema) FileIdent() string {
 	if o == 0 {
 		return ""
 	}
+
 	return s.tab.String(s.tab.Pos + UOffsetT(o))
 }
 
@@ -534,6 +568,7 @@ func (s *ReflectionSchema) FileExt() string {
 	if o == 0 {
 		return ""
 	}
+
 	return s.tab.String(s.tab.Pos + UOffsetT(o))
 }
 
@@ -560,13 +595,16 @@ func (s *ReflectionSchema) Objects() []*ReflectionObject {
 	if o == 0 {
 		return nil
 	}
+
 	count := s.tab.VectorLen(UOffsetT(o))
 	result := make([]*ReflectionObject, count)
+
 	vec := s.tab.Vector(UOffsetT(o))
 	for i := range count {
 		elem := vec + UOffsetT(i)*UOffsetT(SizeUOffsetT)
 		result[i] = s.schemaObject(elem)
 	}
+
 	return result
 }
 
@@ -580,6 +618,7 @@ func (s *ReflectionSchema) ObjectByName(name string) *ReflectionObject {
 			return obj
 		}
 	}
+
 	return nil
 }
 
@@ -592,13 +631,16 @@ func (s *ReflectionSchema) Enums() []*ReflectionEnum {
 	if o == 0 {
 		return nil
 	}
+
 	count := s.tab.VectorLen(UOffsetT(o))
 	result := make([]*ReflectionEnum, count)
+
 	vec := s.tab.Vector(UOffsetT(o))
 	for i := range count {
 		elem := vec + UOffsetT(i)*UOffsetT(SizeUOffsetT)
 		result[i] = s.schemaEnum(elem)
 	}
+
 	return result
 }
 
@@ -612,6 +654,7 @@ func (s *ReflectionSchema) EnumByName(name string) *ReflectionEnum {
 			return e
 		}
 	}
+
 	return nil
 }
 
@@ -631,11 +674,13 @@ func (s *ReflectionSchema) EnumValueName(enumName string, value int64) string {
 	if e == nil {
 		return ""
 	}
+
 	for _, v := range e.Values() {
 		if v.Value() == value {
 			return v.Name()
 		}
 	}
+
 	return ""
 }
 
@@ -645,6 +690,7 @@ func (s *ReflectionSchema) schemaEnum(pos UOffsetT) *ReflectionEnum {
 	e := &ReflectionEnum{schema: s}
 	e.tab.Bytes = s.buf
 	e.tab.Pos = s.tab.Indirect(pos)
+
 	return e
 }
 
@@ -654,6 +700,7 @@ func (s *ReflectionSchema) schemaEnumVal(pos UOffsetT) *ReflectionEnumVal {
 	v := &ReflectionEnumVal{schema: s}
 	v.tab.Bytes = s.buf
 	v.tab.Pos = s.tab.Indirect(pos)
+
 	return v
 }
 
@@ -662,6 +709,7 @@ func (s *ReflectionSchema) schemaKeyValue(pos UOffsetT) *ReflectionKeyValue {
 	kv := &ReflectionKeyValue{schema: s}
 	kv.tab.Bytes = s.buf
 	kv.tab.Pos = s.tab.Indirect(pos)
+
 	return kv
 }
 
@@ -672,14 +720,17 @@ func (s *ReflectionSchema) readStringVector(tab Table, voff VOffsetT) []string {
 	if slot == 0 {
 		return nil
 	}
+
 	count := tab.VectorLen(UOffsetT(slot))
 	result := make([]string, count)
+
 	vec := tab.Vector(UOffsetT(slot))
 	for i := range count {
 		// Each element is an UOffset pointing to a string.
 		elemPos := vec + UOffsetT(i)*UOffsetT(SizeUOffsetT)
 		result[i] = tab.String(elemPos)
 	}
+
 	return result
 }
 
@@ -690,13 +741,16 @@ func (s *ReflectionSchema) readKeyValueVector(tab Table, voff VOffsetT) []*Refle
 	if slot == 0 {
 		return nil
 	}
+
 	count := tab.VectorLen(UOffsetT(slot))
 	result := make([]*ReflectionKeyValue, count)
+
 	vec := tab.Vector(UOffsetT(slot))
 	for i := range count {
 		elem := vec + UOffsetT(i)*UOffsetT(SizeUOffsetT)
 		result[i] = s.schemaKeyValue(elem)
 	}
+
 	return result
 }
 
@@ -706,6 +760,7 @@ func (s *ReflectionSchema) schemaObject(pos UOffsetT) *ReflectionObject {
 	obj := &ReflectionObject{schema: s}
 	obj.tab.Bytes = s.buf
 	obj.tab.Pos = s.tab.Indirect(pos)
+
 	return obj
 }
 
@@ -717,6 +772,7 @@ func (o *ReflectionObject) Name() string {
 	if slot == 0 {
 		return ""
 	}
+
 	return o.tab.String(o.tab.Pos + UOffsetT(slot))
 }
 
@@ -728,13 +784,16 @@ func (o *ReflectionObject) Fields() []*ReflectionField {
 	if slot == 0 {
 		return nil
 	}
+
 	count := o.tab.VectorLen(UOffsetT(slot))
 	result := make([]*ReflectionField, count)
+
 	vec := o.tab.Vector(UOffsetT(slot))
 	for i := range count {
 		elem := vec + UOffsetT(i)*UOffsetT(SizeUOffsetT)
 		result[i] = o.schema.schemaField(elem)
 	}
+
 	return result
 }
 
@@ -748,6 +807,7 @@ func (o *ReflectionObject) FieldByName(name string) *ReflectionField {
 			return f
 		}
 	}
+
 	return nil
 }
 
@@ -798,6 +858,7 @@ func (o *ReflectionObject) DeclarationFile() string {
 	if slot == 0 {
 		return ""
 	}
+
 	return o.tab.String(o.tab.Pos + UOffsetT(slot))
 }
 
@@ -806,6 +867,7 @@ func (s *ReflectionSchema) schemaField(pos UOffsetT) *ReflectionField {
 	f := &ReflectionField{schema: s}
 	f.tab.Bytes = s.buf
 	f.tab.Pos = s.tab.Indirect(pos)
+
 	return f
 }
 
@@ -816,6 +878,7 @@ func (f *ReflectionField) Name() string {
 	if slot == 0 {
 		return ""
 	}
+
 	return f.tab.String(f.tab.Pos + UOffsetT(slot))
 }
 
@@ -826,7 +889,7 @@ func (f *ReflectionField) Name() string {
 // A value of 0 indicates the field has no vtable entry (should not occur for
 // fields returned by a valid schema).
 func (f *ReflectionField) Offset() uint16 {
-	return uint16(f.tab.GetUint16Slot(fieldVOffOffset, 0))
+	return f.tab.GetUint16Slot(fieldVOffOffset, 0)
 }
 
 // Required returns true if this field is marked "required" in the schema,
@@ -839,7 +902,7 @@ func (f *ReflectionField) Required() bool {
 // fields this is the sequential index used when generating vtable slots;
 // for struct fields it is zero-based declaration order.
 func (f *ReflectionField) ID() uint16 {
-	return uint16(f.tab.GetUint16Slot(fieldVOffID, 0))
+	return f.tab.GetUint16Slot(fieldVOffID, 0)
 }
 
 // Deprecated returns true if this field is marked "(deprecated)" in the .fbs
@@ -866,7 +929,7 @@ func (f *ReflectionField) Optional() bool {
 // after this field within a struct.  This field is only meaningful for struct
 // fields (see [ReflectionObject.IsStruct]); for table fields it is always 0.
 func (f *ReflectionField) Padding() uint16 {
-	return uint16(f.tab.GetUint16Slot(fieldVOffPadding, 0))
+	return f.tab.GetUint16Slot(fieldVOffPadding, 0)
 }
 
 // Offset64 returns true if this field uses a 64-bit offset (FlatBuffers64
@@ -900,9 +963,11 @@ func (f *ReflectionField) Type() *ReflectionType {
 	if slot == 0 {
 		return nil
 	}
+
 	t := &ReflectionType{schema: f.schema}
 	t.tab.Bytes = f.schema.buf
 	t.tab.Pos = f.tab.Indirect(f.tab.Pos + UOffsetT(slot))
+
 	return t
 }
 
@@ -957,7 +1022,7 @@ func (t *ReflectionType) Index() int32 {
 // Example: a field declared as "[float:8]" has BaseType == Array,
 // Element == Float, and FixedLength == 8.
 func (t *ReflectionType) FixedLength() uint16 {
-	return uint16(t.tab.GetUint16Slot(typeVOffFixedLength, 0))
+	return t.tab.GetUint16Slot(typeVOffFixedLength, 0)
 }
 
 // BaseSize returns the byte size of the value described by [ReflectionType.BaseType].
@@ -965,7 +1030,7 @@ func (t *ReflectionType) FixedLength() uint16 {
 // Defaults to 4 if absent (the most common case: 4-byte offsets for tables and
 // strings).
 func (t *ReflectionType) BaseSize() uint32 {
-	return t.tab.GetUint32Slot(typeVOffBaseSize, 4)
+	return t.tab.GetUint32Slot(typeVOffBaseSize, defaultBaseSize)
 }
 
 // ElementSize returns the byte size of each element in a Vector or Array
@@ -981,10 +1046,12 @@ func (t *ReflectionType) ElementSize() uint32 {
 // Returns 0 when the field is absent.
 func resolveVtableEntry(buf []byte, tablePos int, fieldOffset uint16) UOffsetT {
 	tab := Table{Bytes: buf, Pos: UOffsetT(tablePos)}
+
 	entry := tab.Offset(VOffsetT(fieldOffset))
 	if entry == 0 {
 		return 0
 	}
+
 	return tab.Pos + UOffsetT(entry)
 }
 
@@ -1008,17 +1075,21 @@ func resolveVtableEntry(buf []byte, tablePos int, fieldOffset uint16) UOffsetT {
 //   - Returns an error if field is nil or if buf is structurally invalid.
 func GetFieldString(buf []byte, tablePos int, field *ReflectionField) (string, error) {
 	if field == nil {
-		return "", errors.New("flatbuffers: nil field")
+		return "", errNilField
 	}
+
 	abs := resolveVtableEntry(buf, tablePos, field.Offset())
 	if abs == 0 {
 		return "", nil
 	}
+
 	tab := Table{Bytes: buf, Pos: UOffsetT(tablePos)}
+
 	s := tab.String(abs)
 	if !utf8.ValidString(s) {
-		return "", errors.New("flatbuffers: string field contains invalid UTF-8")
+		return "", errFieldNotUTF8
 	}
+
 	return s, nil
 }
 
@@ -1042,20 +1113,31 @@ func GetFieldString(buf []byte, tablePos int, field *ReflectionField) (string, e
 //     or if the resolved offset falls outside buf.
 func GetFieldInt(buf []byte, tablePos int, field *ReflectionField) (int64, error) {
 	if field == nil {
-		return 0, errors.New("flatbuffers: nil field")
+		return 0, errNilField
 	}
+
 	ft := field.Type()
 	if ft == nil {
-		return 0, errors.New("flatbuffers: field has no type")
+		return 0, errFieldNoType
 	}
+
 	abs := resolveVtableEntry(buf, tablePos, field.Offset())
 	if abs == 0 {
 		return field.DefaultInteger(), nil
 	}
+
 	if int(abs) >= len(buf) {
-		return 0, errors.New("flatbuffers: field offset out of range")
+		return 0, errFieldOffsetOutOfRange
 	}
-	switch ft.BaseType() {
+
+	return readIntField(buf, abs, ft.BaseType())
+}
+
+// readIntField reads the integer field at absolute buffer position abs,
+// widening it to int64 according to baseType.  Returns errFieldNotInteger
+// when baseType is not an integer type.
+func readIntField(buf []byte, abs UOffsetT, baseType ReflectionBaseType) (int64, error) {
+	switch baseType {
 	case ReflectionBaseTypeUType, ReflectionBaseTypeByte:
 		return int64(GetInt8(buf[abs:])), nil
 	case ReflectionBaseTypeBool, ReflectionBaseTypeUByte:
@@ -1073,7 +1155,7 @@ func GetFieldInt(buf []byte, tablePos int, field *ReflectionField) (int64, error
 	case ReflectionBaseTypeULong:
 		return int64(GetUint64(buf[abs:])), nil
 	default:
-		return 0, errors.New("flatbuffers: field is not an integer type")
+		return 0, errFieldNotInteger
 	}
 }
 
@@ -1096,19 +1178,23 @@ func GetFieldInt(buf []byte, tablePos int, field *ReflectionField) (int64, error
 //     or if the resolved offset falls outside buf.
 func GetFieldFloat(buf []byte, tablePos int, field *ReflectionField) (float64, error) {
 	if field == nil {
-		return 0, errors.New("flatbuffers: nil field")
+		return 0, errNilField
 	}
+
 	ft := field.Type()
 	if ft == nil {
-		return 0, errors.New("flatbuffers: field has no type")
+		return 0, errFieldNoType
 	}
+
 	abs := resolveVtableEntry(buf, tablePos, field.Offset())
 	if abs == 0 {
 		return field.DefaultReal(), nil
 	}
+
 	if int(abs) >= len(buf) {
-		return 0, errors.New("flatbuffers: field offset out of range")
+		return 0, errFieldOffsetOutOfRange
 	}
+
 	switch ft.BaseType() {
 	case ReflectionBaseTypeFloat:
 		bits := GetUint32(buf[abs:])
@@ -1117,7 +1203,7 @@ func GetFieldFloat(buf []byte, tablePos int, field *ReflectionField) (float64, e
 		bits := GetUint64(buf[abs:])
 		return math.Float64frombits(bits), nil
 	default:
-		return 0, errors.New("flatbuffers: field is not a float type")
+		return 0, errFieldNotFloat
 	}
 }
 
@@ -1137,21 +1223,26 @@ func GetFieldFloat(buf []byte, tablePos int, field *ReflectionField) (float64, e
 //     or if the resolved offset falls outside buf.
 func GetFieldBool(buf []byte, tablePos int, field *ReflectionField) (bool, error) {
 	if field == nil {
-		return false, errors.New("flatbuffers: nil field")
+		return false, errNilField
 	}
+
 	ft := field.Type()
 	if ft == nil {
-		return false, errors.New("flatbuffers: field has no type")
+		return false, errFieldNoType
 	}
+
 	if ft.BaseType() != ReflectionBaseTypeBool {
-		return false, errors.New("flatbuffers: field is not a bool type")
+		return false, errFieldNotBool
 	}
+
 	abs := resolveVtableEntry(buf, tablePos, field.Offset())
 	if abs == 0 {
 		return field.DefaultInteger() != 0, nil
 	}
+
 	if int(abs) >= len(buf) {
-		return false, errors.New("flatbuffers: field offset out of range")
+		return false, errFieldOffsetOutOfRange
 	}
+
 	return GetBool(buf[abs:]), nil
 }

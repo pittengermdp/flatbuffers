@@ -1,19 +1,16 @@
 import * as flatbuffers from "flatbuffers";
-import {
-  InnerStruct,
-  InnerStructT,
-} from "../../my-game/example/inner-struct.js";
+import { InnerStruct, InnerStructT } from "./inner-struct.js";
 export declare class OuterStruct implements flatbuffers.IUnpackableObject<OuterStructT> {
-  bb: flatbuffers.ByteBuffer | null;
+  bb: flatbuffers.ByteBuffer;
   bb_pos: number;
-  __init(i: number, bb: flatbuffers.ByteBuffer): OuterStruct;
+  __init(i: number, bb: flatbuffers.ByteBuffer): this;
   a(): boolean;
   b(): number;
   cUnderscore(obj?: InnerStruct): InnerStruct | null;
   d(index: number, obj?: InnerStruct): InnerStruct | null;
   e(obj?: InnerStruct): InnerStruct | null;
   f(index: number): number | null;
-  static getFullyQualifiedName(): string;
+  static getFullyQualifiedName(): "MyGame.Example.OuterStruct";
   static sizeOf(): number;
   static createOuterStruct(
     builder: flatbuffers.Builder,
@@ -23,7 +20,7 @@ export declare class OuterStruct implements flatbuffers.IUnpackableObject<OuterS
     c_underscore_b: number[] | null,
     c_underscore_c: number,
     c_underscore_d_underscore: bigint,
-    d: (any | InnerStructT)[] | null,
+    d: InnerStructT[] | null,
     e_a: number,
     e_b: number[] | null,
     e_c: number,
@@ -49,4 +46,6 @@ export declare class OuterStructT implements flatbuffers.IGeneratedObject {
     f?: number[],
   );
   pack(builder: flatbuffers.Builder): flatbuffers.Offset;
+  clone(): OuterStructT;
+  equals(other: OuterStructT): boolean;
 }

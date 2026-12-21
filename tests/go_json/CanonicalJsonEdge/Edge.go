@@ -3,10 +3,11 @@
 package CanonicalJsonEdge
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
+	"fmt"
 	"math"
 	"sort"
 
+	flatbuffers "github.com/google/flatbuffers/go"
 	value "value"
 )
 
@@ -29,169 +30,260 @@ type EdgeT struct {
 	Node    *NodeT                  `json:"node,omitempty"`
 }
 
+// packOffsetsEdge holds the offsets Pack builds
+// before it starts the table.
+type packOffsetsEdge struct {
+	Must    flatbuffers.UOffsetT
+	ByBits  flatbuffers.UOffsetT
+	Pairs   flatbuffers.UOffsetT
+	ByBool  flatbuffers.UOffsetT
+	Bools   flatbuffers.UOffsetT
+	Leaves  flatbuffers.UOffsetT
+	Req     flatbuffers.UOffsetT
+	Nothing flatbuffers.UOffsetT
+	Node    flatbuffers.UOffsetT
+}
+
 func (t_ *EdgeT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
-	mustOffset_ := t_.Must.Pack(builder_)
-	byBitsOffset_ := flatbuffers.UOffsetT(0)
-	if t_.ByBits != nil {
-		type byBitsKV_ struct {
-			k Bits
-			v int32
-		}
-		byBitsEntries_ := make([]byBitsKV_, 0, len(t_.ByBits))
-		for k_, v_ := range t_.ByBits {
-			byBitsEntries_ = append(byBitsEntries_, byBitsKV_{k_, v_})
-		}
-		sort.Slice(byBitsEntries_, func(i_, j_ int) bool { return byBitsEntries_[i_].k < byBitsEntries_[j_].k })
-		byBitsLength_ := len(byBitsEntries_)
-		byBitsOffsets_ := make([]flatbuffers.UOffsetT, byBitsLength_)
-		for i_, e_ := range byBitsEntries_ {
-			__Map_Bits_int_EntryStart(builder_)
-			__Map_Bits_int_EntryAddKey(builder_, e_.k)
-			__Map_Bits_int_EntryAddValue(builder_, e_.v)
-			byBitsOffsets_[i_] = __Map_Bits_int_EntryEnd(builder_)
-		}
-		EdgeStartByBitsVector(builder_, byBitsLength_)
-		for i_ := byBitsLength_ - 1; i_ >= 0; i_-- {
-			builder_.PrependUOffsetT(byBitsOffsets_[i_])
-		}
-		byBitsOffset_ = builder_.EndVector(byBitsLength_)
-	}
-	pairsOffset_ := flatbuffers.UOffsetT(0)
-	if t_.Pairs != nil {
-		type pairsKV_ struct {
-			k string
-			v *PairT
-		}
-		pairsEntries_ := make([]pairsKV_, 0, len(t_.Pairs))
-		for k_, v_ := range t_.Pairs {
-			pairsEntries_ = append(pairsEntries_, pairsKV_{k_, v_})
-		}
-		sort.Slice(pairsEntries_, func(i_, j_ int) bool { return pairsEntries_[i_].k < pairsEntries_[j_].k })
-		pairsLength_ := len(pairsEntries_)
-		pairsOffsets_ := make([]flatbuffers.UOffsetT, pairsLength_)
-		for i_, e_ := range pairsEntries_ {
-			keyOffset_ := builder_.CreateString(e_.k)
-			__Map_string_Pair_EntryStart(builder_)
-			__Map_string_Pair_EntryAddKey(builder_, keyOffset_)
-			__Map_string_Pair_EntryAddValue(builder_, e_.v.Pack(builder_))
-			pairsOffsets_[i_] = __Map_string_Pair_EntryEnd(builder_)
-		}
-		EdgeStartPairsVector(builder_, pairsLength_)
-		for i_ := pairsLength_ - 1; i_ >= 0; i_-- {
-			builder_.PrependUOffsetT(pairsOffsets_[i_])
-		}
-		pairsOffset_ = builder_.EndVector(pairsLength_)
-	}
-	byBoolOffset_ := flatbuffers.UOffsetT(0)
-	if t_.ByBool != nil {
-		type byBoolKV_ struct {
-			k bool
-			v string
-		}
-		byBoolEntries_ := make([]byBoolKV_, 0, len(t_.ByBool))
-		for k_, v_ := range t_.ByBool {
-			byBoolEntries_ = append(byBoolEntries_, byBoolKV_{k_, v_})
-		}
-		sort.Slice(byBoolEntries_, func(i_, j_ int) bool { return !byBoolEntries_[i_].k && byBoolEntries_[j_].k })
-		byBoolLength_ := len(byBoolEntries_)
-		byBoolOffsets_ := make([]flatbuffers.UOffsetT, byBoolLength_)
-		for i_, e_ := range byBoolEntries_ {
-			valOffset_ := builder_.CreateString(e_.v)
-			__Map_bool_string_EntryStart(builder_)
-			__Map_bool_string_EntryAddKey(builder_, e_.k)
-			__Map_bool_string_EntryAddValue(builder_, valOffset_)
-			byBoolOffsets_[i_] = __Map_bool_string_EntryEnd(builder_)
-		}
-		EdgeStartByBoolVector(builder_, byBoolLength_)
-		for i_ := byBoolLength_ - 1; i_ >= 0; i_-- {
-			builder_.PrependUOffsetT(byBoolOffsets_[i_])
-		}
-		byBoolOffset_ = builder_.EndVector(byBoolLength_)
-	}
-	boolsOffset_ := flatbuffers.UOffsetT(0)
-	if t_.Bools != nil {
-		boolsKeys_ := make([]bool, 0, len(t_.Bools))
-		for k_ := range t_.Bools {
-			boolsKeys_ = append(boolsKeys_, k_)
-		}
-		sort.Slice(boolsKeys_, func(i_, j_ int) bool { return !boolsKeys_[i_] && boolsKeys_[j_] })
-		boolsLength_ := len(boolsKeys_)
-		boolsOffsets_ := make([]flatbuffers.UOffsetT, boolsLength_)
-		for i_, k_ := range boolsKeys_ {
-			__Set_bool_EntryStart(builder_)
-			__Set_bool_EntryAddKey(builder_, k_)
-			boolsOffsets_[i_] = __Set_bool_EntryEnd(builder_)
-		}
-		EdgeStartBoolsVector(builder_, boolsLength_)
-		for i_ := boolsLength_ - 1; i_ >= 0; i_-- {
-			builder_.PrependUOffsetT(boolsOffsets_[i_])
-		}
-		boolsOffset_ = builder_.EndVector(boolsLength_)
-	}
-	leavesOffset_ := flatbuffers.UOffsetT(0)
-	if t_.Leaves != nil {
-		type leavesKV_ struct {
-			k string
-			v *value.LeafT
-		}
-		leavesEntries_ := make([]leavesKV_, 0, len(t_.Leaves))
-		for k_, v_ := range t_.Leaves {
-			leavesEntries_ = append(leavesEntries_, leavesKV_{k_, v_})
-		}
-		sort.Slice(leavesEntries_, func(i_, j_ int) bool { return leavesEntries_[i_].k < leavesEntries_[j_].k })
-		leavesLength_ := len(leavesEntries_)
-		leavesOffsets_ := make([]flatbuffers.UOffsetT, leavesLength_)
-		for i_, e_ := range leavesEntries_ {
-			keyOffset_ := builder_.CreateString(e_.k)
-			valOffset_ := e_.v.Pack(builder_)
-			__Map_string_value_Leaf_EntryStart(builder_)
-			__Map_string_value_Leaf_EntryAddKey(builder_, keyOffset_)
-			__Map_string_value_Leaf_EntryAddValue(builder_, valOffset_)
-			leavesOffsets_[i_] = __Map_string_value_Leaf_EntryEnd(builder_)
-		}
-		EdgeStartLeavesVector(builder_, leavesLength_)
-		for i_ := leavesLength_ - 1; i_ >= 0; i_-- {
-			builder_.PrependUOffsetT(leavesOffsets_[i_])
-		}
-		leavesOffset_ = builder_.EndVector(leavesLength_)
-	}
-	reqOffset_ := flatbuffers.UOffsetT(0)
-	if t_.Req != nil {
-		reqLength_ := len(t_.Req)
-		EdgeStartReqVector(builder_, reqLength_)
-		for j_ := reqLength_ - 1; j_ >= 0; j_-- {
-			builder_.PrependInt32(t_.Req[j_])
-		}
-		reqOffset_ = builder_.EndVector(reqLength_)
-	}
-	nothingOffset_ := t_.Nothing.Pack(builder_)
 
-	nodeOffset_ := t_.Node.Pack(builder_)
+	o_ := &packOffsetsEdge{}
+	t_.packChunk0(builder_, o_)
+	t_.packChunk1(builder_, o_)
+
+	return EdgeEnd(builder_)
+}
+
+func (t_ *EdgeT) packChunk0(builder_ *flatbuffers.Builder, o_ *packOffsetsEdge) {
+	o_.Must = t_.Must.Pack(builder_)
+	o_.ByBits = t_.packFieldByBits(builder_)
+	o_.Pairs = t_.packFieldPairs(builder_)
+	o_.ByBool = t_.packFieldByBool(builder_)
+	o_.Bools = t_.packFieldBools(builder_)
+	o_.Leaves = t_.packFieldLeaves(builder_)
+	o_.Req = t_.packFieldReq(builder_)
+	o_.Nothing = t_.Nothing.Pack(builder_)
+	o_.Node = t_.Node.Pack(builder_)
 	EdgeStart(builder_)
-	EdgeAddMust(builder_, mustOffset_)
+	EdgeAddMust(builder_, o_.Must)
 	EdgeAddNanF(builder_, t_.NanF)
 	EdgeAddNanD(builder_, t_.NanD)
 	EdgeAddZ(builder_, t_.Z)
 	EdgeAddTop(builder_, t_.Top)
 	EdgeAddFlag(builder_, t_.Flag)
 	EdgeAddWide(builder_, t_.Wide)
-	pairOffset_ := t_.Pair.Pack(builder_)
-	EdgeAddPair(builder_, pairOffset_)
-	EdgeAddByBits(builder_, byBitsOffset_)
-	EdgeAddPairs(builder_, pairsOffset_)
-	EdgeAddByBool(builder_, byBoolOffset_)
-	EdgeAddBools(builder_, boolsOffset_)
-	EdgeAddLeaves(builder_, leavesOffset_)
-	EdgeAddReq(builder_, reqOffset_)
+	EdgeAddPair(builder_, t_.Pair.Pack(builder_))
+	EdgeAddByBits(builder_, o_.ByBits)
+	EdgeAddPairs(builder_, o_.Pairs)
+}
+
+func (t_ *EdgeT) packChunk1(builder_ *flatbuffers.Builder, o_ *packOffsetsEdge) {
+	EdgeAddByBool(builder_, o_.ByBool)
+	EdgeAddBools(builder_, o_.Bools)
+	EdgeAddLeaves(builder_, o_.Leaves)
+	EdgeAddReq(builder_, o_.Req)
+
 	if t_.Nothing != nil {
 		EdgeAddNothingType(builder_, t_.Nothing.Type)
 	}
-	EdgeAddNothing(builder_, nothingOffset_)
-	EdgeAddNode(builder_, nodeOffset_)
-	return EdgeEnd(builder_)
+
+	EdgeAddNothing(builder_, o_.Nothing)
+	EdgeAddNode(builder_, o_.Node)
+}
+
+func (t_ *EdgeT) packFieldByBits(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.ByBits == nil {
+		return 0
+	}
+
+	type byBitsKV_ struct {
+		k Bits
+		v int32
+	}
+
+	byBitsEntries_ := make([]byBitsKV_, 0, len(t_.ByBits))
+
+	for k_, v_ := range t_.ByBits {
+		byBitsEntries_ = append(byBitsEntries_, byBitsKV_{k_, v_})
+	}
+
+	sort.Slice(byBitsEntries_, func(i_, j_ int) bool { return byBitsEntries_[i_].k < byBitsEntries_[j_].k })
+	byBitsLength_ := len(byBitsEntries_)
+	byBitsOffsets_ := make([]flatbuffers.UOffsetT, byBitsLength_)
+
+	for i_, e_ := range byBitsEntries_ {
+		__Map_Bits_int_EntryStart(builder_)
+		__Map_Bits_int_EntryAddKey(builder_, e_.k)
+		__Map_Bits_int_EntryAddValue(builder_, e_.v)
+		byBitsOffsets_[i_] = __Map_Bits_int_EntryEnd(builder_)
+	}
+
+	EdgeStartByBitsVector(builder_, byBitsLength_)
+
+	for i_ := byBitsLength_ - 1; i_ >= 0; i_-- {
+		builder_.PrependUOffsetT(byBitsOffsets_[i_])
+	}
+
+	return builder_.EndVector(byBitsLength_)
+}
+
+func (t_ *EdgeT) packFieldPairs(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Pairs == nil {
+		return 0
+	}
+
+	type pairsKV_ struct {
+		k string
+		v *PairT
+	}
+
+	pairsEntries_ := make([]pairsKV_, 0, len(t_.Pairs))
+
+	for k_, v_ := range t_.Pairs {
+		pairsEntries_ = append(pairsEntries_, pairsKV_{k_, v_})
+	}
+
+	sort.Slice(pairsEntries_, func(i_, j_ int) bool { return pairsEntries_[i_].k < pairsEntries_[j_].k })
+	pairsLength_ := len(pairsEntries_)
+	pairsOffsets_ := make([]flatbuffers.UOffsetT, pairsLength_)
+
+	for i_, e_ := range pairsEntries_ {
+		keyOffset_ := builder_.CreateString(e_.k)
+		__Map_string_Pair_EntryStart(builder_)
+		__Map_string_Pair_EntryAddKey(builder_, keyOffset_)
+		__Map_string_Pair_EntryAddValue(builder_, e_.v.Pack(builder_))
+		pairsOffsets_[i_] = __Map_string_Pair_EntryEnd(builder_)
+	}
+
+	EdgeStartPairsVector(builder_, pairsLength_)
+
+	for i_ := pairsLength_ - 1; i_ >= 0; i_-- {
+		builder_.PrependUOffsetT(pairsOffsets_[i_])
+	}
+
+	return builder_.EndVector(pairsLength_)
+}
+
+func (t_ *EdgeT) packFieldByBool(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.ByBool == nil {
+		return 0
+	}
+
+	type byBoolKV_ struct {
+		k bool
+		v string
+	}
+
+	byBoolEntries_ := make([]byBoolKV_, 0, len(t_.ByBool))
+
+	for k_, v_ := range t_.ByBool {
+		byBoolEntries_ = append(byBoolEntries_, byBoolKV_{k_, v_})
+	}
+
+	sort.Slice(byBoolEntries_, func(i_, j_ int) bool { return !byBoolEntries_[i_].k && byBoolEntries_[j_].k })
+	byBoolLength_ := len(byBoolEntries_)
+	byBoolOffsets_ := make([]flatbuffers.UOffsetT, byBoolLength_)
+
+	for i_, e_ := range byBoolEntries_ {
+		valOffset_ := builder_.CreateString(e_.v)
+		__Map_bool_string_EntryStart(builder_)
+		__Map_bool_string_EntryAddKey(builder_, e_.k)
+		__Map_bool_string_EntryAddValue(builder_, valOffset_)
+		byBoolOffsets_[i_] = __Map_bool_string_EntryEnd(builder_)
+	}
+
+	EdgeStartByBoolVector(builder_, byBoolLength_)
+
+	for i_ := byBoolLength_ - 1; i_ >= 0; i_-- {
+		builder_.PrependUOffsetT(byBoolOffsets_[i_])
+	}
+
+	return builder_.EndVector(byBoolLength_)
+}
+
+func (t_ *EdgeT) packFieldBools(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Bools == nil {
+		return 0
+	}
+
+	boolsKeys_ := make([]bool, 0, len(t_.Bools))
+
+	for k_ := range t_.Bools {
+		boolsKeys_ = append(boolsKeys_, k_)
+	}
+
+	sort.Slice(boolsKeys_, func(i_, j_ int) bool { return !boolsKeys_[i_] && boolsKeys_[j_] })
+	boolsLength_ := len(boolsKeys_)
+	boolsOffsets_ := make([]flatbuffers.UOffsetT, boolsLength_)
+
+	for i_, k_ := range boolsKeys_ {
+		__Set_bool_EntryStart(builder_)
+		__Set_bool_EntryAddKey(builder_, k_)
+		boolsOffsets_[i_] = __Set_bool_EntryEnd(builder_)
+	}
+
+	EdgeStartBoolsVector(builder_, boolsLength_)
+
+	for i_ := boolsLength_ - 1; i_ >= 0; i_-- {
+		builder_.PrependUOffsetT(boolsOffsets_[i_])
+	}
+
+	return builder_.EndVector(boolsLength_)
+}
+
+func (t_ *EdgeT) packFieldLeaves(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Leaves == nil {
+		return 0
+	}
+
+	type leavesKV_ struct {
+		k string
+		v *value.LeafT
+	}
+
+	leavesEntries_ := make([]leavesKV_, 0, len(t_.Leaves))
+
+	for k_, v_ := range t_.Leaves {
+		leavesEntries_ = append(leavesEntries_, leavesKV_{k_, v_})
+	}
+
+	sort.Slice(leavesEntries_, func(i_, j_ int) bool { return leavesEntries_[i_].k < leavesEntries_[j_].k })
+	leavesLength_ := len(leavesEntries_)
+	leavesOffsets_ := make([]flatbuffers.UOffsetT, leavesLength_)
+
+	for i_, e_ := range leavesEntries_ {
+		keyOffset_ := builder_.CreateString(e_.k)
+		valOffset_ := e_.v.Pack(builder_)
+		__Map_string_value_Leaf_EntryStart(builder_)
+		__Map_string_value_Leaf_EntryAddKey(builder_, keyOffset_)
+		__Map_string_value_Leaf_EntryAddValue(builder_, valOffset_)
+		leavesOffsets_[i_] = __Map_string_value_Leaf_EntryEnd(builder_)
+	}
+
+	EdgeStartLeavesVector(builder_, leavesLength_)
+
+	for i_ := leavesLength_ - 1; i_ >= 0; i_-- {
+		builder_.PrependUOffsetT(leavesOffsets_[i_])
+	}
+
+	return builder_.EndVector(leavesLength_)
+}
+
+func (t_ *EdgeT) packFieldReq(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Req == nil {
+		return 0
+	}
+
+	reqLength_ := len(t_.Req)
+	EdgeStartReqVector(builder_, reqLength_)
+
+	for j_ := reqLength_ - 1; j_ >= 0; j_-- {
+		builder_.PrependInt32(t_.Req[j_])
+	}
+
+	return builder_.EndVector(reqLength_)
 }
 
 func (rcv_ *Edge) UnPackTo(t_ *EdgeT) {
@@ -203,50 +295,13 @@ func (rcv_ *Edge) UnPackTo(t_ *EdgeT) {
 	t_.Flag = rcv_.Flag()
 	t_.Wide = rcv_.Wide()
 	t_.Pair = rcv_.Pair(nil).UnPack()
-	byBitsLength_ := rcv_.ByBitsLength()
-	t_.ByBits = make(map[Bits]int32, byBitsLength_)
-	for j_ := 0; j_ < byBitsLength_; j_++ {
-		x_ := __Map_Bits_int_Entry{}
-		rcv_.ByBits(&x_, j_)
-		t_.ByBits[x_.Key()] = x_.Value()
-	}
-	pairsLength_ := rcv_.PairsLength()
-	t_.Pairs = make(map[string]*PairT, pairsLength_)
-	for j_ := 0; j_ < pairsLength_; j_++ {
-		x_ := __Map_string_Pair_Entry{}
-		rcv_.Pairs(&x_, j_)
-		t_.Pairs[string(x_.Key())] = x_.Value(nil).UnPack()
-	}
-	byBoolLength_ := rcv_.ByBoolLength()
-	t_.ByBool = make(map[bool]string, byBoolLength_)
-	for j_ := 0; j_ < byBoolLength_; j_++ {
-		x_ := __Map_bool_string_Entry{}
-		rcv_.ByBool(&x_, j_)
-		t_.ByBool[x_.Key()] = string(x_.Value())
-	}
-	boolsLength_ := rcv_.BoolsLength()
-	t_.Bools = make(map[bool]struct{}, boolsLength_)
-	for j_ := 0; j_ < boolsLength_; j_++ {
-		x_ := __Set_bool_Entry{}
-		rcv_.Bools(&x_, j_)
-		t_.Bools[x_.Key()] = struct{}{}
-	}
-	leavesLength_ := rcv_.LeavesLength()
-	t_.Leaves = make(map[string]*value.LeafT, leavesLength_)
-	for j_ := 0; j_ < leavesLength_; j_++ {
-		x_ := __Map_string_value_Leaf_Entry{}
-		rcv_.Leaves(&x_, j_)
-		t_.Leaves[string(x_.Key())] = x_.Value(nil).UnPack()
-	}
-	reqLength_ := rcv_.ReqLength()
-	t_.Req = make([]int32, reqLength_)
-	for j_ := 0; j_ < reqLength_; j_++ {
-		t_.Req[j_] = rcv_.Req(j_)
-	}
-	nothingTable_ := flatbuffers.Table{}
-	if rcv_.Nothing(&nothingTable_) {
-		t_.Nothing = rcv_.NothingType().UnPack(nothingTable_)
-	}
+	rcv_.unPackFieldByBits(t_)
+	rcv_.unPackFieldPairs(t_)
+	rcv_.unPackFieldByBool(t_)
+	rcv_.unPackFieldBools(t_)
+	rcv_.unPackFieldLeaves(t_)
+	rcv_.unPackFieldReq(t_)
+	rcv_.unPackFieldNothing(t_)
 	t_.Node = rcv_.Node(nil).UnPack()
 }
 
@@ -254,8 +309,10 @@ func (rcv_ *Edge) UnPack() *EdgeT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &EdgeT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -285,101 +342,161 @@ const (
 func (rcv_ *Edge) UnpackFields(fields_ ...string) *EdgeT {
 	t_ := &EdgeT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
-	if fieldSet_["must"] {
+
+	rcv_.unpackFieldsChunk0(t_, fieldSet_)
+	rcv_.unpackFieldsChunk1(t_, fieldSet_)
+
+	return t_
+}
+
+func (rcv_ *Edge) unpackFieldsChunk0(t_ *EdgeT, fieldSet_ map[string]bool) {
+	if fieldSet_[EdgeFieldMust] {
 		t_.Must = rcv_.Must(nil).UnPack()
 	}
-	if fieldSet_["nan_f"] {
+
+	if fieldSet_[EdgeFieldNanF] {
 		t_.NanF = rcv_.NanF()
 	}
-	if fieldSet_["nan_d"] {
+
+	if fieldSet_[EdgeFieldNanD] {
 		t_.NanD = rcv_.NanD()
 	}
-	if fieldSet_["z"] {
+
+	if fieldSet_[EdgeFieldZ] {
 		t_.Z = rcv_.Z()
 	}
-	if fieldSet_["top"] {
+
+	if fieldSet_[EdgeFieldTop] {
 		t_.Top = rcv_.Top()
 	}
-	if fieldSet_["flag"] {
+
+	if fieldSet_[EdgeFieldFlag] {
 		t_.Flag = rcv_.Flag()
 	}
-	if fieldSet_["wide"] {
+
+	if fieldSet_[EdgeFieldWide] {
 		t_.Wide = rcv_.Wide()
 	}
-	if fieldSet_["pair"] {
+
+	if fieldSet_[EdgeFieldPair] {
 		t_.Pair = rcv_.Pair(nil).UnPack()
 	}
-	if fieldSet_["by_bits"] {
-		byBitsLength_ := rcv_.ByBitsLength()
-		t_.ByBits = make(map[Bits]int32, byBitsLength_)
-		for j_ := 0; j_ < byBitsLength_; j_++ {
-			x_ := __Map_Bits_int_Entry{}
-			rcv_.ByBits(&x_, j_)
-			t_.ByBits[x_.Key()] = x_.Value()
-		}
+}
+
+func (rcv_ *Edge) unpackFieldsChunk1(t_ *EdgeT, fieldSet_ map[string]bool) {
+	if fieldSet_[EdgeFieldByBits] {
+		rcv_.unPackFieldByBits(t_)
 	}
-	if fieldSet_["pairs"] {
-		pairsLength_ := rcv_.PairsLength()
-		t_.Pairs = make(map[string]*PairT, pairsLength_)
-		for j_ := 0; j_ < pairsLength_; j_++ {
-			x_ := __Map_string_Pair_Entry{}
-			rcv_.Pairs(&x_, j_)
-			t_.Pairs[string(x_.Key())] = x_.Value(nil).UnPack()
-		}
+
+	if fieldSet_[EdgeFieldPairs] {
+		rcv_.unPackFieldPairs(t_)
 	}
-	if fieldSet_["by_bool"] {
-		byBoolLength_ := rcv_.ByBoolLength()
-		t_.ByBool = make(map[bool]string, byBoolLength_)
-		for j_ := 0; j_ < byBoolLength_; j_++ {
-			x_ := __Map_bool_string_Entry{}
-			rcv_.ByBool(&x_, j_)
-			t_.ByBool[x_.Key()] = string(x_.Value())
-		}
+
+	if fieldSet_[EdgeFieldByBool] {
+		rcv_.unPackFieldByBool(t_)
 	}
-	if fieldSet_["bools"] {
-		boolsLength_ := rcv_.BoolsLength()
-		t_.Bools = make(map[bool]struct{}, boolsLength_)
-		for j_ := 0; j_ < boolsLength_; j_++ {
-			x_ := __Set_bool_Entry{}
-			rcv_.Bools(&x_, j_)
-			t_.Bools[x_.Key()] = struct{}{}
-		}
+
+	if fieldSet_[EdgeFieldBools] {
+		rcv_.unPackFieldBools(t_)
 	}
-	if fieldSet_["leaves"] {
-		leavesLength_ := rcv_.LeavesLength()
-		t_.Leaves = make(map[string]*value.LeafT, leavesLength_)
-		for j_ := 0; j_ < leavesLength_; j_++ {
-			x_ := __Map_string_value_Leaf_Entry{}
-			rcv_.Leaves(&x_, j_)
-			t_.Leaves[string(x_.Key())] = x_.Value(nil).UnPack()
-		}
+
+	if fieldSet_[EdgeFieldLeaves] {
+		rcv_.unPackFieldLeaves(t_)
 	}
-	if fieldSet_["req"] {
-		reqLength_ := rcv_.ReqLength()
-		t_.Req = make([]int32, reqLength_)
-		for j_ := 0; j_ < reqLength_; j_++ {
-			t_.Req[j_] = rcv_.Req(j_)
-		}
+
+	if fieldSet_[EdgeFieldReq] {
+		rcv_.unPackFieldReq(t_)
 	}
-	if fieldSet_["nothing"] {
-		nothingTable_ := flatbuffers.Table{}
-		if rcv_.Nothing(&nothingTable_) {
-			t_.Nothing = rcv_.NothingType().UnPack(nothingTable_)
-		}
+
+	if fieldSet_[EdgeFieldNothing] {
+		rcv_.unPackFieldNothing(t_)
 	}
-	if fieldSet_["node"] {
+
+	if fieldSet_[EdgeFieldNode] {
 		t_.Node = rcv_.Node(nil).UnPack()
 	}
-	return t_
+}
+
+func (rcv_ *Edge) unPackFieldByBits(t_ *EdgeT) {
+	byBitsLength_ := rcv_.ByBitsLength()
+	t_.ByBits = make(map[Bits]int32, byBitsLength_)
+
+	for j_ := range byBitsLength_ {
+		x_ := __Map_Bits_int_Entry{}
+		rcv_.ByBits(&x_, j_)
+		t_.ByBits[x_.Key()] = x_.Value()
+	}
+}
+
+func (rcv_ *Edge) unPackFieldPairs(t_ *EdgeT) {
+	pairsLength_ := rcv_.PairsLength()
+	t_.Pairs = make(map[string]*PairT, pairsLength_)
+
+	for j_ := range pairsLength_ {
+		x_ := __Map_string_Pair_Entry{}
+		rcv_.Pairs(&x_, j_)
+		t_.Pairs[string(x_.Key())] = x_.Value(nil).UnPack()
+	}
+}
+
+func (rcv_ *Edge) unPackFieldByBool(t_ *EdgeT) {
+	byBoolLength_ := rcv_.ByBoolLength()
+	t_.ByBool = make(map[bool]string, byBoolLength_)
+
+	for j_ := range byBoolLength_ {
+		x_ := __Map_bool_string_Entry{}
+		rcv_.ByBool(&x_, j_)
+		t_.ByBool[x_.Key()] = string(x_.Value())
+	}
+}
+
+func (rcv_ *Edge) unPackFieldBools(t_ *EdgeT) {
+	boolsLength_ := rcv_.BoolsLength()
+	t_.Bools = make(map[bool]struct{}, boolsLength_)
+
+	for j_ := range boolsLength_ {
+		x_ := __Set_bool_Entry{}
+		rcv_.Bools(&x_, j_)
+		t_.Bools[x_.Key()] = struct{}{}
+	}
+}
+
+func (rcv_ *Edge) unPackFieldLeaves(t_ *EdgeT) {
+	leavesLength_ := rcv_.LeavesLength()
+	t_.Leaves = make(map[string]*value.LeafT, leavesLength_)
+
+	for j_ := range leavesLength_ {
+		x_ := __Map_string_value_Leaf_Entry{}
+		rcv_.Leaves(&x_, j_)
+		t_.Leaves[string(x_.Key())] = x_.Value(nil).UnPack()
+	}
+}
+
+func (rcv_ *Edge) unPackFieldReq(t_ *EdgeT) {
+	reqLength_ := rcv_.ReqLength()
+	t_.Req = make([]int32, reqLength_)
+
+	for j_ := range reqLength_ {
+		t_.Req[j_] = rcv_.Req(j_)
+	}
+}
+
+func (rcv_ *Edge) unPackFieldNothing(t_ *EdgeT) {
+	nothingTable_ := flatbuffers.Table{}
+	if rcv_.Nothing(&nothingTable_) {
+		t_.Nothing = rcv_.NothingType().UnPack(nothingTable_)
+	}
 }
 
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for Edge: its file, and its name there.
 func (*EdgeT) FlatJSONSchema() (string, string) {
-	return "canonical_json_edge.schema.json", "CanonicalJsonEdge_Edge"
+	const file_ = "canonical_json_edge.schema.json"
+	return file_, "CanonicalJsonEdge_Edge"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.
@@ -387,7 +504,12 @@ func (t_ *EdgeT) MarshalFlatJSON() ([]byte, error) {
 	w_ := flatbuffers.NewJSONWriter()
 	t_.WriteFlatJSON(w_)
 
-	return w_.Bytes()
+	b_, err_ := w_.Bytes()
+	if err_ != nil {
+		return nil, fmt.Errorf("marshal Edge: %w", err_)
+	}
+
+	return b_, nil
 }
 
 // WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.
@@ -399,114 +521,9 @@ func (t_ *EdgeT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 	}
 
 	w_.BeginObject()
-	if t_.Must == nil {
-		w_.Fail(flatbuffers.JSONErrorf("", "required member must is missing"))
-	} else {
-		w_.Key("must")
-		t_.Must.WriteFlatJSON(w_)
-	}
-	if !math.IsNaN(float64(t_.NanF)) {
-		w_.Key("nan_f")
-		w_.Float32(t_.NanF)
-	}
-	if !math.IsNaN(float64(t_.NanD)) {
-		w_.Key("nan_d")
-		w_.Float64(t_.NanD)
-	}
-	if t_.Z != 0.0 {
-		w_.Key("z")
-		w_.Float64(t_.Z)
-	}
-	if t_.Top != 18446744073709551615 {
-		w_.Key("top")
-		w_.UintString(t_.Top)
-	}
-	if t_.Flag != true {
-		w_.Key("flag")
-		w_.Bool(t_.Flag)
-	}
-	if t_.Wide != 0 {
-		w_.Key("wide")
-		flatbuffers.WriteJSONEnumQuoted(w_, t_.Wide, EnumNamesWide)
-	}
-	if t_.Pair != nil {
-		w_.Key("pair")
-		t_.Pair.WriteFlatJSON(w_)
-	}
-	if len(t_.ByBits) > 0 {
-		w_.Key("by_bits")
-		w_.BeginObject()
-
-		for _, k_ := range flatbuffers.JSONMapKeys(t_.ByBits) {
-			w_.MapKey(flatbuffers.JSONBitFlagsKey(k_, EnumNamesBits))
-			w_.Int(int64(t_.ByBits[k_]))
-		}
-
-		w_.EndObject()
-	}
-	if len(t_.Pairs) > 0 {
-		w_.Key("pairs")
-		w_.BeginObject()
-
-		for _, k_ := range flatbuffers.JSONMapKeys(t_.Pairs) {
-			w_.MapKey(k_)
-			t_.Pairs[k_].WriteFlatJSON(w_)
-		}
-
-		w_.EndObject()
-	}
-	if len(t_.ByBool) > 0 {
-		w_.Key("by_bool")
-		w_.BeginObject()
-
-		for _, k_ := range flatbuffers.JSONBoolMapKeys(t_.ByBool) {
-			w_.MapKey(flatbuffers.JSONBoolKeyText(k_))
-			w_.String(t_.ByBool[k_])
-		}
-
-		w_.EndObject()
-	}
-	if len(t_.Bools) > 0 {
-		w_.Key("bools")
-		w_.BeginArray()
-
-		for _, k_ := range flatbuffers.JSONBoolMapKeys(t_.Bools) {
-			w_.Bool(k_)
-		}
-
-		w_.EndArray()
-	}
-	if len(t_.Leaves) > 0 {
-		w_.Key("leaves")
-		w_.BeginObject()
-
-		for _, k_ := range flatbuffers.JSONMapKeys(t_.Leaves) {
-			w_.MapKey(k_)
-			t_.Leaves[k_].WriteFlatJSON(w_)
-		}
-
-		w_.EndObject()
-	}
-	{
-		w_.Key("req")
-		w_.BeginArray()
-
-		for _, e_ := range t_.Req {
-			w_.Int(int64(e_))
-		}
-
-		w_.EndArray()
-	}
-	if t_.Nothing != nil && t_.Nothing.Type != 0 && t_.Nothing.Value != nil {
-		w_.Key("nothing_type")
-		t_.Nothing.WriteFlatJSONType(w_)
-		w_.Key("nothing")
-		t_.Nothing.WriteFlatJSONValue(w_)
-	}
-	if t_.Node != nil {
-		w_.Key("node")
-		t_.Node.WriteFlatJSON(w_)
-	}
+	t_.writeJSONChunk0(w_)
+	t_.writeJSONChunk1(w_)
+	t_.writeJSONChunk2(w_)
 	w_.EndObject()
 }
 
@@ -515,7 +532,7 @@ func (t_ *EdgeT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 func (t_ *EdgeT) UnmarshalFlatJSON(data_ []byte) error {
 	v_, err_ := flatbuffers.ParseJSON(data_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Edge: %w", err_)
 	}
 
 	return t_.UnmarshalFlatJSONValue(v_, "")
@@ -526,211 +543,470 @@ func (t_ *EdgeT) UnmarshalFlatJSON(data_ []byte) error {
 func (t_ *EdgeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Edge: %w", err_)
 	}
 
-	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "must", "nan_f", "nan_d", "z", "top", "flag", "wide", "pair", "by_bits", "pairs", "by_bool", "bools", "leaves", "req", "nothing_type", "nothing", "node")
+	err_ = flatbuffers.JSONCheckMembers(
+		m_, pointer_, "must", "nan_f", "nan_d", "z", "top", "flag", "wide", "pair", "by_bits", "pairs", "by_bool", "bools",
+		"leaves", "req", "nothing_type", "nothing", "node",
+	)
 	if err_ != nil {
+		return fmt.Errorf("unmarshal Edge: %w", err_)
+	}
+
+	*t_ = EdgeT{NanF: float32(math.NaN()), NanD: float64(math.NaN()), Top: defEdgeTop, Flag: true}
+
+	if err_ := t_.readJSONChunk0(m_, pointer_); err_ != nil {
 		return err_
 	}
 
-	*t_ = EdgeT{}
-	t_.NanF = float32(math.NaN())
-	t_.NanD = float64(math.NaN())
-	t_.Top = 18446744073709551615
-	t_.Flag = true
+	if err_ := t_.readJSONChunk1(m_, pointer_); err_ != nil {
+		return err_
+	}
+
+	if err_ := t_.readJSONChunk2(m_, pointer_); err_ != nil {
+		return err_
+	}
+
+	if err_ := t_.readJSONChunk3(m_, pointer_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (t_ *EdgeT) writeJSONChunk0(w_ *flatbuffers.JSONWriter) {
+	if t_.Must == nil {
+		w_.Fail(flatbuffers.JSONErrorf("", "required member must is missing"))
+	} else {
+		w_.Key("must")
+		t_.Must.WriteFlatJSON(w_)
+	}
+
+	if !math.IsNaN(float64(t_.NanF)) {
+		w_.Key("nan_f")
+		w_.Float32(t_.NanF)
+	}
+
+	if !math.IsNaN(float64(t_.NanD)) {
+		w_.Key("nan_d")
+		w_.Float64(t_.NanD)
+	}
+
+	if t_.Z != 0.0 {
+		w_.Key("z")
+		w_.Float64(t_.Z)
+	}
+
+	if t_.Top != defEdgeTop {
+		w_.Key("top")
+		w_.UintString(t_.Top)
+	}
+
+	if t_.Flag != true {
+		w_.Key("flag")
+		w_.Bool(t_.Flag)
+	}
+
+	if t_.Wide != 0 {
+		w_.Key("wide")
+		flatbuffers.WriteJSONEnumQuoted(w_, t_.Wide, EnumNamesWide)
+	}
+}
+
+func (t_ *EdgeT) writeJSONChunk1(w_ *flatbuffers.JSONWriter) {
+	if t_.Pair != nil {
+		w_.Key("pair")
+		t_.Pair.WriteFlatJSON(w_)
+	}
+
+	if len(t_.ByBits) > 0 {
+		t_.writeJSONFieldByBits(w_)
+	}
+
+	if len(t_.Pairs) > 0 {
+		t_.writeJSONFieldPairs(w_)
+	}
+
+	if len(t_.ByBool) > 0 {
+		t_.writeJSONFieldByBool(w_)
+	}
+
+	if len(t_.Bools) > 0 {
+		t_.writeJSONFieldBools(w_)
+	}
+
+	if len(t_.Leaves) > 0 {
+		t_.writeJSONFieldLeaves(w_)
+	}
+
+	t_.writeJSONFieldReq(w_)
+}
+
+func (t_ *EdgeT) writeJSONChunk2(w_ *flatbuffers.JSONWriter) {
+	if t_.Nothing != nil && t_.Nothing.Type != 0 && t_.Nothing.Value != nil {
+		w_.Key("nothing_type")
+		t_.Nothing.WriteFlatJSONType(w_)
+		w_.Key("nothing")
+		t_.Nothing.WriteFlatJSONValue(w_)
+	}
+
+	if t_.Node != nil {
+		w_.Key("node")
+		t_.Node.WriteFlatJSON(w_)
+	}
+}
+
+func (t_ *EdgeT) readJSONChunk0(m_ map[string]any, pointer_ string) error {
+	var err_ error
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "must"); ok_ {
 		t_.Must = &value.LeafT{}
 		if err_ := t_.Must.UnmarshalFlatJSONValue(x_, flatbuffers.JSONPointer(pointer_, "must")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.must: %w", err_)
 		}
 	} else {
-		return flatbuffers.JSONRequired(pointer_, "must")
+		return fmt.Errorf("unmarshal Edge.must: %w", flatbuffers.JSONRequired(pointer_, "must"))
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "nan_f"); ok_ {
 		if t_.NanF, err_ = flatbuffers.JSONFloat[float32](x_, flatbuffers.JSONPointer(pointer_, "nan_f")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.nan_f: %w", err_)
 		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "nan_d"); ok_ {
 		if t_.NanD, err_ = flatbuffers.JSONFloat[float64](x_, flatbuffers.JSONPointer(pointer_, "nan_d")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.nan_d: %w", err_)
 		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "z"); ok_ {
 		if t_.Z, err_ = flatbuffers.JSONFloat[float64](x_, flatbuffers.JSONPointer(pointer_, "z")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.z: %w", err_)
 		}
 	}
+
+	return nil
+}
+
+func (t_ *EdgeT) readJSONChunk1(m_ map[string]any, pointer_ string) error {
+	var err_ error
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "top"); ok_ {
 		if t_.Top, err_ = flatbuffers.JSONInt[uint64](x_, flatbuffers.JSONPointer(pointer_, "top")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.top: %w", err_)
 		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "flag"); ok_ {
 		if t_.Flag, err_ = flatbuffers.JSONBool(x_, flatbuffers.JSONPointer(pointer_, "flag")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.flag: %w", err_)
 		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "wide"); ok_ {
 		if t_.Wide, err_ = flatbuffers.JSONEnum(x_, flatbuffers.JSONPointer(pointer_, "wide"), EnumValuesWide); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.wide: %w", err_)
 		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "pair"); ok_ {
 		t_.Pair = &PairT{}
 		if err_ := t_.Pair.UnmarshalFlatJSONValue(x_, flatbuffers.JSONPointer(pointer_, "pair")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.pair: %w", err_)
 		}
 	}
+
+	return nil
+}
+
+func (t_ *EdgeT) readJSONChunk2(m_ map[string]any, pointer_ string) error {
 	if x_, ok_ := flatbuffers.JSONMember(m_, "by_bits"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "by_bits")
-
-		o_, err_ := flatbuffers.JSONObject(x_, fp_)
-		if err_ != nil {
+		if err_ := t_.readJSONFieldByBits(x_, pointer_); err_ != nil {
 			return err_
 		}
-
-		t_.ByBits = make(map[Bits]int32, len(o_))
-
-		for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
-			p_ := flatbuffers.JSONPointer(fp_, k_)
-			key_, err_ := flatbuffers.JSONBitFlags(k_, p_, EnumValuesBits)
-			if err_ != nil {
-				return err_
-			}
-
-			var value_ int32
-			if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
-				if value_, err_ = flatbuffers.JSONInt[int32](e_, p_); err_ != nil {
-					return err_
-				}
-			}
-
-			t_.ByBits[key_] = value_
-		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "pairs"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "pairs")
-
-		o_, err_ := flatbuffers.JSONObject(x_, fp_)
-		if err_ != nil {
+		if err_ := t_.readJSONFieldPairs(x_, pointer_); err_ != nil {
 			return err_
 		}
-
-		t_.Pairs = make(map[string]*PairT, len(o_))
-
-		for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
-			p_ := flatbuffers.JSONPointer(fp_, k_)
-			key_ := k_
-
-			var value_ *PairT
-			if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
-				value_ = &PairT{}
-				if err_ := value_.UnmarshalFlatJSONValue(e_, p_); err_ != nil {
-					return err_
-				}
-			}
-
-			t_.Pairs[key_] = value_
-		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "by_bool"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "by_bool")
-
-		o_, err_ := flatbuffers.JSONObject(x_, fp_)
-		if err_ != nil {
+		if err_ := t_.readJSONFieldByBool(x_, pointer_); err_ != nil {
 			return err_
 		}
-
-		t_.ByBool = make(map[bool]string, len(o_))
-
-		for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
-			p_ := flatbuffers.JSONPointer(fp_, k_)
-			key_, err_ := flatbuffers.JSONBoolKey(k_, p_)
-			if err_ != nil {
-				return err_
-			}
-
-			var value_ string
-			if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
-				if value_, err_ = flatbuffers.JSONString(e_, p_); err_ != nil {
-					return err_
-				}
-			}
-
-			t_.ByBool[key_] = value_
-		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "bools"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "bools")
-
-		a_, err_ := flatbuffers.JSONArray(x_, fp_)
-		if err_ != nil {
+		if err_ := t_.readJSONFieldBools(x_, pointer_); err_ != nil {
 			return err_
 		}
-
-		t_.Bools = make(map[bool]struct{}, len(a_))
-
-		for i_, e_ := range a_ {
-			var key_ bool
-			if key_, err_ = flatbuffers.JSONBool(e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
-				return err_
-			}
-			t_.Bools[key_] = struct{}{}
-		}
 	}
+
+	return nil
+}
+
+func (t_ *EdgeT) readJSONChunk3(m_ map[string]any, pointer_ string) error {
+	var err_ error
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "leaves"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "leaves")
-
-		o_, err_ := flatbuffers.JSONObject(x_, fp_)
-		if err_ != nil {
+		if err_ := t_.readJSONFieldLeaves(x_, pointer_); err_ != nil {
 			return err_
-		}
-
-		t_.Leaves = make(map[string]*value.LeafT, len(o_))
-
-		for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
-			p_ := flatbuffers.JSONPointer(fp_, k_)
-			key_ := k_
-
-			var value_ *value.LeafT
-			if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
-				value_ = &value.LeafT{}
-				if err_ := value_.UnmarshalFlatJSONValue(e_, p_); err_ != nil {
-					return err_
-				}
-			}
-
-			t_.Leaves[key_] = value_
 		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "req"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "req")
-
-		a_, err_ := flatbuffers.JSONArray(x_, fp_)
-		if err_ != nil {
+		if err_ := t_.readJSONFieldReq(x_, pointer_); err_ != nil {
 			return err_
-		}
-
-		t_.Req = make([]int32, len(a_))
-
-		for i_, e_ := range a_ {
-			if t_.Req[i_], err_ = flatbuffers.JSONInt[int32](e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
-				return err_
-			}
 		}
 	} else {
-		return flatbuffers.JSONRequired(pointer_, "req")
+		return fmt.Errorf("unmarshal Edge.req: %w", flatbuffers.JSONRequired(pointer_, "req"))
 	}
+
 	if t_.Nothing, err_ = UnmarshalEmptyFlatJSON(m_, pointer_, "nothing_type", "nothing"); err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Edge.nothing: %w", err_)
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "node"); ok_ {
 		t_.Node = &NodeT{}
 		if err_ := t_.Node.UnmarshalFlatJSONValue(x_, flatbuffers.JSONPointer(pointer_, "node")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Edge.node: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (t_ *EdgeT) writeJSONFieldByBits(w_ *flatbuffers.JSONWriter) {
+	w_.Key("by_bits")
+	w_.BeginObject()
+
+	for _, k_ := range flatbuffers.JSONMapKeys(t_.ByBits) {
+		w_.MapKey(flatbuffers.JSONBitFlagsKey(k_, EnumNamesBits))
+		w_.Int(int64(t_.ByBits[k_]))
+	}
+
+	w_.EndObject()
+}
+
+func (t_ *EdgeT) readJSONFieldByBits(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "by_bits")
+
+	o_, err_ := flatbuffers.JSONObject(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Edge.by_bits: %w", err_)
+	}
+
+	t_.ByBits = make(map[Bits]int32, len(o_))
+
+	for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
+		p_ := flatbuffers.JSONPointer(fp_, k_)
+
+		key_, err_ := flatbuffers.JSONBitFlags(k_, p_, EnumValuesBits)
+		if err_ != nil {
+			return fmt.Errorf("unmarshal Edge.by_bits: %w", err_)
+		}
+
+		var value_ int32
+
+		if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
+			if value_, err_ = flatbuffers.JSONInt[int32](e_, p_); err_ != nil {
+				return fmt.Errorf("unmarshal Edge.by_bits: %w", err_)
+			}
+		}
+
+		t_.ByBits[key_] = value_
+	}
+
+	return nil
+}
+
+func (t_ *EdgeT) writeJSONFieldPairs(w_ *flatbuffers.JSONWriter) {
+	w_.Key("pairs")
+	w_.BeginObject()
+
+	for _, k_ := range flatbuffers.JSONMapKeys(t_.Pairs) {
+		w_.MapKey(k_)
+		t_.Pairs[k_].WriteFlatJSON(w_)
+	}
+
+	w_.EndObject()
+}
+
+func (t_ *EdgeT) readJSONFieldPairs(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "pairs")
+
+	o_, err_ := flatbuffers.JSONObject(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Edge.pairs: %w", err_)
+	}
+
+	t_.Pairs = make(map[string]*PairT, len(o_))
+
+	for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
+		p_ := flatbuffers.JSONPointer(fp_, k_)
+		key_ := k_
+
+		var value_ *PairT
+
+		if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
+			value_ = &PairT{}
+			if err_ := value_.UnmarshalFlatJSONValue(e_, p_); err_ != nil {
+				return fmt.Errorf("unmarshal Edge.pairs: %w", err_)
+			}
+		}
+
+		t_.Pairs[key_] = value_
+	}
+
+	return nil
+}
+
+func (t_ *EdgeT) writeJSONFieldByBool(w_ *flatbuffers.JSONWriter) {
+	w_.Key("by_bool")
+	w_.BeginObject()
+
+	for _, k_ := range flatbuffers.JSONBoolMapKeys(t_.ByBool) {
+		w_.MapKey(flatbuffers.JSONBoolKeyText(k_))
+		w_.String(t_.ByBool[k_])
+	}
+
+	w_.EndObject()
+}
+
+func (t_ *EdgeT) readJSONFieldByBool(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "by_bool")
+
+	o_, err_ := flatbuffers.JSONObject(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Edge.by_bool: %w", err_)
+	}
+
+	t_.ByBool = make(map[bool]string, len(o_))
+
+	for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
+		p_ := flatbuffers.JSONPointer(fp_, k_)
+
+		key_, err_ := flatbuffers.JSONBoolKey(k_, p_)
+		if err_ != nil {
+			return fmt.Errorf("unmarshal Edge.by_bool: %w", err_)
+		}
+
+		var value_ string
+
+		if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
+			if value_, err_ = flatbuffers.JSONString(e_, p_); err_ != nil {
+				return fmt.Errorf("unmarshal Edge.by_bool: %w", err_)
+			}
+		}
+
+		t_.ByBool[key_] = value_
+	}
+
+	return nil
+}
+
+func (t_ *EdgeT) writeJSONFieldBools(w_ *flatbuffers.JSONWriter) {
+	w_.Key("bools")
+	w_.BeginArray()
+
+	for _, k_ := range flatbuffers.JSONBoolMapKeys(t_.Bools) {
+		w_.Bool(k_)
+	}
+
+	w_.EndArray()
+}
+
+func (t_ *EdgeT) readJSONFieldBools(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "bools")
+
+	a_, err_ := flatbuffers.JSONArray(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Edge.bools: %w", err_)
+	}
+
+	t_.Bools = make(map[bool]struct{}, len(a_))
+
+	for i_, e_ := range a_ {
+		var key_ bool
+		if key_, err_ = flatbuffers.JSONBool(e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
+			return fmt.Errorf("unmarshal Edge.bools: %w", err_)
+		}
+
+		t_.Bools[key_] = struct{}{}
+	}
+
+	return nil
+}
+
+func (t_ *EdgeT) writeJSONFieldLeaves(w_ *flatbuffers.JSONWriter) {
+	w_.Key("leaves")
+	w_.BeginObject()
+
+	for _, k_ := range flatbuffers.JSONMapKeys(t_.Leaves) {
+		w_.MapKey(k_)
+		t_.Leaves[k_].WriteFlatJSON(w_)
+	}
+
+	w_.EndObject()
+}
+
+func (t_ *EdgeT) readJSONFieldLeaves(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "leaves")
+
+	o_, err_ := flatbuffers.JSONObject(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Edge.leaves: %w", err_)
+	}
+
+	t_.Leaves = make(map[string]*value.LeafT, len(o_))
+
+	for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
+		p_ := flatbuffers.JSONPointer(fp_, k_)
+		key_ := k_
+
+		var value_ *value.LeafT
+
+		if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
+			value_ = &value.LeafT{}
+			if err_ := value_.UnmarshalFlatJSONValue(e_, p_); err_ != nil {
+				return fmt.Errorf("unmarshal Edge.leaves: %w", err_)
+			}
+		}
+
+		t_.Leaves[key_] = value_
+	}
+
+	return nil
+}
+
+func (t_ *EdgeT) writeJSONFieldReq(w_ *flatbuffers.JSONWriter) {
+	w_.Key("req")
+	w_.BeginArray()
+
+	for _, e_ := range t_.Req {
+		w_.Int(int64(e_))
+	}
+
+	w_.EndArray()
+}
+
+func (t_ *EdgeT) readJSONFieldReq(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "req")
+
+	a_, err_ := flatbuffers.JSONArray(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Edge.req: %w", err_)
+	}
+
+	t_.Req = make([]int32, len(a_))
+
+	for i_, e_ := range a_ {
+		if t_.Req[i_], err_ = flatbuffers.JSONInt[int32](e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
+			return fmt.Errorf("unmarshal Edge.req: %w", err_)
 		}
 	}
 
@@ -741,10 +1017,54 @@ type Edge struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Edge: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFieldsEdge       = 17
+	vtEdgeMust          = 4
+	slotEdgeMust        = 0
+	vtEdgeNanF          = 6
+	slotEdgeNanF        = 1
+	vtEdgeNanD          = 8
+	slotEdgeNanD        = 2
+	vtEdgeZ             = 10
+	slotEdgeZ           = 3
+	vtEdgeTop           = 12
+	slotEdgeTop         = 4
+	defEdgeTop          = 18446744073709551615
+	vtEdgeFlag          = 14
+	slotEdgeFlag        = 5
+	vtEdgeWide          = 16
+	slotEdgeWide        = 6
+	vtEdgePair          = 18
+	slotEdgePair        = 7
+	vtEdgeByBits        = 20
+	slotEdgeByBits      = 8
+	vtEdgePairs         = 22
+	slotEdgePairs       = 9
+	vtEdgeByBool        = 24
+	slotEdgeByBool      = 10
+	vtEdgeBools         = 26
+	slotEdgeBools       = 11
+	vtEdgeLeaves        = 28
+	slotEdgeLeaves      = 12
+	vtEdgeReq           = 30
+	slotEdgeReq         = 13
+	vtEdgeNothingType   = 32
+	slotEdgeNothingType = 14
+	vtEdgeNothing       = 34
+	slotEdgeNothing     = 15
+	vtEdgeNode          = 36
+	slotEdgeNode        = 16
+	structSizeEdgePair  = 8
+)
+
 func GetRootAsEdge(buf_ []byte, offset_ flatbuffers.UOffsetT) *Edge {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Edge{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -756,6 +1076,7 @@ func GetSizePrefixedRootAsEdge(buf_ []byte, offset_ flatbuffers.UOffsetT) *Edge 
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Edge{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -765,10 +1086,12 @@ func FinishSizePrefixedEdgeBuffer(builder_ *flatbuffers.Builder, offset_ flatbuf
 
 func VerifyRootAsEdge(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge: root: %w", err_)
 	}
+
 	return verifyEdge(v_, int(tablePos_))
 }
 
@@ -778,115 +1101,204 @@ func VerifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Edge: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if err_ := (Edge{}).verifyChunk6(v_, tablePos_); err_ != nil {
 		return err_
+	}
+
+	return nil
+}
+
+func (Edge) verifyFieldNothing(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := v_.CheckUnionConsistency(tablePos_, vtEdgeNothingType, vtEdgeNothing, "nothing"); err_ != nil {
+		return fmt.Errorf("verify Edge.nothing: %w", err_)
+	}
+
+	pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeNothing)
+	if err_ != nil {
+		return fmt.Errorf("verify Edge.nothing: %w", err_)
+	}
+
+	if pos_ == 0 {
+		return nil
+	}
+
+	_, err_ = v_.ReadFieldByte(tablePos_, vtEdgeNothingType)
+	if err_ != nil {
+		return fmt.Errorf("verify Edge.nothing: %w", err_)
+	}
+
+	return nil
+}
+
+func (Edge) verifyChunk0(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeMust); err_ != nil {
+		return fmt.Errorf("verify Edge.must: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := value.VerifyLeaf(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Edge.must: %w", err_)
 		}
 	}
-	if err_ := v_.CheckRequiredField(tablePos_, 4, "must"); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckRequiredField(tablePos_, vtEdgeMust, "must"); err_ != nil {
+		return fmt.Errorf("verify Edge.must: %w", err_)
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 6, 4); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgeNanF, flatbuffers.SizeFloat32); err_ != nil {
+		return fmt.Errorf("verify Edge.nan_f: %w", err_)
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 8, 8); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgeNanD, flatbuffers.SizeFloat64); err_ != nil {
+		return fmt.Errorf("verify Edge.nan_d: %w", err_)
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 10, 8); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgeZ, flatbuffers.SizeFloat64); err_ != nil {
+		return fmt.Errorf("verify Edge.z: %w", err_)
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 12, 8); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgeTop, flatbuffers.SizeUint64); err_ != nil {
+		return fmt.Errorf("verify Edge.top: %w", err_)
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 14, 1); err_ != nil {
-		return err_
+
+	return nil
+}
+
+func (Edge) verifyChunk1(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgeFlag, flatbuffers.SizeBool); err_ != nil {
+		return fmt.Errorf("verify Edge.flag: %w", err_)
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 16, 8); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgeWide, flatbuffers.SizeUint64); err_ != nil {
+		return fmt.Errorf("verify Edge.wide: %w", err_)
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 18, 8); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgePair, structSizeEdgePair); err_ != nil {
+		return fmt.Errorf("verify Edge.pair: %w", err_)
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 20); err_ != nil {
-		return err_
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeByBits); err_ != nil {
+		return fmt.Errorf("verify Edge.by_bits: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_Bits_int_Entry); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Edge.by_bits: %w", err_)
 		}
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 22); err_ != nil {
-		return err_
+
+	return nil
+}
+
+func (Edge) verifyChunk2(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgePairs); err_ != nil {
+		return fmt.Errorf("verify Edge.pairs: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_string_Pair_Entry); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Edge.pairs: %w", err_)
 		}
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 24); err_ != nil {
-		return err_
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeByBool); err_ != nil {
+		return fmt.Errorf("verify Edge.by_bool: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_bool_string_Entry); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Edge.by_bool: %w", err_)
 		}
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 26); err_ != nil {
-		return err_
+
+	return nil
+}
+
+func (Edge) verifyChunk3(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeBools); err_ != nil {
+		return fmt.Errorf("verify Edge.bools: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Set_bool_Entry); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Edge.bools: %w", err_)
 		}
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 28); err_ != nil {
-		return err_
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeLeaves); err_ != nil {
+		return fmt.Errorf("verify Edge.leaves: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_string_value_Leaf_Entry); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Edge.leaves: %w", err_)
 		}
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 30); err_ != nil {
-		return err_
+
+	return nil
+}
+
+func (Edge) verifyChunk4(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeReq); err_ != nil {
+		return fmt.Errorf("verify Edge.req: %w", err_)
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 4); err_ != nil {
-			return err_
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeInt32); err_ != nil {
+			return fmt.Errorf("verify Edge.req: %w", err_)
 		}
 	}
-	if err_ := v_.CheckRequiredField(tablePos_, 30, "req"); err_ != nil {
+
+	if err_ := v_.CheckRequiredField(tablePos_, vtEdgeReq, "req"); err_ != nil {
+		return fmt.Errorf("verify Edge.req: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtEdgeNothingType, flatbuffers.SizeByte); err_ != nil {
+		return fmt.Errorf("verify Edge.nothing_type: %w", err_)
+	}
+
+	if err_ := (Edge{}).verifyFieldNothing(v_, tablePos_); err_ != nil {
 		return err_
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 32, 1); err_ != nil {
-		return err_
-	}
-	if err_ := v_.CheckUnionConsistency(tablePos_, 32, 34, "nothing"); err_ != nil {
-		return err_
-	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 34); err_ != nil {
-		return err_
-	} else if pos_ != 0 {
-		uType_, err_ := v_.ReadFieldByte(tablePos_, 32)
-		if err_ != nil {
-			return err_
-		}
-		switch Empty(uType_) {
-		}
-	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 36); err_ != nil {
-		return err_
+
+	return nil
+}
+
+func (Edge) verifyChunk5(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeNode); err_ != nil {
+		return fmt.Errorf("verify Edge.node: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := verifyNode(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Edge.node: %w", err_)
 		}
 	}
+
+	return nil
+}
+
+func (Edge) verifyChunk6(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := (Edge{}).verifyChunk0(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Edge{}).verifyChunk1(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Edge{}).verifyChunk2(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Edge{}).verifyChunk3(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Edge{}).verifyChunk4(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Edge{}).verifyChunk5(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
 	return nil
 }
 
@@ -900,379 +1312,422 @@ func (rcv_ *Edge) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Edge) Must(obj_ *value.Leaf) *value.Leaf {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeMust))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
+
 		if obj_ == nil {
 			obj_ = new(value.Leaf)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 
 func (rcv_ *Edge) NanF() float32 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeNanF))
 	if o_ != 0 {
 		return rcv_._tab.GetFloat32(o_ + rcv_._tab.Pos)
 	}
+
 	return float32(math.NaN())
 }
 
 func (rcv_ *Edge) MutateNanF(n_ float32) bool {
-	return rcv_._tab.MutateFloat32Slot(6, n_)
+	return rcv_._tab.MutateFloat32Slot(vtEdgeNanF, n_)
 }
 
 func (rcv_ *Edge) NanD() float64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(8))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeNanD))
 	if o_ != 0 {
 		return rcv_._tab.GetFloat64(o_ + rcv_._tab.Pos)
 	}
+
 	return float64(math.NaN())
 }
 
 func (rcv_ *Edge) MutateNanD(n_ float64) bool {
-	return rcv_._tab.MutateFloat64Slot(8, n_)
+	return rcv_._tab.MutateFloat64Slot(vtEdgeNanD, n_)
 }
 
 func (rcv_ *Edge) Z() float64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(10))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeZ))
 	if o_ != 0 {
 		return rcv_._tab.GetFloat64(o_ + rcv_._tab.Pos)
 	}
+
 	return 0.0
 }
 
 func (rcv_ *Edge) MutateZ(n_ float64) bool {
-	return rcv_._tab.MutateFloat64Slot(10, n_)
+	return rcv_._tab.MutateFloat64Slot(vtEdgeZ, n_)
 }
 
 func (rcv_ *Edge) Top() uint64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(12))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeTop))
 	if o_ != 0 {
 		return rcv_._tab.GetUint64(o_ + rcv_._tab.Pos)
 	}
-	return 18446744073709551615
+
+	return defEdgeTop
 }
 
 func (rcv_ *Edge) MutateTop(n_ uint64) bool {
-	return rcv_._tab.MutateUint64Slot(12, n_)
+	return rcv_._tab.MutateUint64Slot(vtEdgeTop, n_)
 }
 
 func (rcv_ *Edge) Flag() bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(14))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeFlag))
 	if o_ != 0 {
 		return rcv_._tab.GetBool(o_ + rcv_._tab.Pos)
 	}
+
 	return true
 }
 
 func (rcv_ *Edge) MutateFlag(n_ bool) bool {
-	return rcv_._tab.MutateBoolSlot(14, n_)
+	return rcv_._tab.MutateBoolSlot(vtEdgeFlag, n_)
 }
 
 func (rcv_ *Edge) Wide() Wide {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(16))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeWide))
 	if o_ != 0 {
 		return Wide(rcv_._tab.GetUint64(o_ + rcv_._tab.Pos))
 	}
+
 	return 0
 }
 
 func (rcv_ *Edge) MutateWide(n_ Wide) bool {
-	return rcv_._tab.MutateUint64Slot(16, uint64(n_))
+	return rcv_._tab.MutateUint64Slot(vtEdgeWide, uint64(n_))
 }
 
 func (rcv_ *Edge) Pair(obj_ *Pair) *Pair {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(18))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgePair))
 	if o_ != 0 {
 		x_ := o_ + rcv_._tab.Pos
+
 		if obj_ == nil {
 			obj_ = new(Pair)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 
 func (rcv_ *Edge) ByBits(obj_ *__Map_Bits_int_Entry, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(20))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeByBits))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return true
 	}
+
 	return false
 }
 
 func (rcv_ *Edge) ByBitsByKey(obj_ *__Map_Bits_int_Entry, key_ Bits) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(20))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeByBits))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		return obj_.LookupByKey(key_, x_, rcv_._tab.Bytes)
 	}
+
 	return false
 }
 
 func (rcv_ *Edge) ByBitsLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(20))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeByBits))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
+
 	return 0
 }
 
 func (rcv_ *Edge) Pairs(obj_ *__Map_string_Pair_Entry, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(22))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgePairs))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return true
 	}
+
 	return false
 }
 
 func (rcv_ *Edge) PairsByKey(obj_ *__Map_string_Pair_Entry, key_ string) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(22))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgePairs))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		return obj_.LookupByKey(key_, x_, rcv_._tab.Bytes)
 	}
+
 	return false
 }
 
 func (rcv_ *Edge) PairsLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(22))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgePairs))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
+
 	return 0
 }
 
 func (rcv_ *Edge) ByBool(obj_ *__Map_bool_string_Entry, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(24))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeByBool))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return true
 	}
+
 	return false
 }
 
 func (rcv_ *Edge) ByBoolByKey(obj_ *__Map_bool_string_Entry, key_ bool) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(24))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeByBool))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		return obj_.LookupByKey(key_, x_, rcv_._tab.Bytes)
 	}
+
 	return false
 }
 
 func (rcv_ *Edge) ByBoolLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(24))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeByBool))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
+
 	return 0
 }
 
 func (rcv_ *Edge) Bools(obj_ *__Set_bool_Entry, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(26))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeBools))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return true
 	}
+
 	return false
 }
 
 func (rcv_ *Edge) BoolsByKey(obj_ *__Set_bool_Entry, key_ bool) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(26))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeBools))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		return obj_.LookupByKey(key_, x_, rcv_._tab.Bytes)
 	}
+
 	return false
 }
 
 func (rcv_ *Edge) BoolsLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(26))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeBools))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
+
 	return 0
 }
 
 func (rcv_ *Edge) Leaves(obj_ *__Map_string_value_Leaf_Entry, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(28))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeLeaves))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return true
 	}
+
 	return false
 }
 
 func (rcv_ *Edge) LeavesByKey(obj_ *__Map_string_value_Leaf_Entry, key_ string) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(28))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeLeaves))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		return obj_.LookupByKey(key_, x_, rcv_._tab.Bytes)
 	}
+
 	return false
 }
 
 func (rcv_ *Edge) LeavesLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(28))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeLeaves))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
+
 	return 0
 }
 
 func (rcv_ *Edge) Req(j_ int) int32 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(30))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeReq))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.GetInt32(a_ + flatbuffers.UOffsetT(j_*4))
+		return rcv_._tab.GetInt32(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeInt32))
 	}
+
 	return 0
 }
 
 func (rcv_ *Edge) ReqLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(30))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeReq))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
+
 	return 0
 }
 
 func (rcv_ *Edge) MutateReq(j_ int, n_ int32) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(30))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeReq))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateInt32(a_+flatbuffers.UOffsetT(j_*4), n_)
+		return rcv_._tab.MutateInt32(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeInt32), n_)
 	}
+
 	return false
 }
 
 func (rcv_ *Edge) NothingType() Empty {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(32))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeNothingType))
 	if o_ != 0 {
 		return Empty(rcv_._tab.GetByte(o_ + rcv_._tab.Pos))
 	}
+
 	return 0
 }
 
 func (rcv_ *Edge) MutateNothingType(n_ Empty) bool {
-	return rcv_._tab.MutateByteSlot(32, byte(n_))
+	return rcv_._tab.MutateByteSlot(vtEdgeNothingType, byte(n_))
 }
 
 func (rcv_ *Edge) Nothing(obj_ *flatbuffers.Table) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(34))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeNothing))
 	if o_ != 0 {
 		rcv_._tab.Union(obj_, o_)
 		return true
 	}
+
 	return false
 }
 
 func (rcv_ *Edge) Node(obj_ *Node) *Node {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(36))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtEdgeNode))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
+
 		if obj_ == nil {
 			obj_ = new(Node)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 
 func EdgeStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(17)
+	builder_.StartObject(numFieldsEdge)
 }
 func EdgeAddMust(builder_ *flatbuffers.Builder, mustArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(mustArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgeMust, mustArg_, 0)
 }
 func EdgeAddNanF(builder_ *flatbuffers.Builder, nanFArg_ float32) {
-	builder_.PrependFloat32Slot(1, nanFArg_, float32(math.NaN()))
+	builder_.PrependFloat32Slot(slotEdgeNanF, nanFArg_, float32(math.NaN()))
 }
 func EdgeAddNanD(builder_ *flatbuffers.Builder, nanDArg_ float64) {
-	builder_.PrependFloat64Slot(2, nanDArg_, float64(math.NaN()))
+	builder_.PrependFloat64Slot(slotEdgeNanD, nanDArg_, float64(math.NaN()))
 }
 func EdgeAddZ(builder_ *flatbuffers.Builder, zArg_ float64) {
-	builder_.PrependFloat64Slot(3, zArg_, 0.0)
+	builder_.PrependFloat64Slot(slotEdgeZ, zArg_, 0.0)
 }
 func EdgeAddTop(builder_ *flatbuffers.Builder, topArg_ uint64) {
-	builder_.PrependUint64Slot(4, topArg_, 18446744073709551615)
+	builder_.PrependUint64Slot(slotEdgeTop, topArg_, defEdgeTop)
 }
 func EdgeAddFlag(builder_ *flatbuffers.Builder, flagArg_ bool) {
-	builder_.PrependBoolSlot(5, flagArg_, true)
+	builder_.PrependBoolSlot(slotEdgeFlag, flagArg_, true)
 }
 func EdgeAddWide(builder_ *flatbuffers.Builder, wideArg_ Wide) {
-	builder_.PrependUint64Slot(6, uint64(wideArg_), 0)
+	builder_.PrependUint64Slot(slotEdgeWide, uint64(wideArg_), 0)
 }
 func EdgeAddPair(builder_ *flatbuffers.Builder, pairArg_ flatbuffers.UOffsetT) {
-	builder_.PrependStructSlot(7, flatbuffers.UOffsetT(pairArg_), 0)
+	builder_.PrependStructSlot(slotEdgePair, pairArg_, 0)
 }
 func EdgeAddByBits(builder_ *flatbuffers.Builder, byBitsArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(8, flatbuffers.UOffsetT(byBitsArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgeByBits, byBitsArg_, 0)
 }
 func EdgeStartByBitsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func EdgeAddPairs(builder_ *flatbuffers.Builder, pairsArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(9, flatbuffers.UOffsetT(pairsArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgePairs, pairsArg_, 0)
 }
 func EdgeStartPairsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func EdgeAddByBool(builder_ *flatbuffers.Builder, byBoolArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(10, flatbuffers.UOffsetT(byBoolArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgeByBool, byBoolArg_, 0)
 }
 func EdgeStartByBoolVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func EdgeAddBools(builder_ *flatbuffers.Builder, boolsArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(11, flatbuffers.UOffsetT(boolsArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgeBools, boolsArg_, 0)
 }
 func EdgeStartBoolsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func EdgeAddLeaves(builder_ *flatbuffers.Builder, leavesArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(12, flatbuffers.UOffsetT(leavesArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgeLeaves, leavesArg_, 0)
 }
 func EdgeStartLeavesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func EdgeAddReq(builder_ *flatbuffers.Builder, reqArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(13, flatbuffers.UOffsetT(reqArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgeReq, reqArg_, 0)
 }
 func EdgeStartReqVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeInt32, numElems_, flatbuffers.SizeInt32)
 }
 func EdgeAddNothingType(builder_ *flatbuffers.Builder, nothingTypeArg_ Empty) {
-	builder_.PrependByteSlot(14, byte(nothingTypeArg_), 0)
+	builder_.PrependByteSlot(slotEdgeNothingType, byte(nothingTypeArg_), 0)
 }
 func EdgeAddNothing(builder_ *flatbuffers.Builder, nothingArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(15, flatbuffers.UOffsetT(nothingArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgeNothing, nothingArg_, 0)
 }
 func EdgeAddNode(builder_ *flatbuffers.Builder, nodeArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(16, flatbuffers.UOffsetT(nodeArg_), 0)
+	builder_.PrependUOffsetTSlot(slotEdgeNode, nodeArg_, 0)
 }
 func EdgeEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

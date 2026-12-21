@@ -4,10 +4,11 @@ import { ValueType } from "./value-type.js";
 export declare class StackValue {
     private builder;
     type: ValueType;
-    width: number;
+    width: BitWidth;
     value: number | boolean | null;
     offset: number;
-    constructor(builder: Builder, type: ValueType, width: number, value?: number | boolean | null, offset?: number);
+    constructor(builder: Builder, type: ValueType, width: BitWidth, value?: number | boolean | null, offset?: number);
+    toString(): string;
     elementWidth(size: number, index: number): BitWidth;
     writeToBuffer(byteWidth: number): void;
     storedWidth(width?: BitWidth): BitWidth;

@@ -132,8 +132,6 @@ func reflectUnpackTable(
 // unpackFieldIntoMap reads a single field from the buffer and stores it in result.
 // It handles all FlatBuffers base types including scalars, strings, nested tables,
 // vectors, and unions.
-//
-//nolint:cyclop // Dispatch on all FlatBuffers scalar/composite types is inherently broad.
 func unpackFieldIntoMap(
 	buf []byte,
 	tablePos int,
@@ -162,22 +160,10 @@ func unpackFieldIntoMap(
 		result[name] = tab.String(abs)
 
 	case ReflectionBaseTypeObj:
-		childMap, err := unpackObjField(buf, abs, fieldType, schema)
-		if err != nil {
-			return err
-		}
-
-		if childMap != nil {
-			result[name] = childMap
-		}
+		return unpackObjFieldIntoMap(buf, name, abs, fieldType, schema, result)
 
 	case ReflectionBaseTypeVector:
-		elems, err := reflectUnpackVector(buf, abs, fieldType, schema)
-		if err != nil {
-			return err
-		}
-
-		result[name] = elems
+		return unpackVectorFieldIntoMap(buf, name, abs, fieldType, schema, result)
 
 	case ReflectionBaseTypeUType:
 		// UType fields are consumed by the Union case — skip here.
@@ -188,6 +174,48 @@ func unpackFieldIntoMap(
 	case ReflectionBaseTypeNone, ReflectionBaseTypeArray, ReflectionBaseTypeVector64:
 		return nil
 	}
+
+	return nil
+}
+
+// unpackObjFieldIntoMap reads a nested table field and stores it in result
+// unless the table is absent.
+func unpackObjFieldIntoMap(
+	buf []byte,
+	name string,
+	abs UOffsetT,
+	fieldType *ReflectionType,
+	schema *ReflectionSchema,
+	result map[string]any,
+) error {
+	childMap, err := unpackObjField(buf, abs, fieldType, schema)
+	if err != nil {
+		return err
+	}
+
+	if childMap != nil {
+		result[name] = childMap
+	}
+
+	return nil
+}
+
+// unpackVectorFieldIntoMap reads a vector field and stores its elements in
+// result.
+func unpackVectorFieldIntoMap(
+	buf []byte,
+	name string,
+	abs UOffsetT,
+	fieldType *ReflectionType,
+	schema *ReflectionSchema,
+	result map[string]any,
+) error {
+	elems, err := reflectUnpackVector(buf, abs, fieldType, schema)
+	if err != nil {
+		return err
+	}
+
+	result[name] = elems
 
 	return nil
 }
@@ -374,54 +402,15 @@ func reflectUnpackVector(buf []byte, abs UOffsetT, fieldType *ReflectionType, sc
 }
 
 // unpackVectorIntegers appends integer-typed elements to result.
-//
-//nolint:cyclop // All integer subtypes must be dispatched here.
 func unpackVectorIntegers(buf []byte, dataStart, count int, elem ReflectionBaseType, result []any) []any {
 	switch elem {
-	case ReflectionBaseTypeBool:
-		for index := range count {
-			result = append(result, buf[dataStart+index] != 0)
-		}
+	case ReflectionBaseTypeBool, ReflectionBaseTypeByte, ReflectionBaseTypeUByte,
+		ReflectionBaseTypeShort, ReflectionBaseTypeUShort:
+		return unpackVectorNarrowIntegers(buf, dataStart, count, elem, result)
 
-	case ReflectionBaseTypeByte:
-		for index := range count {
-			result = append(result, int64(int8(buf[dataStart+index]))) //nolint:gosec // deliberate narrowing
-		}
-
-	case ReflectionBaseTypeUByte:
-		for index := range count {
-			result = append(result, int64(buf[dataStart+index]))
-		}
-
-	case ReflectionBaseTypeShort:
-		for index := range count {
-			result = append(result, int64(GetInt16(buf[dataStart+index*2:])))
-		}
-
-	case ReflectionBaseTypeUShort:
-		for index := range count {
-			result = append(result, int64(GetUint16(buf[dataStart+index*2:])))
-		}
-
-	case ReflectionBaseTypeInt:
-		for index := range count {
-			result = append(result, int64(GetInt32(buf[dataStart+index*4:])))
-		}
-
-	case ReflectionBaseTypeUInt:
-		for index := range count {
-			result = append(result, int64(GetUint32(buf[dataStart+index*4:])))
-		}
-
-	case ReflectionBaseTypeLong:
-		for index := range count {
-			result = append(result, GetInt64(buf[dataStart+index*8:]))
-		}
-
-	case ReflectionBaseTypeULong:
-		for index := range count {
-			result = append(result, int64(GetUint64(buf[dataStart+index*8:]))) //nolint:gosec // deliberate narrowing
-		}
+	case ReflectionBaseTypeInt, ReflectionBaseTypeUInt,
+		ReflectionBaseTypeLong, ReflectionBaseTypeULong:
+		return unpackVectorWideIntegers(buf, dataStart, count, elem, result)
 
 	case ReflectionBaseTypeNone, ReflectionBaseTypeUType, ReflectionBaseTypeFloat,
 		ReflectionBaseTypeDouble, ReflectionBaseTypeString, ReflectionBaseTypeVector,
@@ -431,6 +420,77 @@ func unpackVectorIntegers(buf []byte, dataStart, count int, elem ReflectionBaseT
 	}
 
 	return result
+}
+
+// appendVectorElements appends the count elements that convert reads, by
+// index, to result.
+func appendVectorElements(result []any, count int, convert func(index int) any) []any {
+	for index := range count {
+		result = append(result, convert(index))
+	}
+
+	return result
+}
+
+// unpackVectorNarrowIntegers appends bool, 8-bit and 16-bit elements to result.
+func unpackVectorNarrowIntegers(buf []byte, dataStart, count int, elem ReflectionBaseType, result []any) []any {
+	switch elem {
+	case ReflectionBaseTypeBool:
+		return appendVectorElements(result, count, func(index int) any {
+			return buf[dataStart+index] != 0
+		})
+
+	case ReflectionBaseTypeByte:
+		return appendVectorElements(result, count, func(index int) any {
+			return int64(int8(buf[dataStart+index]))
+		})
+
+	case ReflectionBaseTypeUByte:
+		return appendVectorElements(result, count, func(index int) any {
+			return int64(buf[dataStart+index])
+		})
+
+	case ReflectionBaseTypeShort:
+		return appendVectorElements(result, count, func(index int) any {
+			return int64(GetInt16(buf[dataStart+index*2:]))
+		})
+
+	case ReflectionBaseTypeUShort:
+		return appendVectorElements(result, count, func(index int) any {
+			return int64(GetUint16(buf[dataStart+index*2:]))
+		})
+
+	default:
+		return result
+	}
+}
+
+// unpackVectorWideIntegers appends 32-bit and 64-bit elements to result.
+func unpackVectorWideIntegers(buf []byte, dataStart, count int, elem ReflectionBaseType, result []any) []any {
+	switch elem {
+	case ReflectionBaseTypeInt:
+		return appendVectorElements(result, count, func(index int) any {
+			return int64(GetInt32(buf[dataStart+index*4:]))
+		})
+
+	case ReflectionBaseTypeUInt:
+		return appendVectorElements(result, count, func(index int) any {
+			return int64(GetUint32(buf[dataStart+index*4:]))
+		})
+
+	case ReflectionBaseTypeLong:
+		return appendVectorElements(result, count, func(index int) any {
+			return GetInt64(buf[dataStart+index*8:])
+		})
+
+	case ReflectionBaseTypeULong:
+		return appendVectorElements(result, count, func(index int) any {
+			return int64(GetUint64(buf[dataStart+index*8:]))
+		})
+
+	default:
+		return result
+	}
 }
 
 // unpackVectorFloats appends float-typed elements to result.
@@ -522,7 +582,7 @@ func readScalarInt(buf []byte, abs UOffsetT, baseType ReflectionBaseType) (int64
 	case ReflectionBaseTypeLong:
 		return GetInt64(buf[abs:]), nil
 	case ReflectionBaseTypeULong:
-		return int64(GetUint64(buf[abs:])), nil //nolint:gosec // deliberate widening; ULong > MaxInt64 wraps
+		return int64(GetUint64(buf[abs:])), nil
 	case ReflectionBaseTypeNone, ReflectionBaseTypeUType, ReflectionBaseTypeBool,
 		ReflectionBaseTypeFloat, ReflectionBaseTypeDouble, ReflectionBaseTypeString,
 		ReflectionBaseTypeVector, ReflectionBaseTypeObj, ReflectionBaseTypeUnion,
@@ -815,8 +875,6 @@ func buildOffsetField(
 // packFieldSlot writes a single field into the open table.  Offset-typed
 // fields (strings, tables, vectors, unions) look up their pre-built offset
 // in prebuiltOffsets; scalar fields are prepended directly.
-//
-//nolint:cyclop // Dispatch on all scalar types is inherently wide.
 func packFieldSlot(
 	builder *Builder,
 	inputMap map[string]any,
@@ -832,6 +890,42 @@ func packFieldSlot(
 	case ReflectionBaseTypeBool:
 		return packBoolSlot(builder, inputMap, name, slot)
 
+	case ReflectionBaseTypeByte, ReflectionBaseTypeUByte,
+		ReflectionBaseTypeShort, ReflectionBaseTypeUShort,
+		ReflectionBaseTypeInt, ReflectionBaseTypeUInt,
+		ReflectionBaseTypeLong, ReflectionBaseTypeULong:
+		return packIntegerSlot(builder, inputMap, name, slot, fieldType.BaseType())
+
+	case ReflectionBaseTypeFloat, ReflectionBaseTypeDouble:
+		return packFloatSlot(builder, inputMap, name, slot, fieldType.BaseType())
+
+	case ReflectionBaseTypeString, ReflectionBaseTypeObj,
+		ReflectionBaseTypeVector, ReflectionBaseTypeUnion:
+		if off, found := prebuiltOffsets[slot]; found && off != 0 {
+			builder.PrependUOffsetTSlot(slot, off, 0)
+		}
+
+	case ReflectionBaseTypeUType:
+		// The UType discriminant companion field for a union.  Derive the
+		// union field name by stripping the "_type" suffix.
+		return packUTypeField(builder, inputMap, name, slot, field, obj, schema)
+
+	case ReflectionBaseTypeNone, ReflectionBaseTypeArray, ReflectionBaseTypeVector64:
+		return nil
+	}
+
+	return nil
+}
+
+// packIntegerSlot writes an 8-, 16-, 32- or 64-bit integer field.
+func packIntegerSlot(
+	builder *Builder,
+	inputMap map[string]any,
+	name string,
+	slot int,
+	baseType ReflectionBaseType,
+) error {
+	switch baseType {
 	case ReflectionBaseTypeByte:
 		return packInt8Slot(builder, inputMap, name, slot)
 
@@ -856,28 +950,24 @@ func packFieldSlot(
 	case ReflectionBaseTypeULong:
 		return packUint64Slot(builder, inputMap, name, slot)
 
-	case ReflectionBaseTypeFloat:
-		return packFloat32Slot(builder, inputMap, name, slot)
-
-	case ReflectionBaseTypeDouble:
-		return packFloat64Slot(builder, inputMap, name, slot)
-
-	case ReflectionBaseTypeString, ReflectionBaseTypeObj,
-		ReflectionBaseTypeVector, ReflectionBaseTypeUnion:
-		if off, found := prebuiltOffsets[slot]; found && off != 0 {
-			builder.PrependUOffsetTSlot(slot, off, 0)
-		}
-
-	case ReflectionBaseTypeUType:
-		// The UType discriminant companion field for a union.  Derive the
-		// union field name by stripping the "_type" suffix.
-		return packUTypeField(builder, inputMap, name, slot, field, obj, schema)
-
-	case ReflectionBaseTypeNone, ReflectionBaseTypeArray, ReflectionBaseTypeVector64:
+	default:
 		return nil
 	}
+}
 
-	return nil
+// packFloatSlot writes a 32- or 64-bit floating-point field.
+func packFloatSlot(
+	builder *Builder,
+	inputMap map[string]any,
+	name string,
+	slot int,
+	baseType ReflectionBaseType,
+) error {
+	if baseType == ReflectionBaseTypeFloat {
+		return packFloat32Slot(builder, inputMap, name, slot)
+	}
+
+	return packFloat64Slot(builder, inputMap, name, slot)
 }
 
 // ── Scalar slot helpers ────────────────────────────────────────────────────
@@ -911,7 +1001,7 @@ func packInt8Slot(builder *Builder, inputMap map[string]any, name string, slot i
 		return err
 	}
 
-	builder.PrependInt8Slot(slot, int8(intVal), 0) //nolint:gosec // deliberate narrowing
+	builder.PrependInt8Slot(slot, int8(intVal), 0)
 
 	return nil
 }
@@ -927,7 +1017,7 @@ func packUint8Slot(builder *Builder, inputMap map[string]any, name string, slot 
 		return err
 	}
 
-	builder.PrependUint8Slot(slot, uint8(intVal), 0) //nolint:gosec // deliberate narrowing
+	builder.PrependUint8Slot(slot, uint8(intVal), 0)
 
 	return nil
 }
@@ -943,7 +1033,7 @@ func packInt16Slot(builder *Builder, inputMap map[string]any, name string, slot 
 		return err
 	}
 
-	builder.PrependInt16Slot(slot, int16(intVal), 0) //nolint:gosec // deliberate narrowing
+	builder.PrependInt16Slot(slot, int16(intVal), 0)
 
 	return nil
 }
@@ -959,7 +1049,7 @@ func packUint16Slot(builder *Builder, inputMap map[string]any, name string, slot
 		return err
 	}
 
-	builder.PrependUint16Slot(slot, uint16(intVal), 0) //nolint:gosec // deliberate narrowing
+	builder.PrependUint16Slot(slot, uint16(intVal), 0)
 
 	return nil
 }
@@ -975,7 +1065,7 @@ func packInt32Slot(builder *Builder, inputMap map[string]any, name string, slot 
 		return err
 	}
 
-	builder.PrependInt32Slot(slot, int32(intVal), 0) //nolint:gosec // deliberate narrowing
+	builder.PrependInt32Slot(slot, int32(intVal), 0)
 
 	return nil
 }
@@ -991,7 +1081,7 @@ func packUint32Slot(builder *Builder, inputMap map[string]any, name string, slot
 		return err
 	}
 
-	builder.PrependUint32Slot(slot, uint32(intVal), 0) //nolint:gosec // deliberate narrowing
+	builder.PrependUint32Slot(slot, uint32(intVal), 0)
 
 	return nil
 }
@@ -1023,7 +1113,7 @@ func packUint64Slot(builder *Builder, inputMap map[string]any, name string, slot
 		return err
 	}
 
-	builder.PrependUint64Slot(slot, uint64(intVal), 0) //nolint:gosec // deliberate narrowing
+	builder.PrependUint64Slot(slot, uint64(intVal), 0)
 
 	return nil
 }
@@ -1088,9 +1178,10 @@ func packUTypeField(
 		return nil
 	}
 
-	variantName, err := coerceString(typeVal)
-	if err != nil {
-		return nil //nolint:nilerr // bad input silently skipped
+	// A discriminant that is not a string is bad input, which is skipped.
+	variantName, isString := typeVal.(string)
+	if !isString && typeVal != nil {
+		return nil
 	}
 
 	uft := unionField.Type()
@@ -1099,7 +1190,7 @@ func packUTypeField(
 	}
 
 	discriminant := resolveUnionDiscriminant(schema, uft.Index(), variantName)
-	builder.PrependUint8Slot(slot, uint8(discriminant), 0) //nolint:gosec // discriminant <= 255 by spec
+	builder.PrependUint8Slot(slot, uint8(discriminant), 0)
 
 	return nil
 }
@@ -1164,8 +1255,6 @@ func packUnionField(
 
 // reflectPackVector writes a FlatBuffers vector from a []any slice.
 // Returns the UOffsetT of the written vector, or 0 if the slice is empty.
-//
-//nolint:cyclop // Dispatch on all FlatBuffers scalar element types is inherently broad.
 func reflectPackVector(
 	builder *Builder,
 	elems []any,
@@ -1188,6 +1277,23 @@ func reflectPackVector(
 	case ReflectionBaseTypeObj:
 		return packVectorOfTables(builder, elems, fieldType, schema)
 
+	case ReflectionBaseTypeBool, ReflectionBaseTypeByte, ReflectionBaseTypeUByte,
+		ReflectionBaseTypeShort, ReflectionBaseTypeUShort, ReflectionBaseTypeInt,
+		ReflectionBaseTypeUInt, ReflectionBaseTypeLong, ReflectionBaseTypeULong,
+		ReflectionBaseTypeFloat, ReflectionBaseTypeDouble:
+		return packScalarVector(builder, elems, elem, count)
+
+	case ReflectionBaseTypeNone, ReflectionBaseTypeUType, ReflectionBaseTypeVector,
+		ReflectionBaseTypeUnion, ReflectionBaseTypeArray, ReflectionBaseTypeVector64:
+		return 0, errUnsupportedElemType
+	}
+
+	return 0, errUnsupportedElemType
+}
+
+// packScalarVector writes a vector of bools, integers or floats.
+func packScalarVector(builder *Builder, elems []any, elem ReflectionBaseType, count int) (UOffsetT, error) {
+	switch elem {
 	case ReflectionBaseTypeBool:
 		return packVectorBool(builder, elems, count)
 
@@ -1209,12 +1315,9 @@ func reflectPackVector(
 	case ReflectionBaseTypeDouble:
 		return packVectorFloat64(builder, elems, count)
 
-	case ReflectionBaseTypeNone, ReflectionBaseTypeUType, ReflectionBaseTypeVector,
-		ReflectionBaseTypeUnion, ReflectionBaseTypeArray, ReflectionBaseTypeVector64:
+	default:
 		return 0, errUnsupportedElemType
 	}
-
-	return 0, errUnsupportedElemType
 }
 
 // ── Vector packing helpers ─────────────────────────────────────────────────
@@ -1243,7 +1346,7 @@ func packVectorByte(builder *Builder, elems []any, count int) (UOffsetT, error) 
 			return 0, fmt.Errorf("vector element %d: %w", index, err)
 		}
 
-		builder.PrependByte(byte(intVal)) //nolint:gosec // deliberate narrowing
+		builder.PrependByte(byte(intVal))
 	}
 
 	return builder.EndVector(count), nil
@@ -1258,7 +1361,7 @@ func packVectorShort(builder *Builder, elems []any, count int) (UOffsetT, error)
 			return 0, fmt.Errorf("vector element %d: %w", index, err)
 		}
 
-		builder.PrependUint16(uint16(intVal)) //nolint:gosec // deliberate narrowing
+		builder.PrependUint16(uint16(intVal))
 	}
 
 	return builder.EndVector(count), nil
@@ -1273,7 +1376,7 @@ func packVectorInt(builder *Builder, elems []any, count int) (UOffsetT, error) {
 			return 0, fmt.Errorf("vector element %d: %w", index, err)
 		}
 
-		builder.PrependUint32(uint32(intVal)) //nolint:gosec // deliberate narrowing
+		builder.PrependUint32(uint32(intVal))
 	}
 
 	return builder.EndVector(count), nil
@@ -1288,7 +1391,7 @@ func packVectorLong(builder *Builder, elems []any, count int) (UOffsetT, error) 
 			return 0, fmt.Errorf("vector element %d: %w", index, err)
 		}
 
-		builder.PrependUint64(uint64(intVal)) //nolint:gosec // deliberate narrowing
+		builder.PrependUint64(uint64(intVal))
 	}
 
 	return builder.EndVector(count), nil
@@ -1464,7 +1567,11 @@ func coerceBool(val any) (bool, error) {
 		return typed != 0, nil
 	case json.Number:
 		floatVal, err := typed.Float64()
-		return floatVal != 0, err
+		if err != nil {
+			return false, fmt.Errorf("flatbuffers: bool from json number: %w", err)
+		}
+
+		return floatVal != 0, nil
 	default:
 		return false, fmt.Errorf("%w, got %T", errExpectedBool, val)
 	}

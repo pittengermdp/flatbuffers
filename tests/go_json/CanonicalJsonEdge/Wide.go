@@ -11,19 +11,25 @@ const (
 	WideOne  Wide = 1
 )
 
+const (
+	nameWide0 = "Zero"
+	nameWide1 = "One"
+)
+
 var EnumNamesWide = map[Wide]string{
-	WideZero: "Zero",
-	WideOne:  "One",
+	WideZero: nameWide0,
+	WideOne:  nameWide1,
 }
 
 var EnumValuesWide = map[string]Wide{
-	"Zero": WideZero,
-	"One":  WideOne,
+	nameWide0: WideZero,
+	nameWide1: WideOne,
 }
 
 func (v_ Wide) String() string {
 	if s_, ok_ := EnumNamesWide[v_]; ok_ {
 		return s_
 	}
+
 	return "Wide(" + strconv.FormatInt(int64(v_), 10) + ")"
 }

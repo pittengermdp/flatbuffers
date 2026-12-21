@@ -3,9 +3,10 @@
 package order
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
+	"fmt"
 
 	Pizza "Pizza"
+	flatbuffers "github.com/google/flatbuffers/go"
 )
 
 type FoodT struct {
@@ -17,11 +18,13 @@ func (t_ *FoodT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	pizzaOffset_ := t_.Pizza.Pack(builder_)
 	pizzaTestOffset_ := t_.PizzaTest.Pack(builder_)
 	FoodStart(builder_)
 	FoodAddPizza(builder_, pizzaOffset_)
 	FoodAddPizzaTest(builder_, pizzaTestOffset_)
+
 	return FoodEnd(builder_)
 }
 
@@ -34,8 +37,10 @@ func (rcv_ *Food) UnPack() *FoodT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &FoodT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -51,15 +56,19 @@ const (
 func (rcv_ *Food) UnpackFields(fields_ ...string) *FoodT {
 	t_ := &FoodT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
-	if fieldSet_["pizza"] {
+
+	if fieldSet_[FoodFieldPizza] {
 		t_.Pizza = rcv_.Pizza(nil).UnPack()
 	}
-	if fieldSet_["pizza_test"] {
+
+	if fieldSet_[FoodFieldPizzaTest] {
 		t_.PizzaTest = rcv_.PizzaTest(nil).UnPack()
 	}
+
 	return t_
 }
 
@@ -67,10 +76,22 @@ type Food struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Food: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFieldsFood     = 2
+	vtFoodPizza       = 4
+	slotFoodPizza     = 0
+	vtFoodPizzaTest   = 6
+	slotFoodPizzaTest = 1
+)
+
 func GetRootAsFood(buf_ []byte, offset_ flatbuffers.UOffsetT) *Food {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Food{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -82,6 +103,7 @@ func GetSizePrefixedRootAsFood(buf_ []byte, offset_ flatbuffers.UOffsetT) *Food 
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Food{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -91,10 +113,12 @@ func FinishSizePrefixedFoodBuffer(builder_ *flatbuffers.Builder, offset_ flatbuf
 
 func VerifyRootAsFood(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Food: root: %w", err_)
 	}
+
 	return verifyFood(v_, int(tablePos_))
 }
 
@@ -104,30 +128,42 @@ func VerifyFood(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyFood(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Food: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Food: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Food: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if err_ := (Food{}).verifyChunk0(v_, tablePos_); err_ != nil {
 		return err_
+	}
+
+	return nil
+}
+
+func (Food) verifyChunk0(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtFoodPizza); err_ != nil {
+		return fmt.Errorf("verify Food.pizza: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := Pizza.VerifyPizza(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Food.pizza: %w", err_)
 		}
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 6); err_ != nil {
-		return err_
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtFoodPizzaTest); err_ != nil {
+		return fmt.Errorf("verify Food.pizza_test: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := Pizza.VerifyPizza(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Food.pizza_test: %w", err_)
 		}
 	}
+
 	return nil
 }
 
@@ -141,39 +177,47 @@ func (rcv_ *Food) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Food) Pizza(obj_ *Pizza.Pizza) *Pizza.Pizza {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtFoodPizza))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
+
 		if obj_ == nil {
 			obj_ = new(Pizza.Pizza)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 
 func (rcv_ *Food) PizzaTest(obj_ *Pizza.Pizza) *Pizza.Pizza {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtFoodPizzaTest))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
+
 		if obj_ == nil {
 			obj_ = new(Pizza.Pizza)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 
 func FoodStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(2)
+	builder_.StartObject(numFieldsFood)
 }
 func FoodAddPizza(builder_ *flatbuffers.Builder, pizzaArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(pizzaArg_), 0)
+	builder_.PrependUOffsetTSlot(slotFoodPizza, pizzaArg_, 0)
 }
 func FoodAddPizzaTest(builder_ *flatbuffers.Builder, pizzaTestArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(1, flatbuffers.UOffsetT(pizzaTestArg_), 0)
+	builder_.PrependUOffsetTSlot(slotFoodPizzaTest, pizzaTestArg_, 0)
 }
 func FoodEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

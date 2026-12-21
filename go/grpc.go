@@ -1,6 +1,9 @@
 package flatbuffers
 
-import "errors"
+import (
+	"errors"
+	"fmt"
+)
 
 var (
 	// Codec implements gRPC-go Codec which is used to encode and decode messages.
@@ -11,20 +14,32 @@ var (
 
 	// ErrInvalidRootOffset is returned when the root UOffsetT is out of bounds.
 	ErrInvalidRootOffset = errors.New("invalid root offset")
+
+	// errCodecNotBuilder is wrapped by the error Marshal returns when v is
+	// not a *Builder.
+	errCodecNotBuilder = errors.New("flatbuffers codec: value is not a *flatbuffers.Builder")
+
+	// errCodecNotInitializer is wrapped by the error Unmarshal returns when
+	// v cannot be initialized from a buffer.
+	errCodecNotInitializer = errors.New("flatbuffers codec: value cannot be initialized from a buffer")
 )
 
-// FlatbuffersCodec defines the interface gRPC uses to encode and decode messages.  Note
-// that implementations of this interface must be thread safe; a Codec's
-// methods can be called from concurrent goroutines.
-type FlatbuffersCodec struct{}
+// GRPCCodec is the gRPC codec for FlatBuffers messages.  It holds no state, so
+// its methods are safe to call from concurrent goroutines.
+type GRPCCodec struct{}
 
 // Marshal returns the wire format of v.
-func (FlatbuffersCodec) Marshal(v interface{}) ([]byte, error) {
-	return v.(*Builder).FinishedBytes(), nil
+func (GRPCCodec) Marshal(v any) ([]byte, error) {
+	builder, ok := v.(*Builder)
+	if !ok {
+		return nil, fmt.Errorf("%w: %T", errCodecNotBuilder, v)
+	}
+
+	return builder.FinishedBytes(), nil
 }
 
 // Unmarshal parses the wire format into v.
-func (FlatbuffersCodec) Unmarshal(data []byte, v interface{}) error {
+func (GRPCCodec) Unmarshal(data []byte, v any) error {
 	// Need at least 4 bytes to read the root table offset (UOffsetT).
 	// Vtable soffset_t and metadata are read later during field access.
 	if len(data) < SizeUOffsetT {
@@ -39,12 +54,18 @@ func (FlatbuffersCodec) Unmarshal(data []byte, v interface{}) error {
 		return ErrInvalidRootOffset
 	}
 
-	v.(flatbuffersInit).Init(data, off)
+	initializer, ok := v.(flatbuffersInit)
+	if !ok {
+		return fmt.Errorf("%w: %T", errCodecNotInitializer, v)
+	}
+
+	initializer.Init(data, off)
+
 	return nil
 }
 
 // String  old gRPC Codec interface func
-func (FlatbuffersCodec) String() string {
+func (GRPCCodec) String() string {
 	return Codec
 }
 
@@ -53,7 +74,7 @@ func (FlatbuffersCodec) String() string {
 // static; the result cannot change between calls.
 //
 // add Name() for ForceCodec interface
-func (FlatbuffersCodec) Name() string {
+func (GRPCCodec) Name() string {
 	return Codec
 }
 

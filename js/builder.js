@@ -299,9 +299,7 @@ class Builder {
      */
     startObject(numfields) {
         this.notNested();
-        if (this.vtable == null) {
-            this.vtable = [];
-        }
+        this.vtable ?? (this.vtable = []);
         this.vtable_in_use = numfields;
         for (let i = 0; i < numfields; i++) {
             this.vtable[i] = 0; // This will push additional elements as needed
@@ -322,8 +320,9 @@ class Builder {
         const vtableloc = this.offset();
         // Trim trailing zeroes.
         let i = this.vtable_in_use - 1;
-        // eslint-disable-next-line no-empty
-        for (; i >= 0 && this.vtable[i] == 0; i--) { }
+        while (i >= 0 && this.vtable[i] == 0) {
+            i--;
+        }
         const trimmed_size = i + 1;
         // Write out the current vtable.
         for (; i >= 0; i--) {
@@ -375,8 +374,7 @@ class Builder {
             const file_identifier = opt_file_identifier;
             this.prep(this.minalign, constants_js_1.SIZEOF_INT + constants_js_1.FILE_IDENTIFIER_LENGTH + size_prefix);
             if (file_identifier.length != constants_js_1.FILE_IDENTIFIER_LENGTH) {
-                throw new TypeError("FlatBuffers: file identifier must be length " +
-                    constants_js_1.FILE_IDENTIFIER_LENGTH);
+                throw new TypeError(`FlatBuffers: file identifier must be length ${String(constants_js_1.FILE_IDENTIFIER_LENGTH)}`);
             }
             for (let i = constants_js_1.FILE_IDENTIFIER_LENGTH - 1; i >= 0; i--) {
                 this.writeInt8(file_identifier.charCodeAt(i));
@@ -406,7 +404,7 @@ class Builder {
             this.bb.readInt16(vtable_start + field) != 0;
         // If this fails, the caller will show what field needs to be set.
         if (!ok) {
-            throw new TypeError("FlatBuffers: field " + field + " must be set");
+            throw new TypeError(`FlatBuffers: field ${String(field)} must be set`);
         }
     }
     /**
@@ -446,11 +444,10 @@ class Builder {
         if (!s) {
             return 0;
         }
-        if (!this.string_maps) {
-            this.string_maps = new Map();
-        }
-        if (this.string_maps.has(s)) {
-            return this.string_maps.get(s);
+        this.string_maps ?? (this.string_maps = new Map());
+        const existing = this.string_maps.get(s);
+        if (existing !== undefined) {
+            return existing;
         }
         const offset = this.createString(s);
         this.string_maps.set(s, offset);
@@ -518,8 +515,9 @@ class Builder {
      */
     createObjectOffsetList(list) {
         const ret = [];
-        for (let i = 0; i < list.length; ++i) {
-            const val = list[i];
+        // The element type admits null and undefined because untyped callers can
+        // pass them; they are rejected here rather than written as offset 0.
+        for (const val of list) {
             if (val !== null && val !== undefined) {
                 ret.push(this.createObjectOffset(val));
             }

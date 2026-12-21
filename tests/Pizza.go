@@ -3,6 +3,8 @@
 package Pizza
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
@@ -14,8 +16,10 @@ func (t_ *PizzaT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	PizzaStart(builder_)
 	PizzaAddSize(builder_, t_.Size)
+
 	return PizzaEnd(builder_)
 }
 
@@ -27,8 +31,10 @@ func (rcv_ *Pizza) UnPack() *PizzaT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &PizzaT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -43,12 +49,15 @@ const (
 func (rcv_ *Pizza) UnpackFields(fields_ ...string) *PizzaT {
 	t_ := &PizzaT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
-	if fieldSet_["size"] {
+
+	if fieldSet_[PizzaFieldSize] {
 		t_.Size = rcv_.Size()
 	}
+
 	return t_
 }
 
@@ -56,10 +65,20 @@ type Pizza struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Pizza: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFieldsPizza = 1
+	vtPizzaSize    = 4
+	slotPizzaSize  = 0
+)
+
 func GetRootAsPizza(buf_ []byte, offset_ flatbuffers.UOffsetT) *Pizza {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Pizza{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -71,6 +90,7 @@ func GetSizePrefixedRootAsPizza(buf_ []byte, offset_ flatbuffers.UOffsetT) *Pizz
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Pizza{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -80,10 +100,12 @@ func FinishSizePrefixedPizzaBuffer(builder_ *flatbuffers.Builder, offset_ flatbu
 
 func VerifyRootAsPizza(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Pizza: root: %w", err_)
 	}
+
 	return verifyPizza(v_, int(tablePos_))
 }
 
@@ -93,19 +115,22 @@ func VerifyPizza(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyPizza(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Pizza: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Pizza: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Pizza: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 4); err_ != nil {
-		return err_
+	if err_ := v_.CheckScalarField(tablePos_, vtPizzaSize, flatbuffers.SizeInt32); err_ != nil {
+		return fmt.Errorf("verify Pizza.size: %w", err_)
 	}
+
 	return nil
 }
 
@@ -119,22 +144,23 @@ func (rcv_ *Pizza) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Pizza) Size() int32 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtPizzaSize))
 	if o_ != 0 {
 		return rcv_._tab.GetInt32(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
 func (rcv_ *Pizza) MutateSize(n_ int32) bool {
-	return rcv_._tab.MutateInt32Slot(4, n_)
+	return rcv_._tab.MutateInt32Slot(vtPizzaSize, n_)
 }
 
 func PizzaStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsPizza)
 }
 func PizzaAddSize(builder_ *flatbuffers.Builder, sizeArg_ int32) {
-	builder_.PrependInt32Slot(0, sizeArg_, 0)
+	builder_.PrependInt32Slot(slotPizzaSize, sizeArg_, 0)
 }
 func PizzaEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

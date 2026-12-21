@@ -3,6 +3,8 @@
 package MyGame
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
@@ -13,7 +15,9 @@ func (t_ *InParentNamespaceT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UO
 	if t_ == nil {
 		return 0
 	}
+
 	InParentNamespaceStart(builder_)
+
 	return InParentNamespaceEnd(builder_)
 }
 
@@ -24,8 +28,10 @@ func (rcv_ *InParentNamespace) UnPack() *InParentNamespaceT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &InParentNamespaceT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -36,9 +42,11 @@ func (rcv_ *InParentNamespace) UnPack() *InParentNamespaceT {
 func (rcv_ *InParentNamespace) UnpackFields(fields_ ...string) *InParentNamespaceT {
 	t_ := &InParentNamespaceT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
+
 	return t_
 }
 
@@ -46,10 +54,18 @@ type InParentNamespace struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of InParentNamespace: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFieldsInParentNamespace = 0
+)
+
 func GetRootAsInParentNamespace(buf_ []byte, offset_ flatbuffers.UOffsetT) *InParentNamespace {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &InParentNamespace{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -61,6 +77,7 @@ func GetSizePrefixedRootAsInParentNamespace(buf_ []byte, offset_ flatbuffers.UOf
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &InParentNamespace{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -70,10 +87,12 @@ func FinishSizePrefixedInParentNamespaceBuffer(builder_ *flatbuffers.Builder, of
 
 func VerifyRootAsInParentNamespace(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify InParentNamespace: root: %w", err_)
 	}
+
 	return verifyInParentNamespace(v_, int(tablePos_))
 }
 
@@ -83,13 +102,15 @@ func VerifyInParentNamespace(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyInParentNamespace(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify InParentNamespace: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify InParentNamespace: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify InParentNamespace: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
@@ -106,7 +127,7 @@ func (rcv_ *InParentNamespace) Table() flatbuffers.Table {
 }
 
 func InParentNamespaceStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(0)
+	builder_.StartObject(numFieldsInParentNamespace)
 }
 func InParentNamespaceEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

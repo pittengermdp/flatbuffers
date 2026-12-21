@@ -3,6 +3,8 @@
 package CanonicalJsonEdge
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
@@ -15,9 +17,11 @@ func (t_ *__Map_Bits_int_EntryT) Pack(builder_ *flatbuffers.Builder) flatbuffers
 	if t_ == nil {
 		return 0
 	}
+
 	__Map_Bits_int_EntryStart(builder_)
 	__Map_Bits_int_EntryAddKey(builder_, t_.Key)
 	__Map_Bits_int_EntryAddValue(builder_, t_.Value)
+
 	return __Map_Bits_int_EntryEnd(builder_)
 }
 
@@ -30,8 +34,10 @@ func (rcv_ *__Map_Bits_int_Entry) UnPack() *__Map_Bits_int_EntryT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &__Map_Bits_int_EntryT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -47,22 +53,27 @@ const (
 func (rcv_ *__Map_Bits_int_Entry) UnpackFields(fields_ ...string) *__Map_Bits_int_EntryT {
 	t_ := &__Map_Bits_int_EntryT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
-	if fieldSet_["key"] {
+
+	if fieldSet_[__Map_Bits_int_EntryFieldKey] {
 		t_.Key = rcv_.Key()
 	}
-	if fieldSet_["value"] {
+
+	if fieldSet_[__Map_Bits_int_EntryFieldValue] {
 		t_.Value = rcv_.Value()
 	}
+
 	return t_
 }
 
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for __Map_Bits_int_Entry: its file, and its name there.
 func (*__Map_Bits_int_EntryT) FlatJSONSchema() (string, string) {
-	return "canonical_json_edge.schema.json", "CanonicalJsonEdge___Map_Bits_int_Entry"
+	const file_ = "canonical_json_edge.schema.json"
+	return file_, "CanonicalJsonEdge___Map_Bits_int_Entry"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.
@@ -70,7 +81,12 @@ func (t_ *__Map_Bits_int_EntryT) MarshalFlatJSON() ([]byte, error) {
 	w_ := flatbuffers.NewJSONWriter()
 	t_.WriteFlatJSON(w_)
 
-	return w_.Bytes()
+	b_, err_ := w_.Bytes()
+	if err_ != nil {
+		return nil, fmt.Errorf("marshal __Map_Bits_int_Entry: %w", err_)
+	}
+
+	return b_, nil
 }
 
 // WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.
@@ -82,14 +98,17 @@ func (t_ *__Map_Bits_int_EntryT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 	}
 
 	w_.BeginObject()
+
 	if t_.Key != 0 {
 		w_.Key("key")
 		flatbuffers.WriteJSONBitFlags(w_, t_.Key, EnumNamesBits)
 	}
+
 	if t_.Value != 0 {
 		w_.Key("value")
 		w_.Int(int64(t_.Value))
 	}
+
 	w_.EndObject()
 }
 
@@ -98,7 +117,7 @@ func (t_ *__Map_Bits_int_EntryT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 func (t_ *__Map_Bits_int_EntryT) UnmarshalFlatJSON(data_ []byte) error {
 	v_, err_ := flatbuffers.ParseJSON(data_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal __Map_Bits_int_Entry: %w", err_)
 	}
 
 	return t_.UnmarshalFlatJSONValue(v_, "")
@@ -109,24 +128,26 @@ func (t_ *__Map_Bits_int_EntryT) UnmarshalFlatJSON(data_ []byte) error {
 func (t_ *__Map_Bits_int_EntryT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal __Map_Bits_int_Entry: %w", err_)
 	}
 
 	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "key", "value")
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal __Map_Bits_int_Entry: %w", err_)
 	}
 
 	*t_ = __Map_Bits_int_EntryT{}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "key"); ok_ {
-		if t_.Key, err_ = flatbuffers.JSONBitFlags(x_, flatbuffers.JSONPointer(pointer_, "key"), EnumValuesBits); err_ != nil {
-			return err_
+		p_ := flatbuffers.JSONPointer(pointer_, "key")
+		if t_.Key, err_ = flatbuffers.JSONBitFlags(x_, p_, EnumValuesBits); err_ != nil {
+			return fmt.Errorf("unmarshal __Map_Bits_int_Entry.key: %w", err_)
 		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "value"); ok_ {
 		if t_.Value, err_ = flatbuffers.JSONInt[int32](x_, flatbuffers.JSONPointer(pointer_, "value")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal __Map_Bits_int_Entry.value: %w", err_)
 		}
 	}
 
@@ -137,10 +158,22 @@ type __Map_Bits_int_Entry struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of __Map_Bits_int_Entry: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFields__Map_Bits_int_Entry = 2
+	vt__Map_Bits_int_EntryKey     = 4
+	slot__Map_Bits_int_EntryKey   = 0
+	vt__Map_Bits_int_EntryValue   = 6
+	slot__Map_Bits_int_EntryValue = 1
+)
+
 func GetRootAs__Map_Bits_int_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *__Map_Bits_int_Entry {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &__Map_Bits_int_Entry{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -152,6 +185,7 @@ func GetSizePrefixedRootAs__Map_Bits_int_Entry(buf_ []byte, offset_ flatbuffers.
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &__Map_Bits_int_Entry{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -161,10 +195,12 @@ func FinishSizePrefixed__Map_Bits_int_EntryBuffer(builder_ *flatbuffers.Builder,
 
 func VerifyRootAs__Map_Bits_int_Entry(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Map_Bits_int_Entry: root: %w", err_)
 	}
+
 	return verify__Map_Bits_int_Entry(v_, int(tablePos_))
 }
 
@@ -174,22 +210,26 @@ func Verify__Map_Bits_int_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verify__Map_Bits_int_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Map_Bits_int_Entry: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Map_Bits_int_Entry: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Map_Bits_int_Entry: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 1); err_ != nil {
-		return err_
+	if err_ := v_.CheckScalarField(tablePos_, vt__Map_Bits_int_EntryKey, flatbuffers.SizeByte); err_ != nil {
+		return fmt.Errorf("verify __Map_Bits_int_Entry.key: %w", err_)
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 6, 4); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckScalarField(tablePos_, vt__Map_Bits_int_EntryValue, flatbuffers.SizeInt32); err_ != nil {
+		return fmt.Errorf("verify __Map_Bits_int_Entry.value: %w", err_)
 	}
+
 	return nil
 }
 
@@ -203,73 +243,74 @@ func (rcv_ *__Map_Bits_int_Entry) Table() flatbuffers.Table {
 }
 
 func (rcv_ *__Map_Bits_int_Entry) Key() Bits {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vt__Map_Bits_int_EntryKey))
 	if o_ != 0 {
 		return Bits(rcv_._tab.GetByte(o_ + rcv_._tab.Pos))
 	}
+
 	return 0
 }
 
 func (rcv_ *__Map_Bits_int_Entry) MutateKey(n_ Bits) bool {
-	return rcv_._tab.MutateByteSlot(4, byte(n_))
+	return rcv_._tab.MutateByteSlot(vt__Map_Bits_int_EntryKey, byte(n_))
 }
 
 func __Map_Bits_int_EntryKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byte) bool {
 	var obj1_, obj2_ __Map_Bits_int_Entry
 	obj1_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o1_)
 	obj2_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o2_)
+
 	return obj1_.Key() < obj2_.Key()
 }
 
 func (rcv_ *__Map_Bits_int_Entry) LookupByKey(key_ Bits, vectorLocation_ flatbuffers.UOffsetT, buf_ []byte) bool {
-	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-4:])
+	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-flatbuffers.SizeUOffsetT:])
 	start_ := flatbuffers.UOffsetT(0)
+
 	for span_ != 0 {
-		middle_ := span_ / 2
-		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+4*(start_+middle_))
+		middle_ := span_ >> 1
+		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+flatbuffers.SizeUOffsetT*(start_+middle_))
+
 		var obj_ __Map_Bits_int_Entry
 		obj_.Init(buf_, tableOffset_)
-		val_ := obj_.Key()
-		comp_ := 0
-		if val_ > key_ {
-			comp_ = 1
-		} else if val_ < key_ {
-			comp_ = -1
-		}
-		if comp_ > 0 {
+
+		switch val_ := obj_.Key(); {
+		case val_ > key_:
 			span_ = middle_
-		} else if comp_ < 0 {
-			middle_ += 1
+		case val_ < key_:
+			middle_++
 			start_ += middle_
 			span_ -= middle_
-		} else {
+		default:
 			rcv_.Init(buf_, tableOffset_)
 			return true
 		}
 	}
+
 	return false
 }
 
 func (rcv_ *__Map_Bits_int_Entry) Value() int32 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vt__Map_Bits_int_EntryValue))
 	if o_ != 0 {
 		return rcv_._tab.GetInt32(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
 func (rcv_ *__Map_Bits_int_Entry) MutateValue(n_ int32) bool {
-	return rcv_._tab.MutateInt32Slot(6, n_)
+	return rcv_._tab.MutateInt32Slot(vt__Map_Bits_int_EntryValue, n_)
 }
 
 func __Map_Bits_int_EntryStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(2)
+	builder_.StartObject(numFields__Map_Bits_int_Entry)
 }
 func __Map_Bits_int_EntryAddKey(builder_ *flatbuffers.Builder, keyArg_ Bits) {
-	builder_.PrependByteSlot(0, byte(keyArg_), 0)
+	builder_.PrependByteSlot(slot__Map_Bits_int_EntryKey, byte(keyArg_), 0)
 }
 func __Map_Bits_int_EntryAddValue(builder_ *flatbuffers.Builder, valueArg_ int32) {
-	builder_.PrependInt32Slot(1, valueArg_, 0)
+	builder_.PrependInt32Slot(slot__Map_Bits_int_EntryValue, valueArg_, 0)
 }
 func __Map_Bits_int_EntryEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

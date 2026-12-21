@@ -3,6 +3,8 @@
 package Test
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
@@ -14,8 +16,10 @@ func (t_ *TableCT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	TableCStart(builder_)
 	TableCAddZ(builder_, t_.Z)
+
 	return TableCEnd(builder_)
 }
 
@@ -27,8 +31,10 @@ func (rcv_ *TableC) UnPack() *TableCT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &TableCT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -43,12 +49,15 @@ const (
 func (rcv_ *TableC) UnpackFields(fields_ ...string) *TableCT {
 	t_ := &TableCT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
-	if fieldSet_["z"] {
+
+	if fieldSet_[TableCFieldZ] {
 		t_.Z = rcv_.Z()
 	}
+
 	return t_
 }
 
@@ -56,10 +65,20 @@ type TableC struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of TableC: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFieldsTableC = 1
+	vtTableCZ       = 4
+	slotTableCZ     = 0
+)
+
 func GetRootAsTableC(buf_ []byte, offset_ flatbuffers.UOffsetT) *TableC {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &TableC{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -71,6 +90,7 @@ func GetSizePrefixedRootAsTableC(buf_ []byte, offset_ flatbuffers.UOffsetT) *Tab
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &TableC{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -80,10 +100,12 @@ func FinishSizePrefixedTableCBuffer(builder_ *flatbuffers.Builder, offset_ flatb
 
 func VerifyRootAsTableC(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableC: root: %w", err_)
 	}
+
 	return verifyTableC(v_, int(tablePos_))
 }
 
@@ -93,19 +115,22 @@ func VerifyTableC(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyTableC(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableC: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableC: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableC: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 4); err_ != nil {
-		return err_
+	if err_ := v_.CheckScalarField(tablePos_, vtTableCZ, flatbuffers.SizeFloat32); err_ != nil {
+		return fmt.Errorf("verify TableC.z: %w", err_)
 	}
+
 	return nil
 }
 
@@ -119,22 +144,23 @@ func (rcv_ *TableC) Table() flatbuffers.Table {
 }
 
 func (rcv_ *TableC) Z() float32 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTableCZ))
 	if o_ != 0 {
 		return rcv_._tab.GetFloat32(o_ + rcv_._tab.Pos)
 	}
+
 	return 0.0
 }
 
 func (rcv_ *TableC) MutateZ(n_ float32) bool {
-	return rcv_._tab.MutateFloat32Slot(4, n_)
+	return rcv_._tab.MutateFloat32Slot(vtTableCZ, n_)
 }
 
 func TableCStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsTableC)
 }
 func TableCAddZ(builder_ *flatbuffers.Builder, zArg_ float32) {
-	builder_.PrependFloat32Slot(0, zArg_, 0.0)
+	builder_.PrependFloat32Slot(slotTableCZ, zArg_, 0.0)
 }
 func TableCEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()
