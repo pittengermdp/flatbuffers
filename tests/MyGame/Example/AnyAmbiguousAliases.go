@@ -3,8 +3,9 @@
 package Example
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
 	"strconv"
+
+	flatbuffers "github.com/google/flatbuffers/go"
 )
 
 type AnyAmbiguousAliases byte
@@ -16,88 +17,117 @@ const (
 	AnyAmbiguousAliasesM3   AnyAmbiguousAliases = 3
 )
 
+const (
+	nameAnyAmbiguousAliases0 = "NONE"
+	nameAnyAmbiguousAliases1 = "M1"
+	nameAnyAmbiguousAliases2 = "M2"
+	nameAnyAmbiguousAliases3 = "M3"
+)
+
 var EnumNamesAnyAmbiguousAliases = map[AnyAmbiguousAliases]string{
-	AnyAmbiguousAliasesNONE: "NONE",
-	AnyAmbiguousAliasesM1:   "M1",
-	AnyAmbiguousAliasesM2:   "M2",
-	AnyAmbiguousAliasesM3:   "M3",
+	AnyAmbiguousAliasesNONE: nameAnyAmbiguousAliases0,
+	AnyAmbiguousAliasesM1:   nameAnyAmbiguousAliases1,
+	AnyAmbiguousAliasesM2:   nameAnyAmbiguousAliases2,
+	AnyAmbiguousAliasesM3:   nameAnyAmbiguousAliases3,
 }
 
 var EnumValuesAnyAmbiguousAliases = map[string]AnyAmbiguousAliases{
-	"NONE": AnyAmbiguousAliasesNONE,
-	"M1":   AnyAmbiguousAliasesM1,
-	"M2":   AnyAmbiguousAliasesM2,
-	"M3":   AnyAmbiguousAliasesM3,
+	nameAnyAmbiguousAliases0: AnyAmbiguousAliasesNONE,
+	nameAnyAmbiguousAliases1: AnyAmbiguousAliasesM1,
+	nameAnyAmbiguousAliases2: AnyAmbiguousAliasesM2,
+	nameAnyAmbiguousAliases3: AnyAmbiguousAliasesM3,
 }
 
 func (v_ AnyAmbiguousAliases) String() string {
 	if s_, ok_ := EnumNamesAnyAmbiguousAliases[v_]; ok_ {
 		return s_
 	}
+
 	return "AnyAmbiguousAliases(" + strconv.FormatInt(int64(v_), 10) + ")"
 }
 
 type AnyAmbiguousAliasesT struct {
 	Type  AnyAmbiguousAliases
-	Value interface{}
+	Value any
 }
 
 func (t_ *AnyAmbiguousAliasesT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
-	switch t_.Type {
-	case AnyAmbiguousAliasesM1:
-		return t_.Value.(*MonsterT).Pack(builder_)
-	case AnyAmbiguousAliasesM2:
-		return t_.Value.(*MonsterT).Pack(builder_)
-	case AnyAmbiguousAliasesM3:
-		return t_.Value.(*MonsterT).Pack(builder_)
+
+	if t_.Type == AnyAmbiguousAliasesM1 {
+		v_, ok_ := t_.Value.(*MonsterT)
+		if !ok_ {
+			panic("AnyAmbiguousAliases.M1: Value is not *MonsterT")
+		}
+
+		return v_.Pack(builder_)
 	}
+
+	if t_.Type == AnyAmbiguousAliasesM2 {
+		v_, ok_ := t_.Value.(*MonsterT)
+		if !ok_ {
+			panic("AnyAmbiguousAliases.M2: Value is not *MonsterT")
+		}
+
+		return v_.Pack(builder_)
+	}
+
+	if t_.Type == AnyAmbiguousAliasesM3 {
+		v_, ok_ := t_.Value.(*MonsterT)
+		if !ok_ {
+			panic("AnyAmbiguousAliases.M3: Value is not *MonsterT")
+		}
+
+		return v_.Pack(builder_)
+	}
+
 	return 0
 }
 
 func (rcv_ AnyAmbiguousAliases) UnPack(table_ flatbuffers.Table) *AnyAmbiguousAliasesT {
-	switch rcv_ {
-	case AnyAmbiguousAliasesM1:
+	if rcv_ == AnyAmbiguousAliasesM1 {
 		var x_ Monster
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &AnyAmbiguousAliasesT{Type: AnyAmbiguousAliasesM1, Value: x_.UnPack()}
-	case AnyAmbiguousAliasesM2:
+	}
+
+	if rcv_ == AnyAmbiguousAliasesM2 {
 		var x_ Monster
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &AnyAmbiguousAliasesT{Type: AnyAmbiguousAliasesM2, Value: x_.UnPack()}
-	case AnyAmbiguousAliasesM3:
+	}
+
+	if rcv_ == AnyAmbiguousAliasesM3 {
 		var x_ Monster
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &AnyAmbiguousAliasesT{Type: AnyAmbiguousAliasesM3, Value: x_.UnPack()}
 	}
+
 	return nil
 }
 
 // Match dispatches to the appropriate callback based on the union variant.
 // Each callback receives the correctly typed value. If the variant is NONE
 // or unrecognized, no callback is invoked.
-func (t_ *AnyAmbiguousAliasesT) Match(
-	onM1_ func(*MonsterT),
-	onM2_ func(*MonsterT),
-	onM3_ func(*MonsterT),
-) {
+func (t_ *AnyAmbiguousAliasesT) Match(onM1_ func(*MonsterT), onM2_ func(*MonsterT), onM3_ func(*MonsterT)) {
 	if t_ == nil {
 		return
 	}
-	switch t_.Type {
-	case AnyAmbiguousAliasesM1:
-		if v_, ok_ := t_.Value.(*MonsterT); ok_ {
-			onM1_(v_)
-		}
-	case AnyAmbiguousAliasesM2:
-		if v_, ok_ := t_.Value.(*MonsterT); ok_ {
-			onM2_(v_)
-		}
-	case AnyAmbiguousAliasesM3:
-		if v_, ok_ := t_.Value.(*MonsterT); ok_ {
-			onM3_(v_)
-		}
+
+	if v_, ok_ := t_.Value.(*MonsterT); ok_ && t_.Type == AnyAmbiguousAliasesM1 {
+		onM1_(v_)
+	}
+
+	if v_, ok_ := t_.Value.(*MonsterT); ok_ && t_.Type == AnyAmbiguousAliasesM2 {
+		onM2_(v_)
+	}
+
+	if v_, ok_ := t_.Value.(*MonsterT); ok_ && t_.Type == AnyAmbiguousAliasesM3 {
+		onM3_(v_)
 	}
 }

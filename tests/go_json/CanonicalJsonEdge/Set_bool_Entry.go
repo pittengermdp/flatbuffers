@@ -3,6 +3,8 @@
 package CanonicalJsonEdge
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
@@ -14,8 +16,10 @@ func (t_ *__Set_bool_EntryT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOf
 	if t_ == nil {
 		return 0
 	}
+
 	__Set_bool_EntryStart(builder_)
 	__Set_bool_EntryAddKey(builder_, t_.Key)
+
 	return __Set_bool_EntryEnd(builder_)
 }
 
@@ -27,8 +31,10 @@ func (rcv_ *__Set_bool_Entry) UnPack() *__Set_bool_EntryT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &__Set_bool_EntryT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -43,19 +49,23 @@ const (
 func (rcv_ *__Set_bool_Entry) UnpackFields(fields_ ...string) *__Set_bool_EntryT {
 	t_ := &__Set_bool_EntryT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
-	if fieldSet_["key"] {
+
+	if fieldSet_[__Set_bool_EntryFieldKey] {
 		t_.Key = rcv_.Key()
 	}
+
 	return t_
 }
 
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for __Set_bool_Entry: its file, and its name there.
 func (*__Set_bool_EntryT) FlatJSONSchema() (string, string) {
-	return "canonical_json_edge.schema.json", "CanonicalJsonEdge___Set_bool_Entry"
+	const file_ = "canonical_json_edge.schema.json"
+	return file_, "CanonicalJsonEdge___Set_bool_Entry"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.
@@ -63,7 +73,12 @@ func (t_ *__Set_bool_EntryT) MarshalFlatJSON() ([]byte, error) {
 	w_ := flatbuffers.NewJSONWriter()
 	t_.WriteFlatJSON(w_)
 
-	return w_.Bytes()
+	b_, err_ := w_.Bytes()
+	if err_ != nil {
+		return nil, fmt.Errorf("marshal __Set_bool_Entry: %w", err_)
+	}
+
+	return b_, nil
 }
 
 // WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.
@@ -75,10 +90,12 @@ func (t_ *__Set_bool_EntryT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 	}
 
 	w_.BeginObject()
+
 	if t_.Key != false {
 		w_.Key("key")
 		w_.Bool(t_.Key)
 	}
+
 	w_.EndObject()
 }
 
@@ -87,7 +104,7 @@ func (t_ *__Set_bool_EntryT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 func (t_ *__Set_bool_EntryT) UnmarshalFlatJSON(data_ []byte) error {
 	v_, err_ := flatbuffers.ParseJSON(data_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal __Set_bool_Entry: %w", err_)
 	}
 
 	return t_.UnmarshalFlatJSONValue(v_, "")
@@ -98,19 +115,19 @@ func (t_ *__Set_bool_EntryT) UnmarshalFlatJSON(data_ []byte) error {
 func (t_ *__Set_bool_EntryT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal __Set_bool_Entry: %w", err_)
 	}
 
 	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "key")
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal __Set_bool_Entry: %w", err_)
 	}
 
 	*t_ = __Set_bool_EntryT{}
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "key"); ok_ {
 		if t_.Key, err_ = flatbuffers.JSONBool(x_, flatbuffers.JSONPointer(pointer_, "key")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal __Set_bool_Entry.key: %w", err_)
 		}
 	}
 
@@ -121,10 +138,20 @@ type __Set_bool_Entry struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of __Set_bool_Entry: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFields__Set_bool_Entry = 1
+	vt__Set_bool_EntryKey     = 4
+	slot__Set_bool_EntryKey   = 0
+)
+
 func GetRootAs__Set_bool_Entry(buf_ []byte, offset_ flatbuffers.UOffsetT) *__Set_bool_Entry {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &__Set_bool_Entry{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -136,6 +163,7 @@ func GetSizePrefixedRootAs__Set_bool_Entry(buf_ []byte, offset_ flatbuffers.UOff
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &__Set_bool_Entry{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -145,10 +173,12 @@ func FinishSizePrefixed__Set_bool_EntryBuffer(builder_ *flatbuffers.Builder, off
 
 func VerifyRootAs__Set_bool_Entry(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Set_bool_Entry: root: %w", err_)
 	}
+
 	return verify__Set_bool_Entry(v_, int(tablePos_))
 }
 
@@ -158,19 +188,22 @@ func Verify__Set_bool_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verify__Set_bool_Entry(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Set_bool_Entry: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Set_bool_Entry: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify __Set_bool_Entry: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 1); err_ != nil {
-		return err_
+	if err_ := v_.CheckScalarField(tablePos_, vt__Set_bool_EntryKey, flatbuffers.SizeBool); err_ != nil {
+		return fmt.Errorf("verify __Set_bool_Entry.key: %w", err_)
 	}
+
 	return nil
 }
 
@@ -184,58 +217,58 @@ func (rcv_ *__Set_bool_Entry) Table() flatbuffers.Table {
 }
 
 func (rcv_ *__Set_bool_Entry) Key() bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vt__Set_bool_EntryKey))
 	if o_ != 0 {
 		return rcv_._tab.GetBool(o_ + rcv_._tab.Pos)
 	}
+
 	return false
 }
 
 func (rcv_ *__Set_bool_Entry) MutateKey(n_ bool) bool {
-	return rcv_._tab.MutateBoolSlot(4, n_)
+	return rcv_._tab.MutateBoolSlot(vt__Set_bool_EntryKey, n_)
 }
 
 func __Set_bool_EntryKeyCompare(o1_, o2_ flatbuffers.UOffsetT, buf_ []byte) bool {
 	var obj1_, obj2_ __Set_bool_Entry
 	obj1_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o1_)
 	obj2_.Init(buf_, flatbuffers.UOffsetT(len(buf_))-o2_)
+
 	return !obj1_.Key() && obj2_.Key()
 }
 
 func (rcv_ *__Set_bool_Entry) LookupByKey(key_ bool, vectorLocation_ flatbuffers.UOffsetT, buf_ []byte) bool {
-	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-4:])
+	span_ := flatbuffers.GetUOffsetT(buf_[vectorLocation_-flatbuffers.SizeUOffsetT:])
 	start_ := flatbuffers.UOffsetT(0)
+
 	for span_ != 0 {
-		middle_ := span_ / 2
-		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+4*(start_+middle_))
+		middle_ := span_ >> 1
+		tableOffset_ := flatbuffers.GetIndirectOffset(buf_, vectorLocation_+flatbuffers.SizeUOffsetT*(start_+middle_))
+
 		var obj_ __Set_bool_Entry
 		obj_.Init(buf_, tableOffset_)
-		val_ := obj_.Key()
-		comp_ := 0
-		if !key_ && val_ {
-			comp_ = 1
-		} else if !val_ && key_ {
-			comp_ = -1
-		}
-		if comp_ > 0 {
+
+		switch val_ := obj_.Key(); {
+		case !key_ && val_:
 			span_ = middle_
-		} else if comp_ < 0 {
-			middle_ += 1
+		case !val_ && key_:
+			middle_++
 			start_ += middle_
 			span_ -= middle_
-		} else {
+		default:
 			rcv_.Init(buf_, tableOffset_)
 			return true
 		}
 	}
+
 	return false
 }
 
 func __Set_bool_EntryStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFields__Set_bool_Entry)
 }
 func __Set_bool_EntryAddKey(builder_ *flatbuffers.Builder, keyArg_ bool) {
-	builder_.PrependBoolSlot(0, keyArg_, false)
+	builder_.PrependBoolSlot(slot__Set_bool_EntryKey, keyArg_, false)
 }
 func __Set_bool_EntryEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

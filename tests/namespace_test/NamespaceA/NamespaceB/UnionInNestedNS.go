@@ -3,8 +3,9 @@
 package NamespaceB
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
 	"strconv"
+
+	flatbuffers "github.com/google/flatbuffers/go"
 )
 
 type UnionInNestedNS byte
@@ -14,62 +15,71 @@ const (
 	UnionInNestedNSTableInNestedNS UnionInNestedNS = 1
 )
 
+const (
+	nameUnionInNestedNS0 = "NONE"
+	nameUnionInNestedNS1 = "TableInNestedNS"
+)
+
 var EnumNamesUnionInNestedNS = map[UnionInNestedNS]string{
-	UnionInNestedNSNONE:            "NONE",
-	UnionInNestedNSTableInNestedNS: "TableInNestedNS",
+	UnionInNestedNSNONE:            nameUnionInNestedNS0,
+	UnionInNestedNSTableInNestedNS: nameUnionInNestedNS1,
 }
 
 var EnumValuesUnionInNestedNS = map[string]UnionInNestedNS{
-	"NONE":            UnionInNestedNSNONE,
-	"TableInNestedNS": UnionInNestedNSTableInNestedNS,
+	nameUnionInNestedNS0: UnionInNestedNSNONE,
+	nameUnionInNestedNS1: UnionInNestedNSTableInNestedNS,
 }
 
 func (v_ UnionInNestedNS) String() string {
 	if s_, ok_ := EnumNamesUnionInNestedNS[v_]; ok_ {
 		return s_
 	}
+
 	return "UnionInNestedNS(" + strconv.FormatInt(int64(v_), 10) + ")"
 }
 
 type UnionInNestedNST struct {
 	Type  UnionInNestedNS
-	Value interface{}
+	Value any
 }
 
 func (t_ *UnionInNestedNST) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
-	switch t_.Type {
-	case UnionInNestedNSTableInNestedNS:
-		return t_.Value.(*TableInNestedNST).Pack(builder_)
+
+	if t_.Type == UnionInNestedNSTableInNestedNS {
+		v_, ok_ := t_.Value.(*TableInNestedNST)
+		if !ok_ {
+			panic("UnionInNestedNS.TableInNestedNS: Value is not *TableInNestedNST")
+		}
+
+		return v_.Pack(builder_)
 	}
+
 	return 0
 }
 
 func (rcv_ UnionInNestedNS) UnPack(table_ flatbuffers.Table) *UnionInNestedNST {
-	switch rcv_ {
-	case UnionInNestedNSTableInNestedNS:
+	if rcv_ == UnionInNestedNSTableInNestedNS {
 		var x_ TableInNestedNS
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &UnionInNestedNST{Type: UnionInNestedNSTableInNestedNS, Value: x_.UnPack()}
 	}
+
 	return nil
 }
 
 // Match dispatches to the appropriate callback based on the union variant.
 // Each callback receives the correctly typed value. If the variant is NONE
 // or unrecognized, no callback is invoked.
-func (t_ *UnionInNestedNST) Match(
-	onTableInNestedNS_ func(*TableInNestedNST),
-) {
+func (t_ *UnionInNestedNST) Match(onTableInNestedNS_ func(*TableInNestedNST)) {
 	if t_ == nil {
 		return
 	}
-	switch t_.Type {
-	case UnionInNestedNSTableInNestedNS:
-		if v_, ok_ := t_.Value.(*TableInNestedNST); ok_ {
-			onTableInNestedNS_(v_)
-		}
+
+	if v_, ok_ := t_.Value.(*TableInNestedNST); ok_ && t_.Type == UnionInNestedNSTableInNestedNS {
+		onTableInNestedNS_(v_)
 	}
 }

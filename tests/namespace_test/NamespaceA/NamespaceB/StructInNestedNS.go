@@ -2,9 +2,7 @@
 
 package NamespaceB
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type StructInNestedNST struct {
 	A int32 `json:"a,omitempty"`
@@ -15,6 +13,7 @@ func (t_ *StructInNestedNST) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOf
 	if t_ == nil {
 		return 0
 	}
+
 	return CreateStructInNestedNS(builder_, t_.A, t_.B)
 }
 func (rcv_ *StructInNestedNS) UnPackTo(t_ *StructInNestedNST) {
@@ -26,14 +25,25 @@ func (rcv_ *StructInNestedNS) UnPack() *StructInNestedNST {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &StructInNestedNST{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
 type StructInNestedNS struct {
 	_tab flatbuffers.Struct
 }
+
+// The layout of StructInNestedNS: its size and alignment, the offset of each field (off*),
+// and the padding written after a field (pad*), nested structs by path.
+const (
+	sizeStructInNestedNS  = 8
+	alignStructInNestedNS = 4
+	offStructInNestedNSA  = 0
+	offStructInNestedNSB  = 4
+)
 
 func (rcv_ *StructInNestedNS) Init(buf_ []byte, i_ flatbuffers.UOffsetT) {
 	rcv_._tab.Bytes = buf_
@@ -45,22 +55,23 @@ func (rcv_ *StructInNestedNS) Table() flatbuffers.Table {
 }
 
 func (rcv_ *StructInNestedNS) A() int32 {
-	return rcv_._tab.GetInt32(rcv_._tab.Pos + flatbuffers.UOffsetT(0))
+	return rcv_._tab.GetInt32(rcv_._tab.Pos + offStructInNestedNSA)
 }
 func (rcv_ *StructInNestedNS) MutateA(n_ int32) bool {
-	return rcv_._tab.MutateInt32(rcv_._tab.Pos+flatbuffers.UOffsetT(0), n_)
+	return rcv_._tab.MutateInt32(rcv_._tab.Pos+offStructInNestedNSA, n_)
 }
 
 func (rcv_ *StructInNestedNS) B() int32 {
-	return rcv_._tab.GetInt32(rcv_._tab.Pos + flatbuffers.UOffsetT(4))
+	return rcv_._tab.GetInt32(rcv_._tab.Pos + offStructInNestedNSB)
 }
 func (rcv_ *StructInNestedNS) MutateB(n_ int32) bool {
-	return rcv_._tab.MutateInt32(rcv_._tab.Pos+flatbuffers.UOffsetT(4), n_)
+	return rcv_._tab.MutateInt32(rcv_._tab.Pos+offStructInNestedNSB, n_)
 }
 
 func CreateStructInNestedNS(builder_ *flatbuffers.Builder, aArg_ int32, bArg_ int32) flatbuffers.UOffsetT {
-	builder_.Prep(4, 8)
+	builder_.Prep(alignStructInNestedNS, sizeStructInNestedNS)
 	builder_.PrependInt32(bArg_)
 	builder_.PrependInt32(aArg_)
+
 	return builder_.Offset()
 }

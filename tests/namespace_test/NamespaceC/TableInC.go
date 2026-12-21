@@ -3,9 +3,10 @@
 package NamespaceC
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
+	"fmt"
 
 	NamespaceA "NamespaceA"
+	flatbuffers "github.com/google/flatbuffers/go"
 )
 
 type TableInCT struct {
@@ -17,11 +18,13 @@ func (t_ *TableInCT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	referToA1Offset_ := t_.ReferToA1.Pack(builder_)
 	referToA2Offset_ := t_.ReferToA2.Pack(builder_)
 	TableInCStart(builder_)
 	TableInCAddReferToA1(builder_, referToA1Offset_)
 	TableInCAddReferToA2(builder_, referToA2Offset_)
+
 	return TableInCEnd(builder_)
 }
 
@@ -34,8 +37,10 @@ func (rcv_ *TableInC) UnPack() *TableInCT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &TableInCT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -51,15 +56,19 @@ const (
 func (rcv_ *TableInC) UnpackFields(fields_ ...string) *TableInCT {
 	t_ := &TableInCT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
-	if fieldSet_["refer_to_a1"] {
+
+	if fieldSet_[TableInCFieldReferToA1] {
 		t_.ReferToA1 = rcv_.ReferToA1(nil).UnPack()
 	}
-	if fieldSet_["refer_to_a2"] {
+
+	if fieldSet_[TableInCFieldReferToA2] {
 		t_.ReferToA2 = rcv_.ReferToA2(nil).UnPack()
 	}
+
 	return t_
 }
 
@@ -67,10 +76,22 @@ type TableInC struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of TableInC: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFieldsTableInC     = 2
+	vtTableInCReferToA1   = 4
+	slotTableInCReferToA1 = 0
+	vtTableInCReferToA2   = 6
+	slotTableInCReferToA2 = 1
+)
+
 func GetRootAsTableInC(buf_ []byte, offset_ flatbuffers.UOffsetT) *TableInC {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &TableInC{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -82,6 +103,7 @@ func GetSizePrefixedRootAsTableInC(buf_ []byte, offset_ flatbuffers.UOffsetT) *T
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &TableInC{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -91,10 +113,12 @@ func FinishSizePrefixedTableInCBuffer(builder_ *flatbuffers.Builder, offset_ fla
 
 func VerifyRootAsTableInC(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInC: root: %w", err_)
 	}
+
 	return verifyTableInC(v_, int(tablePos_))
 }
 
@@ -104,30 +128,42 @@ func VerifyTableInC(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyTableInC(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInC: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInC: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TableInC: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if err_ := (TableInC{}).verifyChunk0(v_, tablePos_); err_ != nil {
 		return err_
+	}
+
+	return nil
+}
+
+func (TableInC) verifyChunk0(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTableInCReferToA1); err_ != nil {
+		return fmt.Errorf("verify TableInC.refer_to_a1: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := NamespaceA.VerifyTableInFirstNS(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify TableInC.refer_to_a1: %w", err_)
 		}
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 6); err_ != nil {
-		return err_
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTableInCReferToA2); err_ != nil {
+		return fmt.Errorf("verify TableInC.refer_to_a2: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := NamespaceA.VerifySecondTableInA(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify TableInC.refer_to_a2: %w", err_)
 		}
 	}
+
 	return nil
 }
 
@@ -141,39 +177,47 @@ func (rcv_ *TableInC) Table() flatbuffers.Table {
 }
 
 func (rcv_ *TableInC) ReferToA1(obj_ *NamespaceA.TableInFirstNS) *NamespaceA.TableInFirstNS {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTableInCReferToA1))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
+
 		if obj_ == nil {
 			obj_ = new(NamespaceA.TableInFirstNS)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 
 func (rcv_ *TableInC) ReferToA2(obj_ *NamespaceA.SecondTableInA) *NamespaceA.SecondTableInA {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTableInCReferToA2))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
+
 		if obj_ == nil {
 			obj_ = new(NamespaceA.SecondTableInA)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 
 func TableInCStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(2)
+	builder_.StartObject(numFieldsTableInC)
 }
 func TableInCAddReferToA1(builder_ *flatbuffers.Builder, referToA1Arg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(referToA1Arg_), 0)
+	builder_.PrependUOffsetTSlot(slotTableInCReferToA1, referToA1Arg_, 0)
 }
 func TableInCAddReferToA2(builder_ *flatbuffers.Builder, referToA2Arg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(1, flatbuffers.UOffsetT(referToA2Arg_), 0)
+	builder_.PrependUOffsetTSlot(slotTableInCReferToA2, referToA2Arg_, 0)
 }
 func TableInCEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

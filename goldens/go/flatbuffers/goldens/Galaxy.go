@@ -3,6 +3,8 @@
 package goldens
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
@@ -10,10 +12,20 @@ type Galaxy struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Galaxy: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFieldsGalaxy = 1
+	vtGalaxyNumStars = 4
+	slotGalaxyNumStars = 0
+)
+
 func GetRootAsGalaxy(buf_ []byte, offset_ flatbuffers.UOffsetT) *Galaxy {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Galaxy{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -25,6 +37,7 @@ func GetSizePrefixedRootAsGalaxy(buf_ []byte, offset_ flatbuffers.UOffsetT) *Gal
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Galaxy{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -34,10 +47,12 @@ func FinishSizePrefixedGalaxyBuffer(builder_ *flatbuffers.Builder, offset_ flatb
 
 func VerifyRootAsGalaxy(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Galaxy: root: %w", err_)
 	}
+
 	return verifyGalaxy(v_, int(tablePos_))
 }
 
@@ -47,19 +62,22 @@ func VerifyGalaxy(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyGalaxy(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Galaxy: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Galaxy: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Galaxy: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 8); err_ != nil {
-		return err_
+	if err_ := v_.CheckScalarField(tablePos_, vtGalaxyNumStars, flatbuffers.SizeInt64); err_ != nil {
+		return fmt.Errorf("verify Galaxy.num_stars: %w", err_)
 	}
+
 	return nil
 }
 
@@ -73,22 +91,23 @@ func (rcv_ *Galaxy) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Galaxy) NumStars() int64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtGalaxyNumStars))
 	if o_ != 0 {
 		return rcv_._tab.GetInt64(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
 func (rcv_ *Galaxy) MutateNumStars(n_ int64) bool {
-	return rcv_._tab.MutateInt64Slot(4, n_)
+	return rcv_._tab.MutateInt64Slot(vtGalaxyNumStars, n_)
 }
 
 func GalaxyStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsGalaxy)
 }
 func GalaxyAddNumStars(builder_ *flatbuffers.Builder, numStarsArg_ int64) {
-	builder_.PrependInt64Slot(0, numStarsArg_, 0)
+	builder_.PrependInt64Slot(slotGalaxyNumStars, numStarsArg_, 0)
 }
 func GalaxyEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

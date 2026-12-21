@@ -3,10 +3,12 @@
 package CanonicalJson
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
+	"fmt"
+	"slices"
 	"sort"
 
 	CanonicalJsonInc "CanonicalJsonInc"
+	flatbuffers "github.com/google/flatbuffers/go"
 )
 
 type RootT struct {
@@ -30,156 +32,250 @@ type RootT struct {
 	Pts      []*CanonicalJsonInc.PtT          `json:"pts,omitempty"`
 }
 
+// packOffsetsRoot holds the offsets Pack builds
+// before it starts the table.
+type packOffsetsRoot struct {
+	Name    flatbuffers.UOffsetT
+	Bigs    flatbuffers.UOffsetT
+	Tags    flatbuffers.UOffsetT
+	Scores  flatbuffers.UOffsetT
+	ByMode  flatbuffers.UOffsetT
+	Seen    flatbuffers.UOffsetT
+	Payload flatbuffers.UOffsetT
+	Leaf    flatbuffers.UOffsetT
+	Leaves  flatbuffers.UOffsetT
+	Pts     flatbuffers.UOffsetT
+}
+
 func (t_ *RootT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
-	nameOffset_ := builder_.CreateString(t_.Name)
-	bigsOffset_ := flatbuffers.UOffsetT(0)
-	if t_.Bigs != nil {
-		bigsLength_ := len(t_.Bigs)
-		RootStartBigsVector(builder_, bigsLength_)
-		for j_ := bigsLength_ - 1; j_ >= 0; j_-- {
-			builder_.PrependInt64(t_.Bigs[j_])
-		}
-		bigsOffset_ = builder_.EndVector(bigsLength_)
-	}
-	tagsOffset_ := flatbuffers.UOffsetT(0)
-	if t_.Tags != nil {
-		tagsLength_ := len(t_.Tags)
-		tagsOffsets_ := make([]flatbuffers.UOffsetT, tagsLength_)
-		for j_ := 0; j_ < tagsLength_; j_++ {
-			tagsOffsets_[j_] = builder_.CreateString(t_.Tags[j_])
-		}
-		RootStartTagsVector(builder_, tagsLength_)
-		for j_ := tagsLength_ - 1; j_ >= 0; j_-- {
-			builder_.PrependUOffsetT(tagsOffsets_[j_])
-		}
-		tagsOffset_ = builder_.EndVector(tagsLength_)
-	}
-	scoresOffset_ := flatbuffers.UOffsetT(0)
-	if t_.Scores != nil {
-		type scoresKV_ struct {
-			k string
-			v int64
-		}
-		scoresEntries_ := make([]scoresKV_, 0, len(t_.Scores))
-		for k_, v_ := range t_.Scores {
-			scoresEntries_ = append(scoresEntries_, scoresKV_{k_, v_})
-		}
-		sort.Slice(scoresEntries_, func(i_, j_ int) bool { return scoresEntries_[i_].k < scoresEntries_[j_].k })
-		scoresLength_ := len(scoresEntries_)
-		scoresOffsets_ := make([]flatbuffers.UOffsetT, scoresLength_)
-		for i_, e_ := range scoresEntries_ {
-			keyOffset_ := builder_.CreateString(e_.k)
-			__Map_string_long_EntryStart(builder_)
-			__Map_string_long_EntryAddKey(builder_, keyOffset_)
-			__Map_string_long_EntryAddValue(builder_, e_.v)
-			scoresOffsets_[i_] = __Map_string_long_EntryEnd(builder_)
-		}
-		RootStartScoresVector(builder_, scoresLength_)
-		for i_ := scoresLength_ - 1; i_ >= 0; i_-- {
-			builder_.PrependUOffsetT(scoresOffsets_[i_])
-		}
-		scoresOffset_ = builder_.EndVector(scoresLength_)
-	}
-	byModeOffset_ := flatbuffers.UOffsetT(0)
-	if t_.ByMode != nil {
-		type byModeKV_ struct {
-			k CanonicalJsonInc.Mode
-			v string
-		}
-		byModeEntries_ := make([]byModeKV_, 0, len(t_.ByMode))
-		for k_, v_ := range t_.ByMode {
-			byModeEntries_ = append(byModeEntries_, byModeKV_{k_, v_})
-		}
-		sort.Slice(byModeEntries_, func(i_, j_ int) bool { return byModeEntries_[i_].k < byModeEntries_[j_].k })
-		byModeLength_ := len(byModeEntries_)
-		byModeOffsets_ := make([]flatbuffers.UOffsetT, byModeLength_)
-		for i_, e_ := range byModeEntries_ {
-			valOffset_ := builder_.CreateString(e_.v)
-			__Map_CanonicalJsonInc_Mode_string_EntryStart(builder_)
-			__Map_CanonicalJsonInc_Mode_string_EntryAddKey(builder_, e_.k)
-			__Map_CanonicalJsonInc_Mode_string_EntryAddValue(builder_, valOffset_)
-			byModeOffsets_[i_] = __Map_CanonicalJsonInc_Mode_string_EntryEnd(builder_)
-		}
-		RootStartByModeVector(builder_, byModeLength_)
-		for i_ := byModeLength_ - 1; i_ >= 0; i_-- {
-			builder_.PrependUOffsetT(byModeOffsets_[i_])
-		}
-		byModeOffset_ = builder_.EndVector(byModeLength_)
-	}
-	seenOffset_ := flatbuffers.UOffsetT(0)
-	if t_.Seen != nil {
-		seenKeys_ := make([]uint64, 0, len(t_.Seen))
-		for k_ := range t_.Seen {
-			seenKeys_ = append(seenKeys_, k_)
-		}
-		sort.Slice(seenKeys_, func(i_, j_ int) bool { return seenKeys_[i_] < seenKeys_[j_] })
-		seenLength_ := len(seenKeys_)
-		seenOffsets_ := make([]flatbuffers.UOffsetT, seenLength_)
-		for i_, k_ := range seenKeys_ {
-			__Set_ulong_EntryStart(builder_)
-			__Set_ulong_EntryAddKey(builder_, k_)
-			seenOffsets_[i_] = __Set_ulong_EntryEnd(builder_)
-		}
-		RootStartSeenVector(builder_, seenLength_)
-		for i_ := seenLength_ - 1; i_ >= 0; i_-- {
-			builder_.PrependUOffsetT(seenOffsets_[i_])
-		}
-		seenOffset_ = builder_.EndVector(seenLength_)
-	}
-	payloadOffset_ := t_.Payload.Pack(builder_)
 
-	leafOffset_ := t_.Leaf.Pack(builder_)
-	leavesOffset_ := flatbuffers.UOffsetT(0)
-	if t_.Leaves != nil {
-		leavesLength_ := len(t_.Leaves)
-		leavesOffsets_ := make([]flatbuffers.UOffsetT, leavesLength_)
-		for j_ := 0; j_ < leavesLength_; j_++ {
-			leavesOffsets_[j_] = t_.Leaves[j_].Pack(builder_)
-		}
-		RootStartLeavesVector(builder_, leavesLength_)
-		for j_ := leavesLength_ - 1; j_ >= 0; j_-- {
-			builder_.PrependUOffsetT(leavesOffsets_[j_])
-		}
-		leavesOffset_ = builder_.EndVector(leavesLength_)
-	}
-	ptsOffset_ := flatbuffers.UOffsetT(0)
-	if t_.Pts != nil {
-		ptsLength_ := len(t_.Pts)
-		RootStartPtsVector(builder_, ptsLength_)
-		for j_ := ptsLength_ - 1; j_ >= 0; j_-- {
-			t_.Pts[j_].Pack(builder_)
-		}
-		ptsOffset_ = builder_.EndVector(ptsLength_)
-	}
+	o_ := &packOffsetsRoot{}
+	t_.packChunk0(builder_, o_)
+	t_.packChunk1(builder_, o_)
+
+	return RootEnd(builder_)
+}
+
+func (t_ *RootT) packChunk0(builder_ *flatbuffers.Builder, o_ *packOffsetsRoot) {
+	o_.Name = builder_.CreateString(t_.Name)
+	o_.Bigs = t_.packFieldBigs(builder_)
+	o_.Tags = t_.packFieldTags(builder_)
+	o_.Scores = t_.packFieldScores(builder_)
+	o_.ByMode = t_.packFieldByMode(builder_)
+	o_.Seen = t_.packFieldSeen(builder_)
+	o_.Payload = t_.Payload.Pack(builder_)
+	o_.Leaf = t_.Leaf.Pack(builder_)
+	o_.Leaves = t_.packFieldLeaves(builder_)
+	o_.Pts = t_.packFieldPts(builder_)
 	RootStart(builder_)
-	RootAddName(builder_, nameOffset_)
+	RootAddName(builder_, o_.Name)
 	RootAddFlags(builder_, t_.Flags)
 	RootAddMode(builder_, t_.Mode)
 	RootAddCars(builder_, t_.Cars)
 	RootAddRatio(builder_, t_.Ratio)
 	RootAddBig(builder_, t_.Big)
 	RootAddNeg(builder_, t_.Neg)
+
 	if t_.MaybeBig != nil {
 		RootAddMaybeBig(builder_, *t_.MaybeBig)
 	}
-	RootAddBigs(builder_, bigsOffset_)
-	RootAddTags(builder_, tagsOffset_)
-	RootAddScores(builder_, scoresOffset_)
-	RootAddByMode(builder_, byModeOffset_)
-	RootAddSeen(builder_, seenOffset_)
-	ptOffset_ := t_.Pt.Pack(builder_)
-	RootAddPt(builder_, ptOffset_)
+}
+
+func (t_ *RootT) packChunk1(builder_ *flatbuffers.Builder, o_ *packOffsetsRoot) {
+	RootAddBigs(builder_, o_.Bigs)
+	RootAddTags(builder_, o_.Tags)
+	RootAddScores(builder_, o_.Scores)
+	RootAddByMode(builder_, o_.ByMode)
+	RootAddSeen(builder_, o_.Seen)
+	RootAddPt(builder_, t_.Pt.Pack(builder_))
+
 	if t_.Payload != nil {
 		RootAddPayloadType(builder_, t_.Payload.Type)
 	}
-	RootAddPayload(builder_, payloadOffset_)
-	RootAddLeaf(builder_, leafOffset_)
-	RootAddLeaves(builder_, leavesOffset_)
-	RootAddPts(builder_, ptsOffset_)
-	return RootEnd(builder_)
+
+	RootAddPayload(builder_, o_.Payload)
+	RootAddLeaf(builder_, o_.Leaf)
+	RootAddLeaves(builder_, o_.Leaves)
+	RootAddPts(builder_, o_.Pts)
+}
+
+func (t_ *RootT) packFieldBigs(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Bigs == nil {
+		return 0
+	}
+
+	bigsLength_ := len(t_.Bigs)
+	RootStartBigsVector(builder_, bigsLength_)
+
+	for j_ := bigsLength_ - 1; j_ >= 0; j_-- {
+		builder_.PrependInt64(t_.Bigs[j_])
+	}
+
+	return builder_.EndVector(bigsLength_)
+}
+
+func (t_ *RootT) packFieldTags(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Tags == nil {
+		return 0
+	}
+
+	tagsLength_ := len(t_.Tags)
+	tagsOffsets_ := make([]flatbuffers.UOffsetT, tagsLength_)
+
+	for j_ := range tagsLength_ {
+		tagsOffsets_[j_] = builder_.CreateString(t_.Tags[j_])
+	}
+
+	RootStartTagsVector(builder_, tagsLength_)
+
+	for j_ := tagsLength_ - 1; j_ >= 0; j_-- {
+		builder_.PrependUOffsetT(tagsOffsets_[j_])
+	}
+
+	return builder_.EndVector(tagsLength_)
+}
+
+func (t_ *RootT) packFieldScores(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Scores == nil {
+		return 0
+	}
+
+	type scoresKV_ struct {
+		k string
+		v int64
+	}
+
+	scoresEntries_ := make([]scoresKV_, 0, len(t_.Scores))
+
+	for k_, v_ := range t_.Scores {
+		scoresEntries_ = append(scoresEntries_, scoresKV_{k_, v_})
+	}
+
+	sort.Slice(scoresEntries_, func(i_, j_ int) bool { return scoresEntries_[i_].k < scoresEntries_[j_].k })
+	scoresLength_ := len(scoresEntries_)
+	scoresOffsets_ := make([]flatbuffers.UOffsetT, scoresLength_)
+
+	for i_, e_ := range scoresEntries_ {
+		keyOffset_ := builder_.CreateString(e_.k)
+		__Map_string_long_EntryStart(builder_)
+		__Map_string_long_EntryAddKey(builder_, keyOffset_)
+		__Map_string_long_EntryAddValue(builder_, e_.v)
+		scoresOffsets_[i_] = __Map_string_long_EntryEnd(builder_)
+	}
+
+	RootStartScoresVector(builder_, scoresLength_)
+
+	for i_ := scoresLength_ - 1; i_ >= 0; i_-- {
+		builder_.PrependUOffsetT(scoresOffsets_[i_])
+	}
+
+	return builder_.EndVector(scoresLength_)
+}
+
+func (t_ *RootT) packFieldByMode(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.ByMode == nil {
+		return 0
+	}
+
+	type byModeKV_ struct {
+		k CanonicalJsonInc.Mode
+		v string
+	}
+
+	byModeEntries_ := make([]byModeKV_, 0, len(t_.ByMode))
+
+	for k_, v_ := range t_.ByMode {
+		byModeEntries_ = append(byModeEntries_, byModeKV_{k_, v_})
+	}
+
+	sort.Slice(byModeEntries_, func(i_, j_ int) bool { return byModeEntries_[i_].k < byModeEntries_[j_].k })
+	byModeLength_ := len(byModeEntries_)
+	byModeOffsets_ := make([]flatbuffers.UOffsetT, byModeLength_)
+
+	for i_, e_ := range byModeEntries_ {
+		valOffset_ := builder_.CreateString(e_.v)
+		__Map_CanonicalJsonInc_Mode_string_EntryStart(builder_)
+		__Map_CanonicalJsonInc_Mode_string_EntryAddKey(builder_, e_.k)
+		__Map_CanonicalJsonInc_Mode_string_EntryAddValue(builder_, valOffset_)
+		byModeOffsets_[i_] = __Map_CanonicalJsonInc_Mode_string_EntryEnd(builder_)
+	}
+
+	RootStartByModeVector(builder_, byModeLength_)
+
+	for i_ := byModeLength_ - 1; i_ >= 0; i_-- {
+		builder_.PrependUOffsetT(byModeOffsets_[i_])
+	}
+
+	return builder_.EndVector(byModeLength_)
+}
+
+func (t_ *RootT) packFieldSeen(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Seen == nil {
+		return 0
+	}
+
+	seenKeys_ := make([]uint64, 0, len(t_.Seen))
+
+	for k_ := range t_.Seen {
+		seenKeys_ = append(seenKeys_, k_)
+	}
+
+	slices.Sort(seenKeys_)
+	seenLength_ := len(seenKeys_)
+	seenOffsets_ := make([]flatbuffers.UOffsetT, seenLength_)
+
+	for i_, k_ := range seenKeys_ {
+		__Set_ulong_EntryStart(builder_)
+		__Set_ulong_EntryAddKey(builder_, k_)
+		seenOffsets_[i_] = __Set_ulong_EntryEnd(builder_)
+	}
+
+	RootStartSeenVector(builder_, seenLength_)
+
+	for i_ := seenLength_ - 1; i_ >= 0; i_-- {
+		builder_.PrependUOffsetT(seenOffsets_[i_])
+	}
+
+	return builder_.EndVector(seenLength_)
+}
+
+func (t_ *RootT) packFieldLeaves(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Leaves == nil {
+		return 0
+	}
+
+	leavesLength_ := len(t_.Leaves)
+	leavesOffsets_ := make([]flatbuffers.UOffsetT, leavesLength_)
+
+	for j_ := range leavesLength_ {
+		leavesOffsets_[j_] = t_.Leaves[j_].Pack(builder_)
+	}
+
+	RootStartLeavesVector(builder_, leavesLength_)
+
+	for j_ := leavesLength_ - 1; j_ >= 0; j_-- {
+		builder_.PrependUOffsetT(leavesOffsets_[j_])
+	}
+
+	return builder_.EndVector(leavesLength_)
+}
+
+func (t_ *RootT) packFieldPts(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
+	if t_.Pts == nil {
+		return 0
+	}
+
+	ptsLength_ := len(t_.Pts)
+	RootStartPtsVector(builder_, ptsLength_)
+
+	for j_ := ptsLength_ - 1; j_ >= 0; j_-- {
+		t_.Pts[j_].Pack(builder_)
+	}
+
+	return builder_.EndVector(ptsLength_)
 }
 
 func (rcv_ *Root) UnPackTo(t_ *RootT) {
@@ -191,65 +287,26 @@ func (rcv_ *Root) UnPackTo(t_ *RootT) {
 	t_.Big = rcv_.Big()
 	t_.Neg = rcv_.Neg()
 	t_.MaybeBig = rcv_.MaybeBig()
-	bigsLength_ := rcv_.BigsLength()
-	t_.Bigs = make([]int64, bigsLength_)
-	for j_ := 0; j_ < bigsLength_; j_++ {
-		t_.Bigs[j_] = rcv_.Bigs(j_)
-	}
-	tagsLength_ := rcv_.TagsLength()
-	t_.Tags = make([]string, tagsLength_)
-	for j_ := 0; j_ < tagsLength_; j_++ {
-		t_.Tags[j_] = string(rcv_.Tags(j_))
-	}
-	scoresLength_ := rcv_.ScoresLength()
-	t_.Scores = make(map[string]int64, scoresLength_)
-	for j_ := 0; j_ < scoresLength_; j_++ {
-		x_ := __Map_string_long_Entry{}
-		rcv_.Scores(&x_, j_)
-		t_.Scores[string(x_.Key())] = x_.Value()
-	}
-	byModeLength_ := rcv_.ByModeLength()
-	t_.ByMode = make(map[CanonicalJsonInc.Mode]string, byModeLength_)
-	for j_ := 0; j_ < byModeLength_; j_++ {
-		x_ := __Map_CanonicalJsonInc_Mode_string_Entry{}
-		rcv_.ByMode(&x_, j_)
-		t_.ByMode[x_.Key()] = string(x_.Value())
-	}
-	seenLength_ := rcv_.SeenLength()
-	t_.Seen = make(map[uint64]struct{}, seenLength_)
-	for j_ := 0; j_ < seenLength_; j_++ {
-		x_ := __Set_ulong_Entry{}
-		rcv_.Seen(&x_, j_)
-		t_.Seen[x_.Key()] = struct{}{}
-	}
+	rcv_.unPackFieldBigs(t_)
+	rcv_.unPackFieldTags(t_)
+	rcv_.unPackFieldScores(t_)
+	rcv_.unPackFieldByMode(t_)
+	rcv_.unPackFieldSeen(t_)
 	t_.Pt = rcv_.Pt(nil).UnPack()
-	payloadTable_ := flatbuffers.Table{}
-	if rcv_.Payload(&payloadTable_) {
-		t_.Payload = rcv_.PayloadType().UnPack(payloadTable_)
-	}
+	rcv_.unPackFieldPayload(t_)
 	t_.Leaf = rcv_.Leaf(nil).UnPack()
-	leavesLength_ := rcv_.LeavesLength()
-	t_.Leaves = make([]*CanonicalJsonInc.LeafT, leavesLength_)
-	for j_ := 0; j_ < leavesLength_; j_++ {
-		x_ := CanonicalJsonInc.Leaf{}
-		rcv_.Leaves(&x_, j_)
-		t_.Leaves[j_] = x_.UnPack()
-	}
-	ptsLength_ := rcv_.PtsLength()
-	t_.Pts = make([]*CanonicalJsonInc.PtT, ptsLength_)
-	for j_ := 0; j_ < ptsLength_; j_++ {
-		x_ := CanonicalJsonInc.Pt{}
-		rcv_.Pts(&x_, j_)
-		t_.Pts[j_] = x_.UnPack()
-	}
+	rcv_.unPackFieldLeaves(t_)
+	rcv_.unPackFieldPts(t_)
 }
 
 func (rcv_ *Root) UnPack() *RootT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &RootT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -281,111 +338,181 @@ const (
 func (rcv_ *Root) UnpackFields(fields_ ...string) *RootT {
 	t_ := &RootT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
-	if fieldSet_["name"] {
+
+	rcv_.unpackFieldsChunk0(t_, fieldSet_)
+	rcv_.unpackFieldsChunk1(t_, fieldSet_)
+	rcv_.unpackFieldsChunk2(t_, fieldSet_)
+
+	return t_
+}
+
+func (rcv_ *Root) unpackFieldsChunk0(t_ *RootT, fieldSet_ map[string]bool) {
+	if fieldSet_[RootFieldName] {
 		t_.Name = string(rcv_.Name())
 	}
-	if fieldSet_["flags"] {
+
+	if fieldSet_[RootFieldFlags] {
 		t_.Flags = rcv_.Flags()
 	}
-	if fieldSet_["mode"] {
+
+	if fieldSet_[RootFieldMode] {
 		t_.Mode = rcv_.Mode()
 	}
-	if fieldSet_["cars"] {
+
+	if fieldSet_[RootFieldCars] {
 		t_.Cars = rcv_.Cars()
 	}
-	if fieldSet_["ratio"] {
+
+	if fieldSet_[RootFieldRatio] {
 		t_.Ratio = rcv_.Ratio()
 	}
-	if fieldSet_["big"] {
+
+	if fieldSet_[RootFieldBig] {
 		t_.Big = rcv_.Big()
 	}
-	if fieldSet_["neg"] {
+
+	if fieldSet_[RootFieldNeg] {
 		t_.Neg = rcv_.Neg()
 	}
-	if fieldSet_["maybe_big"] {
+
+	if fieldSet_[RootFieldMaybeBig] {
 		t_.MaybeBig = rcv_.MaybeBig()
 	}
-	if fieldSet_["bigs"] {
-		bigsLength_ := rcv_.BigsLength()
-		t_.Bigs = make([]int64, bigsLength_)
-		for j_ := 0; j_ < bigsLength_; j_++ {
-			t_.Bigs[j_] = rcv_.Bigs(j_)
-		}
+}
+
+func (rcv_ *Root) unpackFieldsChunk1(t_ *RootT, fieldSet_ map[string]bool) {
+	if fieldSet_[RootFieldBigs] {
+		rcv_.unPackFieldBigs(t_)
 	}
-	if fieldSet_["tags"] {
-		tagsLength_ := rcv_.TagsLength()
-		t_.Tags = make([]string, tagsLength_)
-		for j_ := 0; j_ < tagsLength_; j_++ {
-			t_.Tags[j_] = string(rcv_.Tags(j_))
-		}
+
+	if fieldSet_[RootFieldTags] {
+		rcv_.unPackFieldTags(t_)
 	}
-	if fieldSet_["scores"] {
-		scoresLength_ := rcv_.ScoresLength()
-		t_.Scores = make(map[string]int64, scoresLength_)
-		for j_ := 0; j_ < scoresLength_; j_++ {
-			x_ := __Map_string_long_Entry{}
-			rcv_.Scores(&x_, j_)
-			t_.Scores[string(x_.Key())] = x_.Value()
-		}
+
+	if fieldSet_[RootFieldScores] {
+		rcv_.unPackFieldScores(t_)
 	}
-	if fieldSet_["by_mode"] {
-		byModeLength_ := rcv_.ByModeLength()
-		t_.ByMode = make(map[CanonicalJsonInc.Mode]string, byModeLength_)
-		for j_ := 0; j_ < byModeLength_; j_++ {
-			x_ := __Map_CanonicalJsonInc_Mode_string_Entry{}
-			rcv_.ByMode(&x_, j_)
-			t_.ByMode[x_.Key()] = string(x_.Value())
-		}
+
+	if fieldSet_[RootFieldByMode] {
+		rcv_.unPackFieldByMode(t_)
 	}
-	if fieldSet_["seen"] {
-		seenLength_ := rcv_.SeenLength()
-		t_.Seen = make(map[uint64]struct{}, seenLength_)
-		for j_ := 0; j_ < seenLength_; j_++ {
-			x_ := __Set_ulong_Entry{}
-			rcv_.Seen(&x_, j_)
-			t_.Seen[x_.Key()] = struct{}{}
-		}
+
+	if fieldSet_[RootFieldSeen] {
+		rcv_.unPackFieldSeen(t_)
 	}
-	if fieldSet_["pt"] {
+
+	if fieldSet_[RootFieldPt] {
 		t_.Pt = rcv_.Pt(nil).UnPack()
 	}
-	if fieldSet_["payload"] {
-		payloadTable_ := flatbuffers.Table{}
-		if rcv_.Payload(&payloadTable_) {
-			t_.Payload = rcv_.PayloadType().UnPack(payloadTable_)
-		}
+
+	if fieldSet_[RootFieldPayload] {
+		rcv_.unPackFieldPayload(t_)
 	}
-	if fieldSet_["leaf"] {
+
+	if fieldSet_[RootFieldLeaf] {
 		t_.Leaf = rcv_.Leaf(nil).UnPack()
 	}
-	if fieldSet_["leaves"] {
-		leavesLength_ := rcv_.LeavesLength()
-		t_.Leaves = make([]*CanonicalJsonInc.LeafT, leavesLength_)
-		for j_ := 0; j_ < leavesLength_; j_++ {
-			x_ := CanonicalJsonInc.Leaf{}
-			rcv_.Leaves(&x_, j_)
-			t_.Leaves[j_] = x_.UnPack()
-		}
+}
+
+func (rcv_ *Root) unpackFieldsChunk2(t_ *RootT, fieldSet_ map[string]bool) {
+	if fieldSet_[RootFieldLeaves] {
+		rcv_.unPackFieldLeaves(t_)
 	}
-	if fieldSet_["pts"] {
-		ptsLength_ := rcv_.PtsLength()
-		t_.Pts = make([]*CanonicalJsonInc.PtT, ptsLength_)
-		for j_ := 0; j_ < ptsLength_; j_++ {
-			x_ := CanonicalJsonInc.Pt{}
-			rcv_.Pts(&x_, j_)
-			t_.Pts[j_] = x_.UnPack()
-		}
+
+	if fieldSet_[RootFieldPts] {
+		rcv_.unPackFieldPts(t_)
 	}
-	return t_
+}
+
+func (rcv_ *Root) unPackFieldBigs(t_ *RootT) {
+	bigsLength_ := rcv_.BigsLength()
+	t_.Bigs = make([]int64, bigsLength_)
+
+	for j_ := range bigsLength_ {
+		t_.Bigs[j_] = rcv_.Bigs(j_)
+	}
+}
+
+func (rcv_ *Root) unPackFieldTags(t_ *RootT) {
+	tagsLength_ := rcv_.TagsLength()
+	t_.Tags = make([]string, tagsLength_)
+
+	for j_ := range tagsLength_ {
+		t_.Tags[j_] = string(rcv_.Tags(j_))
+	}
+}
+
+func (rcv_ *Root) unPackFieldScores(t_ *RootT) {
+	scoresLength_ := rcv_.ScoresLength()
+	t_.Scores = make(map[string]int64, scoresLength_)
+
+	for j_ := range scoresLength_ {
+		x_ := __Map_string_long_Entry{}
+		rcv_.Scores(&x_, j_)
+		t_.Scores[string(x_.Key())] = x_.Value()
+	}
+}
+
+func (rcv_ *Root) unPackFieldByMode(t_ *RootT) {
+	byModeLength_ := rcv_.ByModeLength()
+	t_.ByMode = make(map[CanonicalJsonInc.Mode]string, byModeLength_)
+
+	for j_ := range byModeLength_ {
+		x_ := __Map_CanonicalJsonInc_Mode_string_Entry{}
+		rcv_.ByMode(&x_, j_)
+		t_.ByMode[x_.Key()] = string(x_.Value())
+	}
+}
+
+func (rcv_ *Root) unPackFieldSeen(t_ *RootT) {
+	seenLength_ := rcv_.SeenLength()
+	t_.Seen = make(map[uint64]struct{}, seenLength_)
+
+	for j_ := range seenLength_ {
+		x_ := __Set_ulong_Entry{}
+		rcv_.Seen(&x_, j_)
+		t_.Seen[x_.Key()] = struct{}{}
+	}
+}
+
+func (rcv_ *Root) unPackFieldPayload(t_ *RootT) {
+	payloadTable_ := flatbuffers.Table{}
+	if rcv_.Payload(&payloadTable_) {
+		t_.Payload = rcv_.PayloadType().UnPack(payloadTable_)
+	}
+}
+
+func (rcv_ *Root) unPackFieldLeaves(t_ *RootT) {
+	leavesLength_ := rcv_.LeavesLength()
+	t_.Leaves = make([]*CanonicalJsonInc.LeafT, leavesLength_)
+
+	for j_ := range leavesLength_ {
+		x_ := CanonicalJsonInc.Leaf{}
+		rcv_.Leaves(&x_, j_)
+		t_.Leaves[j_] = x_.UnPack()
+	}
+}
+
+func (rcv_ *Root) unPackFieldPts(t_ *RootT) {
+	ptsLength_ := rcv_.PtsLength()
+	t_.Pts = make([]*CanonicalJsonInc.PtT, ptsLength_)
+
+	for j_ := range ptsLength_ {
+		x_ := CanonicalJsonInc.Pt{}
+		rcv_.Pts(&x_, j_)
+		t_.Pts[j_] = x_.UnPack()
+	}
 }
 
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for Root: its file, and its name there.
 func (*RootT) FlatJSONSchema() (string, string) {
-	return "canonical_json_test.schema.json", "CanonicalJson_Root"
+	const file_ = "canonical_json_test.schema.json"
+	return file_, "CanonicalJson_Root"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.
@@ -393,7 +520,12 @@ func (t_ *RootT) MarshalFlatJSON() ([]byte, error) {
 	w_ := flatbuffers.NewJSONWriter()
 	t_.WriteFlatJSON(w_)
 
-	return w_.Bytes()
+	b_, err_ := w_.Bytes()
+	if err_ != nil {
+		return nil, fmt.Errorf("marshal Root: %w", err_)
+	}
+
+	return b_, nil
 }
 
 // WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.
@@ -405,122 +537,9 @@ func (t_ *RootT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 	}
 
 	w_.BeginObject()
-	w_.Key("name")
-	w_.String(t_.Name)
-	if t_.Flags != 5 {
-		w_.Key("flags")
-		flatbuffers.WriteJSONBitFlags(w_, t_.Flags, CanonicalJsonInc.EnumNamesFlags)
-	}
-	if t_.Mode != 7 {
-		w_.Key("mode")
-		flatbuffers.WriteJSONEnum(w_, t_.Mode, CanonicalJsonInc.EnumNamesMode)
-	}
-	if t_.Cars != 3 {
-		w_.Key("cars")
-		w_.Uint(uint64(t_.Cars))
-	}
-	if t_.Ratio != 0.5 {
-		w_.Key("ratio")
-		w_.Float64(t_.Ratio)
-	}
-	if t_.Big != 7 {
-		w_.Key("big")
-		w_.UintString(t_.Big)
-	}
-	if t_.Neg != 0 {
-		w_.Key("neg")
-		w_.IntString(t_.Neg)
-	}
-	if t_.MaybeBig != nil {
-		w_.Key("maybe_big")
-		w_.IntString(*t_.MaybeBig)
-	}
-	if len(t_.Bigs) > 0 {
-		w_.Key("bigs")
-		w_.BeginArray()
-
-		for _, e_ := range t_.Bigs {
-			w_.IntString(e_)
-		}
-
-		w_.EndArray()
-	}
-	if len(t_.Tags) > 0 {
-		w_.Key("tags")
-		w_.BeginArray()
-
-		for _, e_ := range t_.Tags {
-			w_.String(e_)
-		}
-
-		w_.EndArray()
-	}
-	if len(t_.Scores) > 0 {
-		w_.Key("scores")
-		w_.BeginObject()
-
-		for _, k_ := range flatbuffers.JSONMapKeys(t_.Scores) {
-			w_.MapKey(k_)
-			w_.IntString(t_.Scores[k_])
-		}
-
-		w_.EndObject()
-	}
-	if len(t_.ByMode) > 0 {
-		w_.Key("by_mode")
-		w_.BeginObject()
-
-		for _, k_ := range flatbuffers.JSONMapKeys(t_.ByMode) {
-			w_.MapKey(flatbuffers.JSONEnumKey(k_, CanonicalJsonInc.EnumNamesMode))
-			w_.String(t_.ByMode[k_])
-		}
-
-		w_.EndObject()
-	}
-	if len(t_.Seen) > 0 {
-		w_.Key("seen")
-		w_.BeginArray()
-
-		for _, k_ := range flatbuffers.JSONMapKeys(t_.Seen) {
-			w_.UintString(k_)
-		}
-
-		w_.EndArray()
-	}
-	if t_.Pt != nil {
-		w_.Key("pt")
-		t_.Pt.WriteFlatJSON(w_)
-	}
-	if t_.Payload != nil && t_.Payload.Type != 0 && t_.Payload.Value != nil {
-		w_.Key("payload_type")
-		t_.Payload.WriteFlatJSONType(w_)
-		w_.Key("payload")
-		t_.Payload.WriteFlatJSONValue(w_)
-	}
-	if t_.Leaf != nil {
-		w_.Key("leaf")
-		t_.Leaf.WriteFlatJSON(w_)
-	}
-	if len(t_.Leaves) > 0 {
-		w_.Key("leaves")
-		w_.BeginArray()
-
-		for _, e_ := range t_.Leaves {
-			e_.WriteFlatJSON(w_)
-		}
-
-		w_.EndArray()
-	}
-	if len(t_.Pts) > 0 {
-		w_.Key("pts")
-		w_.BeginArray()
-
-		for _, e_ := range t_.Pts {
-			e_.WriteFlatJSON(w_)
-		}
-
-		w_.EndArray()
-	}
+	t_.writeJSONChunk0(w_)
+	t_.writeJSONChunk1(w_)
+	t_.writeJSONChunk2(w_)
 	w_.EndObject()
 }
 
@@ -529,7 +548,7 @@ func (t_ *RootT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 func (t_ *RootT) UnmarshalFlatJSON(data_ []byte) error {
 	v_, err_ := flatbuffers.ParseJSON(data_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Root: %w", err_)
 	}
 
 	return t_.UnmarshalFlatJSONValue(v_, "")
@@ -540,213 +559,505 @@ func (t_ *RootT) UnmarshalFlatJSON(data_ []byte) error {
 func (t_ *RootT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Root: %w", err_)
 	}
 
-	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "name", "flags", "mode", "cars", "ratio", "big", "neg", "maybe_big", "bigs", "tags", "scores", "by_mode", "seen", "pt", "payload_type", "payload", "leaf", "leaves", "pts")
+	err_ = flatbuffers.JSONCheckMembers(
+		m_, pointer_, "name", "flags", "mode", "cars", "ratio", "big", "neg", "maybe_big", "bigs", "tags", "scores",
+		"by_mode", "seen", "pt", "payload_type", "payload", "leaf", "leaves", "pts",
+	)
 	if err_ != nil {
+		return fmt.Errorf("unmarshal Root: %w", err_)
+	}
+
+	*t_ = RootT{Flags: defRootFlags, Mode: defRootMode, Cars: defRootCars, Ratio: defRootRatio, Big: defRootBig}
+
+	if err_ := t_.readJSONChunk0(m_, pointer_); err_ != nil {
 		return err_
 	}
 
-	*t_ = RootT{}
-	t_.Flags = 5
-	t_.Mode = 7
-	t_.Cars = 3
-	t_.Ratio = 0.5
-	t_.Big = 7
+	if err_ := t_.readJSONChunk1(m_, pointer_); err_ != nil {
+		return err_
+	}
+
+	if err_ := t_.readJSONChunk2(m_, pointer_); err_ != nil {
+		return err_
+	}
+
+	if err_ := t_.readJSONChunk3(m_, pointer_); err_ != nil {
+		return err_
+	}
+
+	if err_ := t_.readJSONChunk4(m_, pointer_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (t_ *RootT) writeJSONChunk0(w_ *flatbuffers.JSONWriter) {
+	w_.Key("name")
+	w_.String(t_.Name)
+
+	if t_.Flags != defRootFlags {
+		w_.Key("flags")
+		flatbuffers.WriteJSONBitFlags(w_, t_.Flags, CanonicalJsonInc.EnumNamesFlags)
+	}
+
+	if t_.Mode != defRootMode {
+		w_.Key("mode")
+		flatbuffers.WriteJSONEnum(w_, t_.Mode, CanonicalJsonInc.EnumNamesMode)
+	}
+
+	if t_.Cars != defRootCars {
+		w_.Key("cars")
+		w_.Uint(uint64(t_.Cars))
+	}
+
+	if t_.Ratio != defRootRatio {
+		w_.Key("ratio")
+		w_.Float64(t_.Ratio)
+	}
+
+	if t_.Big != defRootBig {
+		w_.Key("big")
+		w_.UintString(t_.Big)
+	}
+
+	if t_.Neg != 0 {
+		w_.Key("neg")
+		w_.IntString(t_.Neg)
+	}
+
+	if t_.MaybeBig != nil {
+		w_.Key("maybe_big")
+		w_.IntString(*t_.MaybeBig)
+	}
+}
+
+func (t_ *RootT) writeJSONChunk1(w_ *flatbuffers.JSONWriter) {
+	if len(t_.Bigs) > 0 {
+		t_.writeJSONFieldBigs(w_)
+	}
+
+	if len(t_.Tags) > 0 {
+		t_.writeJSONFieldTags(w_)
+	}
+
+	if len(t_.Scores) > 0 {
+		t_.writeJSONFieldScores(w_)
+	}
+
+	if len(t_.ByMode) > 0 {
+		t_.writeJSONFieldByMode(w_)
+	}
+
+	if len(t_.Seen) > 0 {
+		t_.writeJSONFieldSeen(w_)
+	}
+
+	if t_.Pt != nil {
+		w_.Key("pt")
+		t_.Pt.WriteFlatJSON(w_)
+	}
+}
+
+func (t_ *RootT) writeJSONChunk2(w_ *flatbuffers.JSONWriter) {
+	if t_.Payload != nil && t_.Payload.Type != 0 && t_.Payload.Value != nil {
+		w_.Key("payload_type")
+		t_.Payload.WriteFlatJSONType(w_)
+		w_.Key("payload")
+		t_.Payload.WriteFlatJSONValue(w_)
+	}
+
+	if t_.Leaf != nil {
+		w_.Key("leaf")
+		t_.Leaf.WriteFlatJSON(w_)
+	}
+
+	if len(t_.Leaves) > 0 {
+		t_.writeJSONFieldLeaves(w_)
+	}
+
+	if len(t_.Pts) > 0 {
+		t_.writeJSONFieldPts(w_)
+	}
+}
+
+func (t_ *RootT) readJSONChunk0(m_ map[string]any, pointer_ string) error {
+	var err_ error
 
 	if x_, ok_ := flatbuffers.JSONMember(m_, "name"); ok_ {
 		if t_.Name, err_ = flatbuffers.JSONString(x_, flatbuffers.JSONPointer(pointer_, "name")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.name: %w", err_)
 		}
 	} else {
-		return flatbuffers.JSONRequired(pointer_, "name")
+		return fmt.Errorf("unmarshal Root.name: %w", flatbuffers.JSONRequired(pointer_, "name"))
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "flags"); ok_ {
-		if t_.Flags, err_ = flatbuffers.JSONBitFlags(x_, flatbuffers.JSONPointer(pointer_, "flags"), CanonicalJsonInc.EnumValuesFlags); err_ != nil {
-			return err_
+		p_ := flatbuffers.JSONPointer(pointer_, "flags")
+		if t_.Flags, err_ = flatbuffers.JSONBitFlags(x_, p_, CanonicalJsonInc.EnumValuesFlags); err_ != nil {
+			return fmt.Errorf("unmarshal Root.flags: %w", err_)
 		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "mode"); ok_ {
-		if t_.Mode, err_ = flatbuffers.JSONEnum(x_, flatbuffers.JSONPointer(pointer_, "mode"), CanonicalJsonInc.EnumValuesMode); err_ != nil {
-			return err_
+		p_ := flatbuffers.JSONPointer(pointer_, "mode")
+		if t_.Mode, err_ = flatbuffers.JSONEnum(x_, p_, CanonicalJsonInc.EnumValuesMode); err_ != nil {
+			return fmt.Errorf("unmarshal Root.mode: %w", err_)
 		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "cars"); ok_ {
 		if t_.Cars, err_ = flatbuffers.JSONInt[byte](x_, flatbuffers.JSONPointer(pointer_, "cars")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.cars: %w", err_)
 		}
 	}
+
+	return nil
+}
+
+func (t_ *RootT) readJSONChunk1(m_ map[string]any, pointer_ string) error {
+	var err_ error
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "ratio"); ok_ {
 		if t_.Ratio, err_ = flatbuffers.JSONFloat[float64](x_, flatbuffers.JSONPointer(pointer_, "ratio")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.ratio: %w", err_)
 		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "big"); ok_ {
 		if t_.Big, err_ = flatbuffers.JSONInt[uint64](x_, flatbuffers.JSONPointer(pointer_, "big")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.big: %w", err_)
 		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "neg"); ok_ {
 		if t_.Neg, err_ = flatbuffers.JSONInt[int64](x_, flatbuffers.JSONPointer(pointer_, "neg")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.neg: %w", err_)
 		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "maybe_big"); ok_ {
 		var value_ int64
 		if value_, err_ = flatbuffers.JSONInt[int64](x_, flatbuffers.JSONPointer(pointer_, "maybe_big")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.maybe_big: %w", err_)
 		}
+
 		t_.MaybeBig = &value_
 	}
+
+	return nil
+}
+
+func (t_ *RootT) readJSONChunk2(m_ map[string]any, pointer_ string) error {
 	if x_, ok_ := flatbuffers.JSONMember(m_, "bigs"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "bigs")
-
-		a_, err_ := flatbuffers.JSONArray(x_, fp_)
-		if err_ != nil {
+		if err_ := t_.readJSONFieldBigs(x_, pointer_); err_ != nil {
 			return err_
 		}
-
-		t_.Bigs = make([]int64, len(a_))
-
-		for i_, e_ := range a_ {
-			if t_.Bigs[i_], err_ = flatbuffers.JSONInt[int64](e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
-				return err_
-			}
-		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "tags"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "tags")
-
-		a_, err_ := flatbuffers.JSONArray(x_, fp_)
-		if err_ != nil {
+		if err_ := t_.readJSONFieldTags(x_, pointer_); err_ != nil {
 			return err_
 		}
-
-		t_.Tags = make([]string, len(a_))
-
-		for i_, e_ := range a_ {
-			if t_.Tags[i_], err_ = flatbuffers.JSONString(e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
-				return err_
-			}
-		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "scores"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "scores")
-
-		o_, err_ := flatbuffers.JSONObject(x_, fp_)
-		if err_ != nil {
+		if err_ := t_.readJSONFieldScores(x_, pointer_); err_ != nil {
 			return err_
 		}
-
-		t_.Scores = make(map[string]int64, len(o_))
-
-		for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
-			p_ := flatbuffers.JSONPointer(fp_, k_)
-			key_ := k_
-
-			var value_ int64
-			if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
-				if value_, err_ = flatbuffers.JSONInt[int64](e_, p_); err_ != nil {
-					return err_
-				}
-			}
-
-			t_.Scores[key_] = value_
-		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "by_mode"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "by_mode")
-
-		o_, err_ := flatbuffers.JSONObject(x_, fp_)
-		if err_ != nil {
+		if err_ := t_.readJSONFieldByMode(x_, pointer_); err_ != nil {
 			return err_
 		}
-
-		t_.ByMode = make(map[CanonicalJsonInc.Mode]string, len(o_))
-
-		for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
-			p_ := flatbuffers.JSONPointer(fp_, k_)
-			key_, err_ := flatbuffers.JSONEnum(k_, p_, CanonicalJsonInc.EnumValuesMode)
-			if err_ != nil {
-				return err_
-			}
-
-			var value_ string
-			if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
-				if value_, err_ = flatbuffers.JSONString(e_, p_); err_ != nil {
-					return err_
-				}
-			}
-
-			t_.ByMode[key_] = value_
-		}
 	}
+
+	return nil
+}
+
+func (t_ *RootT) readJSONChunk3(m_ map[string]any, pointer_ string) error {
+	var err_ error
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "seen"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "seen")
-
-		a_, err_ := flatbuffers.JSONArray(x_, fp_)
-		if err_ != nil {
+		if err_ := t_.readJSONFieldSeen(x_, pointer_); err_ != nil {
 			return err_
 		}
-
-		t_.Seen = make(map[uint64]struct{}, len(a_))
-
-		for i_, e_ := range a_ {
-			var key_ uint64
-			if key_, err_ = flatbuffers.JSONInt[uint64](e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
-				return err_
-			}
-			t_.Seen[key_] = struct{}{}
-		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "pt"); ok_ {
 		t_.Pt = &CanonicalJsonInc.PtT{}
 		if err_ := t_.Pt.UnmarshalFlatJSONValue(x_, flatbuffers.JSONPointer(pointer_, "pt")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.pt: %w", err_)
 		}
 	}
+
 	if t_.Payload, err_ = UnmarshalPayloadFlatJSON(m_, pointer_, "payload_type", "payload"); err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Root.payload: %w", err_)
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "leaf"); ok_ {
 		t_.Leaf = &CanonicalJsonInc.LeafT{}
 		if err_ := t_.Leaf.UnmarshalFlatJSONValue(x_, flatbuffers.JSONPointer(pointer_, "leaf")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Root.leaf: %w", err_)
 		}
 	}
+
+	return nil
+}
+
+func (t_ *RootT) readJSONChunk4(m_ map[string]any, pointer_ string) error {
 	if x_, ok_ := flatbuffers.JSONMember(m_, "leaves"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "leaves")
-
-		a_, err_ := flatbuffers.JSONArray(x_, fp_)
-		if err_ != nil {
+		if err_ := t_.readJSONFieldLeaves(x_, pointer_); err_ != nil {
 			return err_
-		}
-
-		t_.Leaves = make([]*CanonicalJsonInc.LeafT, len(a_))
-
-		for i_, e_ := range a_ {
-			t_.Leaves[i_] = &CanonicalJsonInc.LeafT{}
-			if err_ := t_.Leaves[i_].UnmarshalFlatJSONValue(e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
-				return err_
-			}
 		}
 	}
-	if x_, ok_ := flatbuffers.JSONMember(m_, "pts"); ok_ {
-		fp_ := flatbuffers.JSONPointer(pointer_, "pts")
 
-		a_, err_ := flatbuffers.JSONArray(x_, fp_)
-		if err_ != nil {
+	if x_, ok_ := flatbuffers.JSONMember(m_, "pts"); ok_ {
+		if err_ := t_.readJSONFieldPts(x_, pointer_); err_ != nil {
 			return err_
 		}
+	}
 
-		t_.Pts = make([]*CanonicalJsonInc.PtT, len(a_))
+	return nil
+}
 
-		for i_, e_ := range a_ {
-			t_.Pts[i_] = &CanonicalJsonInc.PtT{}
-			if err_ := t_.Pts[i_].UnmarshalFlatJSONValue(e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
-				return err_
+func (t_ *RootT) writeJSONFieldBigs(w_ *flatbuffers.JSONWriter) {
+	w_.Key("bigs")
+	w_.BeginArray()
+
+	for _, e_ := range t_.Bigs {
+		w_.IntString(e_)
+	}
+
+	w_.EndArray()
+}
+
+func (t_ *RootT) readJSONFieldBigs(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "bigs")
+
+	a_, err_ := flatbuffers.JSONArray(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Root.bigs: %w", err_)
+	}
+
+	t_.Bigs = make([]int64, len(a_))
+
+	for i_, e_ := range a_ {
+		if t_.Bigs[i_], err_ = flatbuffers.JSONInt[int64](e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
+			return fmt.Errorf("unmarshal Root.bigs: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (t_ *RootT) writeJSONFieldTags(w_ *flatbuffers.JSONWriter) {
+	w_.Key("tags")
+	w_.BeginArray()
+
+	for _, e_ := range t_.Tags {
+		w_.String(e_)
+	}
+
+	w_.EndArray()
+}
+
+func (t_ *RootT) readJSONFieldTags(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "tags")
+
+	a_, err_ := flatbuffers.JSONArray(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Root.tags: %w", err_)
+	}
+
+	t_.Tags = make([]string, len(a_))
+
+	for i_, e_ := range a_ {
+		if t_.Tags[i_], err_ = flatbuffers.JSONString(e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
+			return fmt.Errorf("unmarshal Root.tags: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (t_ *RootT) writeJSONFieldScores(w_ *flatbuffers.JSONWriter) {
+	w_.Key("scores")
+	w_.BeginObject()
+
+	for _, k_ := range flatbuffers.JSONMapKeys(t_.Scores) {
+		w_.MapKey(k_)
+		w_.IntString(t_.Scores[k_])
+	}
+
+	w_.EndObject()
+}
+
+func (t_ *RootT) readJSONFieldScores(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "scores")
+
+	o_, err_ := flatbuffers.JSONObject(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Root.scores: %w", err_)
+	}
+
+	t_.Scores = make(map[string]int64, len(o_))
+
+	for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
+		p_ := flatbuffers.JSONPointer(fp_, k_)
+		key_ := k_
+
+		var value_ int64
+
+		if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
+			if value_, err_ = flatbuffers.JSONInt[int64](e_, p_); err_ != nil {
+				return fmt.Errorf("unmarshal Root.scores: %w", err_)
 			}
+		}
+
+		t_.Scores[key_] = value_
+	}
+
+	return nil
+}
+
+func (t_ *RootT) writeJSONFieldByMode(w_ *flatbuffers.JSONWriter) {
+	w_.Key("by_mode")
+	w_.BeginObject()
+
+	for _, k_ := range flatbuffers.JSONMapKeys(t_.ByMode) {
+		w_.MapKey(flatbuffers.JSONEnumKey(k_, CanonicalJsonInc.EnumNamesMode))
+		w_.String(t_.ByMode[k_])
+	}
+
+	w_.EndObject()
+}
+
+func (t_ *RootT) readJSONFieldByMode(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "by_mode")
+
+	o_, err_ := flatbuffers.JSONObject(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Root.by_mode: %w", err_)
+	}
+
+	t_.ByMode = make(map[CanonicalJsonInc.Mode]string, len(o_))
+
+	for _, k_ := range flatbuffers.JSONSortedKeys(o_) {
+		p_ := flatbuffers.JSONPointer(fp_, k_)
+
+		key_, err_ := flatbuffers.JSONEnum(k_, p_, CanonicalJsonInc.EnumValuesMode)
+		if err_ != nil {
+			return fmt.Errorf("unmarshal Root.by_mode: %w", err_)
+		}
+
+		var value_ string
+
+		if e_, ok_ := flatbuffers.JSONMember(o_, k_); ok_ {
+			if value_, err_ = flatbuffers.JSONString(e_, p_); err_ != nil {
+				return fmt.Errorf("unmarshal Root.by_mode: %w", err_)
+			}
+		}
+
+		t_.ByMode[key_] = value_
+	}
+
+	return nil
+}
+
+func (t_ *RootT) writeJSONFieldSeen(w_ *flatbuffers.JSONWriter) {
+	w_.Key("seen")
+	w_.BeginArray()
+
+	for _, k_ := range flatbuffers.JSONMapKeys(t_.Seen) {
+		w_.UintString(k_)
+	}
+
+	w_.EndArray()
+}
+
+func (t_ *RootT) readJSONFieldSeen(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "seen")
+
+	a_, err_ := flatbuffers.JSONArray(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Root.seen: %w", err_)
+	}
+
+	t_.Seen = make(map[uint64]struct{}, len(a_))
+
+	for i_, e_ := range a_ {
+		var key_ uint64
+		if key_, err_ = flatbuffers.JSONInt[uint64](e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
+			return fmt.Errorf("unmarshal Root.seen: %w", err_)
+		}
+
+		t_.Seen[key_] = struct{}{}
+	}
+
+	return nil
+}
+
+func (t_ *RootT) writeJSONFieldLeaves(w_ *flatbuffers.JSONWriter) {
+	w_.Key("leaves")
+	w_.BeginArray()
+
+	for _, e_ := range t_.Leaves {
+		e_.WriteFlatJSON(w_)
+	}
+
+	w_.EndArray()
+}
+
+func (t_ *RootT) readJSONFieldLeaves(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "leaves")
+
+	a_, err_ := flatbuffers.JSONArray(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Root.leaves: %w", err_)
+	}
+
+	t_.Leaves = make([]*CanonicalJsonInc.LeafT, len(a_))
+
+	for i_, e_ := range a_ {
+		t_.Leaves[i_] = &CanonicalJsonInc.LeafT{}
+		if err_ := t_.Leaves[i_].UnmarshalFlatJSONValue(e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
+			return fmt.Errorf("unmarshal Root.leaves: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (t_ *RootT) writeJSONFieldPts(w_ *flatbuffers.JSONWriter) {
+	w_.Key("pts")
+	w_.BeginArray()
+
+	for _, e_ := range t_.Pts {
+		e_.WriteFlatJSON(w_)
+	}
+
+	w_.EndArray()
+}
+
+func (t_ *RootT) readJSONFieldPts(x_ any, pointer_ string) error {
+	fp_ := flatbuffers.JSONPointer(pointer_, "pts")
+
+	a_, err_ := flatbuffers.JSONArray(x_, fp_)
+	if err_ != nil {
+		return fmt.Errorf("unmarshal Root.pts: %w", err_)
+	}
+
+	t_.Pts = make([]*CanonicalJsonInc.PtT, len(a_))
+
+	for i_, e_ := range a_ {
+		t_.Pts[i_] = &CanonicalJsonInc.PtT{}
+		if err_ := t_.Pts[i_].UnmarshalFlatJSONValue(e_, flatbuffers.JSONIndexPointer(fp_, i_)); err_ != nil {
+			return fmt.Errorf("unmarshal Root.pts: %w", err_)
 		}
 	}
 
@@ -757,10 +1068,64 @@ type Root struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Root: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFieldsRoot       = 19
+	vtRootName          = 4
+	slotRootName        = 0
+	vtRootFlags         = 6
+	slotRootFlags       = 1
+	defRootFlags        = 5
+	vtRootMode          = 8
+	slotRootMode        = 2
+	defRootMode         = 7
+	vtRootCars          = 10
+	slotRootCars        = 3
+	defRootCars         = 3
+	vtRootRatio         = 12
+	slotRootRatio       = 4
+	defRootRatio        = 0.5
+	vtRootBig           = 14
+	slotRootBig         = 5
+	defRootBig          = 7
+	vtRootNeg           = 16
+	slotRootNeg         = 6
+	vtRootMaybeBig      = 18
+	slotRootMaybeBig    = 7
+	vtRootBigs          = 20
+	slotRootBigs        = 8
+	vtRootTags          = 22
+	slotRootTags        = 9
+	vtRootScores        = 24
+	slotRootScores      = 10
+	vtRootByMode        = 26
+	slotRootByMode      = 11
+	vtRootSeen          = 28
+	slotRootSeen        = 12
+	vtRootPt            = 30
+	slotRootPt          = 13
+	vtRootPayloadType   = 32
+	slotRootPayloadType = 14
+	vtRootPayload       = 34
+	slotRootPayload     = 15
+	vtRootLeaf          = 36
+	slotRootLeaf        = 16
+	vtRootLeaves        = 38
+	slotRootLeaves      = 17
+	vtRootPts           = 40
+	slotRootPts         = 18
+	structSizeRootPt    = 8
+	elemSizeRootPts     = 8
+	elemAlignRootPts    = 4
+)
+
 func GetRootAsRoot(buf_ []byte, offset_ flatbuffers.UOffsetT) *Root {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Root{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -772,6 +1137,7 @@ func GetSizePrefixedRootAsRoot(buf_ []byte, offset_ flatbuffers.UOffsetT) *Root 
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Root{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -781,10 +1147,12 @@ func FinishSizePrefixedRootBuffer(builder_ *flatbuffers.Builder, offset_ flatbuf
 
 func VerifyRootAsRoot(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root: root: %w", err_)
 	}
+
 	return verifyRoot(v_, int(tablePos_))
 }
 
@@ -794,126 +1162,219 @@ func VerifyRoot(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyRoot(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Root: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if err_ := (Root{}).verifyChunk6(v_, tablePos_); err_ != nil {
 		return err_
+	}
+
+	return nil
+}
+
+func (Root) verifyFieldPayload(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := v_.CheckUnionConsistency(tablePos_, vtRootPayloadType, vtRootPayload, "payload"); err_ != nil {
+		return fmt.Errorf("verify Root.payload: %w", err_)
+	}
+
+	pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootPayload)
+	if err_ != nil {
+		return fmt.Errorf("verify Root.payload: %w", err_)
+	}
+
+	if pos_ == 0 {
+		return nil
+	}
+
+	uType_, err_ := v_.ReadFieldByte(tablePos_, vtRootPayloadType)
+	if err_ != nil {
+		return fmt.Errorf("verify Root.payload: %w", err_)
+	}
+
+	type_ := Payload(uType_)
+	if type_ == PayloadCanonicalJsonInc_Leaf {
+		if err_ := CanonicalJsonInc.VerifyLeaf(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Root.payload: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (Root) verifyChunk0(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootName); err_ != nil {
+		return fmt.Errorf("verify Root.name: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckString(pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.name: string: %w", err_)
 		}
 	}
-	if err_ := v_.CheckRequiredField(tablePos_, 4, "name"); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckRequiredField(tablePos_, vtRootName, "name"); err_ != nil {
+		return fmt.Errorf("verify Root.name: %w", err_)
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 6, 1); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckScalarField(tablePos_, vtRootFlags, flatbuffers.SizeByte); err_ != nil {
+		return fmt.Errorf("verify Root.flags: %w", err_)
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 8, 2); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckScalarField(tablePos_, vtRootMode, flatbuffers.SizeInt16); err_ != nil {
+		return fmt.Errorf("verify Root.mode: %w", err_)
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 10, 1); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckScalarField(tablePos_, vtRootCars, flatbuffers.SizeByte); err_ != nil {
+		return fmt.Errorf("verify Root.cars: %w", err_)
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 12, 8); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckScalarField(tablePos_, vtRootRatio, flatbuffers.SizeFloat64); err_ != nil {
+		return fmt.Errorf("verify Root.ratio: %w", err_)
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 14, 8); err_ != nil {
-		return err_
+
+	return nil
+}
+
+func (Root) verifyChunk1(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := v_.CheckScalarField(tablePos_, vtRootBig, flatbuffers.SizeUint64); err_ != nil {
+		return fmt.Errorf("verify Root.big: %w", err_)
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 16, 8); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckScalarField(tablePos_, vtRootNeg, flatbuffers.SizeInt64); err_ != nil {
+		return fmt.Errorf("verify Root.neg: %w", err_)
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 18, 8); err_ != nil {
-		return err_
+
+	if err_ := v_.CheckScalarField(tablePos_, vtRootMaybeBig, flatbuffers.SizeInt64); err_ != nil {
+		return fmt.Errorf("verify Root.maybe_big: %w", err_)
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 20); err_ != nil {
-		return err_
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootBigs); err_ != nil {
+		return fmt.Errorf("verify Root.bigs: %w", err_)
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 8); err_ != nil {
-			return err_
+		if _, err_ := v_.CheckVector(pos_, flatbuffers.SizeInt64); err_ != nil {
+			return fmt.Errorf("verify Root.bigs: %w", err_)
 		}
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 22); err_ != nil {
-		return err_
+
+	return nil
+}
+
+func (Root) verifyChunk2(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootTags); err_ != nil {
+		return fmt.Errorf("verify Root.tags: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfStrings(pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.tags: %w", err_)
 		}
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 24); err_ != nil {
-		return err_
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootScores); err_ != nil {
+		return fmt.Errorf("verify Root.scores: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_string_long_Entry); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.scores: %w", err_)
 		}
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 26); err_ != nil {
-		return err_
+
+	return nil
+}
+
+func (Root) verifyChunk3(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootByMode); err_ != nil {
+		return fmt.Errorf("verify Root.by_mode: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Map_CanonicalJsonInc_Mode_string_Entry); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.by_mode: %w", err_)
 		}
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 28); err_ != nil {
-		return err_
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootSeen); err_ != nil {
+		return fmt.Errorf("verify Root.seen: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, verify__Set_ulong_Entry); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.seen: %w", err_)
 		}
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 30, 8); err_ != nil {
+
+	if err_ := v_.CheckScalarField(tablePos_, vtRootPt, structSizeRootPt); err_ != nil {
+		return fmt.Errorf("verify Root.pt: %w", err_)
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtRootPayloadType, flatbuffers.SizeByte); err_ != nil {
+		return fmt.Errorf("verify Root.payload_type: %w", err_)
+	}
+
+	return nil
+}
+
+func (Root) verifyChunk4(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := (Root{}).verifyFieldPayload(v_, tablePos_); err_ != nil {
 		return err_
 	}
-	if err_ := v_.CheckScalarField(tablePos_, 32, 1); err_ != nil {
-		return err_
-	}
-	if err_ := v_.CheckUnionConsistency(tablePos_, 32, 34, "payload"); err_ != nil {
-		return err_
-	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 34); err_ != nil {
-		return err_
-	} else if pos_ != 0 {
-		uType_, err_ := v_.ReadFieldByte(tablePos_, 32)
-		if err_ != nil {
-			return err_
-		}
-		switch Payload(uType_) {
-		case PayloadCanonicalJsonInc_Leaf:
-			if err_ := CanonicalJsonInc.VerifyLeaf(v_, pos_); err_ != nil {
-				return err_
-			}
-		}
-	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 36); err_ != nil {
-		return err_
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootLeaf); err_ != nil {
+		return fmt.Errorf("verify Root.leaf: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := CanonicalJsonInc.VerifyLeaf(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.leaf: %w", err_)
 		}
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 38); err_ != nil {
-		return err_
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootLeaves); err_ != nil {
+		return fmt.Errorf("verify Root.leaves: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := v_.CheckVectorOfTables(pos_, CanonicalJsonInc.VerifyLeaf); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Root.leaves: %w", err_)
 		}
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 40); err_ != nil {
-		return err_
+
+	return nil
+}
+
+func (Root) verifyChunk5(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootPts); err_ != nil {
+		return fmt.Errorf("verify Root.pts: %w", err_)
 	} else if pos_ != 0 {
-		if _, err_ := v_.CheckVector(pos_, 8); err_ != nil {
-			return err_
+		if _, err_ := v_.CheckVector(pos_, elemSizeRootPts); err_ != nil {
+			return fmt.Errorf("verify Root.pts: %w", err_)
 		}
 	}
+
+	return nil
+}
+
+func (Root) verifyChunk6(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := (Root{}).verifyChunk0(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Root{}).verifyChunk1(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Root{}).verifyChunk2(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Root{}).verifyChunk3(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Root{}).verifyChunk4(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := (Root{}).verifyChunk5(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
 	return nil
 }
 
@@ -927,395 +1388,436 @@ func (rcv_ *Root) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Root) Name() []byte {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootName))
 	if o_ != 0 {
 		return rcv_._tab.ByteVector(o_ + rcv_._tab.Pos)
 	}
+
 	return nil
 }
 
 func (rcv_ *Root) Flags() CanonicalJsonInc.Flags {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootFlags))
 	if o_ != 0 {
 		return CanonicalJsonInc.Flags(rcv_._tab.GetByte(o_ + rcv_._tab.Pos))
 	}
-	return 5
+
+	return defRootFlags
 }
 
 func (rcv_ *Root) MutateFlags(n_ CanonicalJsonInc.Flags) bool {
-	return rcv_._tab.MutateByteSlot(6, byte(n_))
+	return rcv_._tab.MutateByteSlot(vtRootFlags, byte(n_))
 }
 
 func (rcv_ *Root) Mode() CanonicalJsonInc.Mode {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(8))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootMode))
 	if o_ != 0 {
 		return CanonicalJsonInc.Mode(rcv_._tab.GetInt16(o_ + rcv_._tab.Pos))
 	}
-	return 7
+
+	return defRootMode
 }
 
 func (rcv_ *Root) MutateMode(n_ CanonicalJsonInc.Mode) bool {
-	return rcv_._tab.MutateInt16Slot(8, int16(n_))
+	return rcv_._tab.MutateInt16Slot(vtRootMode, int16(n_))
 }
 
 func (rcv_ *Root) Cars() byte {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(10))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootCars))
 	if o_ != 0 {
 		return rcv_._tab.GetByte(o_ + rcv_._tab.Pos)
 	}
-	return 3
+
+	return defRootCars
 }
 
 func (rcv_ *Root) MutateCars(n_ byte) bool {
-	return rcv_._tab.MutateByteSlot(10, n_)
+	return rcv_._tab.MutateByteSlot(vtRootCars, n_)
 }
 
 func (rcv_ *Root) Ratio() float64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(12))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootRatio))
 	if o_ != 0 {
 		return rcv_._tab.GetFloat64(o_ + rcv_._tab.Pos)
 	}
-	return 0.5
+
+	return defRootRatio
 }
 
 func (rcv_ *Root) MutateRatio(n_ float64) bool {
-	return rcv_._tab.MutateFloat64Slot(12, n_)
+	return rcv_._tab.MutateFloat64Slot(vtRootRatio, n_)
 }
 
 func (rcv_ *Root) Big() uint64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(14))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootBig))
 	if o_ != 0 {
 		return rcv_._tab.GetUint64(o_ + rcv_._tab.Pos)
 	}
-	return 7
+
+	return defRootBig
 }
 
 func (rcv_ *Root) MutateBig(n_ uint64) bool {
-	return rcv_._tab.MutateUint64Slot(14, n_)
+	return rcv_._tab.MutateUint64Slot(vtRootBig, n_)
 }
 
 func (rcv_ *Root) Neg() int64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(16))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootNeg))
 	if o_ != 0 {
 		return rcv_._tab.GetInt64(o_ + rcv_._tab.Pos)
 	}
+
 	return 0
 }
 
 func (rcv_ *Root) MutateNeg(n_ int64) bool {
-	return rcv_._tab.MutateInt64Slot(16, n_)
+	return rcv_._tab.MutateInt64Slot(vtRootNeg, n_)
 }
 
 func (rcv_ *Root) MaybeBig() *int64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(18))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootMaybeBig))
 	if o_ != 0 {
 		v_ := rcv_._tab.GetInt64(o_ + rcv_._tab.Pos)
 		return &v_
 	}
+
 	return nil
 }
 
 func (rcv_ *Root) MutateMaybeBig(n_ int64) bool {
-	return rcv_._tab.MutateInt64Slot(18, n_)
+	return rcv_._tab.MutateInt64Slot(vtRootMaybeBig, n_)
 }
 
 func (rcv_ *Root) Bigs(j_ int) int64 {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(20))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootBigs))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.GetInt64(a_ + flatbuffers.UOffsetT(j_*8))
+		return rcv_._tab.GetInt64(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeInt64))
 	}
+
 	return 0
 }
 
 func (rcv_ *Root) BigsLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(20))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootBigs))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
+
 	return 0
 }
 
 func (rcv_ *Root) MutateBigs(j_ int, n_ int64) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(20))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootBigs))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.MutateInt64(a_+flatbuffers.UOffsetT(j_*8), n_)
+		return rcv_._tab.MutateInt64(a_+flatbuffers.UOffsetT(j_*flatbuffers.SizeInt64), n_)
 	}
+
 	return false
 }
 
 func (rcv_ *Root) Tags(j_ int) []byte {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(22))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootTags))
 	if o_ != 0 {
 		a_ := rcv_._tab.Vector(o_)
-		return rcv_._tab.ByteVector(a_ + flatbuffers.UOffsetT(j_*4))
+		return rcv_._tab.ByteVector(a_ + flatbuffers.UOffsetT(j_*flatbuffers.SizeUOffsetT))
 	}
+
 	return nil
 }
 
 func (rcv_ *Root) TagsLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(22))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootTags))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
+
 	return 0
 }
 
 func (rcv_ *Root) Scores(obj_ *__Map_string_long_Entry, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(24))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootScores))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return true
 	}
+
 	return false
 }
 
 func (rcv_ *Root) ScoresByKey(obj_ *__Map_string_long_Entry, key_ string) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(24))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootScores))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		return obj_.LookupByKey(key_, x_, rcv_._tab.Bytes)
 	}
+
 	return false
 }
 
 func (rcv_ *Root) ScoresLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(24))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootScores))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
+
 	return 0
 }
 
 func (rcv_ *Root) ByMode(obj_ *__Map_CanonicalJsonInc_Mode_string_Entry, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(26))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootByMode))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return true
 	}
+
 	return false
 }
 
 func (rcv_ *Root) ByModeByKey(obj_ *__Map_CanonicalJsonInc_Mode_string_Entry, key_ CanonicalJsonInc.Mode) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(26))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootByMode))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		return obj_.LookupByKey(key_, x_, rcv_._tab.Bytes)
 	}
+
 	return false
 }
 
 func (rcv_ *Root) ByModeLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(26))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootByMode))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
+
 	return 0
 }
 
 func (rcv_ *Root) Seen(obj_ *__Set_ulong_Entry, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(28))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootSeen))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return true
 	}
+
 	return false
 }
 
 func (rcv_ *Root) SeenByKey(obj_ *__Set_ulong_Entry, key_ uint64) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(28))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootSeen))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
 		return obj_.LookupByKey(key_, x_, rcv_._tab.Bytes)
 	}
+
 	return false
 }
 
 func (rcv_ *Root) SeenLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(28))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootSeen))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
+
 	return 0
 }
 
 func (rcv_ *Root) Pt(obj_ *CanonicalJsonInc.Pt) *CanonicalJsonInc.Pt {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(30))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootPt))
 	if o_ != 0 {
 		x_ := o_ + rcv_._tab.Pos
+
 		if obj_ == nil {
 			obj_ = new(CanonicalJsonInc.Pt)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 
 func (rcv_ *Root) PayloadType() Payload {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(32))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootPayloadType))
 	if o_ != 0 {
 		return Payload(rcv_._tab.GetByte(o_ + rcv_._tab.Pos))
 	}
+
 	return 0
 }
 
 func (rcv_ *Root) MutatePayloadType(n_ Payload) bool {
-	return rcv_._tab.MutateByteSlot(32, byte(n_))
+	return rcv_._tab.MutateByteSlot(vtRootPayloadType, byte(n_))
 }
 
 func (rcv_ *Root) Payload(obj_ *flatbuffers.Table) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(34))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootPayload))
 	if o_ != 0 {
 		rcv_._tab.Union(obj_, o_)
 		return true
 	}
+
 	return false
 }
 
 func (rcv_ *Root) Leaf(obj_ *CanonicalJsonInc.Leaf) *CanonicalJsonInc.Leaf {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(36))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootLeaf))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
+
 		if obj_ == nil {
 			obj_ = new(CanonicalJsonInc.Leaf)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 
 func (rcv_ *Root) Leaves(obj_ *CanonicalJsonInc.Leaf, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(38))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootLeaves))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 4
+		x_ += flatbuffers.UOffsetT(j_) * flatbuffers.SizeUOffsetT
 		x_ = rcv_._tab.Indirect(x_)
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return true
 	}
+
 	return false
 }
 
 func (rcv_ *Root) LeavesLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(38))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootLeaves))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
+
 	return 0
 }
 
 func (rcv_ *Root) Pts(obj_ *CanonicalJsonInc.Pt, j_ int) bool {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(40))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootPts))
 	if o_ != 0 {
 		x_ := rcv_._tab.Vector(o_)
-		x_ += flatbuffers.UOffsetT(j_) * 8
+		x_ += flatbuffers.UOffsetT(j_) * elemSizeRootPts
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return true
 	}
+
 	return false
 }
 
 func (rcv_ *Root) PtsLength() int {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(40))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtRootPts))
 	if o_ != 0 {
 		return rcv_._tab.VectorLen(o_)
 	}
+
 	return 0
 }
 
 func RootStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(19)
+	builder_.StartObject(numFieldsRoot)
 }
 func RootAddName(builder_ *flatbuffers.Builder, nameArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(nameArg_), 0)
+	builder_.PrependUOffsetTSlot(slotRootName, nameArg_, 0)
 }
 func RootAddFlags(builder_ *flatbuffers.Builder, flagsArg_ CanonicalJsonInc.Flags) {
-	builder_.PrependByteSlot(1, byte(flagsArg_), 5)
+	builder_.PrependByteSlot(slotRootFlags, byte(flagsArg_), defRootFlags)
 }
 func RootAddMode(builder_ *flatbuffers.Builder, modeArg_ CanonicalJsonInc.Mode) {
-	builder_.PrependInt16Slot(2, int16(modeArg_), 7)
+	builder_.PrependInt16Slot(slotRootMode, int16(modeArg_), defRootMode)
 }
 func RootAddCars(builder_ *flatbuffers.Builder, carsArg_ byte) {
-	builder_.PrependByteSlot(3, carsArg_, 3)
+	builder_.PrependByteSlot(slotRootCars, carsArg_, defRootCars)
 }
 func RootAddRatio(builder_ *flatbuffers.Builder, ratioArg_ float64) {
-	builder_.PrependFloat64Slot(4, ratioArg_, 0.5)
+	builder_.PrependFloat64Slot(slotRootRatio, ratioArg_, defRootRatio)
 }
 func RootAddBig(builder_ *flatbuffers.Builder, bigArg_ uint64) {
-	builder_.PrependUint64Slot(5, bigArg_, 7)
+	builder_.PrependUint64Slot(slotRootBig, bigArg_, defRootBig)
 }
 func RootAddNeg(builder_ *flatbuffers.Builder, negArg_ int64) {
-	builder_.PrependInt64Slot(6, negArg_, 0)
+	builder_.PrependInt64Slot(slotRootNeg, negArg_, 0)
 }
 func RootAddMaybeBig(builder_ *flatbuffers.Builder, maybeBigArg_ int64) {
 	builder_.PrependInt64(maybeBigArg_)
-	builder_.Slot(7)
+	builder_.Slot(slotRootMaybeBig)
 }
 func RootAddBigs(builder_ *flatbuffers.Builder, bigsArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(8, flatbuffers.UOffsetT(bigsArg_), 0)
+	builder_.PrependUOffsetTSlot(slotRootBigs, bigsArg_, 0)
 }
 func RootStartBigsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(8, numElems_, 8)
+	return builder_.StartVector(flatbuffers.SizeInt64, numElems_, flatbuffers.SizeInt64)
 }
 func RootAddTags(builder_ *flatbuffers.Builder, tagsArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(9, flatbuffers.UOffsetT(tagsArg_), 0)
+	builder_.PrependUOffsetTSlot(slotRootTags, tagsArg_, 0)
 }
 func RootStartTagsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func RootAddScores(builder_ *flatbuffers.Builder, scoresArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(10, flatbuffers.UOffsetT(scoresArg_), 0)
+	builder_.PrependUOffsetTSlot(slotRootScores, scoresArg_, 0)
 }
 func RootStartScoresVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func RootAddByMode(builder_ *flatbuffers.Builder, byModeArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(11, flatbuffers.UOffsetT(byModeArg_), 0)
+	builder_.PrependUOffsetTSlot(slotRootByMode, byModeArg_, 0)
 }
 func RootStartByModeVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func RootAddSeen(builder_ *flatbuffers.Builder, seenArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(12, flatbuffers.UOffsetT(seenArg_), 0)
+	builder_.PrependUOffsetTSlot(slotRootSeen, seenArg_, 0)
 }
 func RootStartSeenVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func RootAddPt(builder_ *flatbuffers.Builder, ptArg_ flatbuffers.UOffsetT) {
-	builder_.PrependStructSlot(13, flatbuffers.UOffsetT(ptArg_), 0)
+	builder_.PrependStructSlot(slotRootPt, ptArg_, 0)
 }
 func RootAddPayloadType(builder_ *flatbuffers.Builder, payloadTypeArg_ Payload) {
-	builder_.PrependByteSlot(14, byte(payloadTypeArg_), 0)
+	builder_.PrependByteSlot(slotRootPayloadType, byte(payloadTypeArg_), 0)
 }
 func RootAddPayload(builder_ *flatbuffers.Builder, payloadArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(15, flatbuffers.UOffsetT(payloadArg_), 0)
+	builder_.PrependUOffsetTSlot(slotRootPayload, payloadArg_, 0)
 }
 func RootAddLeaf(builder_ *flatbuffers.Builder, leafArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(16, flatbuffers.UOffsetT(leafArg_), 0)
+	builder_.PrependUOffsetTSlot(slotRootLeaf, leafArg_, 0)
 }
 func RootAddLeaves(builder_ *flatbuffers.Builder, leavesArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(17, flatbuffers.UOffsetT(leavesArg_), 0)
+	builder_.PrependUOffsetTSlot(slotRootLeaves, leavesArg_, 0)
 }
 func RootStartLeavesVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(4, numElems_, 4)
+	return builder_.StartVector(flatbuffers.SizeUOffsetT, numElems_, flatbuffers.SizeUOffsetT)
 }
 func RootAddPts(builder_ *flatbuffers.Builder, ptsArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(18, flatbuffers.UOffsetT(ptsArg_), 0)
+	builder_.PrependUOffsetTSlot(slotRootPts, ptsArg_, 0)
 }
 func RootStartPtsVector(builder_ *flatbuffers.Builder, numElems_ int) flatbuffers.UOffsetT {
-	return builder_.StartVector(8, numElems_, 4)
+	return builder_.StartVector(elemSizeRootPts, numElems_, elemAlignRootPts)
 }
 func RootEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

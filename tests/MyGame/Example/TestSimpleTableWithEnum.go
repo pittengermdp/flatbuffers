@@ -3,6 +3,8 @@
 package Example
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
@@ -14,8 +16,10 @@ func (t_ *TestSimpleTableWithEnumT) Pack(builder_ *flatbuffers.Builder) flatbuff
 	if t_ == nil {
 		return 0
 	}
+
 	TestSimpleTableWithEnumStart(builder_)
 	TestSimpleTableWithEnumAddColor(builder_, t_.Color)
+
 	return TestSimpleTableWithEnumEnd(builder_)
 }
 
@@ -27,8 +31,10 @@ func (rcv_ *TestSimpleTableWithEnum) UnPack() *TestSimpleTableWithEnumT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &TestSimpleTableWithEnumT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -43,12 +49,15 @@ const (
 func (rcv_ *TestSimpleTableWithEnum) UnpackFields(fields_ ...string) *TestSimpleTableWithEnumT {
 	t_ := &TestSimpleTableWithEnumT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
-	if fieldSet_["color"] {
+
+	if fieldSet_[TestSimpleTableWithEnumFieldColor] {
 		t_.Color = rcv_.Color()
 	}
+
 	return t_
 }
 
@@ -56,10 +65,21 @@ type TestSimpleTableWithEnum struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of TestSimpleTableWithEnum: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFieldsTestSimpleTableWithEnum = 1
+	vtTestSimpleTableWithEnumColor   = 4
+	slotTestSimpleTableWithEnumColor = 0
+	defTestSimpleTableWithEnumColor  = 2
+)
+
 func GetRootAsTestSimpleTableWithEnum(buf_ []byte, offset_ flatbuffers.UOffsetT) *TestSimpleTableWithEnum {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &TestSimpleTableWithEnum{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -71,6 +91,7 @@ func GetSizePrefixedRootAsTestSimpleTableWithEnum(buf_ []byte, offset_ flatbuffe
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &TestSimpleTableWithEnum{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -80,10 +101,12 @@ func FinishSizePrefixedTestSimpleTableWithEnumBuffer(builder_ *flatbuffers.Build
 
 func VerifyRootAsTestSimpleTableWithEnum(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify TestSimpleTableWithEnum: root: %w", err_)
 	}
+
 	return verifyTestSimpleTableWithEnum(v_, int(tablePos_))
 }
 
@@ -93,19 +116,22 @@ func VerifyTestSimpleTableWithEnum(v_ *flatbuffers.Verifier, tablePos_ int) erro
 
 func verifyTestSimpleTableWithEnum(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TestSimpleTableWithEnum: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TestSimpleTableWithEnum: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify TestSimpleTableWithEnum: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if err_ := v_.CheckScalarField(tablePos_, 4, 1); err_ != nil {
-		return err_
+	if err_ := v_.CheckScalarField(tablePos_, vtTestSimpleTableWithEnumColor, flatbuffers.SizeByte); err_ != nil {
+		return fmt.Errorf("verify TestSimpleTableWithEnum.color: %w", err_)
 	}
+
 	return nil
 }
 
@@ -119,22 +145,23 @@ func (rcv_ *TestSimpleTableWithEnum) Table() flatbuffers.Table {
 }
 
 func (rcv_ *TestSimpleTableWithEnum) Color() Color {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtTestSimpleTableWithEnumColor))
 	if o_ != 0 {
 		return Color(rcv_._tab.GetByte(o_ + rcv_._tab.Pos))
 	}
-	return 2
+
+	return defTestSimpleTableWithEnumColor
 }
 
 func (rcv_ *TestSimpleTableWithEnum) MutateColor(n_ Color) bool {
-	return rcv_._tab.MutateByteSlot(4, byte(n_))
+	return rcv_._tab.MutateByteSlot(vtTestSimpleTableWithEnumColor, byte(n_))
 }
 
 func TestSimpleTableWithEnumStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(1)
+	builder_.StartObject(numFieldsTestSimpleTableWithEnum)
 }
 func TestSimpleTableWithEnumAddColor(builder_ *flatbuffers.Builder, colorArg_ Color) {
-	builder_.PrependByteSlot(0, byte(colorArg_), 2)
+	builder_.PrependByteSlot(slotTestSimpleTableWithEnumColor, byte(colorArg_), defTestSimpleTableWithEnumColor)
 }
 func TestSimpleTableWithEnumEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

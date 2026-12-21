@@ -2,9 +2,7 @@
 
 package Example
 
-import (
-	flatbuffers "github.com/google/flatbuffers/go"
-)
+import flatbuffers "github.com/google/flatbuffers/go"
 
 type TestT struct {
 	A int16 `json:"a,omitempty"`
@@ -15,6 +13,7 @@ func (t_ *TestT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	return CreateTest(builder_, t_.A, t_.B)
 }
 func (rcv_ *Test) UnPackTo(t_ *TestT) {
@@ -26,14 +25,26 @@ func (rcv_ *Test) UnPack() *TestT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &TestT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
 type Test struct {
 	_tab flatbuffers.Struct
 }
+
+// The layout of Test: its size and alignment, the offset of each field (off*),
+// and the padding written after a field (pad*), nested structs by path.
+const (
+	sizeTest  = 4
+	alignTest = 2
+	offTestA  = 0
+	offTestB  = 2
+	padTestB  = 1
+)
 
 func (rcv_ *Test) Init(buf_ []byte, i_ flatbuffers.UOffsetT) {
 	rcv_._tab.Bytes = buf_
@@ -45,23 +56,24 @@ func (rcv_ *Test) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Test) A() int16 {
-	return rcv_._tab.GetInt16(rcv_._tab.Pos + flatbuffers.UOffsetT(0))
+	return rcv_._tab.GetInt16(rcv_._tab.Pos + offTestA)
 }
 func (rcv_ *Test) MutateA(n_ int16) bool {
-	return rcv_._tab.MutateInt16(rcv_._tab.Pos+flatbuffers.UOffsetT(0), n_)
+	return rcv_._tab.MutateInt16(rcv_._tab.Pos+offTestA, n_)
 }
 
 func (rcv_ *Test) B() int8 {
-	return rcv_._tab.GetInt8(rcv_._tab.Pos + flatbuffers.UOffsetT(2))
+	return rcv_._tab.GetInt8(rcv_._tab.Pos + offTestB)
 }
 func (rcv_ *Test) MutateB(n_ int8) bool {
-	return rcv_._tab.MutateInt8(rcv_._tab.Pos+flatbuffers.UOffsetT(2), n_)
+	return rcv_._tab.MutateInt8(rcv_._tab.Pos+offTestB, n_)
 }
 
 func CreateTest(builder_ *flatbuffers.Builder, aArg_ int16, bArg_ int8) flatbuffers.UOffsetT {
-	builder_.Prep(2, 4)
-	builder_.Pad(1)
+	builder_.Prep(alignTest, sizeTest)
+	builder_.Pad(padTestB)
 	builder_.PrependInt8(bArg_)
 	builder_.PrependInt16(aArg_)
+
 	return builder_.Offset()
 }

@@ -3,8 +3,9 @@
 package Test
 
 import (
-	flatbuffers "github.com/google/flatbuffers/go"
 	"strconv"
+
+	flatbuffers "github.com/google/flatbuffers/go"
 )
 
 type Outer byte
@@ -16,88 +17,117 @@ const (
 	OuterTableC Outer = 3
 )
 
+const (
+	nameOuter0 = "NONE"
+	nameOuter1 = "TableA"
+	nameOuter2 = "TableB"
+	nameOuter3 = "TableC"
+)
+
 var EnumNamesOuter = map[Outer]string{
-	OuterNONE:   "NONE",
-	OuterTableA: "TableA",
-	OuterTableB: "TableB",
-	OuterTableC: "TableC",
+	OuterNONE:   nameOuter0,
+	OuterTableA: nameOuter1,
+	OuterTableB: nameOuter2,
+	OuterTableC: nameOuter3,
 }
 
 var EnumValuesOuter = map[string]Outer{
-	"NONE":   OuterNONE,
-	"TableA": OuterTableA,
-	"TableB": OuterTableB,
-	"TableC": OuterTableC,
+	nameOuter0: OuterNONE,
+	nameOuter1: OuterTableA,
+	nameOuter2: OuterTableB,
+	nameOuter3: OuterTableC,
 }
 
 func (v_ Outer) String() string {
 	if s_, ok_ := EnumNamesOuter[v_]; ok_ {
 		return s_
 	}
+
 	return "Outer(" + strconv.FormatInt(int64(v_), 10) + ")"
 }
 
 type OuterT struct {
 	Type  Outer
-	Value interface{}
+	Value any
 }
 
 func (t_ *OuterT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
-	switch t_.Type {
-	case OuterTableA:
-		return t_.Value.(*TableAT).Pack(builder_)
-	case OuterTableB:
-		return t_.Value.(*TableBT).Pack(builder_)
-	case OuterTableC:
-		return t_.Value.(*TableCT).Pack(builder_)
+
+	if t_.Type == OuterTableA {
+		v_, ok_ := t_.Value.(*TableAT)
+		if !ok_ {
+			panic("Outer.TableA: Value is not *TableAT")
+		}
+
+		return v_.Pack(builder_)
 	}
+
+	if t_.Type == OuterTableB {
+		v_, ok_ := t_.Value.(*TableBT)
+		if !ok_ {
+			panic("Outer.TableB: Value is not *TableBT")
+		}
+
+		return v_.Pack(builder_)
+	}
+
+	if t_.Type == OuterTableC {
+		v_, ok_ := t_.Value.(*TableCT)
+		if !ok_ {
+			panic("Outer.TableC: Value is not *TableCT")
+		}
+
+		return v_.Pack(builder_)
+	}
+
 	return 0
 }
 
 func (rcv_ Outer) UnPack(table_ flatbuffers.Table) *OuterT {
-	switch rcv_ {
-	case OuterTableA:
+	if rcv_ == OuterTableA {
 		var x_ TableA
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &OuterT{Type: OuterTableA, Value: x_.UnPack()}
-	case OuterTableB:
+	}
+
+	if rcv_ == OuterTableB {
 		var x_ TableB
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &OuterT{Type: OuterTableB, Value: x_.UnPack()}
-	case OuterTableC:
+	}
+
+	if rcv_ == OuterTableC {
 		var x_ TableC
 		x_.Init(table_.Bytes, table_.Pos)
+
 		return &OuterT{Type: OuterTableC, Value: x_.UnPack()}
 	}
+
 	return nil
 }
 
 // Match dispatches to the appropriate callback based on the union variant.
 // Each callback receives the correctly typed value. If the variant is NONE
 // or unrecognized, no callback is invoked.
-func (t_ *OuterT) Match(
-	onTableA_ func(*TableAT),
-	onTableB_ func(*TableBT),
-	onTableC_ func(*TableCT),
-) {
+func (t_ *OuterT) Match(onTableA_ func(*TableAT), onTableB_ func(*TableBT), onTableC_ func(*TableCT)) {
 	if t_ == nil {
 		return
 	}
-	switch t_.Type {
-	case OuterTableA:
-		if v_, ok_ := t_.Value.(*TableAT); ok_ {
-			onTableA_(v_)
-		}
-	case OuterTableB:
-		if v_, ok_ := t_.Value.(*TableBT); ok_ {
-			onTableB_(v_)
-		}
-	case OuterTableC:
-		if v_, ok_ := t_.Value.(*TableCT); ok_ {
-			onTableC_(v_)
-		}
+
+	if v_, ok_ := t_.Value.(*TableAT); ok_ && t_.Type == OuterTableA {
+		onTableA_(v_)
+	}
+
+	if v_, ok_ := t_.Value.(*TableBT); ok_ && t_.Type == OuterTableB {
+		onTableB_(v_)
+	}
+
+	if v_, ok_ := t_.Value.(*TableCT); ok_ && t_.Type == OuterTableC {
+		onTableC_(v_)
 	}
 }

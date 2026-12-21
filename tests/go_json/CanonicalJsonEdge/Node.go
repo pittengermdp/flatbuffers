@@ -3,6 +3,8 @@
 package CanonicalJsonEdge
 
 import (
+	"fmt"
+
 	flatbuffers "github.com/google/flatbuffers/go"
 )
 
@@ -15,11 +17,13 @@ func (t_ *NodeT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	if t_ == nil {
 		return 0
 	}
+
 	leftOffset_ := t_.Left.Pack(builder_)
 	rightOffset_ := t_.Right.Pack(builder_)
 	NodeStart(builder_)
 	NodeAddLeft(builder_, leftOffset_)
 	NodeAddRight(builder_, rightOffset_)
+
 	return NodeEnd(builder_)
 }
 
@@ -32,8 +36,10 @@ func (rcv_ *Node) UnPack() *NodeT {
 	if rcv_ == nil {
 		return nil
 	}
+
 	t_ := &NodeT{}
 	rcv_.UnPackTo(t_)
+
 	return t_
 }
 
@@ -49,22 +55,27 @@ const (
 func (rcv_ *Node) UnpackFields(fields_ ...string) *NodeT {
 	t_ := &NodeT{}
 	fieldSet_ := make(map[string]bool, len(fields_))
+
 	for _, f_ := range fields_ {
 		fieldSet_[f_] = true
 	}
-	if fieldSet_["left"] {
+
+	if fieldSet_[NodeFieldLeft] {
 		t_.Left = rcv_.Left(nil).UnPack()
 	}
-	if fieldSet_["right"] {
+
+	if fieldSet_[NodeFieldRight] {
 		t_.Right = rcv_.Right(nil).UnPack()
 	}
+
 	return t_
 }
 
 // FlatJSONSchema names the JSON Schema definition flatc --jsonschema
 // generates for Node: its file, and its name there.
 func (*NodeT) FlatJSONSchema() (string, string) {
-	return "canonical_json_edge.schema.json", "CanonicalJsonEdge_Node"
+	const file_ = "canonical_json_edge.schema.json"
+	return file_, "CanonicalJsonEdge_Node"
 }
 
 // MarshalFlatJSON returns t as canonical FlatBuffers JSON.
@@ -72,7 +83,12 @@ func (t_ *NodeT) MarshalFlatJSON() ([]byte, error) {
 	w_ := flatbuffers.NewJSONWriter()
 	t_.WriteFlatJSON(w_)
 
-	return w_.Bytes()
+	b_, err_ := w_.Bytes()
+	if err_ != nil {
+		return nil, fmt.Errorf("marshal Node: %w", err_)
+	}
+
+	return b_, nil
 }
 
 // WriteFlatJSON writes t to w_ as canonical FlatBuffers JSON.
@@ -84,14 +100,17 @@ func (t_ *NodeT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 	}
 
 	w_.BeginObject()
+
 	if t_.Left != nil {
 		w_.Key("left")
 		t_.Left.WriteFlatJSON(w_)
 	}
+
 	if t_.Right != nil {
 		w_.Key("right")
 		t_.Right.WriteFlatJSON(w_)
 	}
+
 	w_.EndObject()
 }
 
@@ -100,7 +119,7 @@ func (t_ *NodeT) WriteFlatJSON(w_ *flatbuffers.JSONWriter) {
 func (t_ *NodeT) UnmarshalFlatJSON(data_ []byte) error {
 	v_, err_ := flatbuffers.ParseJSON(data_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Node: %w", err_)
 	}
 
 	return t_.UnmarshalFlatJSONValue(v_, "")
@@ -111,12 +130,12 @@ func (t_ *NodeT) UnmarshalFlatJSON(data_ []byte) error {
 func (t_ *NodeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	m_, err_ := flatbuffers.JSONObject(v_, pointer_)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Node: %w", err_)
 	}
 
 	err_ = flatbuffers.JSONCheckMembers(m_, pointer_, "left", "right")
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("unmarshal Node: %w", err_)
 	}
 
 	*t_ = NodeT{}
@@ -124,13 +143,14 @@ func (t_ *NodeT) UnmarshalFlatJSONValue(v_ any, pointer_ string) error {
 	if x_, ok_ := flatbuffers.JSONMember(m_, "left"); ok_ {
 		t_.Left = &NodeT{}
 		if err_ := t_.Left.UnmarshalFlatJSONValue(x_, flatbuffers.JSONPointer(pointer_, "left")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Node.left: %w", err_)
 		}
 	}
+
 	if x_, ok_ := flatbuffers.JSONMember(m_, "right"); ok_ {
 		t_.Right = &NodeT{}
 		if err_ := t_.Right.UnmarshalFlatJSONValue(x_, flatbuffers.JSONPointer(pointer_, "right")); err_ != nil {
-			return err_
+			return fmt.Errorf("unmarshal Node.right: %w", err_)
 		}
 	}
 
@@ -141,10 +161,22 @@ type Node struct {
 	_tab flatbuffers.Table
 }
 
+// The layout of Node: its number of fields, each field's vtable offset (vt*) and
+// builder slot (slot*), the scalar defaults (def*), and the sizes
+// of structs and of vector elements the runtime has no size for.
+const (
+	numFieldsNode = 2
+	vtNodeLeft    = 4
+	slotNodeLeft  = 0
+	vtNodeRight   = 6
+	slotNodeRight = 1
+)
+
 func GetRootAsNode(buf_ []byte, offset_ flatbuffers.UOffsetT) *Node {
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_:])
 	x_ := &Node{}
 	x_.Init(buf_, n_+offset_)
+
 	return x_
 }
 
@@ -156,6 +188,7 @@ func GetSizePrefixedRootAsNode(buf_ []byte, offset_ flatbuffers.UOffsetT) *Node 
 	n_ := flatbuffers.GetUOffsetT(buf_[offset_+flatbuffers.SizeUint32:])
 	x_ := &Node{}
 	x_.Init(buf_, n_+offset_+flatbuffers.SizeUint32)
+
 	return x_
 }
 
@@ -165,10 +198,12 @@ func FinishSizePrefixedNodeBuffer(builder_ *flatbuffers.Builder, offset_ flatbuf
 
 func VerifyRootAsNode(buf_ []byte, opts_ *flatbuffers.VerifierOptions) error {
 	v_ := flatbuffers.NewVerifier(buf_, opts_)
+
 	tablePos_, err_ := v_.CheckUOffsetT(0)
 	if err_ != nil {
-		return err_
+		return fmt.Errorf("verify Node: root: %w", err_)
 	}
+
 	return verifyNode(v_, int(tablePos_))
 }
 
@@ -178,30 +213,42 @@ func VerifyNode(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 func verifyNode(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckTable(tablePos_); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Node: table: %w", err_)
 	}
+
 	if err_ := v_.CountTable(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Node: count: %w", err_)
 	}
+
 	if err_ := v_.PushDepth(); err_ != nil {
-		return err_
+		return fmt.Errorf("verify Node: depth: %w", err_)
 	}
 	defer v_.PopDepth()
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 4); err_ != nil {
+	if err_ := (Node{}).verifyChunk0(v_, tablePos_); err_ != nil {
 		return err_
+	}
+
+	return nil
+}
+
+func (Node) verifyChunk0(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtNodeLeft); err_ != nil {
+		return fmt.Errorf("verify Node.left: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := verifyNode(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Node.left: %w", err_)
 		}
 	}
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, 6); err_ != nil {
-		return err_
+
+	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtNodeRight); err_ != nil {
+		return fmt.Errorf("verify Node.right: %w", err_)
 	} else if pos_ != 0 {
 		if err_ := verifyNode(v_, pos_); err_ != nil {
-			return err_
+			return fmt.Errorf("verify Node.right: %w", err_)
 		}
 	}
+
 	return nil
 }
 
@@ -215,39 +262,47 @@ func (rcv_ *Node) Table() flatbuffers.Table {
 }
 
 func (rcv_ *Node) Left(obj_ *Node) *Node {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(4))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtNodeLeft))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
+
 		if obj_ == nil {
 			obj_ = new(Node)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 
 func (rcv_ *Node) Right(obj_ *Node) *Node {
-	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(6))
+	o_ := flatbuffers.UOffsetT(rcv_._tab.Offset(vtNodeRight))
 	if o_ != 0 {
 		x_ := rcv_._tab.Indirect(o_ + rcv_._tab.Pos)
+
 		if obj_ == nil {
 			obj_ = new(Node)
 		}
+
 		obj_.Init(rcv_._tab.Bytes, x_)
+
 		return obj_
 	}
+
 	return nil
 }
 
 func NodeStart(builder_ *flatbuffers.Builder) {
-	builder_.StartObject(2)
+	builder_.StartObject(numFieldsNode)
 }
 func NodeAddLeft(builder_ *flatbuffers.Builder, leftArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(0, flatbuffers.UOffsetT(leftArg_), 0)
+	builder_.PrependUOffsetTSlot(slotNodeLeft, leftArg_, 0)
 }
 func NodeAddRight(builder_ *flatbuffers.Builder, rightArg_ flatbuffers.UOffsetT) {
-	builder_.PrependUOffsetTSlot(1, flatbuffers.UOffsetT(rightArg_), 0)
+	builder_.PrependUOffsetTSlot(slotNodeRight, rightArg_, 0)
 }
 func NodeEnd(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 	return builder_.EndObject()

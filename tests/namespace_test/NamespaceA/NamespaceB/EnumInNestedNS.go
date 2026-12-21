@@ -12,21 +12,28 @@ const (
 	EnumInNestedNSC EnumInNestedNS = 2
 )
 
+const (
+	nameEnumInNestedNS0 = "A"
+	nameEnumInNestedNS1 = "B"
+	nameEnumInNestedNS2 = "C"
+)
+
 var EnumNamesEnumInNestedNS = map[EnumInNestedNS]string{
-	EnumInNestedNSA: "A",
-	EnumInNestedNSB: "B",
-	EnumInNestedNSC: "C",
+	EnumInNestedNSA: nameEnumInNestedNS0,
+	EnumInNestedNSB: nameEnumInNestedNS1,
+	EnumInNestedNSC: nameEnumInNestedNS2,
 }
 
 var EnumValuesEnumInNestedNS = map[string]EnumInNestedNS{
-	"A": EnumInNestedNSA,
-	"B": EnumInNestedNSB,
-	"C": EnumInNestedNSC,
+	nameEnumInNestedNS0: EnumInNestedNSA,
+	nameEnumInNestedNS1: EnumInNestedNSB,
+	nameEnumInNestedNS2: EnumInNestedNSC,
 }
 
 func (v_ EnumInNestedNS) String() string {
 	if s_, ok_ := EnumNamesEnumInNestedNS[v_]; ok_ {
 		return s_
 	}
+
 	return "EnumInNestedNS(" + strconv.FormatInt(int64(v_), 10) + ")"
 }

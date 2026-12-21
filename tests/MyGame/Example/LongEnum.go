@@ -12,21 +12,28 @@ const (
 	LongEnumLongBig LongEnum = 1099511627776
 )
 
+const (
+	nameLongEnum0 = "LongOne"
+	nameLongEnum1 = "LongTwo"
+	nameLongEnum2 = "LongBig"
+)
+
 var EnumNamesLongEnum = map[LongEnum]string{
-	LongEnumLongOne: "LongOne",
-	LongEnumLongTwo: "LongTwo",
-	LongEnumLongBig: "LongBig",
+	LongEnumLongOne: nameLongEnum0,
+	LongEnumLongTwo: nameLongEnum1,
+	LongEnumLongBig: nameLongEnum2,
 }
 
 var EnumValuesLongEnum = map[string]LongEnum{
-	"LongOne": LongEnumLongOne,
-	"LongTwo": LongEnumLongTwo,
-	"LongBig": LongEnumLongBig,
+	nameLongEnum0: LongEnumLongOne,
+	nameLongEnum1: LongEnumLongTwo,
+	nameLongEnum2: LongEnumLongBig,
 }
 
 func (v_ LongEnum) String() string {
 	if s_, ok_ := EnumNamesLongEnum[v_]; ok_ {
 		return s_
 	}
+
 	return "LongEnum(" + strconv.FormatInt(int64(v_), 10) + ")"
 }
