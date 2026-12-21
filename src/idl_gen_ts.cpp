@@ -1401,6 +1401,46 @@ class TsGenerator : public BaseGenerator {
            " : " + false_val + ")";
   }
 
+  // Whether `value`, the default of a constructor parameter of type `type`,
+  // is a literal TypeScript infers that type from: a number, bigint or
+  // boolean literal, optionally negated, NaN, Infinity or BigInt("...").
+  static bool IsInferrableDefault(const std::string& type,
+                                  const std::string& value) {
+    if (type != "number" && type != "bigint" && type != "boolean") {
+      return false;
+    }
+    if (value.empty()) return false;
+    if (type == "boolean") return value == "true" || value == "false";
+    if (type == "bigint" && value.rfind("BigInt(", 0) == 0) return true;
+    const std::string v = value[0] == '-' ? value.substr(1) : value;
+    if (v.empty()) return false;
+    if (type == "number" && (v == "NaN" || v == "Infinity")) return true;
+    if (!isdigit(static_cast<unsigned char>(v[0]))) return false;
+    const bool is_bigint = v.back() == 'n';
+    if (is_bigint != (type == "bigint")) return false;
+    return v.find_first_not_of("0123456789.eE+-xXabcdefABCDEFn") ==
+           std::string::npos;
+  }
+
+  // An Object API constructor parameter. The type is left to inference when
+  // the default is a literal of it, and an optional scalar whose default is
+  // undefined is declared `name?: T`.
+  std::string GenConstructorParam(const std::string& name,
+                                  const std::string& type,
+                                  const std::string& default_value) {
+    if (IsInferrableDefault(type, default_value)) {
+      return name + " = " + default_value;
+    }
+    const std::string undefined_suffix = "|undefined";
+    if (default_value == "undefined" && type.size() > undefined_suffix.size() &&
+        type.compare(type.size() - undefined_suffix.size(),
+                     undefined_suffix.size(), undefined_suffix) == 0) {
+      return name + "?: " +
+             type.substr(0, type.size() - undefined_suffix.size());
+    }
+    return name + ": " + type + " = " + default_value;
+  }
+
   // `accessor()?.unpack()`, which is null (or undefined) when the struct or
   // table is absent.
   std::string GenUnpackStructAccessor(const std::string& accessor) {
@@ -2057,8 +2097,9 @@ class TsGenerator : public BaseGenerator {
 
       // FIXME: if field_type and field_field are identical, then
       // this generates invalid typescript.
-      constructor_func += "  public " + field_field + ": " + field_type +
-                          " = " + field_default_val;
+      constructor_func += "  public " +
+                          GenConstructorParam(field_field, field_type,
+                                              field_default_val);
 
       if (!struct_def.fixed) {
         if (!field_offset_decl.empty()) {

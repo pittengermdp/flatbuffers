@@ -98,7 +98,7 @@ export class Attacker implements flatbuffers.IUnpackableObject<AttackerT> {
 }
 
 export class AttackerT implements flatbuffers.IGeneratedObject {
-  constructor(public swordAttackDamage: number = 0) {}
+  constructor(public swordAttackDamage = 0) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
     return Attacker.createAttacker(builder, this.swordAttackDamage);

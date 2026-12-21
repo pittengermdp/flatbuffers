@@ -122,10 +122,10 @@ export class Vec3 implements flatbuffers.IUnpackableObject<Vec3T> {
 
 export class Vec3T implements flatbuffers.IGeneratedObject {
   constructor(
-    public x: number = 0.0,
-    public y: number = 0.0,
-    public z: number = 0.0,
-    public test1: number = 0.0,
+    public x = 0.0,
+    public y = 0.0,
+    public z = 0.0,
+    public test1 = 0.0,
     public test2: Color = Color.Red,
     public test3: TestT | null = null,
   ) {}

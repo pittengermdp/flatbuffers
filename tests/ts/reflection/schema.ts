@@ -402,7 +402,7 @@ export class SchemaT implements flatbuffers.IGeneratedObject {
     public fileExt: string | Uint8Array | null = null,
     public rootTable: Object_T | null = null,
     public services: ServiceT[] = [],
-    public advancedFeatures: bigint = 0n,
+    public advancedFeatures = 0n,
     public fbsFiles: SchemaFileT[] = [],
   ) {}
 

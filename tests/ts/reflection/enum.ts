@@ -329,7 +329,7 @@ export class EnumT implements flatbuffers.IGeneratedObject {
   constructor(
     public name: string | Uint8Array | null = null,
     public values: EnumValT[] = [],
-    public isUnion: boolean = false,
+    public isUnion = false,
     public underlyingType: TypeT | null = null,
     public attributes: KeyValueT[] = [],
     public documentation: string[] = [],

@@ -244,7 +244,7 @@ export class EnumVal implements flatbuffers.IUnpackableObject<EnumValT> {
 export class EnumValT implements flatbuffers.IGeneratedObject {
   constructor(
     public name: string | Uint8Array | null = null,
-    public value: bigint = 0n,
+    public value = 0n,
     public unionType: TypeT | null = null,
     public documentation: string[] = [],
     public attributes: KeyValueT[] = [],

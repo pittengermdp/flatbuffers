@@ -2607,9 +2607,9 @@ var Object_T2 = class _Object_T {
       return false;
     if (this.enum_ !== other.enum_)
       return false;
-    if (this.enum2 !== other.enum2)
+    if (!Object.is(this.enum2, other.enum2))
       return false;
-    if (this.enum3 !== other.enum3)
+    if (!Object.is(this.enum3, other.enum3))
       return false;
     if (this.reflect !== null && other.reflect !== null) {
       if (!this.reflect.equals(other.reflect))

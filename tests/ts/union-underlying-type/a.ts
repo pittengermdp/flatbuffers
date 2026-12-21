@@ -86,7 +86,7 @@ export class A implements flatbuffers.IUnpackableObject<AT> {
 }
 
 export class AT implements flatbuffers.IGeneratedObject {
-  constructor(public a: number = 0) {}
+  constructor(public a = 0) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
     return A.createA(builder, this.a);

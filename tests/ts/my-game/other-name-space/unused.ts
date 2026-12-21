@@ -49,7 +49,7 @@ export class Unused implements flatbuffers.IUnpackableObject<UnusedT> {
 }
 
 export class UnusedT implements flatbuffers.IGeneratedObject {
-  constructor(public a: number = 0) {}
+  constructor(public a = 0) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
     return Unused.createUnused(builder, this.a);

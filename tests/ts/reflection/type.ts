@@ -244,10 +244,10 @@ export class TypeT implements flatbuffers.IGeneratedObject {
   constructor(
     public baseType: BaseType = BaseType.None,
     public element: BaseType = BaseType.None,
-    public index: number = -1,
-    public fixedLength: number = 0,
-    public baseSize: number = 4,
-    public elementSize: number = 0,
+    public index = -1,
+    public fixedLength = 0,
+    public baseSize = 4,
+    public elementSize = 0,
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {

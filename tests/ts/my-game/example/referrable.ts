@@ -103,7 +103,7 @@ export class Referrable implements flatbuffers.IUnpackableObject<ReferrableT> {
 }
 
 export class ReferrableT implements flatbuffers.IGeneratedObject {
-  constructor(public id: bigint = 0n) {}
+  constructor(public id = 0n) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
     return Referrable.createReferrable(builder, this.id);

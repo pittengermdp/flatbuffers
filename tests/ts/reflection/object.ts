@@ -378,9 +378,9 @@ export class Object_T implements flatbuffers.IGeneratedObject {
   constructor(
     public name: string | Uint8Array | null = null,
     public fields: FieldT[] = [],
-    public isStruct: boolean = false,
-    public minalign: number = 0,
-    public bytesize: number = 0,
+    public isStruct = false,
+    public minalign = 0,
+    public bytesize = 0,
     public attributes: KeyValueT[] = [],
     public documentation: string[] = [],
     public declarationFile: string | Uint8Array | null = null,

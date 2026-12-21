@@ -63,8 +63,8 @@ export class Test implements flatbuffers.IUnpackableObject<TestT> {
 
 export class TestT implements flatbuffers.IGeneratedObject {
   constructor(
-    public a: number = 0,
-    public b: number = 0,
+    public a = 0,
+    public b = 0,
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {

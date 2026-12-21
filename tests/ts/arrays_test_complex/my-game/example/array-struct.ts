@@ -165,11 +165,11 @@ export class ArrayStruct implements flatbuffers.IUnpackableObject<ArrayStructT> 
 
 export class ArrayStructT implements flatbuffers.IGeneratedObject {
   constructor(
-    public aUnderscore: number = 0.0,
+    public aUnderscore = 0.0,
     public bUnderscore: number[] = [],
-    public c: number = 0,
+    public c = 0,
     public d: NestedStructT[] = [],
-    public e: number = 0,
+    public e = 0,
     public f: OuterStructT[] = [],
     public g: bigint[] = [],
   ) {}

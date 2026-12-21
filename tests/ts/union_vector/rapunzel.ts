@@ -49,7 +49,7 @@ export class Rapunzel implements flatbuffers.IUnpackableObject<RapunzelT> {
 }
 
 export class RapunzelT implements flatbuffers.IGeneratedObject {
-  constructor(public hairLength: number = 0) {}
+  constructor(public hairLength = 0) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
     return Rapunzel.createRapunzel(builder, this.hairLength);

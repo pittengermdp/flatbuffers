@@ -49,7 +49,7 @@ export class FallingTub implements flatbuffers.IUnpackableObject<FallingTubT> {
 }
 
 export class FallingTubT implements flatbuffers.IGeneratedObject {
-  constructor(public weight: number = 0) {}
+  constructor(public weight = 0) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
     return FallingTub.createFallingTub(builder, this.weight);

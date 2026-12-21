@@ -582,7 +582,7 @@ var ScalarStuff = class _ScalarStuff {
   }
 };
 var ScalarStuffT = class _ScalarStuffT {
-  constructor(justI8 = 0, maybeI8 = void 0, defaultI8 = 42, justU8 = 0, maybeU8 = void 0, defaultU8 = 42, justI16 = 0, maybeI16 = void 0, defaultI16 = 42, justU16 = 0, maybeU16 = void 0, defaultU16 = 42, justI32 = 0, maybeI32 = void 0, defaultI32 = 42, justU32 = 0, maybeU32 = void 0, defaultU32 = 42, justI64 = 0n, maybeI64 = void 0, defaultI64 = 42n, justU64 = 0n, maybeU64 = void 0, defaultU64 = 42n, justF32 = 0, maybeF32 = void 0, defaultF32 = 42, justF64 = 0, maybeF64 = void 0, defaultF64 = 42, justBool = false, maybeBool = void 0, defaultBool = true, justEnum = 0 /* None */, maybeEnum = void 0, defaultEnum = 1 /* One */) {
+  constructor(justI8 = 0, maybeI8, defaultI8 = 42, justU8 = 0, maybeU8, defaultU8 = 42, justI16 = 0, maybeI16, defaultI16 = 42, justU16 = 0, maybeU16, defaultU16 = 42, justI32 = 0, maybeI32, defaultI32 = 42, justU32 = 0, maybeU32, defaultU32 = 42, justI64 = 0n, maybeI64, defaultI64 = 42n, justU64 = 0n, maybeU64, defaultU64 = 42n, justF32 = 0, maybeF32, defaultF32 = 42, justF64 = 0, maybeF64, defaultF64 = 42, justBool = false, maybeBool, defaultBool = true, justEnum = 0 /* None */, maybeEnum, defaultEnum = 1 /* One */) {
     this.justI8 = justI8;
     this.maybeI8 = maybeI8;
     this.defaultI8 = defaultI8;

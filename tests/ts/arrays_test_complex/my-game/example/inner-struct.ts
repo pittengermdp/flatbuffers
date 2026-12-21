@@ -76,10 +76,10 @@ export class InnerStruct implements flatbuffers.IUnpackableObject<InnerStructT> 
 
 export class InnerStructT implements flatbuffers.IGeneratedObject {
   constructor(
-    public a: number = 0.0,
+    public a = 0.0,
     public b: number[] = [],
-    public c: number = 0,
-    public dUnderscore: bigint = 0n,
+    public c = 0,
+    public dUnderscore = 0n,
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {

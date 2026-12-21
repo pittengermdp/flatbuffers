@@ -92,7 +92,7 @@ export class HandFan implements flatbuffers.IUnpackableObject<HandFanT> {
 }
 
 export class HandFanT implements flatbuffers.IGeneratedObject {
-  constructor(public length: number = 0) {}
+  constructor(public length = 0) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
     return HandFan.createHandFan(builder, this.length);

@@ -62,8 +62,8 @@ export class Ability implements flatbuffers.IUnpackableObject<AbilityT> {
 
 export class AbilityT implements flatbuffers.IGeneratedObject {
   constructor(
-    public id: number = 0,
-    public distance: number = 0,
+    public id = 0,
+    public distance = 0,
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {

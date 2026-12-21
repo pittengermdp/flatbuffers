@@ -141,8 +141,8 @@ export class OuterStruct implements flatbuffers.IUnpackableObject<OuterStructT> 
 
 export class OuterStructT implements flatbuffers.IGeneratedObject {
   constructor(
-    public a: boolean = false,
-    public b: number = 0.0,
+    public a = false,
+    public b = 0.0,
     public cUnderscore: InnerStructT | null = null,
     public d: InnerStructT[] = [],
     public e: InnerStructT | null = null,

@@ -247,9 +247,9 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
 
 export class Object_T implements flatbuffers.IGeneratedObject {
   constructor(
-    public return_: number = 0,
-    public if_: number = 0,
-    public switch_: number = 0,
+    public return_ = 0,
+    public if_ = 0,
+    public switch_ = 0,
     public enum_: class_ = class_.new_,
     public enum2: foobar_class_ = foobar_class_.arguments_,
     public enum3: Abc = Abc.a,

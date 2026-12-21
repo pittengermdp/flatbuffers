@@ -147,8 +147,8 @@ export class Stat implements flatbuffers.IUnpackableObject<StatT> {
 export class StatT implements flatbuffers.IGeneratedObject {
   constructor(
     public id: string | Uint8Array | null = null,
-    public val: bigint = 0n,
-    public count: number = 0,
+    public val = 0n,
+    public count = 0,
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {

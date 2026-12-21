@@ -481,16 +481,16 @@ export class TypeAliases implements flatbuffers.IUnpackableObject<TypeAliasesT> 
 
 export class TypeAliasesT implements flatbuffers.IGeneratedObject {
   constructor(
-    public i8: number = 0,
-    public u8: number = 0,
-    public i16: number = 0,
-    public u16: number = 0,
-    public i32: number = 0,
-    public u32: number = 0,
-    public i64: bigint = 0n,
-    public u64: bigint = 0n,
-    public f32: number = 0.0,
-    public f64: number = 0.0,
+    public i8 = 0,
+    public u8 = 0,
+    public i16 = 0,
+    public u16 = 0,
+    public i32 = 0,
+    public u32 = 0,
+    public i64 = 0n,
+    public u64 = 0n,
+    public f32 = 0.0,
+    public f64 = 0.0,
     public v8: number[] = [],
     public vf64: number[] = [],
   ) {}

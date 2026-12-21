@@ -477,18 +477,18 @@ export class FieldT implements flatbuffers.IGeneratedObject {
   constructor(
     public name: string | Uint8Array | null = null,
     public type: TypeT | null = null,
-    public id: number = 0,
-    public offset: number = 0,
-    public defaultInteger: bigint = 0n,
-    public defaultReal: number = 0.0,
-    public deprecated: boolean = false,
-    public required: boolean = false,
-    public key: boolean = false,
+    public id = 0,
+    public offset = 0,
+    public defaultInteger = 0n,
+    public defaultReal = 0.0,
+    public deprecated = false,
+    public required = false,
+    public key = false,
     public attributes: KeyValueT[] = [],
     public documentation: string[] = [],
-    public optional: boolean = false,
-    public padding: number = 0,
-    public offset64: boolean = false,
+    public optional = false,
+    public padding = 0,
+    public offset64 = false,
   ) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {

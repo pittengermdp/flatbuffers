@@ -49,7 +49,7 @@ export class BookReader implements flatbuffers.IUnpackableObject<BookReaderT> {
 }
 
 export class BookReaderT implements flatbuffers.IGeneratedObject {
-  constructor(public booksRead: number = 0) {}
+  constructor(public booksRead = 0) {}
 
   pack(builder: flatbuffers.Builder): flatbuffers.Offset {
     return BookReader.createBookReader(builder, this.booksRead);
