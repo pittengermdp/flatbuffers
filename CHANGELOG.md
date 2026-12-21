@@ -9,6 +9,13 @@ necessarily listed.
 * [Go] **Breaking:** the gRPC codec `flatbuffers.FlatbuffersCodec` is now
   `flatbuffers.GRPCCodec` (the old name repeated the package name, which the strict lint
   config rejects). Change `flatbuffers.FlatbuffersCodec{}` to `flatbuffers.GRPCCodec{}`.
+* [Go][gRPC] The generated server handlers return the error of a service method wrapped
+  with the method's name, `Service.Method: `, as the strict lint config (`wrapcheck`)
+  requires. A client still receives the same status code and status details, but the
+  message of the status gains the prefix and, when the method returned a gRPC status
+  error, the text grpc-go adds for a wrapped status (`Greeter.SayHello: rpc error:
+  code = NotFound desc = no such greeting` where it was `no such greeting`). A client
+  that compares the message should compare the code instead.
 * [TS/JS][FlexBuffers] Adding a typed array or `DataView` writes only the bytes the view
   covers. It wrote the whole backing `ArrayBuffer`, so a `subarray` or a pooled Node
   `Buffer` put unrelated memory into the blob.

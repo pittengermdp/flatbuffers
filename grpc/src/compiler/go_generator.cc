@@ -172,6 +172,32 @@ static void GenerateServerMethod(const grpc_generator::Method* method,
     printer->Outdent();
     printer->Print("}\n\n");
   };
+  // Prints the call of the server implementation. What it returns is passed on
+  // with its error wrapped with the method's name (wrapcheck): the gRPC server
+  // reads the status code and details through %w, so only the message gains
+  // the prefix. `with_response` is for the unary form, which also returns the
+  // response.
+  vars["Qualified"] = name;
+  const auto call_server = [&](const grpc::string& call, bool with_response) {
+    vars["Call"] = call;
+    if (with_response) {
+      printer->Print(vars, "resp, err := $Call$\n");
+      printer->Print("if err != nil {\n");
+      printer->Indent();
+      printer->Print(vars,
+                     "return resp, fmt.Errorf(\"$Qualified$: %w\", err)\n");
+      printer->Outdent();
+      printer->Print("}\n\n");
+      printer->Print("return resp, nil\n");
+    } else {
+      printer->Print(vars, "if err := $Call$; err != nil {\n");
+      printer->Indent();
+      printer->Print(vars, "return fmt.Errorf(\"$Qualified$: %w\", err)\n");
+      printer->Outdent();
+      printer->Print("}\n\n");
+      printer->Print("return nil\n");
+    }
+  };
   if (method->NoStreaming()) {
     printer->Print(
         vars,
@@ -188,7 +214,7 @@ static void GenerateServerMethod(const grpc_generator::Method* method,
     get_server("return nil, ");
     printer->Print("if interceptor == nil {\n");
     printer->Indent();
-    printer->Print(vars, "return server.$Method$(ctx, in)\n");
+    call_server("server." + vars["Method"] + "(ctx, in)", true);
     printer->Outdent();
     printer->Print("}\n\n");
     printer->Print(vars, "info := &$grpc$.UnaryServerInfo{\n");
@@ -209,7 +235,7 @@ static void GenerateServerMethod(const grpc_generator::Method* method,
                    "the request is %T, not a *$Request$\", req)\n");
     printer->Outdent();
     printer->Print("}\n\n");
-    printer->Print(vars, "return server.$Method$(ctx, request)\n");
+    call_server("server." + vars["Method"] + "(ctx, request)", true);
     printer->Outdent();
     printer->Print("}\n\n");
     printer->Print("return interceptor(ctx, in, info, handler)\n");
@@ -228,10 +254,14 @@ static void GenerateServerMethod(const grpc_generator::Method* method,
     GenerateError(printer, vars, "receive " + name + " request", false);
     printer->Print("\n");
     get_server("return ");
-    printer->Print(vars, "return server.$Method$(m, &$StreamType${stream})\n");
+    call_server(
+        "server." + vars["Method"] + "(m, &" + vars["StreamType"] + "{stream})",
+        false);
   } else {
     get_server("return ");
-    printer->Print(vars, "return server.$Method$(&$StreamType${stream})\n");
+    call_server(
+        "server." + vars["Method"] + "(&" + vars["StreamType"] + "{stream})",
+        false);
   }
   printer->Outdent();
   printer->Print("}\n\n");

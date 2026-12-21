@@ -146,7 +146,12 @@ func _Greeter_SayHello_Handler(
 	}
 
 	if interceptor == nil {
-		return server.SayHello(ctx, in)
+		resp, err := server.SayHello(ctx, in)
+		if err != nil {
+			return resp, fmt.Errorf("Greeter.SayHello: %w", err)
+		}
+
+		return resp, nil
 	}
 
 	info := &grpc.UnaryServerInfo{
@@ -160,7 +165,12 @@ func _Greeter_SayHello_Handler(
 			return nil, status.Errorf(codes.Internal, "Greeter: the request is %T, not a *HelloRequest", req)
 		}
 
-		return server.SayHello(ctx, request)
+		resp, err := server.SayHello(ctx, request)
+		if err != nil {
+			return resp, fmt.Errorf("Greeter.SayHello: %w", err)
+		}
+
+		return resp, nil
 	}
 
 	return interceptor(ctx, in, info, handler)
@@ -177,7 +187,11 @@ func _Greeter_SayManyHellos_Handler(srv any, stream grpc.ServerStream) error {
 		return status.Errorf(codes.Internal, "Greeter: the server is %T, not a GreeterServer", srv)
 	}
 
-	return server.SayManyHellos(m, &greeterSayManyHellosServer{stream})
+	if err := server.SayManyHellos(m, &greeterSayManyHellosServer{stream}); err != nil {
+		return fmt.Errorf("Greeter.SayManyHellos: %w", err)
+	}
+
+	return nil
 }
 
 type Greeter_SayManyHellosServer interface {

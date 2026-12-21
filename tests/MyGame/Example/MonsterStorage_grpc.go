@@ -275,7 +275,12 @@ func _MonsterStorage_Store_Handler(
 	}
 
 	if interceptor == nil {
-		return server.Store(ctx, in)
+		resp, err := server.Store(ctx, in)
+		if err != nil {
+			return resp, fmt.Errorf("MonsterStorage.Store: %w", err)
+		}
+
+		return resp, nil
 	}
 
 	info := &grpc.UnaryServerInfo{
@@ -289,7 +294,12 @@ func _MonsterStorage_Store_Handler(
 			return nil, status.Errorf(codes.Internal, "MonsterStorage: the request is %T, not a *Monster", req)
 		}
 
-		return server.Store(ctx, request)
+		resp, err := server.Store(ctx, request)
+		if err != nil {
+			return resp, fmt.Errorf("MonsterStorage.Store: %w", err)
+		}
+
+		return resp, nil
 	}
 
 	return interceptor(ctx, in, info, handler)
@@ -306,7 +316,11 @@ func _MonsterStorage_Retrieve_Handler(srv any, stream grpc.ServerStream) error {
 		return status.Errorf(codes.Internal, "MonsterStorage: the server is %T, not a MonsterStorageServer", srv)
 	}
 
-	return server.Retrieve(m, &monsterStorageRetrieveServer{stream})
+	if err := server.Retrieve(m, &monsterStorageRetrieveServer{stream}); err != nil {
+		return fmt.Errorf("MonsterStorage.Retrieve: %w", err)
+	}
+
+	return nil
 }
 
 type MonsterStorage_RetrieveServer interface {
@@ -336,7 +350,11 @@ func _MonsterStorage_GetMaxHitPoint_Handler(srv any, stream grpc.ServerStream) e
 		return status.Errorf(codes.Internal, "MonsterStorage: the server is %T, not a MonsterStorageServer", srv)
 	}
 
-	return server.GetMaxHitPoint(&monsterStorageGetMaxHitPointServer{stream})
+	if err := server.GetMaxHitPoint(&monsterStorageGetMaxHitPointServer{stream}); err != nil {
+		return fmt.Errorf("MonsterStorage.GetMaxHitPoint: %w", err)
+	}
+
+	return nil
 }
 
 type MonsterStorage_GetMaxHitPointServer interface {
@@ -380,7 +398,11 @@ func _MonsterStorage_GetMinMaxHitPoints_Handler(srv any, stream grpc.ServerStrea
 		return status.Errorf(codes.Internal, "MonsterStorage: the server is %T, not a MonsterStorageServer", srv)
 	}
 
-	return server.GetMinMaxHitPoints(&monsterStorageGetMinMaxHitPointsServer{stream})
+	if err := server.GetMinMaxHitPoints(&monsterStorageGetMinMaxHitPointsServer{stream}); err != nil {
+		return fmt.Errorf("MonsterStorage.GetMinMaxHitPoints: %w", err)
+	}
+
+	return nil
 }
 
 type MonsterStorage_GetMinMaxHitPointsServer interface {
