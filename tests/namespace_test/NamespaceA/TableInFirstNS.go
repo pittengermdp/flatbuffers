@@ -194,6 +194,18 @@ func verifyTableInFirstNS(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		return fmt.Errorf("verify TableInFirstNS.foo_union_type: %w", err_)
 	}
 
+	if err_ := (TableInFirstNS{}).verifyFieldFooUnion(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	if err_ := v_.CheckScalarField(tablePos_, vtTableInFirstNSFooStruct, structSizeTableInFirstNSFooStruct); err_ != nil {
+		return fmt.Errorf("verify TableInFirstNS.foo_struct: %w", err_)
+	}
+
+	return nil
+}
+
+func (TableInFirstNS) verifyFieldFooUnion(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckUnionConsistency(
 		tablePos_,
 		vtTableInFirstNSFooUnionType,
@@ -203,24 +215,25 @@ func verifyTableInFirstNS(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		return fmt.Errorf("verify TableInFirstNS.foo_union: %w", err_)
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtTableInFirstNSFooUnion); err_ != nil {
+	pos_, err_ := v_.CheckOffsetField(tablePos_, vtTableInFirstNSFooUnion)
+	if err_ != nil {
 		return fmt.Errorf("verify TableInFirstNS.foo_union: %w", err_)
-	} else if pos_ != 0 {
-		uType_, err_ := v_.ReadFieldByte(tablePos_, vtTableInFirstNSFooUnionType)
-		if err_ != nil {
-			return fmt.Errorf("verify TableInFirstNS.foo_union: %w", err_)
-		}
-
-		switch NamespaceA__NamespaceB.UnionInNestedNS(uType_) {
-		case NamespaceA__NamespaceB.UnionInNestedNSTableInNestedNS:
-			if err_ := NamespaceA__NamespaceB.VerifyTableInNestedNS(v_, pos_); err_ != nil {
-				return fmt.Errorf("verify TableInFirstNS.foo_union: %w", err_)
-			}
-		}
 	}
 
-	if err_ := v_.CheckScalarField(tablePos_, vtTableInFirstNSFooStruct, structSizeTableInFirstNSFooStruct); err_ != nil {
-		return fmt.Errorf("verify TableInFirstNS.foo_struct: %w", err_)
+	if pos_ == 0 {
+		return nil
+	}
+
+	uType_, err_ := v_.ReadFieldByte(tablePos_, vtTableInFirstNSFooUnionType)
+	if err_ != nil {
+		return fmt.Errorf("verify TableInFirstNS.foo_union: %w", err_)
+	}
+
+	type_ := NamespaceA__NamespaceB.UnionInNestedNS(uType_)
+	if type_ == NamespaceA__NamespaceB.UnionInNestedNSTableInNestedNS {
+		if err_ := NamespaceA__NamespaceB.VerifyTableInNestedNS(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify TableInFirstNS.foo_union: %w", err_)
+		}
 	}
 
 	return nil

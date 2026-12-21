@@ -738,6 +738,21 @@ class GoGenerator : public BaseGenerator {
     return wrapped + indent + tail + "\n";
   }
 
+  // ── Fragments ──────────────────────────────────────────────────────
+  //
+  // A function whose length grows with a table's fields or a union's
+  // variants is built as a sequence of fragments: each is one or more whole
+  // Go statements at body indentation (one tab), ending in a newline, that
+  // declares its own temporaries, so a run of fragments can be moved into a
+  // method of its own (see ChunkFragments).
+  typedef std::vector<std::string> GoFragments;
+
+  static std::string JoinFragments(const GoFragments& frags) {
+    std::string code;
+    for (const std::string& frag : frags) code += frag;
+    return code;
+  }
+
   // A sort.Slice call ordering `slice` by `less` (over i_ and j_), with the
   // function literal on its own lines if one line would be too long.
   static std::string GoSortSlice(const std::string& indent,
@@ -826,6 +841,13 @@ class GoGenerator : public BaseGenerator {
       name_error_ = "the Go identifier " + name + " is generated twice for " +
                     def.name + "; rename a field";
     }
+  }
+
+  // Records `method`, an unexported method generated for type `def`, so that
+  // two fields whose names concatenate alike fail generation instead of
+  // emitting a method twice.
+  void ClaimMethod(const Definition& def, const std::string& method) {
+    ClaimName(def, def.name + "." + method);
   }
 
   // The constant block naming a table's layout. See "Layout constants".
@@ -1689,6 +1711,8 @@ class GoGenerator : public BaseGenerator {
     // Errors are wrapped with "verify <Table>: <step>" or
     // "verify <Table>.<field>[: <check>]", in the schema's names.
     const std::string context = "verify " + struct_def.name;
+    // The methods the verifier calls, written after it.
+    std::string methods;
 
     // Public entry point: VerifyRootAs{Type}
     code += "func VerifyRootAs" + struct_type +
@@ -1825,64 +1849,13 @@ class GoGenerator : public BaseGenerator {
             break;
           }
           case BASE_TYPE_UNION: {
-            // Find THIS field's companion _type field. It must be looked up by
-            // field name, not by union type: a table may hold several fields
-            // of one union type, each with its own discriminant slot.
-            const EnumDef& union_enum = *field.value.type.enum_def;
-            const FieldDef* type_field =
-                struct_def.fields.Lookup(field.name + UnionTypeFieldSuffix());
-            FLATBUFFERS_ASSERT(type_field);  // Guaranteed by ParseField().
-            const std::string type_voffset = VtConst(struct_def, *type_field);
-            // Verify type and value are both present or both absent.
-            code += GoWrap(
-                "\t", "if err_ := v_.CheckUnionConsistency(",
-                {"tablePos_", type_voffset, voffset, "\"" + field.name + "\""},
-                "); err_ != nil {");
-            code += "\t\t" + fail + "\n";
-            code += "\t}\n";
-            // Follow the value offset to get the union data position.
-            code += check_offset;
-            code += "\t\t" + fail + "\n";
-            code += "\t} else if pos_ != 0 {\n";
-            // Read the type discriminant byte.
-            code += GoWrap("\t\t", "uType_, err_ := v_.ReadFieldByte(",
-                           {"tablePos_", type_voffset}, ")");
-            code += "\t\tif err_ != nil {\n";
-            code += "\t\t\t" + fail + "\n";
-            code += "\t\t}\n";
-            // Dispatch per-variant verification.
-            const std::string enum_type = GetEnumTypeName(union_enum);
-            code += "\t\tswitch " + enum_type + "(uType_) {\n";
-            for (auto vit = union_enum.Vals().begin();
-                 vit != union_enum.Vals().end(); ++vit) {
-              const EnumVal& ev = **vit;
-              if (ev.IsZero()) continue;           // Skip NONE
-              if (ev.union_type.struct_def == nullptr) continue;
-              const std::string variant_name =
-                  WrapInNameSpaceAndTrack(&union_enum, namer_.EnumVariant(union_enum, ev));
-              if (ev.union_type.struct_def->fixed) {
-                // Fixed struct variant: check byte range.
-                const std::string struct_size =
-                    VariantSizeConst(struct_def, field, ev);
-                code += "\t\tcase " + variant_name + ":\n";
-                code += "\t\t\tif err_ := v_.CheckRange(pos_, " + struct_size +
-                        "); err_ != nil {\n";
-                code += "\t\t\t\t" + fail + "\n";
-                code += "\t\t\t}\n";
-              } else {
-                // Table variant: recurse into per-table verify.
-                const std::string verify_call =
-                    VerifyFuncForTable(ev.union_type.struct_def);
-                code += "\t\tcase " + variant_name + ":\n";
-                code += "\t\t\tif err_ := " + verify_call +
-                        "(v_, pos_); err_ != nil {\n";
-                code += "\t\t\t\t" + fail + "\n";
-                code += "\t\t\t}\n";
-              }
-            }
-            // Unknown discriminant — tolerate for forward compatibility.
-            code += "\t\t}\n";  // end switch
-            code += "\t}\n";    // end if pos != 0
+            // The union is verified by a method of its own, which returns
+            // early instead of nesting.
+            const std::string method = "verifyField" + namer_.Field(field);
+            ClaimMethod(struct_def, method);
+            code += "\tif err_ := (" + struct_type + "{})." + method +
+                    "(v_, tablePos_); err_ != nil {\n\t\treturn err_\n\t}\n";
+            methods += GenUnionVerifier(struct_def, field, method);
             break;
           }
           default:
@@ -1902,6 +1875,70 @@ class GoGenerator : public BaseGenerator {
 
     code += "\treturn nil\n";
     code += "}\n\n";
+    code += methods;
+  }
+
+  // The method `method` of table `struct_def` verifying its union `field`:
+  // the type and the value are both present or both absent, and the value is
+  // the variant the type names. An unknown type is accepted, for forward
+  // compatibility.
+  std::string GenUnionVerifier(const StructDef& struct_def,
+                               const FieldDef& field,
+                               const std::string& method) {
+    const std::string context = "verify " + struct_def.name + "." + field.name;
+    const std::string fail = GoWrapErr(context);
+    const EnumDef& union_enum = *field.value.type.enum_def;
+    // A table may hold several fields of one union type, each with its own
+    // type field, so the type field is looked up by this field's name.
+    const FieldDef* type_field =
+        struct_def.fields.Lookup(field.name + UnionTypeFieldSuffix());
+    FLATBUFFERS_ASSERT(type_field);  // Guaranteed by ParseField().
+    const std::string voffset = VtConst(struct_def, field);
+    const std::string type_voffset = VtConst(struct_def, *type_field);
+
+    std::string code = "func (" + namer_.Type(struct_def) + ") " + method +
+                       "(v_ *flatbuffers.Verifier, tablePos_ int) error {\n";
+    code += GoWrap(
+        "\t", "if err_ := v_.CheckUnionConsistency(",
+        {"tablePos_", type_voffset, voffset, "\"" + field.name + "\""},
+        "); err_ != nil {");
+    code += "\t\t" + fail + "\n\t}\n\n";
+    code += "\tpos_, err_ := v_.CheckOffsetField(tablePos_, " + voffset + ")\n";
+    code += "\tif err_ != nil {\n\t\t" + fail + "\n\t}\n\n";
+    code += "\tif pos_ == 0 {\n\t\treturn nil\n\t}\n\n";
+    GoFragments frags;
+    for (const EnumVal* ev : union_enum.Vals()) {
+      if (ev->IsZero()) continue;
+      if (ev->union_type.struct_def == nullptr) continue;
+      const std::string variant = WrapInNameSpaceAndTrack(
+          &union_enum, namer_.EnumVariant(union_enum, *ev));
+      // A struct variant is a range of bytes; a table is verified.
+      const bool fixed = ev->union_type.struct_def->fixed;
+      const std::string check = GoWrap(
+          "\t\t",
+          "if err_ := " +
+              (fixed ? std::string("v_.CheckRange")
+                     : VerifyFuncForTable(ev->union_type.struct_def)) +
+              "(",
+          {fixed ? "pos_" : "v_",
+           fixed ? VariantSizeConst(struct_def, field, *ev) : "pos_"},
+          "); err_ != nil {");
+      frags.push_back("\tif type_ == " + variant + " {\n" + check +
+                      "\t\t\t" + fail + "\n\t\t}\n\t}\n");
+    }
+    // The type is read, and a failure to read it reported, even when no
+    // variant has a value to verify.
+    code += GoWrap("\t",
+                   frags.empty() ? "_, err_ = v_.ReadFieldByte("
+                                 : "uType_, err_ := v_.ReadFieldByte(",
+                   {"tablePos_", type_voffset}, ")");
+    code += "\tif err_ != nil {\n\t\t" + fail + "\n\t}\n\n";
+    if (!frags.empty()) {
+      code += "\ttype_ := " + GetEnumTypeName(union_enum) + "(uType_)\n";
+    }
+    code += JoinFragments(frags);
+    code += "\treturn nil\n}\n\n";
+    return code;
   }
 
   // Generate table constructors, conditioned on its members' types.
@@ -2170,6 +2207,11 @@ class GoGenerator : public BaseGenerator {
     code += "}\n\n";
   }
 
+  // Union dispatch is a sequence of guarded returns, one per variant,
+  // instead of a switch over the union's type: an enum switch would have to
+  // list NONE (exhaustive) or be a single case (gocritic), and a sequence can
+  // be split into chunks the way a table's fields are.
+
   void GenNativeUnionPack(const EnumDef& enum_def, std::string* code_ptr) {
     if (enum_def.generated) return;
 
@@ -2178,16 +2220,19 @@ class GoGenerator : public BaseGenerator {
             ") Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {\n";
     code += "\tif t_ == nil {\n\t\treturn 0\n\t}\n";
 
-    code += "\tswitch t_.Type {\n";
-    for (auto it2 = enum_def.Vals().begin(); it2 != enum_def.Vals().end();
-         ++it2) {
-      const EnumVal& ev = **it2;
-      if (ev.IsZero()) continue;
-      code += "\tcase " + namer_.EnumVariant(enum_def, ev) + ":\n";
-      code += "\t\treturn t_.Value.(" + NativeType(ev.union_type) +
-              ").Pack(builder_)\n";
+    // A Value that is not the Type's variant is a programming error, as the
+    // unchecked assertion this replaces made it: it still panics.
+    GoFragments frags;
+    for (const EnumVal* ev : enum_def.Vals()) {
+      if (ev->IsZero()) continue;
+      const std::string native = NativeType(ev->union_type);
+      frags.push_back("\tif t_.Type == " + namer_.EnumVariant(enum_def, *ev) +
+                      " {\n\t\tv_, ok_ := t_.Value.(" + native +
+                      ")\n\t\tif !ok_ {\n\t\t\tpanic(\"" + enum_def.name + "." +
+                      ev->name + ": Value is not " + native +
+                      "\")\n\t\t}\n\n\t\treturn v_.Pack(builder_)\n\t}\n");
     }
-    code += "\t}\n";
+    code += JoinFragments(frags);
     code += "\treturn 0\n";
     code += "}\n\n";
   }
@@ -2200,27 +2245,23 @@ class GoGenerator : public BaseGenerator {
     code += "func (rcv_ " + namer_.Type(enum_def) +
             ") UnPack(table_ flatbuffers.Table) *" + NativeName(enum_def) +
             " {\n";
-    code += "\tswitch rcv_ {\n";
-
-    for (auto it2 = enum_def.Vals().begin(); it2 != enum_def.Vals().end();
-         ++it2) {
-      const EnumVal& ev = **it2;
-      if (ev.IsZero()) continue;
-      code += "\tcase " + namer_.EnumVariant(enum_def, ev) + ":\n";
-      code += "\t\tvar x_ " +
-              WrapInNameSpaceAndTrack(ev.union_type.struct_def,
-                                      ev.union_type.struct_def->name) +
-              "\n";
-      code += "\t\tx_.Init(table_.Bytes, table_.Pos)\n";
-
-      code += GoWrap(
-          "\t\t",
-          "return &" +
-              WrapInNameSpaceAndTrack(&enum_def, NativeName(enum_def)) + "{",
-          {"Type: " + namer_.EnumVariant(enum_def, ev), "Value: x_.UnPack()"},
-          "}");
+    GoFragments frags;
+    for (const EnumVal* ev : enum_def.Vals()) {
+      if (ev->IsZero()) continue;
+      const std::string variant = namer_.EnumVariant(enum_def, *ev);
+      frags.push_back(
+          "\tif rcv_ == " + variant + " {\n\t\tvar x_ " +
+          WrapInNameSpaceAndTrack(ev->union_type.struct_def,
+                                  ev->union_type.struct_def->name) +
+          "\n\t\tx_.Init(table_.Bytes, table_.Pos)\n\n" +
+          GoWrap("\t\t",
+                 "return &" +
+                     WrapInNameSpaceAndTrack(&enum_def, NativeName(enum_def)) +
+                     "{",
+                 {"Type: " + variant, "Value: x_.UnPack()"}, "}") +
+          "\t}\n");
     }
-    code += "\t}\n";
+    code += JoinFragments(frags);
     code += "\treturn nil\n";
     code += "}\n\n";
   }
@@ -2244,18 +2285,21 @@ class GoGenerator : public BaseGenerator {
     }
     code += ") {\n";
     code += "\tif t_ == nil {\n\t\treturn\n\t}\n";
-    code += "\tswitch t_.Type {\n";
-    for (auto it2 = enum_def.Vals().begin(); it2 != enum_def.Vals().end();
-         ++it2) {
-      const EnumVal& ev = **it2;
-      if (ev.IsZero()) continue;
-      code += "\tcase " + namer_.EnumVariant(enum_def, ev) + ":\n";
-      code += "\t\tif v_, ok_ := t_.Value.(" + NativeType(ev.union_type) +
-              "); ok_ {\n";
-      code += "\t\t\ton" + namer_.Variant(ev) + "_(v_)\n";
-      code += "\t\t}\n";
+    GoFragments frags;
+    for (const EnumVal* ev : enum_def.Vals()) {
+      if (ev->IsZero()) continue;
+      // The condition goes on to a second line if one is too long.
+      const std::string guard = "if v_, ok_ := t_.Value.(" +
+                                NativeType(ev->union_type) + "); ok_ &&";
+      const std::string test =
+          "t_.Type == " + namer_.EnumVariant(enum_def, *ev) + " {\n";
+      const std::string line = "\t" + guard + " " + test;
+      frags.push_back(
+          (line.size() - 1 <= kGoMaxLineLength ? line
+                                               : "\t" + guard + "\n\t\t" + test) +
+          "\t\ton" + namer_.Variant(*ev) + "_(v_)\n\t}\n");
     }
-    code += "\t}\n";
+    code += JoinFragments(frags);
     code += "}\n\n";
   }
 
@@ -3499,19 +3543,26 @@ class GoGenerator : public BaseGenerator {
     code += "// writes its type.\n";
     code += "func (t_ *" + native +
             ") WriteFlatJSONValue(w_ *flatbuffers.JSONWriter) {\n";
-    // A union with no variants has nothing to bind the value to.
-    code += has_variants ? "\tswitch v_ := t_.Value.(type) {\n"
-                         : "\tswitch t_.Value.(type) {\n";
+    // The value is written by its Go type, so a type two variants share is
+    // tested once.
+    GoFragments writes;
     std::set<std::string> seen;
     for (const EnumVal* ev : enum_def.Vals()) {
       if (ev->IsZero()) continue;
       const std::string variant = NativeType(ev->union_type);
       if (!seen.insert(variant).second) continue;
-      code += "\tcase " + variant + ":\n\t\tv_.WriteFlatJSON(w_)\n";
+      writes.push_back("\tif v_, ok_ := t_.Value.(" + variant +
+                       "); ok_ {\n\t\tv_.WriteFlatJSON(w_)\n\n\t\treturn\n\t}\n");
     }
-    code += "\tdefault:\n\t\tw_.Fail(flatbuffers.JSONErrorf(\"\", \"union " +
-            enum_def.name + " holds %T\", t_.Value))\n\t}\n}\n\n";
+    code += JoinFragments(writes);
+    code += "\tw_.Fail(flatbuffers.JSONErrorf(\"\", \"union " + enum_def.name +
+            " holds %T\", t_.Value))\n}\n\n";
 
+    // The exported reader returns (nil, nil) for no union, as it always has;
+    // the unexported one it calls says so with an explicit flag, so no
+    // function returns a nil value with a nil error (nilnil).
+    const std::string reader = "unmarshal" + type_name + "FlatJSON";
+    ClaimName(enum_def, reader);
     code += "// Unmarshal" + type_name +
             "FlatJSON reads the union held by the members typeKey_\n";
     code += "// (the variant name) and valueKey_ (its value) of the object m_. A\n";
@@ -3519,44 +3570,55 @@ class GoGenerator : public BaseGenerator {
     code += "func Unmarshal" + type_name +
             "FlatJSON(m_ map[string]any, pointer_, typeKey_, valueKey_ string) (*" +
             native + ", error) {\n";
+    code += "\tu_, _, err_ := " + reader +
+            "(m_, pointer_, typeKey_, valueKey_)\n\n";
+    code += "\treturn u_, err_\n}\n\n";
+
+    code += "// " + reader +
+            " is Unmarshal" + type_name + "FlatJSON, and also says whether\n";
+    code += "// there is a union.\n";
+    code += "func " + reader +
+            "(m_ map[string]any, pointer_, typeKey_, valueKey_ string) (*" +
+            native + ", bool, error) {\n";
     code += "\ttv_, hasType_ := flatbuffers.JSONMember(m_, typeKey_)\n";
     code += std::string("\t") + (has_variants ? "value_" : "_") +
             ", hasValue_ := flatbuffers.JSONMember(m_, valueKey_)\n\n";
     // Errors are wrapped with "unmarshal <Union>", in the schema's name.
     const std::string context = "unmarshal " + enum_def.name;
-    const std::string fail = GoWrapErr(context, "err_", "nil, ");
+    const std::string fail = GoWrapErr(context, "err_", "nil, false, ");
     code += "\tif !hasType_ {\n\t\tif hasValue_ {\n";
     code +=
         "\t\t\terr_ := "
         "flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, valueKey_), "
         "\"union value without %s\", typeKey_)\n";
     code += "\t\t\t" + fail + "\n";
-    code += "\t\t}\n\n\t\treturn nil, nil\n\t}\n\n";
+    code += "\t\t}\n\n\t\treturn nil, false, nil\n\t}\n\n";
     code += "\ttyp_, err_ := flatbuffers.JSONEnum(tv_, flatbuffers.JSONPointer(pointer_, typeKey_), EnumValues" +
             type_name + ")\n";
     code += "\tif err_ != nil {\n\t\t" + fail + "\n\t}\n\n";
-    code += "\tif !hasValue_ {\n\t\treturn nil, nil\n\t}\n\n";
+    code += "\tif !hasValue_ {\n\t\treturn nil, false, nil\n\t}\n\n";
     code += "\tvp_ := flatbuffers.JSONPointer(pointer_, valueKey_)\n\n";
-    code += "\tswitch typ_ {\n";
+    GoFragments reads;
     for (const EnumVal* ev : enum_def.Vals()) {
       const std::string constant = namer_.EnumVariant(enum_def, *ev);
       if (ev->IsZero()) {
-        code +=
-            "\tcase " + constant + ":\n\t\t" +
+        reads.push_back(
+            "\tif typ_ == " + constant + " {\n\t\t" +
             GoWrapErr(context,
                       "flatbuffers.JSONErrorf(vp_, \"union value under NONE\")",
-                      "nil, ") +
-            "\n";
+                      "nil, false, ") +
+            "\n\t}\n");
         continue;
       }
-      std::string variant = NativeType(ev->union_type);  // "*Pkg.FooT"
-      code += "\tcase " + constant + ":\n";
-      code += "\t\tx_ := &" + variant.substr(1) + "{}\n";
-      code += "\t\tif err_ := x_.UnmarshalFlatJSONValue(value_, vp_); err_ != nil {\n";
-      code += "\t\t\t" + fail + "\n\t\t}\n\n";
-      code += "\t\treturn &" + native + "{Type: typ_, Value: x_}, nil\n";
+      const std::string variant = NativeType(ev->union_type);  // "*Pkg.FooT"
+      reads.push_back(
+          "\tif typ_ == " + constant + " {\n\t\tx_ := &" + variant.substr(1) +
+          "{}\n\t\tif err_ := x_.UnmarshalFlatJSONValue(value_, vp_); err_ != "
+          "nil {\n\t\t\t" +
+          fail + "\n\t\t}\n\n\t\treturn &" + native +
+          "{Type: typ_, Value: x_}, true, nil\n\t}\n");
     }
-    code += "\t}\n\n";
+    code += JoinFragments(reads);
     code +=
         "\terr_ = flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, "
         "typeKey_), \"%d is not a variant of " +

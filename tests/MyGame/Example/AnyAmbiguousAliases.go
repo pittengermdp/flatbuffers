@@ -56,31 +56,52 @@ func (t_ *AnyAmbiguousAliasesT) Pack(builder_ *flatbuffers.Builder) flatbuffers.
 		return 0
 	}
 
-	switch t_.Type {
-	case AnyAmbiguousAliasesM1:
-		return t_.Value.(*MonsterT).Pack(builder_)
-	case AnyAmbiguousAliasesM2:
-		return t_.Value.(*MonsterT).Pack(builder_)
-	case AnyAmbiguousAliasesM3:
-		return t_.Value.(*MonsterT).Pack(builder_)
+	if t_.Type == AnyAmbiguousAliasesM1 {
+		v_, ok_ := t_.Value.(*MonsterT)
+		if !ok_ {
+			panic("AnyAmbiguousAliases.M1: Value is not *MonsterT")
+		}
+
+		return v_.Pack(builder_)
+	}
+
+	if t_.Type == AnyAmbiguousAliasesM2 {
+		v_, ok_ := t_.Value.(*MonsterT)
+		if !ok_ {
+			panic("AnyAmbiguousAliases.M2: Value is not *MonsterT")
+		}
+
+		return v_.Pack(builder_)
+	}
+
+	if t_.Type == AnyAmbiguousAliasesM3 {
+		v_, ok_ := t_.Value.(*MonsterT)
+		if !ok_ {
+			panic("AnyAmbiguousAliases.M3: Value is not *MonsterT")
+		}
+
+		return v_.Pack(builder_)
 	}
 
 	return 0
 }
 
 func (rcv_ AnyAmbiguousAliases) UnPack(table_ flatbuffers.Table) *AnyAmbiguousAliasesT {
-	switch rcv_ {
-	case AnyAmbiguousAliasesM1:
+	if rcv_ == AnyAmbiguousAliasesM1 {
 		var x_ Monster
 		x_.Init(table_.Bytes, table_.Pos)
 
 		return &AnyAmbiguousAliasesT{Type: AnyAmbiguousAliasesM1, Value: x_.UnPack()}
-	case AnyAmbiguousAliasesM2:
+	}
+
+	if rcv_ == AnyAmbiguousAliasesM2 {
 		var x_ Monster
 		x_.Init(table_.Bytes, table_.Pos)
 
 		return &AnyAmbiguousAliasesT{Type: AnyAmbiguousAliasesM2, Value: x_.UnPack()}
-	case AnyAmbiguousAliasesM3:
+	}
+
+	if rcv_ == AnyAmbiguousAliasesM3 {
 		var x_ Monster
 		x_.Init(table_.Bytes, table_.Pos)
 
@@ -102,18 +123,15 @@ func (t_ *AnyAmbiguousAliasesT) Match(
 		return
 	}
 
-	switch t_.Type {
-	case AnyAmbiguousAliasesM1:
-		if v_, ok_ := t_.Value.(*MonsterT); ok_ {
-			onM1_(v_)
-		}
-	case AnyAmbiguousAliasesM2:
-		if v_, ok_ := t_.Value.(*MonsterT); ok_ {
-			onM2_(v_)
-		}
-	case AnyAmbiguousAliasesM3:
-		if v_, ok_ := t_.Value.(*MonsterT); ok_ {
-			onM3_(v_)
-		}
+	if v_, ok_ := t_.Value.(*MonsterT); ok_ && t_.Type == AnyAmbiguousAliasesM1 {
+		onM1_(v_)
+	}
+
+	if v_, ok_ := t_.Value.(*MonsterT); ok_ && t_.Type == AnyAmbiguousAliasesM2 {
+		onM2_(v_)
+	}
+
+	if v_, ok_ := t_.Value.(*MonsterT); ok_ && t_.Type == AnyAmbiguousAliasesM3 {
+		onM3_(v_)
 	}
 }

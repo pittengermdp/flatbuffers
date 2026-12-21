@@ -56,31 +56,52 @@ func (t_ *OuterT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 		return 0
 	}
 
-	switch t_.Type {
-	case OuterTableA:
-		return t_.Value.(*TableAT).Pack(builder_)
-	case OuterTableB:
-		return t_.Value.(*TableBT).Pack(builder_)
-	case OuterTableC:
-		return t_.Value.(*TableCT).Pack(builder_)
+	if t_.Type == OuterTableA {
+		v_, ok_ := t_.Value.(*TableAT)
+		if !ok_ {
+			panic("Outer.TableA: Value is not *TableAT")
+		}
+
+		return v_.Pack(builder_)
+	}
+
+	if t_.Type == OuterTableB {
+		v_, ok_ := t_.Value.(*TableBT)
+		if !ok_ {
+			panic("Outer.TableB: Value is not *TableBT")
+		}
+
+		return v_.Pack(builder_)
+	}
+
+	if t_.Type == OuterTableC {
+		v_, ok_ := t_.Value.(*TableCT)
+		if !ok_ {
+			panic("Outer.TableC: Value is not *TableCT")
+		}
+
+		return v_.Pack(builder_)
 	}
 
 	return 0
 }
 
 func (rcv_ Outer) UnPack(table_ flatbuffers.Table) *OuterT {
-	switch rcv_ {
-	case OuterTableA:
+	if rcv_ == OuterTableA {
 		var x_ TableA
 		x_.Init(table_.Bytes, table_.Pos)
 
 		return &OuterT{Type: OuterTableA, Value: x_.UnPack()}
-	case OuterTableB:
+	}
+
+	if rcv_ == OuterTableB {
 		var x_ TableB
 		x_.Init(table_.Bytes, table_.Pos)
 
 		return &OuterT{Type: OuterTableB, Value: x_.UnPack()}
-	case OuterTableC:
+	}
+
+	if rcv_ == OuterTableC {
 		var x_ TableC
 		x_.Init(table_.Bytes, table_.Pos)
 
@@ -102,18 +123,15 @@ func (t_ *OuterT) Match(
 		return
 	}
 
-	switch t_.Type {
-	case OuterTableA:
-		if v_, ok_ := t_.Value.(*TableAT); ok_ {
-			onTableA_(v_)
-		}
-	case OuterTableB:
-		if v_, ok_ := t_.Value.(*TableBT); ok_ {
-			onTableB_(v_)
-		}
-	case OuterTableC:
-		if v_, ok_ := t_.Value.(*TableCT); ok_ {
-			onTableC_(v_)
-		}
+	if v_, ok_ := t_.Value.(*TableAT); ok_ && t_.Type == OuterTableA {
+		onTableA_(v_)
+	}
+
+	if v_, ok_ := t_.Value.(*TableBT); ok_ && t_.Type == OuterTableB {
+		onTableB_(v_)
+	}
+
+	if v_, ok_ := t_.Value.(*TableCT); ok_ && t_.Type == OuterTableC {
+		onTableC_(v_)
 	}
 }

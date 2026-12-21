@@ -146,31 +146,48 @@ func verifyRoot(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		return fmt.Errorf("verify Root.content_type: %w", err_)
 	}
 
+	if err_ := (Root{}).verifyFieldContent(v_, tablePos_); err_ != nil {
+		return err_
+	}
+
+	return nil
+}
+
+func (Root) verifyFieldContent(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	if err_ := v_.CheckUnionConsistency(tablePos_, vtRootContentType, vtRootContent, "content"); err_ != nil {
 		return fmt.Errorf("verify Root.content: %w", err_)
 	}
 
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootContent); err_ != nil {
+	pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootContent)
+	if err_ != nil {
 		return fmt.Errorf("verify Root.content: %w", err_)
-	} else if pos_ != 0 {
-		uType_, err_ := v_.ReadFieldByte(tablePos_, vtRootContentType)
-		if err_ != nil {
+	}
+
+	if pos_ == 0 {
+		return nil
+	}
+
+	uType_, err_ := v_.ReadFieldByte(tablePos_, vtRootContentType)
+	if err_ != nil {
+		return fmt.Errorf("verify Root.content: %w", err_)
+	}
+
+	type_ := Outer(uType_)
+	if type_ == OuterTableA {
+		if err_ := verifyTableA(v_, pos_); err_ != nil {
 			return fmt.Errorf("verify Root.content: %w", err_)
 		}
+	}
 
-		switch Outer(uType_) {
-		case OuterTableA:
-			if err_ := verifyTableA(v_, pos_); err_ != nil {
-				return fmt.Errorf("verify Root.content: %w", err_)
-			}
-		case OuterTableB:
-			if err_ := verifyTableB(v_, pos_); err_ != nil {
-				return fmt.Errorf("verify Root.content: %w", err_)
-			}
-		case OuterTableC:
-			if err_ := verifyTableC(v_, pos_); err_ != nil {
-				return fmt.Errorf("verify Root.content: %w", err_)
-			}
+	if type_ == OuterTableB {
+		if err_ := verifyTableB(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Root.content: %w", err_)
+		}
+	}
+
+	if type_ == OuterTableC {
+		if err_ := verifyTableC(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Root.content: %w", err_)
 		}
 	}
 

@@ -1296,32 +1296,8 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		return fmt.Errorf("verify Monster.test_type: %w", err_)
 	}
 
-	if err_ := v_.CheckUnionConsistency(tablePos_, vtMonsterTestType, vtMonsterTest, "test"); err_ != nil {
-		return fmt.Errorf("verify Monster.test: %w", err_)
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTest); err_ != nil {
-		return fmt.Errorf("verify Monster.test: %w", err_)
-	} else if pos_ != 0 {
-		uType_, err_ := v_.ReadFieldByte(tablePos_, vtMonsterTestType)
-		if err_ != nil {
-			return fmt.Errorf("verify Monster.test: %w", err_)
-		}
-
-		switch Any(uType_) {
-		case AnyMonster:
-			if err_ := verifyMonster(v_, pos_); err_ != nil {
-				return fmt.Errorf("verify Monster.test: %w", err_)
-			}
-		case AnyTestSimpleTableWithEnum:
-			if err_ := verifyTestSimpleTableWithEnum(v_, pos_); err_ != nil {
-				return fmt.Errorf("verify Monster.test: %w", err_)
-			}
-		case AnyMyGame_Example2_Monster:
-			if err_ := MyGame__Example2.VerifyMonster(v_, pos_); err_ != nil {
-				return fmt.Errorf("verify Monster.test: %w", err_)
-			}
-		}
+	if err_ := (Monster{}).verifyFieldTest(v_, tablePos_); err_ != nil {
+		return err_
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTest4); err_ != nil {
@@ -1540,69 +1516,16 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		return fmt.Errorf("verify Monster.any_unique_type: %w", err_)
 	}
 
-	if err_ := v_.CheckUnionConsistency(tablePos_, vtMonsterAnyUniqueType, vtMonsterAnyUnique, "any_unique"); err_ != nil {
-		return fmt.Errorf("verify Monster.any_unique: %w", err_)
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterAnyUnique); err_ != nil {
-		return fmt.Errorf("verify Monster.any_unique: %w", err_)
-	} else if pos_ != 0 {
-		uType_, err_ := v_.ReadFieldByte(tablePos_, vtMonsterAnyUniqueType)
-		if err_ != nil {
-			return fmt.Errorf("verify Monster.any_unique: %w", err_)
-		}
-
-		switch AnyUniqueAliases(uType_) {
-		case AnyUniqueAliasesM:
-			if err_ := verifyMonster(v_, pos_); err_ != nil {
-				return fmt.Errorf("verify Monster.any_unique: %w", err_)
-			}
-		case AnyUniqueAliasesTS:
-			if err_ := verifyTestSimpleTableWithEnum(v_, pos_); err_ != nil {
-				return fmt.Errorf("verify Monster.any_unique: %w", err_)
-			}
-		case AnyUniqueAliasesM2:
-			if err_ := MyGame__Example2.VerifyMonster(v_, pos_); err_ != nil {
-				return fmt.Errorf("verify Monster.any_unique: %w", err_)
-			}
-		}
+	if err_ := (Monster{}).verifyFieldAnyUnique(v_, tablePos_); err_ != nil {
+		return err_
 	}
 
 	if err_ := v_.CheckScalarField(tablePos_, vtMonsterAnyAmbiguousType, flatbuffers.SizeByte); err_ != nil {
 		return fmt.Errorf("verify Monster.any_ambiguous_type: %w", err_)
 	}
 
-	if err_ := v_.CheckUnionConsistency(
-		tablePos_,
-		vtMonsterAnyAmbiguousType,
-		vtMonsterAnyAmbiguous,
-		"any_ambiguous",
-	); err_ != nil {
-		return fmt.Errorf("verify Monster.any_ambiguous: %w", err_)
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterAnyAmbiguous); err_ != nil {
-		return fmt.Errorf("verify Monster.any_ambiguous: %w", err_)
-	} else if pos_ != 0 {
-		uType_, err_ := v_.ReadFieldByte(tablePos_, vtMonsterAnyAmbiguousType)
-		if err_ != nil {
-			return fmt.Errorf("verify Monster.any_ambiguous: %w", err_)
-		}
-
-		switch AnyAmbiguousAliases(uType_) {
-		case AnyAmbiguousAliasesM1:
-			if err_ := verifyMonster(v_, pos_); err_ != nil {
-				return fmt.Errorf("verify Monster.any_ambiguous: %w", err_)
-			}
-		case AnyAmbiguousAliasesM2:
-			if err_ := verifyMonster(v_, pos_); err_ != nil {
-				return fmt.Errorf("verify Monster.any_ambiguous: %w", err_)
-			}
-		case AnyAmbiguousAliasesM3:
-			if err_ := verifyMonster(v_, pos_); err_ != nil {
-				return fmt.Errorf("verify Monster.any_ambiguous: %w", err_)
-			}
-		}
+	if err_ := (Monster{}).verifyFieldAnyAmbiguous(v_, tablePos_); err_ != nil {
+		return err_
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterVectorOfEnums); err_ != nil {
@@ -1675,6 +1598,134 @@ func verifyMonster(v_ *flatbuffers.Verifier, tablePos_ int) error {
 
 	if err_ := v_.CheckScalarField(tablePos_, vtMonsterDoubleInfDefault, flatbuffers.SizeFloat64); err_ != nil {
 		return fmt.Errorf("verify Monster.double_inf_default: %w", err_)
+	}
+
+	return nil
+}
+
+func (Monster) verifyFieldTest(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := v_.CheckUnionConsistency(tablePos_, vtMonsterTestType, vtMonsterTest, "test"); err_ != nil {
+		return fmt.Errorf("verify Monster.test: %w", err_)
+	}
+
+	pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterTest)
+	if err_ != nil {
+		return fmt.Errorf("verify Monster.test: %w", err_)
+	}
+
+	if pos_ == 0 {
+		return nil
+	}
+
+	uType_, err_ := v_.ReadFieldByte(tablePos_, vtMonsterTestType)
+	if err_ != nil {
+		return fmt.Errorf("verify Monster.test: %w", err_)
+	}
+
+	type_ := Any(uType_)
+	if type_ == AnyMonster {
+		if err_ := verifyMonster(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Monster.test: %w", err_)
+		}
+	}
+
+	if type_ == AnyTestSimpleTableWithEnum {
+		if err_ := verifyTestSimpleTableWithEnum(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Monster.test: %w", err_)
+		}
+	}
+
+	if type_ == AnyMyGame_Example2_Monster {
+		if err_ := MyGame__Example2.VerifyMonster(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Monster.test: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (Monster) verifyFieldAnyUnique(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := v_.CheckUnionConsistency(tablePos_, vtMonsterAnyUniqueType, vtMonsterAnyUnique, "any_unique"); err_ != nil {
+		return fmt.Errorf("verify Monster.any_unique: %w", err_)
+	}
+
+	pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterAnyUnique)
+	if err_ != nil {
+		return fmt.Errorf("verify Monster.any_unique: %w", err_)
+	}
+
+	if pos_ == 0 {
+		return nil
+	}
+
+	uType_, err_ := v_.ReadFieldByte(tablePos_, vtMonsterAnyUniqueType)
+	if err_ != nil {
+		return fmt.Errorf("verify Monster.any_unique: %w", err_)
+	}
+
+	type_ := AnyUniqueAliases(uType_)
+	if type_ == AnyUniqueAliasesM {
+		if err_ := verifyMonster(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Monster.any_unique: %w", err_)
+		}
+	}
+
+	if type_ == AnyUniqueAliasesTS {
+		if err_ := verifyTestSimpleTableWithEnum(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Monster.any_unique: %w", err_)
+		}
+	}
+
+	if type_ == AnyUniqueAliasesM2 {
+		if err_ := MyGame__Example2.VerifyMonster(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Monster.any_unique: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (Monster) verifyFieldAnyAmbiguous(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := v_.CheckUnionConsistency(
+		tablePos_,
+		vtMonsterAnyAmbiguousType,
+		vtMonsterAnyAmbiguous,
+		"any_ambiguous",
+	); err_ != nil {
+		return fmt.Errorf("verify Monster.any_ambiguous: %w", err_)
+	}
+
+	pos_, err_ := v_.CheckOffsetField(tablePos_, vtMonsterAnyAmbiguous)
+	if err_ != nil {
+		return fmt.Errorf("verify Monster.any_ambiguous: %w", err_)
+	}
+
+	if pos_ == 0 {
+		return nil
+	}
+
+	uType_, err_ := v_.ReadFieldByte(tablePos_, vtMonsterAnyAmbiguousType)
+	if err_ != nil {
+		return fmt.Errorf("verify Monster.any_ambiguous: %w", err_)
+	}
+
+	type_ := AnyAmbiguousAliases(uType_)
+	if type_ == AnyAmbiguousAliasesM1 {
+		if err_ := verifyMonster(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Monster.any_ambiguous: %w", err_)
+		}
+	}
+
+	if type_ == AnyAmbiguousAliasesM2 {
+		if err_ := verifyMonster(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Monster.any_ambiguous: %w", err_)
+		}
+	}
+
+	if type_ == AnyAmbiguousAliasesM3 {
+		if err_ := verifyMonster(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Monster.any_ambiguous: %w", err_)
+		}
 	}
 
 	return nil

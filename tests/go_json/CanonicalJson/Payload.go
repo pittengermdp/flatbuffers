@@ -50,17 +50,20 @@ func (t_ *PayloadT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 		return 0
 	}
 
-	switch t_.Type {
-	case PayloadCanonicalJsonInc_Leaf:
-		return t_.Value.(*CanonicalJsonInc.LeafT).Pack(builder_)
+	if t_.Type == PayloadCanonicalJsonInc_Leaf {
+		v_, ok_ := t_.Value.(*CanonicalJsonInc.LeafT)
+		if !ok_ {
+			panic("Payload.CanonicalJsonInc_Leaf: Value is not *CanonicalJsonInc.LeafT")
+		}
+
+		return v_.Pack(builder_)
 	}
 
 	return 0
 }
 
 func (rcv_ Payload) UnPack(table_ flatbuffers.Table) *PayloadT {
-	switch rcv_ {
-	case PayloadCanonicalJsonInc_Leaf:
+	if rcv_ == PayloadCanonicalJsonInc_Leaf {
 		var x_ CanonicalJsonInc.Leaf
 		x_.Init(table_.Bytes, table_.Pos)
 
@@ -80,11 +83,8 @@ func (t_ *PayloadT) Match(
 		return
 	}
 
-	switch t_.Type {
-	case PayloadCanonicalJsonInc_Leaf:
-		if v_, ok_ := t_.Value.(*CanonicalJsonInc.LeafT); ok_ {
-			onCanonicalJsonInc_Leaf_(v_)
-		}
+	if v_, ok_ := t_.Value.(*CanonicalJsonInc.LeafT); ok_ && t_.Type == PayloadCanonicalJsonInc_Leaf {
+		onCanonicalJsonInc_Leaf_(v_)
 	}
 }
 
@@ -96,54 +96,64 @@ func (t_ *PayloadT) WriteFlatJSONType(w_ *flatbuffers.JSONWriter) {
 // WriteFlatJSONValue writes the union's value; the enclosing table
 // writes its type.
 func (t_ *PayloadT) WriteFlatJSONValue(w_ *flatbuffers.JSONWriter) {
-	switch v_ := t_.Value.(type) {
-	case *CanonicalJsonInc.LeafT:
+	if v_, ok_ := t_.Value.(*CanonicalJsonInc.LeafT); ok_ {
 		v_.WriteFlatJSON(w_)
-	default:
-		w_.Fail(flatbuffers.JSONErrorf("", "union Payload holds %T", t_.Value))
+
+		return
 	}
+
+	w_.Fail(flatbuffers.JSONErrorf("", "union Payload holds %T", t_.Value))
 }
 
 // UnmarshalPayloadFlatJSON reads the union held by the members typeKey_
 // (the variant name) and valueKey_ (its value) of the object m_. A
 // type with no value, or no type at all, reads as no union.
 func UnmarshalPayloadFlatJSON(m_ map[string]any, pointer_, typeKey_, valueKey_ string) (*PayloadT, error) {
+	u_, _, err_ := unmarshalPayloadFlatJSON(m_, pointer_, typeKey_, valueKey_)
+
+	return u_, err_
+}
+
+// unmarshalPayloadFlatJSON is UnmarshalPayloadFlatJSON, and also says whether
+// there is a union.
+func unmarshalPayloadFlatJSON(m_ map[string]any, pointer_, typeKey_, valueKey_ string) (*PayloadT, bool, error) {
 	tv_, hasType_ := flatbuffers.JSONMember(m_, typeKey_)
 	value_, hasValue_ := flatbuffers.JSONMember(m_, valueKey_)
 
 	if !hasType_ {
 		if hasValue_ {
 			err_ := flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, valueKey_), "union value without %s", typeKey_)
-			return nil, fmt.Errorf("unmarshal Payload: %w", err_)
+			return nil, false, fmt.Errorf("unmarshal Payload: %w", err_)
 		}
 
-		return nil, nil
+		return nil, false, nil
 	}
 
 	typ_, err_ := flatbuffers.JSONEnum(tv_, flatbuffers.JSONPointer(pointer_, typeKey_), EnumValuesPayload)
 	if err_ != nil {
-		return nil, fmt.Errorf("unmarshal Payload: %w", err_)
+		return nil, false, fmt.Errorf("unmarshal Payload: %w", err_)
 	}
 
 	if !hasValue_ {
-		return nil, nil
+		return nil, false, nil
 	}
 
 	vp_ := flatbuffers.JSONPointer(pointer_, valueKey_)
 
-	switch typ_ {
-	case PayloadNONE:
-		return nil, fmt.Errorf("unmarshal Payload: %w", flatbuffers.JSONErrorf(vp_, "union value under NONE"))
-	case PayloadCanonicalJsonInc_Leaf:
+	if typ_ == PayloadNONE {
+		return nil, false, fmt.Errorf("unmarshal Payload: %w", flatbuffers.JSONErrorf(vp_, "union value under NONE"))
+	}
+
+	if typ_ == PayloadCanonicalJsonInc_Leaf {
 		x_ := &CanonicalJsonInc.LeafT{}
 		if err_ := x_.UnmarshalFlatJSONValue(value_, vp_); err_ != nil {
-			return nil, fmt.Errorf("unmarshal Payload: %w", err_)
+			return nil, false, fmt.Errorf("unmarshal Payload: %w", err_)
 		}
 
-		return &PayloadT{Type: typ_, Value: x_}, nil
+		return &PayloadT{Type: typ_, Value: x_}, true, nil
 	}
 
 	err_ = flatbuffers.JSONErrorf(flatbuffers.JSONPointer(pointer_, typeKey_), "%d is not a variant of Payload", typ_)
 
-	return nil, fmt.Errorf("unmarshal Payload: %w", err_)
+	return nil, false, fmt.Errorf("unmarshal Payload: %w", err_)
 }

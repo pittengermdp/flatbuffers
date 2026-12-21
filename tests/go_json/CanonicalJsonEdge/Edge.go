@@ -1090,20 +1090,8 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		return fmt.Errorf("verify Edge.nothing_type: %w", err_)
 	}
 
-	if err_ := v_.CheckUnionConsistency(tablePos_, vtEdgeNothingType, vtEdgeNothing, "nothing"); err_ != nil {
-		return fmt.Errorf("verify Edge.nothing: %w", err_)
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeNothing); err_ != nil {
-		return fmt.Errorf("verify Edge.nothing: %w", err_)
-	} else if pos_ != 0 {
-		uType_, err_ := v_.ReadFieldByte(tablePos_, vtEdgeNothingType)
-		if err_ != nil {
-			return fmt.Errorf("verify Edge.nothing: %w", err_)
-		}
-
-		switch Empty(uType_) {
-		}
+	if err_ := (Edge{}).verifyFieldNothing(v_, tablePos_); err_ != nil {
+		return err_
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeNode); err_ != nil {
@@ -1112,6 +1100,28 @@ func verifyEdge(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		if err_ := verifyNode(v_, pos_); err_ != nil {
 			return fmt.Errorf("verify Edge.node: %w", err_)
 		}
+	}
+
+	return nil
+}
+
+func (Edge) verifyFieldNothing(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := v_.CheckUnionConsistency(tablePos_, vtEdgeNothingType, vtEdgeNothing, "nothing"); err_ != nil {
+		return fmt.Errorf("verify Edge.nothing: %w", err_)
+	}
+
+	pos_, err_ := v_.CheckOffsetField(tablePos_, vtEdgeNothing)
+	if err_ != nil {
+		return fmt.Errorf("verify Edge.nothing: %w", err_)
+	}
+
+	if pos_ == 0 {
+		return nil
+	}
+
+	_, err_ = v_.ReadFieldByte(tablePos_, vtEdgeNothingType)
+	if err_ != nil {
+		return fmt.Errorf("verify Edge.nothing: %w", err_)
 	}
 
 	return nil

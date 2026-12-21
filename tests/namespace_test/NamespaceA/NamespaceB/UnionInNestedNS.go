@@ -48,17 +48,20 @@ func (t_ *UnionInNestedNST) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOff
 		return 0
 	}
 
-	switch t_.Type {
-	case UnionInNestedNSTableInNestedNS:
-		return t_.Value.(*TableInNestedNST).Pack(builder_)
+	if t_.Type == UnionInNestedNSTableInNestedNS {
+		v_, ok_ := t_.Value.(*TableInNestedNST)
+		if !ok_ {
+			panic("UnionInNestedNS.TableInNestedNS: Value is not *TableInNestedNST")
+		}
+
+		return v_.Pack(builder_)
 	}
 
 	return 0
 }
 
 func (rcv_ UnionInNestedNS) UnPack(table_ flatbuffers.Table) *UnionInNestedNST {
-	switch rcv_ {
-	case UnionInNestedNSTableInNestedNS:
+	if rcv_ == UnionInNestedNSTableInNestedNS {
 		var x_ TableInNestedNS
 		x_.Init(table_.Bytes, table_.Pos)
 
@@ -78,10 +81,7 @@ func (t_ *UnionInNestedNST) Match(
 		return
 	}
 
-	switch t_.Type {
-	case UnionInNestedNSTableInNestedNS:
-		if v_, ok_ := t_.Value.(*TableInNestedNST); ok_ {
-			onTableInNestedNS_(v_)
-		}
+	if v_, ok_ := t_.Value.(*TableInNestedNST); ok_ && t_.Type == UnionInNestedNSTableInNestedNS {
+		onTableInNestedNS_(v_)
 	}
 }

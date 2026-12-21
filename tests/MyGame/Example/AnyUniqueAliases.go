@@ -57,31 +57,52 @@ func (t_ *AnyUniqueAliasesT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOf
 		return 0
 	}
 
-	switch t_.Type {
-	case AnyUniqueAliasesM:
-		return t_.Value.(*MonsterT).Pack(builder_)
-	case AnyUniqueAliasesTS:
-		return t_.Value.(*TestSimpleTableWithEnumT).Pack(builder_)
-	case AnyUniqueAliasesM2:
-		return t_.Value.(*MyGame__Example2.MonsterT).Pack(builder_)
+	if t_.Type == AnyUniqueAliasesM {
+		v_, ok_ := t_.Value.(*MonsterT)
+		if !ok_ {
+			panic("AnyUniqueAliases.M: Value is not *MonsterT")
+		}
+
+		return v_.Pack(builder_)
+	}
+
+	if t_.Type == AnyUniqueAliasesTS {
+		v_, ok_ := t_.Value.(*TestSimpleTableWithEnumT)
+		if !ok_ {
+			panic("AnyUniqueAliases.TS: Value is not *TestSimpleTableWithEnumT")
+		}
+
+		return v_.Pack(builder_)
+	}
+
+	if t_.Type == AnyUniqueAliasesM2 {
+		v_, ok_ := t_.Value.(*MyGame__Example2.MonsterT)
+		if !ok_ {
+			panic("AnyUniqueAliases.M2: Value is not *MyGame__Example2.MonsterT")
+		}
+
+		return v_.Pack(builder_)
 	}
 
 	return 0
 }
 
 func (rcv_ AnyUniqueAliases) UnPack(table_ flatbuffers.Table) *AnyUniqueAliasesT {
-	switch rcv_ {
-	case AnyUniqueAliasesM:
+	if rcv_ == AnyUniqueAliasesM {
 		var x_ Monster
 		x_.Init(table_.Bytes, table_.Pos)
 
 		return &AnyUniqueAliasesT{Type: AnyUniqueAliasesM, Value: x_.UnPack()}
-	case AnyUniqueAliasesTS:
+	}
+
+	if rcv_ == AnyUniqueAliasesTS {
 		var x_ TestSimpleTableWithEnum
 		x_.Init(table_.Bytes, table_.Pos)
 
 		return &AnyUniqueAliasesT{Type: AnyUniqueAliasesTS, Value: x_.UnPack()}
-	case AnyUniqueAliasesM2:
+	}
+
+	if rcv_ == AnyUniqueAliasesM2 {
 		var x_ MyGame__Example2.Monster
 		x_.Init(table_.Bytes, table_.Pos)
 
@@ -103,18 +124,15 @@ func (t_ *AnyUniqueAliasesT) Match(
 		return
 	}
 
-	switch t_.Type {
-	case AnyUniqueAliasesM:
-		if v_, ok_ := t_.Value.(*MonsterT); ok_ {
-			onM_(v_)
-		}
-	case AnyUniqueAliasesTS:
-		if v_, ok_ := t_.Value.(*TestSimpleTableWithEnumT); ok_ {
-			onTS_(v_)
-		}
-	case AnyUniqueAliasesM2:
-		if v_, ok_ := t_.Value.(*MyGame__Example2.MonsterT); ok_ {
-			onM2_(v_)
-		}
+	if v_, ok_ := t_.Value.(*MonsterT); ok_ && t_.Type == AnyUniqueAliasesM {
+		onM_(v_)
+	}
+
+	if v_, ok_ := t_.Value.(*TestSimpleTableWithEnumT); ok_ && t_.Type == AnyUniqueAliasesTS {
+		onTS_(v_)
+	}
+
+	if v_, ok_ := t_.Value.(*MyGame__Example2.MonsterT); ok_ && t_.Type == AnyUniqueAliasesM2 {
+		onM2_(v_)
 	}
 }

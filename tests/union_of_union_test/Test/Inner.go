@@ -52,24 +52,36 @@ func (t_ *InnerT) Pack(builder_ *flatbuffers.Builder) flatbuffers.UOffsetT {
 		return 0
 	}
 
-	switch t_.Type {
-	case InnerTableA:
-		return t_.Value.(*TableAT).Pack(builder_)
-	case InnerTableB:
-		return t_.Value.(*TableBT).Pack(builder_)
+	if t_.Type == InnerTableA {
+		v_, ok_ := t_.Value.(*TableAT)
+		if !ok_ {
+			panic("Inner.TableA: Value is not *TableAT")
+		}
+
+		return v_.Pack(builder_)
+	}
+
+	if t_.Type == InnerTableB {
+		v_, ok_ := t_.Value.(*TableBT)
+		if !ok_ {
+			panic("Inner.TableB: Value is not *TableBT")
+		}
+
+		return v_.Pack(builder_)
 	}
 
 	return 0
 }
 
 func (rcv_ Inner) UnPack(table_ flatbuffers.Table) *InnerT {
-	switch rcv_ {
-	case InnerTableA:
+	if rcv_ == InnerTableA {
 		var x_ TableA
 		x_.Init(table_.Bytes, table_.Pos)
 
 		return &InnerT{Type: InnerTableA, Value: x_.UnPack()}
-	case InnerTableB:
+	}
+
+	if rcv_ == InnerTableB {
 		var x_ TableB
 		x_.Init(table_.Bytes, table_.Pos)
 
@@ -90,14 +102,11 @@ func (t_ *InnerT) Match(
 		return
 	}
 
-	switch t_.Type {
-	case InnerTableA:
-		if v_, ok_ := t_.Value.(*TableAT); ok_ {
-			onTableA_(v_)
-		}
-	case InnerTableB:
-		if v_, ok_ := t_.Value.(*TableBT); ok_ {
-			onTableB_(v_)
-		}
+	if v_, ok_ := t_.Value.(*TableAT); ok_ && t_.Type == InnerTableA {
+		onTableA_(v_)
+	}
+
+	if v_, ok_ := t_.Value.(*TableBT); ok_ && t_.Type == InnerTableB {
+		onTableB_(v_)
 	}
 }

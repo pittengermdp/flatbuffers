@@ -1119,24 +1119,8 @@ func verifyRoot(v_ *flatbuffers.Verifier, tablePos_ int) error {
 		return fmt.Errorf("verify Root.payload_type: %w", err_)
 	}
 
-	if err_ := v_.CheckUnionConsistency(tablePos_, vtRootPayloadType, vtRootPayload, "payload"); err_ != nil {
-		return fmt.Errorf("verify Root.payload: %w", err_)
-	}
-
-	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootPayload); err_ != nil {
-		return fmt.Errorf("verify Root.payload: %w", err_)
-	} else if pos_ != 0 {
-		uType_, err_ := v_.ReadFieldByte(tablePos_, vtRootPayloadType)
-		if err_ != nil {
-			return fmt.Errorf("verify Root.payload: %w", err_)
-		}
-
-		switch Payload(uType_) {
-		case PayloadCanonicalJsonInc_Leaf:
-			if err_ := CanonicalJsonInc.VerifyLeaf(v_, pos_); err_ != nil {
-				return fmt.Errorf("verify Root.payload: %w", err_)
-			}
-		}
+	if err_ := (Root{}).verifyFieldPayload(v_, tablePos_); err_ != nil {
+		return err_
 	}
 
 	if pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootLeaf); err_ != nil {
@@ -1160,6 +1144,35 @@ func verifyRoot(v_ *flatbuffers.Verifier, tablePos_ int) error {
 	} else if pos_ != 0 {
 		if _, err_ := v_.CheckVector(pos_, elemSizeRootPts); err_ != nil {
 			return fmt.Errorf("verify Root.pts: %w", err_)
+		}
+	}
+
+	return nil
+}
+
+func (Root) verifyFieldPayload(v_ *flatbuffers.Verifier, tablePos_ int) error {
+	if err_ := v_.CheckUnionConsistency(tablePos_, vtRootPayloadType, vtRootPayload, "payload"); err_ != nil {
+		return fmt.Errorf("verify Root.payload: %w", err_)
+	}
+
+	pos_, err_ := v_.CheckOffsetField(tablePos_, vtRootPayload)
+	if err_ != nil {
+		return fmt.Errorf("verify Root.payload: %w", err_)
+	}
+
+	if pos_ == 0 {
+		return nil
+	}
+
+	uType_, err_ := v_.ReadFieldByte(tablePos_, vtRootPayloadType)
+	if err_ != nil {
+		return fmt.Errorf("verify Root.payload: %w", err_)
+	}
+
+	type_ := Payload(uType_)
+	if type_ == PayloadCanonicalJsonInc_Leaf {
+		if err_ := CanonicalJsonInc.VerifyLeaf(v_, pos_); err_ != nil {
+			return fmt.Errorf("verify Root.payload: %w", err_)
 		}
 	}
 
