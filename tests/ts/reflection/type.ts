@@ -35,7 +35,9 @@ export class Type implements flatbuffers.IUnpackableObject<TypeT> {
 
   baseType(): BaseType {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? this.bb.readInt8(this.bb_pos + offset) : BaseType.None;
+    return offset
+      ? flatbuffers.toEnum(BaseType, this.bb.readInt8(this.bb_pos + offset))
+      : BaseType.None;
   }
 
   mutate_base_type(value: BaseType): boolean {
@@ -51,7 +53,9 @@ export class Type implements flatbuffers.IUnpackableObject<TypeT> {
 
   element(): BaseType {
     const offset = this.bb.__offset(this.bb_pos, 6);
-    return offset ? this.bb.readInt8(this.bb_pos + offset) : BaseType.None;
+    return offset
+      ? flatbuffers.toEnum(BaseType, this.bb.readInt8(this.bb_pos + offset))
+      : BaseType.None;
   }
 
   mutate_element(value: BaseType): boolean {

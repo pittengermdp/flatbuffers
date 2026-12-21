@@ -207,17 +207,23 @@ export class ScalarStuff implements flatbuffers.IUnpackableObject<ScalarStuffT> 
 
   justEnum(): OptionalByte {
     const offset = this.bb.__offset(this.bb_pos, 70);
-    return offset ? this.bb.readInt8(this.bb_pos + offset) : OptionalByte.None;
+    return offset
+      ? flatbuffers.toEnum(OptionalByte, this.bb.readInt8(this.bb_pos + offset))
+      : OptionalByte.None;
   }
 
   maybeEnum(): OptionalByte | undefined {
     const offset = this.bb.__offset(this.bb_pos, 72);
-    return offset ? this.bb.readInt8(this.bb_pos + offset) : undefined;
+    return offset
+      ? flatbuffers.toEnum(OptionalByte, this.bb.readInt8(this.bb_pos + offset))
+      : undefined;
   }
 
   defaultEnum(): OptionalByte {
     const offset = this.bb.__offset(this.bb_pos, 74);
-    return offset ? this.bb.readInt8(this.bb_pos + offset) : OptionalByte.One;
+    return offset
+      ? flatbuffers.toEnum(OptionalByte, this.bb.readInt8(this.bb_pos + offset))
+      : OptionalByte.One;
   }
 
   static startScalarStuff(builder: flatbuffers.Builder) {

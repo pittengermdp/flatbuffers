@@ -35,7 +35,9 @@ export class D implements flatbuffers.IUnpackableObject<DT> {
 
   testUnionType(): ABC {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? this.bb.readInt32(this.bb_pos + offset) : ABC.NONE;
+    return offset
+      ? flatbuffers.toEnum(ABC, this.bb.readInt32(this.bb_pos + offset))
+      : ABC.NONE;
   }
 
   testUnion<T extends flatbuffers.Table>(obj: T): T | null {
@@ -46,7 +48,10 @@ export class D implements flatbuffers.IUnpackableObject<DT> {
   testVectorOfUnionType(index: number): ABC | null {
     const offset = this.bb.__offset(this.bb_pos, 8);
     return offset
-      ? this.bb.readInt32(this.bb.__vector(this.bb_pos + offset) + index * 4)
+      ? flatbuffers.toEnum(
+          ABC,
+          this.bb.readInt32(this.bb.__vector(this.bb_pos + offset) + index * 4),
+        )
       : null;
   }
 

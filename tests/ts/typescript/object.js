@@ -60,7 +60,7 @@ export class Object_ {
     }
     enum_() {
         const offset = this.bb.__offset(this.bb_pos, 10);
-        return offset ? this.bb.readInt32(this.bb_pos + offset) : class_.new_;
+        return offset ? flatbuffers.toEnum(class_, this.bb.readInt32(this.bb_pos + offset)) : class_.new_;
     }
     mutate_enum(value) {
         const offset = this.bb.__offset(this.bb_pos, 10);
@@ -72,7 +72,7 @@ export class Object_ {
     }
     enum2() {
         const offset = this.bb.__offset(this.bb_pos, 12);
-        return offset ? this.bb.readInt32(this.bb_pos + offset) : foobar_class_.arguments_;
+        return offset ? flatbuffers.toEnum(foobar_class_, this.bb.readInt32(this.bb_pos + offset)) : foobar_class_.arguments_;
     }
     mutate_enum2(value) {
         const offset = this.bb.__offset(this.bb_pos, 12);
@@ -84,7 +84,7 @@ export class Object_ {
     }
     enum3() {
         const offset = this.bb.__offset(this.bb_pos, 14);
-        return offset ? this.bb.readInt32(this.bb_pos + offset) : Abc.a;
+        return offset ? flatbuffers.toEnum(Abc, this.bb.readInt32(this.bb_pos + offset)) : Abc.a;
     }
     mutate_enum3(value) {
         const offset = this.bb.__offset(this.bb_pos, 14);

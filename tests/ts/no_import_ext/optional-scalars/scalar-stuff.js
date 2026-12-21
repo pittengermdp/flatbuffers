@@ -156,15 +156,15 @@ export class ScalarStuff {
     }
     justEnum() {
         const offset = this.bb.__offset(this.bb_pos, 70);
-        return offset ? this.bb.readInt8(this.bb_pos + offset) : OptionalByte.None;
+        return offset ? flatbuffers.toEnum(OptionalByte, this.bb.readInt8(this.bb_pos + offset)) : OptionalByte.None;
     }
     maybeEnum() {
         const offset = this.bb.__offset(this.bb_pos, 72);
-        return offset ? this.bb.readInt8(this.bb_pos + offset) : null;
+        return offset ? flatbuffers.toEnum(OptionalByte, this.bb.readInt8(this.bb_pos + offset)) : null;
     }
     defaultEnum() {
         const offset = this.bb.__offset(this.bb_pos, 74);
-        return offset ? this.bb.readInt8(this.bb_pos + offset) : OptionalByte.One;
+        return offset ? flatbuffers.toEnum(OptionalByte, this.bb.readInt8(this.bb_pos + offset)) : OptionalByte.One;
     }
     static getFullyQualifiedName() {
         return 'optional_scalars.ScalarStuff';

@@ -17,10 +17,10 @@ export class NestedStruct {
         return this.bb.readInt32(this.bb_pos + 0 + index * 4);
     }
     b() {
-        return this.bb.readInt8(this.bb_pos + 8);
+        return flatbuffers.toEnum(TestEnum, this.bb.readInt8(this.bb_pos + 8));
     }
     cUnderscore(index) {
-        return this.bb.readInt8(this.bb_pos + 9 + index);
+        return flatbuffers.toEnum(TestEnum, this.bb.readInt8(this.bb_pos + 9 + index));
     }
     dOuter(index, obj) {
         return (obj ?? new OuterStruct()).__init(this.bb_pos + 16 + index * 208, this.bb);

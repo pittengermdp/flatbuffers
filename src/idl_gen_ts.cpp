@@ -512,7 +512,13 @@ class TsGenerator : public BaseGenerator {
     }
   }
 
-  std::string GenGetter(const Type& type, const std::string& arguments) {
+  // With `imports` and `owner`, a read of an enum-typed scalar is wrapped in
+  // flatbuffers.toEnum, so the integer read from the buffer is typed as the
+  // enum without an assertion. 64-bit enums are generated as string enums and
+  // read as bigint, so they are left as they are.
+  std::string GenGetter(const Type& type, const std::string& arguments,
+                        import_set* imports = nullptr,
+                        const Definition* owner = nullptr) {
     switch (type.base_type) {
       case BASE_TYPE_STRING:
         return GenBBAccess() + ".__string" + arguments;
@@ -524,11 +530,17 @@ class TsGenerator : public BaseGenerator {
         }
         return GenBBAccess() + ".__union_with_string" + arguments;
       case BASE_TYPE_VECTOR:
-        return GenGetter(type.VectorType(), arguments);
+        return GenGetter(type.VectorType(), arguments, imports, owner);
       default: {
         auto getter = GenBBAccess() + "." + "read" + GenType(type) + arguments;
         if (type.base_type == BASE_TYPE_BOOL) {
           getter = "!!" + getter;
+        } else if (type.enum_def && imports && owner &&
+                   type.base_type != BASE_TYPE_LONG &&
+                   type.base_type != BASE_TYPE_ULONG) {
+          getter = "flatbuffers.toEnum(" +
+                   AddImport(*imports, *owner, *type.enum_def).name + ", " +
+                   getter + ")";
         }
         return getter;
       }
@@ -2474,7 +2486,8 @@ class TsGenerator : public BaseGenerator {
           code +=
               "  return " +
               GenGetter(field.value.type,
-                        "(this.bb_pos" + MaybeAdd(field.value.offset) + ")") +
+                        "(this.bb_pos" + MaybeAdd(field.value.offset) + ")",
+                        &imports, &struct_def) +
               ";\n";
         } else {
           std::string index = "this.bb_pos + offset";
@@ -2483,11 +2496,13 @@ class TsGenerator : public BaseGenerator {
           }
           if (field.IsRequired()) {
             code +=
-                offset_prefix + GenGetter(field.value.type, "(" + index + ")");
+                offset_prefix + GenGetter(field.value.type, "(" + index + ")", &imports,
+                              &struct_def);
             ;
           } else {
             code += offset_prefix + "offset ? " +
-                    GenGetter(field.value.type, "(" + index + ")");
+                    GenGetter(field.value.type, "(" + index + ")", &imports,
+                              &struct_def);
           }
           if (field.value.type.base_type != BASE_TYPE_ARRAY &&
               !field.IsRequired()) {
@@ -2585,7 +2600,8 @@ class TsGenerator : public BaseGenerator {
               } else if (IsString(vectortype)) {
                 index += ", optionalEncoding";
               }
-              code += offset_prefix + GenGetter(vectortype, "(" + index + ")");
+              code += offset_prefix + GenGetter(vectortype, "(" + index + ")", &imports,
+                                &struct_def);
             }
 
             switch (field.value.type.base_type) {
@@ -2680,7 +2696,8 @@ class TsGenerator : public BaseGenerator {
                 index += ", optionalEncoding";
               }
               code += offset_prefix + "offset ? " +
-                      GenGetter(vectortype, "(" + index + ")");
+                      GenGetter(vectortype, "(" + index + ")", &imports,
+                                &struct_def);
             }
             code += " : ";
             if (field.value.type.element == BASE_TYPE_BOOL) {

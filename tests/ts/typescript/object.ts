@@ -86,7 +86,9 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
 
   enum_(): class_ {
     const offset = this.bb.__offset(this.bb_pos, 10);
-    return offset ? this.bb.readInt32(this.bb_pos + offset) : class_.new_;
+    return offset
+      ? flatbuffers.toEnum(class_, this.bb.readInt32(this.bb_pos + offset))
+      : class_.new_;
   }
 
   mutate_enum(value: class_): boolean {
@@ -103,7 +105,10 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
   enum2(): foobar_class_ {
     const offset = this.bb.__offset(this.bb_pos, 12);
     return offset
-      ? this.bb.readInt32(this.bb_pos + offset)
+      ? flatbuffers.toEnum(
+          foobar_class_,
+          this.bb.readInt32(this.bb_pos + offset),
+        )
       : foobar_class_.arguments_;
   }
 
@@ -120,7 +125,9 @@ export class Object_ implements flatbuffers.IUnpackableObject<Object_T> {
 
   enum3(): Abc {
     const offset = this.bb.__offset(this.bb_pos, 14);
-    return offset ? this.bb.readInt32(this.bb_pos + offset) : Abc.a;
+    return offset
+      ? flatbuffers.toEnum(Abc, this.bb.readInt32(this.bb_pos + offset))
+      : Abc.a;
   }
 
   mutate_enum3(value: Abc): boolean {

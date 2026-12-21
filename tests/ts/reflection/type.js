@@ -21,7 +21,7 @@ export class Type {
     }
     baseType() {
         const offset = this.bb.__offset(this.bb_pos, 4);
-        return offset ? this.bb.readInt8(this.bb_pos + offset) : BaseType.None;
+        return offset ? flatbuffers.toEnum(BaseType, this.bb.readInt8(this.bb_pos + offset)) : BaseType.None;
     }
     mutate_base_type(value) {
         const offset = this.bb.__offset(this.bb_pos, 4);
@@ -33,7 +33,7 @@ export class Type {
     }
     element() {
         const offset = this.bb.__offset(this.bb_pos, 6);
-        return offset ? this.bb.readInt8(this.bb_pos + offset) : BaseType.None;
+        return offset ? flatbuffers.toEnum(BaseType, this.bb.readInt8(this.bb_pos + offset)) : BaseType.None;
     }
     mutate_element(value) {
         const offset = this.bb.__offset(this.bb_pos, 6);

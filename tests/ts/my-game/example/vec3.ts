@@ -53,7 +53,7 @@ export class Vec3 implements flatbuffers.IUnpackableObject<Vec3T> {
   }
 
   test2(): Color {
-    return this.bb.readUint8(this.bb_pos + 24);
+    return flatbuffers.toEnum(Color, this.bb.readUint8(this.bb_pos + 24));
   }
 
   mutate_test2(value: Color): boolean {

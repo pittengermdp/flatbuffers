@@ -33,7 +33,9 @@ export class Tab implements flatbuffers.IUnpackableObject<TabT> {
 
   abc(): Abc {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? this.bb.readInt32(this.bb_pos + offset) : Abc.a;
+    return offset
+      ? flatbuffers.toEnum(Abc, this.bb.readInt32(this.bb_pos + offset))
+      : Abc.a;
   }
 
   mutate_abc(value: Abc): boolean {
@@ -49,7 +51,9 @@ export class Tab implements flatbuffers.IUnpackableObject<TabT> {
 
   arg(): class_ {
     const offset = this.bb.__offset(this.bb_pos, 6);
-    return offset ? this.bb.readInt32(this.bb_pos + offset) : class_.arguments_;
+    return offset
+      ? flatbuffers.toEnum(class_, this.bb.readInt32(this.bb_pos + offset))
+      : class_.arguments_;
   }
 
   mutate_arg(value: class_): boolean {

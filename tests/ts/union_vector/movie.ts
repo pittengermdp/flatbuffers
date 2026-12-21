@@ -46,7 +46,9 @@ export class Movie implements flatbuffers.IUnpackableObject<MovieT> {
 
   mainCharacterType(): Character {
     const offset = this.bb.__offset(this.bb_pos, 4);
-    return offset ? this.bb.readUint8(this.bb_pos + offset) : Character.NONE;
+    return offset
+      ? flatbuffers.toEnum(Character, this.bb.readUint8(this.bb_pos + offset))
+      : Character.NONE;
   }
 
   mainCharacter<T extends flatbuffers.Table>(
@@ -61,7 +63,10 @@ export class Movie implements flatbuffers.IUnpackableObject<MovieT> {
   charactersType(index: number): Character | null {
     const offset = this.bb.__offset(this.bb_pos, 8);
     return offset
-      ? this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index)
+      ? flatbuffers.toEnum(
+          Character,
+          this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index),
+        )
       : null;
   }
 

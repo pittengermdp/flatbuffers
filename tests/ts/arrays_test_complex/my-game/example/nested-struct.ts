@@ -21,11 +21,14 @@ export class NestedStruct implements flatbuffers.IUnpackableObject<NestedStructT
   }
 
   b(): TestEnum {
-    return this.bb.readInt8(this.bb_pos + 8);
+    return flatbuffers.toEnum(TestEnum, this.bb.readInt8(this.bb_pos + 8));
   }
 
   cUnderscore(index: number): TestEnum | null {
-    return this.bb.readInt8(this.bb_pos + 9 + index);
+    return flatbuffers.toEnum(
+      TestEnum,
+      this.bb.readInt8(this.bb_pos + 9 + index),
+    );
   }
 
   dOuter(index: number, obj?: OuterStruct): OuterStruct | null {

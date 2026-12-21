@@ -83,7 +83,7 @@ export class Monster {
     }
     color() {
         const offset = this.bb.__offset(this.bb_pos, 16);
-        return offset ? this.bb.readUint8(this.bb_pos + offset) : Color.Blue;
+        return offset ? flatbuffers.toEnum(Color, this.bb.readUint8(this.bb_pos + offset)) : Color.Blue;
     }
     mutate_color(value) {
         const offset = this.bb.__offset(this.bb_pos, 16);
@@ -95,7 +95,7 @@ export class Monster {
     }
     testType() {
         const offset = this.bb.__offset(this.bb_pos, 18);
-        return offset ? this.bb.readUint8(this.bb_pos + offset) : Any.NONE;
+        return offset ? flatbuffers.toEnum(Any, this.bb.readUint8(this.bb_pos + offset)) : Any.NONE;
     }
     test(obj) {
         const offset = this.bb.__offset(this.bb_pos, 20);
@@ -443,7 +443,7 @@ export class Monster {
     }
     anyUniqueType() {
         const offset = this.bb.__offset(this.bb_pos, 90);
-        return offset ? this.bb.readUint8(this.bb_pos + offset) : AnyUniqueAliases.NONE;
+        return offset ? flatbuffers.toEnum(AnyUniqueAliases, this.bb.readUint8(this.bb_pos + offset)) : AnyUniqueAliases.NONE;
     }
     anyUnique(obj) {
         const offset = this.bb.__offset(this.bb_pos, 92);
@@ -451,7 +451,7 @@ export class Monster {
     }
     anyAmbiguousType() {
         const offset = this.bb.__offset(this.bb_pos, 94);
-        return offset ? this.bb.readUint8(this.bb_pos + offset) : AnyAmbiguousAliases.NONE;
+        return offset ? flatbuffers.toEnum(AnyAmbiguousAliases, this.bb.readUint8(this.bb_pos + offset)) : AnyAmbiguousAliases.NONE;
     }
     anyAmbiguous(obj) {
         const offset = this.bb.__offset(this.bb_pos, 96);
@@ -459,7 +459,7 @@ export class Monster {
     }
     vectorOfEnums(index) {
         const offset = this.bb.__offset(this.bb_pos, 98);
-        return offset ? this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index) : null;
+        return offset ? flatbuffers.toEnum(Color, this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index)) : null;
     }
     vectorOfEnumsLength() {
         const offset = this.bb.__offset(this.bb_pos, 98);
@@ -471,7 +471,7 @@ export class Monster {
     }
     signedEnum() {
         const offset = this.bb.__offset(this.bb_pos, 100);
-        return offset ? this.bb.readInt8(this.bb_pos + offset) : Race.None;
+        return offset ? flatbuffers.toEnum(Race, this.bb.readInt8(this.bb_pos + offset)) : Race.None;
     }
     mutate_signed_enum(value) {
         const offset = this.bb.__offset(this.bb_pos, 100);

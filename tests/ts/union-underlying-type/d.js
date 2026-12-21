@@ -24,7 +24,7 @@ export class D {
     }
     testUnionType() {
         const offset = this.bb.__offset(this.bb_pos, 4);
-        return offset ? this.bb.readInt32(this.bb_pos + offset) : ABC.NONE;
+        return offset ? flatbuffers.toEnum(ABC, this.bb.readInt32(this.bb_pos + offset)) : ABC.NONE;
     }
     testUnion(obj) {
         const offset = this.bb.__offset(this.bb_pos, 6);
@@ -32,7 +32,7 @@ export class D {
     }
     testVectorOfUnionType(index) {
         const offset = this.bb.__offset(this.bb_pos, 8);
-        return offset ? this.bb.readInt32(this.bb.__vector(this.bb_pos + offset) + index * 4) : null;
+        return offset ? flatbuffers.toEnum(ABC, this.bb.readInt32(this.bb.__vector(this.bb_pos + offset) + index * 4)) : null;
     }
     testVectorOfUnionTypeLength() {
         const offset = this.bb.__offset(this.bb_pos, 8);

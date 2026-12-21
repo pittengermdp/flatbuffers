@@ -42,7 +42,7 @@ export class Vec3 {
         return true;
     }
     test2() {
-        return this.bb.readUint8(this.bb_pos + 24);
+        return flatbuffers.toEnum(Color, this.bb.readUint8(this.bb_pos + 24));
     }
     mutate_test2(value) {
         this.bb.writeUint8(this.bb_pos + 24, value);

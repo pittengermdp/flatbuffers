@@ -206,15 +206,15 @@ var ScalarStuff = class _ScalarStuff {
   }
   justEnum() {
     const offset = this.bb.__offset(this.bb_pos, 70);
-    return offset ? this.bb.readInt8(this.bb_pos + offset) : 0 /* None */;
+    return offset ? flatbuffers.toEnum(OptionalByte, this.bb.readInt8(this.bb_pos + offset)) : 0 /* None */;
   }
   maybeEnum() {
     const offset = this.bb.__offset(this.bb_pos, 72);
-    return offset ? this.bb.readInt8(this.bb_pos + offset) : void 0;
+    return offset ? flatbuffers.toEnum(OptionalByte, this.bb.readInt8(this.bb_pos + offset)) : void 0;
   }
   defaultEnum() {
     const offset = this.bb.__offset(this.bb_pos, 74);
-    return offset ? this.bb.readInt8(this.bb_pos + offset) : 1 /* One */;
+    return offset ? flatbuffers.toEnum(OptionalByte, this.bb.readInt8(this.bb_pos + offset)) : 1 /* One */;
   }
   static startScalarStuff(builder) {
     builder.startObject(36);

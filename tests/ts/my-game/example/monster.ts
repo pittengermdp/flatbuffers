@@ -143,7 +143,9 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
 
   color(): Color {
     const offset = this.bb.__offset(this.bb_pos, 16);
-    return offset ? this.bb.readUint8(this.bb_pos + offset) : Color.Blue;
+    return offset
+      ? flatbuffers.toEnum(Color, this.bb.readUint8(this.bb_pos + offset))
+      : Color.Blue;
   }
 
   mutate_color(value: Color): boolean {
@@ -159,7 +161,9 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
 
   testType(): Any {
     const offset = this.bb.__offset(this.bb_pos, 18);
-    return offset ? this.bb.readUint8(this.bb_pos + offset) : Any.NONE;
+    return offset
+      ? flatbuffers.toEnum(Any, this.bb.readUint8(this.bb_pos + offset))
+      : Any.NONE;
   }
 
   test<T extends flatbuffers.Table>(obj: T): T | null {
@@ -729,7 +733,10 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
   anyUniqueType(): AnyUniqueAliases {
     const offset = this.bb.__offset(this.bb_pos, 90);
     return offset
-      ? this.bb.readUint8(this.bb_pos + offset)
+      ? flatbuffers.toEnum(
+          AnyUniqueAliases,
+          this.bb.readUint8(this.bb_pos + offset),
+        )
       : AnyUniqueAliases.NONE;
   }
 
@@ -741,7 +748,10 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
   anyAmbiguousType(): AnyAmbiguousAliases {
     const offset = this.bb.__offset(this.bb_pos, 94);
     return offset
-      ? this.bb.readUint8(this.bb_pos + offset)
+      ? flatbuffers.toEnum(
+          AnyAmbiguousAliases,
+          this.bb.readUint8(this.bb_pos + offset),
+        )
       : AnyAmbiguousAliases.NONE;
   }
 
@@ -753,7 +763,10 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
   vectorOfEnums(index: number): Color | null {
     const offset = this.bb.__offset(this.bb_pos, 98);
     return offset
-      ? this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index)
+      ? flatbuffers.toEnum(
+          Color,
+          this.bb.readUint8(this.bb.__vector(this.bb_pos + offset) + index),
+        )
       : null;
   }
 
@@ -775,7 +788,9 @@ export class Monster implements flatbuffers.IUnpackableObject<MonsterT> {
 
   signedEnum(): Race {
     const offset = this.bb.__offset(this.bb_pos, 100);
-    return offset ? this.bb.readInt8(this.bb_pos + offset) : Race.None;
+    return offset
+      ? flatbuffers.toEnum(Race, this.bb.readInt8(this.bb_pos + offset))
+      : Race.None;
   }
 
   mutate_signed_enum(value: Race): boolean {

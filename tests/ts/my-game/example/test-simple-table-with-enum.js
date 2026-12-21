@@ -21,7 +21,7 @@ export class TestSimpleTableWithEnum {
     }
     color() {
         const offset = this.bb.__offset(this.bb_pos, 4);
-        return offset ? this.bb.readUint8(this.bb_pos + offset) : Color.Green;
+        return offset ? flatbuffers.toEnum(Color, this.bb.readUint8(this.bb_pos + offset)) : Color.Green;
     }
     mutate_color(value) {
         const offset = this.bb.__offset(this.bb_pos, 4);
