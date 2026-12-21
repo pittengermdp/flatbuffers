@@ -1464,7 +1464,11 @@ func coerceBool(val any) (bool, error) {
 		return typed != 0, nil
 	case json.Number:
 		floatVal, err := typed.Float64()
-		return floatVal != 0, err
+		if err != nil {
+			return false, fmt.Errorf("flatbuffers: bool from json number: %w", err)
+		}
+
+		return floatVal != 0, nil
 	default:
 		return false, fmt.Errorf("%w, got %T", errExpectedBool, val)
 	}
