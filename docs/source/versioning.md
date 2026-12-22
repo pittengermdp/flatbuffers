@@ -1,6 +1,6 @@
 # FlatBuffers Versioning
 
-> **This fork** (pittengermdp/flatbuffers) has its own versions, `0.5.x`. The
+> **This fork** (pittengermdp/flatbuffers) has its own versions, `0.x`. The
 > date-based scheme below is upstream's. The Rust crates record both, as
 > `<upstream version>+liftnet.<fork version>`.
 

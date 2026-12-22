@@ -12,7 +12,7 @@
         <scm.connection>scm:git:${scm.url}.git</scm.connection>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- The runtime in java/: install it first. scripts/release.sh keeps this current. -->
-        <flatbuffers.version>0.5.11</flatbuffers.version>
+        <flatbuffers.version>0.6.0</flatbuffers.version>
     </properties>
 
     <licenses>

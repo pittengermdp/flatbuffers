@@ -101,8 +101,9 @@ xmlstarlet edit --inplace -N s=http://maven.apache.org/POM/4.0.0 \
     java/pom.xml
 
 echo "Updating grpc/pom.xml..."
-xmlstarlet edit --inplace -N s=http://maven.apache.org/POM/4.0.0 \
-    --update '//s:project/s:properties/s:flatbuffers.version' --value "$version" \
+# A substitution, not xmlstarlet: this file is hand formatted, and xmlstarlet
+# writes the whole document out again with its own indentation.
+sed -i -e "s|\(<flatbuffers\.version>\)[^<]*\(</flatbuffers\.version>\)|\1$version\2|" \
     grpc/pom.xml
 
 echo "Updating package.json..."
