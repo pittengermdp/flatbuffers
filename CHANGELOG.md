@@ -6,6 +6,17 @@ necessarily listed.
 
 ## [Unreleased]
 
+* Merged google/flatbuffers up to `0eece1ac`: the 26.12.11 release and the fixes
+  after it (see the 26.12.11 notes below). The Rust crates record that base, so
+  their versions move from `25.12.19+liftnet.*` to `26.12.11+liftnet.*`.
+* [TypeScript] FlexBuffers `toObject()` keeps a `__proto__` map key as an own
+  property. A plain assignment replaced the decoded object's prototype, so data in
+  the buffer could be read as properties of the object.
+* [Python] With `--python-typing --gen-object-api`, a union that leads back to
+  its own table imports again. The 26.12.11 change added imports of the Object
+  API classes that only `--gen-onefile` uses; they made an import cycle.
+* [TypeScript] The generated `equals()` of a vector of a single-value enum and
+  the generated `pack()` of a string with a default now pass the strict lint.
 * [Go] **Breaking:** the gRPC codec `flatbuffers.FlatbuffersCodec` is now
   `flatbuffers.GRPCCodec` (the old name repeated the package name, which the strict lint
   config rejects). Change `flatbuffers.FlatbuffersCodec{}` to `flatbuffers.GRPCCodec{}`.
@@ -207,6 +218,17 @@ carried a split identity (git tags `v0.4.x`, C++ `base.h` `25.12.19`, Rust crate
   (the map/set test header was previously neither committed nor generated)
 * [Rust] Pass `--rust-object-api-raw-floats` for the standard generated corpus in
   `generate_code.py`, restoring the regen-diff gate after the hashable-floats default flip
+## [26.12.11 (December 11 2026)](https://github.com/google/flatbuffers/releases/tag/v26.12.11)
+
+* [Security / Verifier] Multiple safety and bounds-checking fixes across Swift (#9081, #9196), C++/FlexBuffers/Parser (#9072, #8988, #8982, #8966, #8964, #8853, #8851), Rust (#8898, #9465), and Go (#8776)
+* [C++] Mutable union getters (#8852), `AlignedBlob` in FlexBuffers (#8993), 8-byte alignment for embedded binary schemas (#9425), constexpr reflection (#8978), and locale-independent float parsing on Linux glibc (#9424)
+* [Swift] Swift 6.0 migration with gRPC v2 support (#8983), Swift Testing migration (#9076), and 3x-6x performance improvements (#9067)
+* [Rust] Fallible `try_*` `FlatBufferBuilder` API (#8918), `lookup_index_by_key` (#8959), and O(N) `create_shared_string` (#8958)
+* [Python] Drop Python 2 and modernize packaging (#8955), API improvements (#8781), and extended gRPC typing (#9007)
+* [Go] Optional scalar support (#8946)
+* [TypeScript] Add `--ts-undefined-for-optionals` (#8861) and fix relative import paths (#8880)
+* [C#] Add `GetBytes` for fixed arrays (#8633) and fix `__vector_as_array` length calculation (#8911)
+* [Lua] File identifier support (#8850)
 
 ## [25.12.19] (December 19 2025)(https://github.com/google/flatbuffers/releases/tag/v25.12.19)
 
@@ -324,7 +346,7 @@ carried a split identity (git tags `v0.4.x`, C++ `base.h` `25.12.19`, Rust crate
 ## [23.1.4 (Jan 4 2023)](https://github.com/google/flatbuffers/releases/tag/v23.1.4)
 
 * Major release! Just kidding, we are continuing the
-  [versioning scheme](https://github.com/google/flatbuffers/wiki/Versioning) of
+  [versioning scheme](https://flatbuffers.dev/versioning/) of
   using a date to signify releases. This results in the first release of the new
   year to bump the tradition major version field.
 
@@ -354,7 +376,7 @@ carried a split identity (git tags `v0.4.x`, C++ `base.h` `25.12.19`, Rust crate
 ## [22.9.24 (Sept 24 2022)](https://github.com/google/flatbuffers/releases/tag/v22.9.24)
 
 * 20 Major releases in a row? Nope, we switched to a new
-  [versioning scheme](https://github.com/google/flatbuffers/wiki/Versioning)
+  [versioning scheme](https://flatbuffers.dev/versioning/)
   that is based on date.
 
 * Python supports fixed size arrays now (#7529).

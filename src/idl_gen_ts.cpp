@@ -249,7 +249,6 @@ class TsGenerator : public BaseGenerator {
                                 SkipDir::OutputPathAndTrailingPathSeparator);
       symbolic_name = definition.defined_namespace->components.back();
     } else {
-      auto def_mod_name = namer_.File(definition, SkipFile::SuffixAndExtension);
       symbolic_name = file_name_;
       filepath = path_ + symbolic_name + ".ts";
     }
@@ -335,15 +334,10 @@ class TsGenerator : public BaseGenerator {
         }
         auto base_file_name =
             namer_.File(*(def.second), SkipFile::SuffixAndExtension);
-        auto base_name =
-            namer_.Directories(it.second.ns->components, SkipDir::OutputPath) +
-            base_file_name;
-        auto ts_file_path = base_name + ".ts";
         auto base_name_rel = std::string("./");
         base_name_rel +=
             namer_.Directories(rel_components, SkipDir::OutputPath);
         base_name_rel += base_file_name;
-        auto ts_file_path_rel = base_name_rel + ".ts";
         auto type_name = def.first;
         auto fully_qualified_type_name =
             it.second.ns->GetFullyQualifiedName(type_name);
@@ -1348,7 +1342,6 @@ class TsGenerator : public BaseGenerator {
     if (union_type.enum_def) {
       const auto& enum_def = *union_type.enum_def;
       const auto enum_type = AddImport(imports, dependent, enum_def).name;
-      const std::string union_accessor = "this." + field_name;
 
       const auto union_has_string = UnionHasStringType(enum_def);
       const auto field_binded_method = "this." + field_name + ".bind(this)";
@@ -1754,8 +1747,9 @@ class TsGenerator : public BaseGenerator {
         } else {
           const std::string create_string =
               "builder.createString(this." + field_field + ")";
+          // A required string, or one with a default, is typed as non-null.
           field_offset_decl =
-              required_checked
+              required_checked || HasDefaultValue(field)
                   ? create_string
                   : GenNullCheckConditional("this." + namer_.Field(field),
                                             create_string, "0");
@@ -2429,9 +2423,15 @@ class TsGenerator : public BaseGenerator {
             ret += "    if (!a.equals(b)) return false;\n";
             ret += "  }\n";
           } else {
+            // As for a scalar field: a single-value enum needs Object.is().
+            const bool single_value_enum =
+                vectortype.enum_def && vectortype.enum_def->Vals().size() == 1;
+            const std::string a = "this." + ff + "[i]";
+            const std::string b = "other." + ff + "[i]";
             ret += "  for (let i = 0; i < this." + ff + ".length; i++) {\n";
-            ret += "    if (this." + ff + "[i] !== other." + ff +
-                   "[i]) return false;\n";
+            ret += single_value_enum
+                       ? "    if (!Object.is(" + a + ", " + b + ")) return false;\n"
+                       : "    if (" + a + " !== " + b + ") return false;\n";
             ret += "  }\n";
           }
         }

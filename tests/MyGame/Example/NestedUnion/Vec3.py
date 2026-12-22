@@ -63,7 +63,7 @@ class Vec3(object):
         return 0
 
     # Vec3
-    def Test3(self) -> Optional[Test]:
+    def Test3(self) -> Optional['Test']:
         o = flatbuffers.number_types.UOffsetTFlags.py_type(self._tab.Offset(14))
         if o != 0:
             x = o + self._tab.Pos

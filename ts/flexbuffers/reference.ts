@@ -349,7 +349,7 @@ export class Reference {
           this.parentWidth,
           this.byteWidth,
         );
-        result[key] = valueForIndexWithKey(
+        const value = valueForIndexWithKey(
           i,
           key,
           this.dataView,
@@ -359,6 +359,15 @@ export class Reference {
           length,
           this.path,
         ).toObject();
+        // Keys come from the buffer, so a plain assignment would hit the
+        // inherited `__proto__` setter and replace the prototype of `result`
+        // instead of adding the entry. Define it as an own property instead.
+        Object.defineProperty(result, key, {
+          value,
+          writable: true,
+          enumerable: true,
+          configurable: true,
+        });
       }
       return result;
     }
