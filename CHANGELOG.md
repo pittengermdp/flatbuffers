@@ -9,6 +9,9 @@ necessarily listed.
 * Merged google/flatbuffers up to `0eece1ac`: the 26.12.11 release and the fixes
   after it (see the 26.12.11 notes below). The Rust crates record that base, so
   their versions move from `25.12.19+liftnet.*` to `26.12.11+liftnet.*`.
+* [TypeScript] FlexBuffers `toObject()` keeps a `__proto__` map key as an own
+  property. A plain assignment replaced the decoded object's prototype, so data in
+  the buffer could be read as properties of the object.
 * [Go] **Breaking:** the gRPC codec `flatbuffers.FlatbuffersCodec` is now
   `flatbuffers.GRPCCodec` (the old name repeated the package name, which the strict lint
   config rejects). Change `flatbuffers.FlatbuffersCodec{}` to `flatbuffers.GRPCCodec{}`.

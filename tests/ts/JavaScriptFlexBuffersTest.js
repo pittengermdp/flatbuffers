@@ -16,8 +16,25 @@ function main() {
   testDeduplicationOff();
   testBugWhereOffestWereStoredAsIntInsteadOfUInt();
   testRootVector();
+  testProtoMapKey();
 
   console.log('FlexBuffers test: completed successfully');
+}
+
+// Map keys come from the buffer. A `__proto__` key must decode as an ordinary
+// entry, not replace the prototype of the decoded object.
+function testProtoMapKey() {
+  // JSON.parse makes `__proto__` an own property; an object literal would not.
+  const input = JSON.parse('{"__proto__": {"isAdmin": true}, "name": "x"}');
+  const output = flexbuffers.toObject(flexbuffers.encode(input).buffer);
+
+  assert.strictEqual(Object.getPrototypeOf(output), Object.prototype);
+  assert.deepStrictEqual(Object.keys(output).sort(), ['__proto__', 'name']);
+  assert.strictEqual(output.isAdmin, undefined);
+  assert.deepStrictEqual(
+    Object.getOwnPropertyDescriptor(output, '__proto__').value,
+    {isAdmin: true},
+  );
 }
 
 function testRootVector() {
