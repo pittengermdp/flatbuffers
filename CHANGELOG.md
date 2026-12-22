@@ -12,6 +12,9 @@ necessarily listed.
 * [TypeScript] FlexBuffers `toObject()` keeps a `__proto__` map key as an own
   property. A plain assignment replaced the decoded object's prototype, so data in
   the buffer could be read as properties of the object.
+* [Python] With `--python-typing --gen-object-api`, a union that leads back to
+  its own table imports again. The 26.12.11 change added imports of the Object
+  API classes that only `--gen-onefile` uses; they made an import cycle.
 * [Go] **Breaking:** the gRPC codec `flatbuffers.FlatbuffersCodec` is now
   `flatbuffers.GRPCCodec` (the old name repeated the package name, which the strict lint
   config rejects). Change `flatbuffers.FlatbuffersCodec{}` to `flatbuffers.GRPCCodec{}`.

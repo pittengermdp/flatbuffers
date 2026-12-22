@@ -6,7 +6,6 @@ import flatbuffers
 from flatbuffers.compat import import_numpy
 from typing import Any
 from MyGame.Example.ArrayStruct import ArrayStruct
-from MyGame.Example.ArrayStruct import ArrayStructT
 from typing import Optional
 np = import_numpy()
 

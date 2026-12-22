@@ -885,6 +885,13 @@ class PythonGenerator : public BaseGenerator {
     code += Indent + Indent + "return " + default_value + "\n\n";
   }
 
+  // Whether a module has to import the Object API names (*T, *Creator) it uses.
+  // Only --gen-onefile output names them without their module. With one module
+  // per type such an import is unused, and recursive types import in a cycle.
+  bool ImportsObjectTypes() const {
+    return parser_.opts.generate_object_based_api && parser_.opts.one_file;
+  }
+
   // Get a struct by initializing an existing struct.
   // Specific to Struct.
   void GetStructFieldOfStruct(const StructDef& struct_def,
@@ -894,7 +901,7 @@ class PythonGenerator : public BaseGenerator {
     GenReceiver(struct_def, code_ptr);
     code += namer_.Method(field);
     code += "(self, obj):\n";
-    if (parser_.opts.generate_object_based_api &&
+    if (ImportsObjectTypes() &&
         field.value.type.struct_def != nullptr) {
       imports.insert(ImportMapEntry{GenPackageReference(field.value.type),
                                     TypeName(field)});
@@ -928,7 +935,7 @@ class PythonGenerator : public BaseGenerator {
       code += "(self, i):";
     }
 
-    if (parser_.opts.generate_object_based_api &&
+    if (ImportsObjectTypes() &&
         vec_type.struct_def != nullptr) {
       imports.insert(ImportMapEntry{GenPackageReference(field.value.type),
                                     namer_.ObjectType(*vec_type.struct_def)});
@@ -991,7 +998,7 @@ class PythonGenerator : public BaseGenerator {
       imports.insert(ImportMapEntry{"typing", "Optional"});
       imports.insert(import_entry);
     }
-    if (parser_.opts.generate_object_based_api &&
+    if (ImportsObjectTypes() &&
         field.value.type.struct_def != nullptr) {
       imports.insert(
           ImportMapEntry{GenPackageReference(field.value.type),
@@ -1061,7 +1068,7 @@ class PythonGenerator : public BaseGenerator {
       imports.insert(ImportMapEntry{"typing", "Optional"});
       imports.insert(import_entry);
     }
-    if (parser_.opts.generate_object_based_api &&
+    if (ImportsObjectTypes() &&
         field.value.type.enum_def != nullptr) {
       imports.insert(ImportMapEntry{
           GenPackageReference(field.value.type),
@@ -1133,7 +1140,7 @@ class PythonGenerator : public BaseGenerator {
     } else {
       code += "(self, j)";
     }
-    if (parser_.opts.generate_object_based_api &&
+    if (ImportsObjectTypes() &&
         vectortype.struct_def != nullptr) {
       imports.insert(ImportMapEntry{GenPackageReference(field.value.type),
                                     namer_.ObjectType(*vectortype.struct_def)});

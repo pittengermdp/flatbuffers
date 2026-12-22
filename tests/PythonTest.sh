@@ -30,6 +30,15 @@ ${test_dir}/../flatc -p -o ${gen_code_path} -I include_test nested_union_test.fb
 ${test_dir}/../flatc -p -o ${gen_code_path} -I include_test service_test.fbs --grpc --grpc-python-typed-handlers --python-typing --no-python-gen-numpy --gen-onefile
 ${test_dir}/../flatc -p -o ${gen_code_path} union_name_test.fbs --gen-object-api
 
+# A union that leads back to its own table must still import. With one module per
+# type, a module-level import of the Object API classes made an import cycle.
+recursive_dir="$(mktemp -d)"
+printf 'namespace Recursive;\nunion U { Leaf, Node }\ntable Leaf { x:int; }\ntable Node { u:U; }\n' \
+  > "${recursive_dir}/recursive_union.fbs"
+${test_dir}/../flatc -p -o "${recursive_dir}" "${recursive_dir}/recursive_union.fbs" --gen-object-api --python-typing
+PYTHONDONTWRITEBYTECODE=1 PYTHONPATH="${runtime_library_dir}:${recursive_dir}" python3 -c 'import Recursive.Node'
+rm -rf "${recursive_dir}"
+
 # Syntax: run_tests <interpreter> <benchmark vtable dedupes>
 #                   <benchmark read count> <benchmark build count>
 interpreters_tested=()
