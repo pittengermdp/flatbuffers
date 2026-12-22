@@ -6,9 +6,13 @@ necessarily listed.
 
 ## [Unreleased]
 
+## [0.6.0] (December 22 2026)
+
 * Merged google/flatbuffers up to `0eece1ac`: the 26.12.11 release and the fixes
   after it (see the 26.12.11 notes below). The Rust crates record that base, so
   their versions move from `25.12.19+liftnet.*` to `26.12.11+liftnet.*`.
+* [Python] **Breaking:** the runtime no longer runs on Python 2 (from upstream
+  26.12.11): `import flatbuffers` fails there.
 * [TypeScript] FlexBuffers `toObject()` keeps a `__proto__` map key as an own
   property. A plain assignment replaced the decoded object's prototype, so data in
   the buffer could be read as properties of the object.

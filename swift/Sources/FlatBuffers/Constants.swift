@@ -60,4 +60,4 @@ extension UInt32: Verifiable, FlatbuffersVectorInitializable {}
 
 extension UInt64: Verifiable, FlatbuffersVectorInitializable {}
 
-public func FlatBuffersVersion_0_5_11() {}
+public func FlatBuffersVersion_0_6_0() {}
