@@ -1747,8 +1747,9 @@ class TsGenerator : public BaseGenerator {
         } else {
           const std::string create_string =
               "builder.createString(this." + field_field + ")";
+          // A required string, or one with a default, is typed as non-null.
           field_offset_decl =
-              required_checked
+              required_checked || HasDefaultValue(field)
                   ? create_string
                   : GenNullCheckConditional("this." + namer_.Field(field),
                                             create_string, "0");
@@ -2422,9 +2423,15 @@ class TsGenerator : public BaseGenerator {
             ret += "    if (!a.equals(b)) return false;\n";
             ret += "  }\n";
           } else {
+            // As for a scalar field: a single-value enum needs Object.is().
+            const bool single_value_enum =
+                vectortype.enum_def && vectortype.enum_def->Vals().size() == 1;
+            const std::string a = "this." + ff + "[i]";
+            const std::string b = "other." + ff + "[i]";
             ret += "  for (let i = 0; i < this." + ff + ".length; i++) {\n";
-            ret += "    if (this." + ff + "[i] !== other." + ff +
-                   "[i]) return false;\n";
+            ret += single_value_enum
+                       ? "    if (!Object.is(" + a + ", " + b + ")) return false;\n"
+                       : "    if (" + a + " !== " + b + ") return false;\n";
             ret += "  }\n";
           }
         }

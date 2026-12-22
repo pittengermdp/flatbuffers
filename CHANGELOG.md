@@ -15,6 +15,8 @@ necessarily listed.
 * [Python] With `--python-typing --gen-object-api`, a union that leads back to
   its own table imports again. The 26.12.11 change added imports of the Object
   API classes that only `--gen-onefile` uses; they made an import cycle.
+* [TypeScript] The generated `equals()` of a vector of a single-value enum and
+  the generated `pack()` of a string with a default now pass the strict lint.
 * [Go] **Breaking:** the gRPC codec `flatbuffers.FlatbuffersCodec` is now
   `flatbuffers.GRPCCodec` (the old name repeated the package name, which the strict lint
   config rejects). Change `flatbuffers.FlatbuffersCodec{}` to `flatbuffers.GRPCCodec{}`.
