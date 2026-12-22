@@ -569,6 +569,7 @@ if(FLATBUFFERS_BUILD_TESTS)
   compile_schema_for_test(tests/union_value_gap_test.fbs "${FLATC_OPT_COMP}")
   compile_schema_for_test(tests/cross_namespace_pack_test.fbs "${FLATC_OPT_COMP}")
   compile_schema_for_test(tests/map_set_test.fbs "${FLATC_OPT_COMP}")
+  compile_schema_for_test(tests/union_vector_field_case_test.fbs "${FLATC_OPT_COMP};--cpp-field-case-style;lower")
 
   if(FLATBUFFERS_CODE_SANITIZE)
     add_fsanitize_to_target(flattests ${FLATBUFFERS_CODE_SANITIZE})

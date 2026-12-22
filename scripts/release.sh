@@ -45,7 +45,7 @@ version_underscore="${major}_${minor}_${patch}"
 # upstream code the fork actually carries. A bare 0.5.x made every upstream fix
 # released after 0.5 look missing. Raise this when upstream-sync merges a newer
 # upstream release.
-upstream_base="25.12.19"
+upstream_base="26.12.11"
 if [[ ! $upstream_base =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
     echo "upstream_base must be major.minor.patch, got: $upstream_base"
     exit 1
